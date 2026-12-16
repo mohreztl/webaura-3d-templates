@@ -1,1 +1,49 @@
-﻿<!doctype html><html><head><meta charset='utf-8'><title>WebAura 3D Templates</title></head><body style='background:#050816;color:#f8fafc;font-family:sans-serif;padding:3rem'><h1>WebAura 3D Templates</h1></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WebAura Interactive 3D Landing Page Templates</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: #050816;
+      color: #cbd5e1;
+      min-height: 100vh;
+      padding: 4rem 1.5rem;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .eyebrow { color: #06b6d4; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; }
+    h1 { color: #f8fafc; font-size: clamp(2rem, 4vw, 3.2rem); margin-top: 0.75rem; }
+    p.sub { margin-top: 1rem; max-width: 60ch; line-height: 1.6; color: #94a3b8; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.25rem; margin-top: 2.5rem; }
+    .card {
+      display: flex; flex-direction: column; gap: 0.85rem; padding: 1.5rem;
+      border-radius: 16px; background: #1e293b; border: 1px solid rgba(255,255,255,0.09);
+      text-decoration: none; color: inherit; transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: #06b6d4; transform: translateY(-2px); }
+    .chip { align-self: flex-start; font-size: 0.72rem; color: #06b6d4; background: #0f172a; padding: 0.25rem 0.65rem; border-radius: 999px; }
+    .card h2 { color: #f8fafc; font-size: 1.25rem; }
+    .cta { margin-top: auto; padding-top: 0.5rem; color: #60a5fa; font-size: 0.9rem; font-weight: 500; }
+    footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.85rem; color: #64748b; }
+    footer a { color: #06b6d4; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="eyebrow">WebAura 3D Lab</p>
+    <h1>Interactive 3D Landing Page Templates</h1>
+    <p class="sub">Autonomous daily WebGL &amp; Three.js industry landing pages engineered by <a href="https://webaura.site" style="color:#06b6d4">WebAura</a>.</p>
+    <div class="grid">
+      <a class="card" href="./aether-quantum-ai/">
+        <span class="chip">3D WebGL Template</span>
+        <h2>Aether Quantum Ai</h2>
+        <span class="cta">Launch Live 3D Experience →</span>
+      </a></div>
+    <footer>Engineered by <a href="https://webaura.site">webaura.site</a></footer>
+  </div>
+</body>
+</html>

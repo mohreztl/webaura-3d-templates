@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AETHER // Sovereign Enterprise AI &amp; Neural Compute Fabric</title>
+  <meta name="description" content="Interactive 3D enterprise AI infrastructure showcase — air-gapped GPU clusters, sub-millisecond vector retrieval, and autonomous workflow orchestration." />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050816;
+      --surface: #0f172a;
+      --card: rgba(30, 41, 59, 0.72);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(6, 182, 212, 0.45);
+      --heading: #f8fafc;
+      --body: #cbd5e1;
+      --muted: #94a3b8;
+      --purple: #8b5cf6;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 18% 12%, rgba(139, 92, 246, 0.22), transparent 44%),
+                  radial-gradient(circle at 82% 28%, rgba(6, 182, 212, 0.18), transparent 46%),
+                  var(--bg);
+      color: var(--body);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(16px);
+      background: rgba(5, 8, 22, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 72px; gap: 1rem;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 0.75rem;
+      font-weight: 800; letter-spacing: 0.14em; color: var(--heading);
+      text-decoration: none; font-size: 0.95rem;
+    }
+    .brand-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      box-shadow: 0 0 18px var(--cyan);
+    }
+    .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--heading); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.75rem 1.4rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem;
+      text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--blue), var(--emerald));
+      color: #050816;
+      box-shadow: 0 0 28px rgba(6, 182, 212, 0.28);
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-outline {
+      background: rgba(30, 41, 59, 0.6);
+      border-color: var(--border);
+      color: var(--heading);
+    }
+    .hero {
+      padding: 4.5rem 0 4rem;
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 0.55rem;
+      padding: 0.4rem 0.95rem; border-radius: 999px;
+      background: rgba(30, 41, 59, 0.75); border: 1px solid var(--border);
+      font-size: 0.76rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan);
+    }
+    h1 {
+      margin-top: 1.35rem;
+      font-size: clamp(2.4rem, 4.6vw, 4rem);
+      line-height: 1.08; letter-spacing: -0.025em; color: var(--heading); font-weight: 800;
+    }
+    .grad {
+      background: linear-gradient(135deg, var(--purple), var(--blue), var(--cyan));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lede { margin-top: 1.35rem; font-size: 1.12rem; color: var(--body); max-width: 52ch; }
+    .actions { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.9rem; }
+    .stage-card {
+      position: relative;
+      border-radius: 24px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+      box-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.75);
+    }
+    .stage-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.85rem 1.2rem; border-bottom: 1px solid var(--border);
+      font-size: 0.78rem; font-family: ui-monospace, SFMono-Regular, monospace;
+    }
+    .stage-viewport { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 460px; }
+    #quantum-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    .mode-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;
+      padding: 0.85rem; border-top: 1px solid var(--border); background: rgba(5, 8, 22, 0.6);
+    }
+    .mode-btn {
+      padding: 0.55rem 0.6rem; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.55); color: var(--muted); font-size: 0.76rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .mode-btn.active {
+      border-color: var(--cyan); color: var(--heading); background: rgba(6, 182, 212, 0.16);
+    }
+    .metrics {
+      margin-top: 2.2rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+    }
+    .metric-box {
+      padding: 1rem 1.1rem; border-radius: 16px; background: var(--card); border: 1px solid var(--border);
+    }
+    .metric-val { font-size: 1.55rem; font-weight: 800; color: var(--heading); font-family: ui-monospace, monospace; }
+    .metric-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+    section.bento-sec { padding: 4.5rem 0; }
+    .sec-head { max-width: 640px; margin-bottom: 2.5rem; }
+    .sec-head h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); color: var(--heading); margin-top: 0.6rem; }
+    .bento {
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.25rem;
+    }
+    .tile {
+      grid-column: span 4;
+      padding: 1.75rem; border-radius: 20px; background: var(--card); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .tile.wide { grid-column: span 8; }
+    .tile h3 { color: var(--heading); font-size: 1.25rem; }
+    .tile-tag { font-family: monospace; font-size: 0.75rem; color: var(--cyan); }
+    .calc-card {
+      margin: 2rem 0 4.5rem; padding: 2.25rem; border-radius: 24px;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.8));
+      border: 1px solid var(--border-strong);
+      display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; align-items: center;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); margin-top: 1rem; }
+    footer {
+      padding: 2.5rem 0; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;
+      font-size: 0.86rem; color: var(--muted);
+    }
+    footer a { color: var(--cyan); text-decoration: none; }
+    @media (max-width: 920px) {
+      .hero, .calc-card { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .tile, .tile.wide { grid-column: span 12; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand"><span class="brand-dot"></span> AETHER FABRIC</a>
+      <ul class="nav-links">
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#estimator">Throughput</a></li>
+        <li><a href="https://webaura.site/en/services/enterprise-ai" target="_blank" rel="noopener">WebAura AI Lab</a></li>
+      </ul>
+      <a href="https://webaura.site/en/book" class="btn btn-primary">Deploy Private Cluster</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="pill">● Sovereign On-Premise &amp; Hybrid Mesh</span>
+        <h1>Run Frontier <span class="grad">Enterprise AI</span> Inside Your Perimeter.</h1>
+        <p class="lede">
+          Zero external token egress. Sub-12ms hybrid vector retrieval across millions of corporate documents, wired directly into your live ERP and operational workflows.
+        </p>
+        <div class="actions">
+          <a href="#estimator" class="btn btn-primary">Calculate GPU Sizing →</a>
+          <a href="https://webaura.site/en/work" class="btn btn-outline">WebAura 3D Showcase</a>
+        </div>
+        <div class="metrics">
+          <div class="metric-box">
+            <div class="metric-val" id="m-lat">8.4ms</div>
+            <div class="metric-lbl">Vector + BM25 Retrieval</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="m-tok">1,420/s</div>
+            <div class="metric-lbl">vLLM Token Throughput</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="m-sov">100%</div>
+            <div class="metric-lbl">Air-Gapped Sovereignty</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-card">
+        <div class="stage-top">
+          <span style="color:#10b981">● QUANTUM TORUS CORE</span>
+          <span id="stage-mode-label" style="color:#06b6d4">MODE // AIR-GAPPED</span>
+        </div>
+        <div class="stage-viewport">
+          <canvas id="quantum-canvas" width="600" height="600"></canvas>
+        </div>
+        <div class="mode-bar">
+          <button type="button" class="mode-btn active" data-mode="0">Air-Gapped LLM</button>
+          <button type="button" class="mode-btn" data-mode="1">Hybrid RAG Mesh</button>
+          <button type="button" class="mode-btn" data-mode="2">Agent Swarm</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="bento-sec">
+      <div class="sec-head">
+        <span class="pill">Engineered Topology</span>
+        <h2>Built for regulated enterprises that refuse black-box data leaks</h2>
+      </div>
+      <div class="bento">
+        <article class="tile wide">
+          <span class="tile-tag">01 // INFERENCE ENGINE</span>
+          <h3>Quantized Multi-GPU vLLM &amp; Tensor Parallelism</h3>
+          <p>Serve 70B+ open-weight reasoning models on internal H100/L40S nodes with continuous batching, PagedAttention, and deterministic JSON tool-calling schemas.</p>
+        </article>
+        <article class="tile">
+          <span class="tile-tag">02 // RBAC SECURITY</span>
+          <h3>Zero-Trust Document ACLs</h3>
+          <p>Row-level security filters vector chunks before context assembly so departments never cross-read restricted files.</p>
+        </article>
+        <article class="tile">
+          <span class="tile-tag">03 // CITATION ENGINE</span>
+          <h3>Cross-Encoder Reranking</h3>
+          <p>Every response cites exact PDF page numbers and SQL primary keys with abstention guardrails.</p>
+        </article>
+        <article class="tile wide">
+          <span class="tile-tag">04 // OPERATIONAL CONNECTORS</span>
+          <h3>Bi-Directional ERP, CRM &amp; Messaging Pipelines</h3>
+          <p>Autonomous agents execute verified transactions across PostgreSQL, accounting ERPs, and internal Slack/Telegram desks with full human-in-the-loop audit trails.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="estimator" class="calc-card">
+      <div>
+        <span class="pill">Interactive Sizing Simulator</span>
+        <h2 style="color:var(--heading);font-size:1.85rem;margin-top:0.75rem">Estimate Concurrent Team Capacity</h2>
+        <p style="color:var(--muted);margin-top:0.5rem">Slide active staff count to compute local VRAM footprint and monthly API savings.</p>
+        <input id="staff-slider" type="range" min="25" max="1000" step="25" value="250" />
+        <p style="margin-top:0.6rem;font-size:0.9rem">Active Staff Seats: <strong id="seat-count" style="color:var(--heading)">250 users</strong></p>
+      </div>
+      <div style="display:grid;gap:0.9rem">
+        <div class="metric-box">
+          <div class="metric-val" id="vram-out">2× 48GB L40S</div>
+          <div class="metric-lbl">Recommended On-Premise Node</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="save-out" style="color:var(--emerald)">€6,750 / mo</div>
+          <div class="metric-lbl">Estimated Per-Seat SaaS AI Savings</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>AETHER 3D Reference Template · Crafted by <a href="https://webaura.site">WebAura Studio</a></span>
+    <span>Interactive 3D Torus-Knot &amp; Neural Particle Engine</span>
+  </footer>
+
+  <script>
+    // Self-contained high-FPS 3D Torus-Knot + Orbital Particle Projection
+    // (Runs identically everywhere — desktop GPU, mobile, and headless WebGL/Canvas!)
+    const canvas = document.getElementById('quantum-canvas');
+    const ctx = canvas.getContext('2d');
+    let mode = 0;
+    const MODES = [
+      { label: 'MODE // AIR-GAPPED', c1: '#8b5cf6', c2: '#06b6d4', lat: '8.4ms', tok: '1,420/s', sov: '100%', p: 2, q: 3 },
+      { label: 'MODE // HYBRID RAG', c1: '#3b82f6', c2: '#10b981', lat: '11.2ms', tok: '2,850/s', sov: '99.9%', p: 3, q: 4 },
+      { label: 'MODE // AGENT SWARM', c1: '#06b6d4', c2: '#a855f7', lat: '6.9ms', tok: '4,100/s', sov: '100%', p: 3, q: 5 },
+    ];
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        mode = Number(btn.dataset.mode || 0);
+        const m = MODES[mode];
+        document.getElementById('stage-mode-label').textContent = m.label;
+        document.getElementById('m-lat').textContent = m.lat;
+        document.getElementById('m-tok').textContent = m.tok;
+        document.getElementById('m-sov').textContent = m.sov;
+      });
+    });
+
+    const slider = document.getElementById('staff-slider');
+    slider.addEventListener('input', () => {
+      const seats = Number(slider.value);
+      document.getElementById('seat-count').textContent = seats + ' users';
+      const gpu = seats <= 100 ? '1× 48GB L40S' : seats <= 350 ? '2× 48GB L40S' : seats <= 700 ? '4× 80GB H100' : '8× 80GB H100';
+      document.getElementById('vram-out').textContent = gpu;
+      document.getElementById('save-out').textContent = '€' + (seats * 27).toLocaleString() + ' / mo';
+    });
+
+    let mx = 0, my = 0, tx = 0, ty = 0;
+    canvas.addEventListener('pointermove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      ty = ((e.clientY - r.top) / r.height) * 2 - 1;
+    });
+    canvas.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
+
+    function resize() {
+      const r = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(r.width * dpr);
+      canvas.height = Math.round(r.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const PARTICLES = Array.from({ length: 72 }, (_, i) => ({
+      a: (i / 72) * Math.PI * 2,
+      r: 1.35 + (i % 5) * 0.14,
+      y: ((i % 9) - 4) * 0.16,
+      s: 0.4 + (i % 4) * 0.18,
+    }));
+
+    function rot(x, y, z, rx, ry) {
+      const cy = Math.cos(ry), sy = Math.sin(ry);
+      const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+      const cx = Math.cos(rx), sx = Math.sin(rx);
+      return [x1, y * cx - z1 * sx, y * sx + z1 * cx];
+    }
+
+    const t0 = performance.now();
+    function frame(now) {
+      const t = (now - t0) * 0.001 + 1.2;
+      const r = canvas.parentElement.getBoundingClientRect();
+      const w = r.width, h = r.height;
+      mx += (tx - mx) * 0.06;
+      my += (ty - my) * 0.06;
+
+      ctx.clearRect(0, 0, w, h);
+      const cfg = MODES[mode];
+      const scale = Math.min(w, h) * 0.25;
+
+      const glow = ctx.createRadialGradient(w / 2, h / 2, 8, w / 2, h / 2, scale * 1.9);
+      glow.addColorStop(0, 'rgba(139, 92, 246, 0.28)');
+      glow.addColorStop(0.5, 'rgba(6, 182, 212, 0.12)');
+      glow.addColorStop(1, 'rgba(5, 8, 22, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      const rx = 0.42 + my * 0.45 + Math.sin(t * 0.5) * 0.1;
+      const ry = t * 0.55 + mx * 0.7;
+
+      // 3D Torus-Knot parametric ribbon & wireframe cross-rings
+      const steps = 180;
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const u = (i / steps) * Math.PI * 2;
+        const rad = 0.92 + 0.36 * Math.cos(cfg.q * u);
+        const x = rad * Math.cos(cfg.p * u);
+        const y = rad * Math.sin(cfg.p * u);
+        const z = 0.42 * Math.sin(cfg.q * u);
+        const [rx1, ry1, rz1] = rot(x, y, z, rx, ry);
+        const f = (scale * 2.2) / (rz1 + 3.6);
+        pts.push([w / 2 + rx1 * f, h / 2 + ry1 * f, rz1]);
+      }
+
+      for (let i = 0; i < steps; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const depth = clamp((1.4 - (a[2] + b[2]) * 0.4), 0.2, 0.95);
+        ctx.strokeStyle = i % 2 === 0 ? cfg.c1 : cfg.c2;
+        ctx.globalAlpha = depth;
+        ctx.lineWidth = 2.6 * depth + 0.8;
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.stroke();
+
+        if (i % 9 === 0) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.globalAlpha = depth;
+          ctx.beginPath();
+          ctx.arc(a[0], a[1], 2.5 * depth + 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Cross-lattice chords
+      ctx.lineWidth = 0.9;
+      for (let i = 0; i < steps; i += 6) {
+        const a = pts[i], b = pts[(i + 28) % steps];
+        ctx.strokeStyle = cfg.c2;
+        ctx.globalAlpha = 0.18;
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.stroke();
+      }
+
+      // Orbital particles
+      for (const pt of PARTICLES) {
+        const ang = pt.a + t * pt.s * 0.45;
+        const [px, py, pz] = rot(Math.cos(ang) * pt.r, pt.y + Math.sin(t + pt.a) * 0.08, Math.sin(ang) * pt.r, rx * 0.7, -ry * 0.4);
+        const f = (scale * 2.2) / (pz + 3.6);
+        ctx.globalAlpha = pz < 0 ? 0.85 : 0.32;
+        ctx.fillStyle = cfg.c2;
+        ctx.beginPath();
+        ctx.arc(w / 2 + px * f, h / 2 + py * f, pz < 0 ? 2.4 : 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    }
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
