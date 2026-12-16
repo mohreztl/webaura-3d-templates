@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Stratos Orbital — Autonomous Orbital Telemetry &amp; Ion Propulsion</title>
+  <meta name="description" content="Real-time 3D orbital telemetry, 1550nm laser inter-satellite mesh, and autonomous Hall-effect propulsion control platform." />
+  <meta name="theme-color" content="#040711" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-void: #040711;
+      --bg-surface: #0a1020;
+      --bg-card: rgba(13, 20, 38, 0.78);
+      --bg-card-solid: #0d1426;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(56, 189, 248, 0.42);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --accent-glow: rgba(56, 189, 248, 0.24);
+      --emerald: #34d399;
+      --amber: #f59e0b;
+      --violet: #818cf8;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-void);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 72% 18%, rgba(56, 189, 248, 0.10), transparent 46%),
+        radial-gradient(circle at 18% 72%, rgba(129, 140, 248, 0.08), transparent 44%),
+        var(--bg-void);
+      color: var(--text-secondary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(4, 7, 17, 0.72);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(14, 165, 233, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a {
+      transition: color 0.18s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .header-cta:hover {
+      background: rgba(56, 189, 248, 0.24);
+      transform: translateY(-1px);
+    }
+
+    /* Hero Section with Full-Viewport Interactive 3D Canvas */
+    .hero {
+      position: relative;
+      min-height: calc(100vh - 68px);
+      min-height: 760px;
+      display: flex;
+      align-items: center;
+      padding: 40px 0 44px;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .hero-canvas-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    .hero-canvas-wrap:active {
+      cursor: grabbing;
+    }
+
+    #orbital-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(4, 7, 17, 0.90) 0%, rgba(4, 7, 17, 0.68) 44%, rgba(4, 7, 17, 0.16) 100%),
+        linear-gradient(180deg, rgba(4, 7, 17, 0.36) 0%, transparent 25%, transparent 72%, rgba(4, 7, 17, 0.92) 100%);
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 36px;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .hero-copy {
+      pointer-events: auto;
+      max-width: 590px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(13, 20, 38, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.82); }
+    }
+
+    .hero h1 {
+      color: var(--text-primary);
+      font-size: clamp(2.2rem, 4.4vw, 3.85rem);
+      font-weight: 750;
+      line-height: 1.07;
+      letter-spacing: -0.03em;
+    }
+
+    .hero h1 .gradient-text {
+      background: linear-gradient(120deg, #f8fafc 10%, #7dd3fc 52%, #38bdf8 90%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-lead {
+      margin-top: 18px;
+      font-size: clamp(1rem, 1.35vw, 1.14rem);
+      color: var(--text-secondary);
+      max-width: 52ch;
+    }
+
+    /* Mode Switcher */
+    .mode-block {
+      margin-top: 26px;
+    }
+
+    .mode-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(13, 20, 38, 0.85);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover {
+      border-color: rgba(148, 163, 184, 0.4);
+      color: var(--text-primary);
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: #f0f9ff;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.22);
+    }
+
+    .mode-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .hero-actions {
+      margin-top: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 22px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #030712;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(14, 165, 233, 0.34);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(14, 165, 233, 0.46);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      background: rgba(13, 20, 38, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    /* Right side floating HUD Telemetry Card */
+    .hero-hud-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: flex-end;
+      min-height: 440px;
+      pointer-events: none;
+    }
+
+    .hud-card {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 340px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: rgba(7, 12, 24, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #bae6fd;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .hud-metric-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .hud-metric-val {
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .hud-hint {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.16);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Section chrome */
+    section.band {
+      padding: 84px 0;
+    }
+
+    .section-head {
+      max-width: 660px;
+      margin-bottom: 40px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      color: var(--text-primary);
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .section-head p {
+      margin-top: 12px;
+      color: var(--text-secondary);
+      font-size: 1.02rem;
+    }
+
+    /* Engineered Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .bento-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: border-color 0.22s ease, transform 0.22s ease;
+    }
+
+    .bento-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .span-8 { grid-column: span 8; }
+
+    .bento-tag {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #bae6fd;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .bento-card h3 {
+      color: var(--text-primary);
+      font-size: 1.28rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .bento-card p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kpi-cap {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .spark-panel {
+      background: rgba(4, 7, 17, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    /* Interactive Orbital Link & Delta-V Calculator */
+    .calc-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 24px;
+      background: linear-gradient(155deg, rgba(13, 20, 38, 0.92), rgba(7, 11, 23, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .calc-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.9rem;
+    }
+
+    .slider-top label {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #040711;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #040711;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+      cursor: pointer;
+    }
+
+    .calc-outputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .output-tile {
+      background: rgba(4, 7, 17, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .output-tile.highlight {
+      border-color: rgba(56, 189, 248, 0.42);
+      background: rgba(14, 165, 233, 0.08);
+    }
+
+    .output-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .output-number {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .output-sub {
+      font-size: 0.8rem;
+      color: var(--emerald);
+    }
+
+    /* Mission Briefing CTA / Form */
+    .brief-box {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(13, 20, 38, 0.92));
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 24px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .brief-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(4, 7, 17, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+    }
+
+    .field::placeholder {
+      color: #64748b;
+    }
+
+    .form-feedback {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--emerald);
+      min-height: 20px;
+    }
+
+    /* Footer */
+    footer.site-footer {
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 32px 0 42px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .webaura-credit a {
+      color: #7dd3fc;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .webaura-credit a:hover {
+      color: #f8fafc;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        min-height: 776px;
+        align-items: flex-end;
+        padding: 28px 0 28px;
+      }
+
+      .hero-scrim {
+        background:
+          linear-gradient(180deg, rgba(4, 7, 17, 0.25) 0%, rgba(4, 7, 17, 0.56) 44%, rgba(4, 7, 17, 0.94) 76%, #040711 100%);
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .hero-hud-col {
+        min-height: 0;
+        align-items: stretch;
+      }
+
+      .hud-card {
+        max-width: 100%;
+      }
+
+      .span-7, .span-5, .span-4, .span-8 {
+        grid-column: span 12;
+      }
+
+      .calc-shell, .brief-box {
+        grid-template-columns: 1fr;
+        padding: 22px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 0 18px;
+      }
+
+      .hero {
+        min-height: calc(100vh - 68px);
+        padding: 24px 0 24px;
+      }
+
+      .hero h1 {
+        font-size: 2rem;
+      }
+
+      .hero-lead {
+        font-size: 0.94rem;
+        margin-top: 12px;
+      }
+
+      .mode-block {
+        margin-top: 16px;
+      }
+
+      .mode-btn {
+        padding: 7px 11px;
+        font-size: 0.76rem;
+      }
+
+      .hero-actions {
+        margin-top: 18px;
+      }
+
+      .btn-primary, .btn-secondary {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .hud-card {
+        display: none;
+      }
+
+      .kpi-row, .calc-outputs {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Stratos Orbital Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <circle cx="12" cy="12" r="4" />
+            <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-28 12 12)" />
+            <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(28 12 12)" />
+          </svg>
+        </span>
+        <span>Stratos Orbital</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#architecture">Telemetry Mesh</a>
+        <a href="#calculator">Delta-V Estimator</a>
+        <a href="#mission-brief">Flight Readiness</a>
+      </nav>
+
+      <a class="header-cta" href="#mission-brief">Request Flight Spec</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Interactive 3D Hero -->
+    <section class="hero" aria-label="Interactive 3D Orbital Core">
+      <div class="hero-canvas-wrap" id="canvas-stage" aria-label="Interactive 3D Satellite Bus and Ion Propulsion Telemetry Model">
+        <canvas id="orbital-canvas"></canvas>
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="status-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="telemetry-badge">ORBITAL BUS // LEO-540KM NOMINAL</span>
+          </div>
+
+          <h1>
+            Autonomous <span class="gradient-text">Orbital Telemetry</span> &amp; Ion Propulsion
+          </h1>
+
+          <p class="hero-lead">
+            Command multi-plane satellite constellations with 1550nm optical crosslinks, closed-loop Hall-effect thrusters, and sub-millisecond flight diagnostics.
+          </p>
+
+          <div class="mode-block">
+            <div class="mode-label">3D Propulsion &amp; Telemetry State</div>
+            <div class="mode-pills" role="group" aria-label="3D Orbital Simulation Modes">
+              <button class="mode-btn" type="button" data-mode="nominal" aria-pressed="true" style="color:#7dd3fc">
+                <span class="mode-swatch"></span>Nominal Orbit
+              </button>
+              <button class="mode-btn" type="button" data-mode="ion" aria-pressed="false" style="color:#a5b4fc">
+                <span class="mode-swatch"></span>Ion Burn
+              </button>
+              <button class="mode-btn" type="button" data-mode="mesh" aria-pressed="false" style="color:#6ee7b7">
+                <span class="mode-swatch"></span>Laser Mesh
+              </button>
+              <button class="mode-btn" type="button" data-mode="shield" aria-pressed="false" style="color:#fcd34d">
+                <span class="mode-swatch"></span>Thermal Shield
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn-primary" href="#calculator">
+              Launch Delta-V Estimator
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="btn-secondary" href="#architecture">Explore Architecture</a>
+          </div>
+        </div>
+
+        <div class="hero-hud-col">
+          <aside class="hud-card" aria-label="Live Spacecraft Telemetry">
+            <div class="hud-top">
+              <span id="hud-mode-name">MODE: NOMINAL ORBIT</span>
+              <span id="hud-fps">60 FPS WEBGL</span>
+            </div>
+            <div class="hud-grid">
+              <div>
+                <div class="hud-metric-label">Apogee / Perigee</div>
+                <div class="hud-metric-val" id="hud-alt">542.4 km</div>
+              </div>
+              <div>
+                <div class="hud-metric-label">Optical Crosslink</div>
+                <div class="hud-metric-val" id="hud-link">42.8 Gbps</div>
+              </div>
+              <div>
+                <div class="hud-metric-label">Specific Impulse</div>
+                <div class="hud-metric-val" id="hud-isp">1,850 s</div>
+              </div>
+              <div>
+                <div class="hud-metric-label">Core Bus Temp</div>
+                <div class="hud-metric-val" id="hud-temp">284.2 K</div>
+              </div>
+            </div>
+            <div class="hud-hint">
+              <span>Move cursor or drag to inspect</span>
+              <span id="hud-attitude">YAW 0.0°</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineered Bento Architecture -->
+    <section class="band" id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Flight-Proven Architecture</div>
+          <h2>Engineered for autonomous constellations from LEO to cislunar transit.</h2>
+          <p>Every subsystem pairs deterministic radiation-hardened flight software with live optical ground telemetry.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card span-7">
+            <div>
+              <span class="bento-tag">1550nm Optical Mesh</span>
+              <h3 style="margin-top:12px;">Zero-Congestion Inter-Satellite Laser Routing</h3>
+              <p style="margin-top:8px;">Dynamic beam-steering terminals maintain sub-millisecond phase lock across 4,200 km crosslink spans, automatically routing packets around atmospheric cloud cover.</p>
+            </div>
+            <div class="spark-panel" aria-label="Optical Link Throughput Stability">
+              <svg viewBox="0 0 560 92" width="100%" height="92" role="img" aria-label="Throughput waveform showing steady 42.8 Gbps laser link">
+                <defs>
+                  <linearGradient id="waveGrad" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
+                  </linearGradient>
+                </defs>
+                <path d="M0 64 C55 60, 82 28, 136 32 C188 36, 212 22, 266 26 C322 30, 354 14, 412 18 C464 21, 504 12, 560 15 L560 92 L0 92 Z" fill="url(#waveGrad)" />
+                <path d="M0 64 C55 60, 82 28, 136 32 C188 36, 212 22, 266 26 C322 30, 354 14, 412 18 C464 21, 504 12, 560 15" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+                <circle cx="412" cy="18" r="4.5" fill="#34d399" />
+                <text x="12" y="20" fill="#94a3b8" font-family="monospace" font-size="11">OPTICAL LINK MARGIN: +9.4 dB // BER &lt; 10⁻¹²</text>
+              </svg>
+            </div>
+            <div class="kpi-row">
+              <div>
+                <div class="kpi-num">42.8 Gbps</div>
+                <div class="kpi-cap">Full-duplex crosslink</div>
+              </div>
+              <div>
+                <div class="kpi-num">1.8 ms</div>
+                <div class="kpi-cap">Hop switching latency</div>
+              </div>
+              <div>
+                <div class="kpi-num">4,200 km</div>
+                <div class="kpi-cap">Locked terminal range</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card span-5">
+            <div>
+              <span class="bento-tag">Hall-Effect Thruster</span>
+              <h3 style="margin-top:12px;">Closed-Loop Xenon Ion Drive</h3>
+              <p style="margin-top:8px;">Magnetically shielded discharge channels eliminate ceramic erosion for 18,000+ hours of continuous station-keeping and orbit raising.</p>
+            </div>
+            <div class="kpi-row" style="grid-template-columns: repeat(2, 1fr);">
+              <div>
+                <div class="kpi-num">1,850 s</div>
+                <div class="kpi-cap">Specific impulse (Isp)</div>
+              </div>
+              <div>
+                <div class="kpi-num">94.2%</div>
+                <div class="kpi-cap">Propellant utilization</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card span-5">
+            <div>
+              <span class="bento-tag">TMR Flight Kernel</span>
+              <h3 style="margin-top:12px;">Radiation-Hardened Autonomy</h3>
+              <p style="margin-top:8px;">Triple-modular redundant RISC-V compute nodes scrub single-event upsets in hardware within 12 microseconds.</p>
+            </div>
+            <div class="kpi-row" style="grid-template-columns: repeat(2, 1fr);">
+              <div>
+                <div class="kpi-num">99.998%</div>
+                <div class="kpi-cap">Bus availability</div>
+              </div>
+              <div>
+                <div class="kpi-num">12 µs</div>
+                <div class="kpi-cap">SEU hardware scrub</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card span-7">
+            <div>
+              <span class="bento-tag">Conjunction Avoidance</span>
+              <h3 style="margin-top:12px;">Autonomous Debris Corridor Evasion</h3>
+              <p style="margin-top:8px;">Onboard star-tracker and S-band ephemeris fusion computes minimum-fuel delta-V maneuvers 72 hours ahead of conjunction alerts without waiting for ground pass windows.</p>
+            </div>
+            <div class="kpi-row">
+              <div>
+                <div class="kpi-num">72 hr</div>
+                <div class="kpi-cap">Predictive horizon</div>
+              </div>
+              <div>
+                <div class="kpi-num">0.14 m/s</div>
+                <div class="kpi-cap">Mean evasion burn</div>
+              </div>
+              <div>
+                <div class="kpi-num">100%</div>
+                <div class="kpi-cap">Zero-ground-loop ops</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Orbital Link & Delta-V Calculator -->
+    <section class="band" id="calculator" style="padding-top: 24px;">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Interactive Mission Simulator</div>
+          <h2>Configure your constellation envelope in real time.</h2>
+          <p>Adjust orbital altitude, satellite count, and payload mass to project optical link capacity, ground latency, and propellant savings.</p>
+        </div>
+
+        <div class="calc-shell">
+          <div class="calc-controls">
+            <div class="slider-group">
+              <div class="slider-top">
+                <label for="calc-alt">Orbital Altitude</label>
+                <span class="slider-val" id="val-alt">540 km</span>
+              </div>
+              <input id="calc-alt" type="range" min="400" max="1200" step="20" value="540" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-top">
+                <label for="calc-nodes">Constellation Nodes</label>
+                <span class="slider-val" id="val-nodes">24 sats</span>
+              </div>
+              <input id="calc-nodes" type="range" min="4" max="64" step="2" value="24" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-top">
+                <label for="calc-mass">Spacecraft Wet Mass</label>
+                <span class="slider-val" id="val-mass">280 kg</span>
+              </div>
+              <input id="calc-mass" type="range" min="50" max="800" step="10" value="280" />
+            </div>
+          </div>
+
+          <div class="calc-outputs" aria-live="polite">
+            <div class="output-tile highlight">
+              <div class="output-label">Aggregate Mesh Capacity</div>
+              <div class="output-number" id="out-capacity">1.03 Tbps</div>
+              <div class="output-sub">1550nm coherent optical links</div>
+            </div>
+            <div class="output-tile">
+              <div class="output-label">Round-Trip Ground Latency</div>
+              <div class="output-number" id="out-latency">4.9 ms</div>
+              <div class="output-sub">Sub-LEO propagation budget</div>
+            </div>
+            <div class="output-tile">
+              <div class="output-label">Annual Propellant Saved</div>
+              <div class="output-number" id="out-fuel">19.4 kg</div>
+              <div class="output-sub">vs. hydrazine monopropellant</div>
+            </div>
+            <div class="output-tile">
+              <div class="output-label">Autonomous Orbit Hold</div>
+              <div class="output-number" id="out-autonomy">148 days</div>
+              <div class="output-sub">Zero-operator station keeping</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mission Brief CTA -->
+    <section class="band" id="mission-brief" style="padding-top: 24px;">
+      <div class="container">
+        <div class="brief-box">
+          <div>
+            <div class="eyebrow">Flight Readiness Program</div>
+            <h2 style="color:var(--text-primary); font-size:clamp(1.6rem, 2.8vw, 2.2rem); line-height:1.18;">
+              Deploy Stratos Telemetry on your next payload manifest.
+            </h2>
+            <p style="margin-top:12px; color:var(--text-secondary);">
+              Receive an interface control document (ICD), link-budget simulation, and thermal-vacuum qualification report tailored to your launch orbit.
+            </p>
+          </div>
+
+          <form class="brief-form" id="brief-form">
+            <input class="field" type="text" name="org" placeholder="Aerospace Program or Organization" required aria-label="Aerospace Program or Organization" />
+            <input class="field" type="email" name="email" placeholder="Mission Engineering Email" required aria-label="Mission Engineering Email" />
+            <button class="btn-primary" type="submit" style="justify-content:center;">
+              Generate Mission Dossier
+            </button>
+            <div class="form-feedback" id="form-feedback" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Stratos Orbital Systems — Autonomous Telemetry &amp; Ion Propulsion</span>
+      <span class="webaura-credit">
+        3D Interactive Experience by <a href="https://webaura.site" target="_blank" rel="noopener noreferrer">WebAura</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const MODES = {
+        nominal: {
+          label: "MODE: NOMINAL ORBIT",
+          badge: "ORBITAL BUS // LEO-540KM NOMINAL",
+          primary: [0.22, 0.74, 0.97],
+          secondary: [0.49, 0.83, 0.99],
+          accent: [0.20, 0.83, 0.60],
+          ringSpeed: 1.0,
+          corePulse: 1.0,
+          alt: "542.4 km",
+          link: "42.8 Gbps",
+          isp: "1,850 s",
+          temp: "284.2 K",
+        },
+        ion: {
+          label: "MODE: ION BURN",
+          badge: "HALL THRUSTER // DELTA-V IGNITION",
+          primary: [0.51, 0.55, 0.97],
+          secondary: [0.13, 0.83, 0.93],
+          accent: [0.75, 0.52, 0.99],
+          ringSpeed: 2.35,
+          corePulse: 2.2,
+          alt: "548.9 km",
+          link: "39.4 Gbps",
+          isp: "2,120 s",
+          temp: "312.6 K",
+        },
+        mesh: {
+          label: "MODE: LASER MESH",
+          badge: "1550NM CROSSLINK // PHASE LOCKED",
+          primary: [0.20, 0.83, 0.60],
+          secondary: [0.22, 0.74, 0.97],
+          accent: [0.43, 0.91, 0.72],
+          ringSpeed: 1.45,
+          corePulse: 1.5,
+          alt: "540.0 km",
+          link: "64.0 Gbps",
+          isp: "1,850 s",
+          temp: "279.8 K",
+        },
+        shield: {
+          label: "MODE: THERMAL SHIELD",
+          badge: "SOLAR ENVELOPE // RADIATIVE HOLD",
+          primary: [0.96, 0.62, 0.04],
+          secondary: [0.98, 0.45, 0.09],
+          accent: [0.99, 0.83, 0.30],
+          ringSpeed: 0.75,
+          corePulse: 1.8,
+          alt: "537.1 km",
+          link: "31.2 Gbps",
+          isp: "1,790 s",
+          temp: "394.5 K",
+        },
+      };
+
+      const state = {
+        mode: "nominal",
+        targetRotX: 0.32,
+        targetRotY: -0.45,
+        rotX: 0.32,
+        rotY: -0.45,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        speedFactor: 1.0,
+        nodeCount: 24,
+        colorA: [...MODES.nominal.primary],
+        colorB: [...MODES.nominal.secondary],
+        colorC: [...MODES.nominal.accent],
+        ringSpeed: 1.0,
+        corePulse: 1.0,
+      };
+
+      // Mode switcher wiring
+      const modeButtons = Array.from(document.querySelectorAll(".mode-btn"));
+      const badgeEl = document.getElementById("telemetry-badge");
+      const hudModeEl = document.getElementById("hud-mode-name");
+      const hudAltEl = document.getElementById("hud-alt");
+      const hudLinkEl = document.getElementById("hud-link");
+      const hudIspEl = document.getElementById("hud-isp");
+      const hudTempEl = document.getElementById("hud-temp");
+      const hudAttitudeEl = document.getElementById("hud-attitude");
+
+      function setMode(modeKey) {
+        const cfg = MODES[modeKey];
+        if (!cfg) return;
+        state.mode = modeKey;
+        modeButtons.forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.dataset.mode === modeKey ? "true" : "false");
+        });
+        badgeEl.textContent = cfg.badge;
+        hudModeEl.textContent = cfg.label;
+        hudAltEl.textContent = cfg.alt;
+        hudLinkEl.textContent = cfg.link;
+        hudIspEl.textContent = cfg.isp;
+        hudTempEl.textContent = cfg.temp;
+      }
+
+      modeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => setMode(btn.dataset.mode));
+      });
+
+      // Calculator wiring
+      const altSlider = document.getElementById("calc-alt");
+      const nodesSlider = document.getElementById("calc-nodes");
+      const massSlider = document.getElementById("calc-mass");
+
+      const valAlt = document.getElementById("val-alt");
+      const valNodes = document.getElementById("val-nodes");
+      const valMass = document.getElementById("val-mass");
+
+      const outCap = document.getElementById("out-capacity");
+      const outLat = document.getElementById("out-latency");
+      const outFuel = document.getElementById("out-fuel");
+      const outAuto = document.getElementById("out-autonomy");
+
+      function updateCalculator() {
+        const alt = Number(altSlider.value);
+        const nodes = Number(nodesSlider.value);
+        const mass = Number(massSlider.value);
+
+        valAlt.textContent = `${alt} km`;
+        valNodes.textContent = `${nodes} sats`;
+        valMass.textContent = `${mass} kg`;
+
+        const linkPerNodeGbps = 42.8 * (1 - (alt - 400) / 3600);
+        const totalTbps = (nodes * linkPerNodeGbps) / 1000;
+        const rttMs = ((alt * 2) / 299.792) + 1.3;
+        const fuelSavedKg = (mass * 0.048) * (1200 / (alt + 240));
+        const autonomyDays = Math.round(96 + (alt - 400) * 0.09 + nodes * 0.85);
+
+        outCap.textContent = totalTbps >= 1 ? `${totalTbps.toFixed(2)} Tbps` : `${Math.round(totalTbps * 1000)} Gbps`;
+        outLat.textContent = `${rttMs.toFixed(1)} ms`;
+        outFuel.textContent = `${fuelSavedKg.toFixed(1)} kg`;
+        outAuto.textContent = `${autonomyDays} days`;
+
+        state.speedFactor = 0.75 + (1200 - alt) / 1200;
+        state.nodeCount = nodes;
+      }
+
+      [altSlider, nodesSlider, massSlider].forEach((el) => {
+        el.addEventListener("input", updateCalculator);
+      });
+      updateCalculator();
+
+      // Mission Brief Form
+      const briefForm = document.getElementById("brief-form");
+      const formFeedback = document.getElementById("form-feedback");
+      briefForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const org = new FormData(briefForm).get("org") || "Mission Team";
+        formFeedback.textContent = `ICD & Link-Budget Dossier queued for ${org} (${altSlider.value} km / ${nodesSlider.value} nodes).`;
+        briefForm.reset();
+      });
+
+      // Pointer & Touch interaction for 3D scene
+      const stage = document.getElementById("canvas-stage");
+      stage.addEventListener("pointerdown", (e) => {
+        state.dragging = true;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+      });
+      window.addEventListener("pointerup", () => {
+        state.dragging = false;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (state.dragging) {
+          const dx = e.clientX - state.lastX;
+          const dy = e.clientY - state.lastY;
+          state.lastX = e.clientX;
+          state.lastY = e.clientY;
+          state.targetRotY += dx * 0.006;
+          state.targetRotX = Math.max(-1.1, Math.min(1.1, state.targetRotX + dy * 0.005));
+        } else {
+          const nx = (e.clientX / window.innerWidth) * 2 - 1;
+          const ny = (e.clientY / window.innerHeight) * 2 - 1;
+          state.targetRotY = -0.35 + nx * 0.45;
+          state.targetRotX = 0.28 + ny * 0.26;
+        }
+      });
+
+      // =========================================================================
+      // Self-Contained 60fps 3D WebGL Renderer (with automatic 2D Canvas fallback)
+      // =========================================================================
+      const canvas = document.getElementById("orbital-canvas");
+      const gl = canvas.getContext("webgl", { antialias: true, alpha: true, powerPreference: "high-performance" });
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = stage.clientWidth || window.innerWidth;
+        const h = stage.clientHeight || window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      // Matrix math helpers
+      function mat4Identity() {
+        return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+      }
+      function mat4Perspective(fovRad, aspect, near, far) {
+        const f = 1.0 / Math.tan(fovRad / 2);
+        const nf = 1 / (near - far);
+        return new Float32Array([
+          f / aspect, 0, 0, 0,
+          0, f, 0, 0,
+          0, 0, (far + near) * nf, -1,
+          0, 0, 2 * far * near * nf, 0,
+        ]);
+      }
+      function mat4Multiply(a, b) {
+        const out = new Float32Array(16);
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) {
+            out[c * 4 + r] =
+              a[0 * 4 + r] * b[c * 4 + 0] +
+              a[1 * 4 + r] * b[c * 4 + 1] +
+              a[2 * 4 + r] * b[c * 4 + 2] +
+              a[3 * 4 + r] * b[c * 4 + 3];
+          }
+        }
+        return out;
+      }
+      function mat4Translate(m, x, y, z) {
+        const t = mat4Identity();
+        t[12] = x; t[13] = y; t[14] = z;
+        return mat4Multiply(m, t);
+      }
+      function mat4RotateX(m, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        const r = new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]);
+        return mat4Multiply(m, r);
+      }
+      function mat4RotateY(m, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        const r = new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
+        return mat4Multiply(m, r);
+      }
+      function mat4RotateZ(m, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        const r = new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]);
+        return mat4Multiply(m, r);
+      }
+
+      if (gl) {
+        // Compile shaders
+        function createProgram(vsSrc, fsSrc) {
+          const vs = gl.createShader(gl.VERTEX_SHADER);
+          gl.shaderSource(vs, vsSrc);
+          gl.compileShader(vs);
+          const fs = gl.createShader(gl.FRAGMENT_SHADER);
+          gl.shaderSource(fs, fsSrc);
+          gl.compileShader(fs);
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          return prog;
+        }
+
+        // Lit 3D mesh shader (Phong + Fresnel Rim)
+        const meshProg = createProgram(
+          `
+          attribute vec3 aPos;
+          attribute vec3 aNorm;
+          uniform mat4 uProj;
+          uniform mat4 uModelView;
+          varying vec3 vNorm;
+          varying vec3 vViewPos;
+          void main() {
+            vec4 mvPos = uModelView * vec4(aPos, 1.0);
+            vViewPos = -mvPos.xyz;
+            vNorm = normalize(mat3(uModelView) * aNorm);
+            gl_Position = uProj * mvPos;
+          }
+          `,
+          `
+          precision mediump float;
+          varying vec3 vNorm;
+          varying vec3 vViewPos;
+          uniform vec3 uColor;
+          uniform vec3 uRimColor;
+          uniform float uAlpha;
+          uniform float uGlow;
+          void main() {
+            vec3 N = normalize(vNorm);
+            vec3 V = normalize(vViewPos);
+            vec3 L = normalize(vec3(0.7, 0.85, 0.6));
+            float diff = max(dot(N, L), 0.0);
+            vec3 H = normalize(L + V);
+            float spec = pow(max(dot(N, H), 0.0), 36.0);
+            float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.4);
+            vec3 col = uColor * (0.18 + diff * 0.82) + uRimColor * (fresnel * 1.15 + spec * 0.7) * uGlow;
+            gl_FragColor = vec4(col, uAlpha);
+          }
+          `
+        );
+
+        // Wireframe / Line / Laser shader
+        const lineProg = createProgram(
+          `
+          attribute vec3 aPos;
+          uniform mat4 uProj;
+          uniform mat4 uModelView;
+          void main() {
+            gl_Position = uProj * uModelView * vec4(aPos, 1.0);
+          }
+          `,
+          `
+          precision mediump float;
+          uniform vec3 uColor;
+          uniform float uAlpha;
+          void main() {
+            gl_FragColor = vec4(uColor, uAlpha);
+          }
+          `
+        );
+
+        // Starfield & orbital particle shader
+        const ptProg = createProgram(
+          `
+          attribute vec3 aPos;
+          attribute float aSize;
+          uniform mat4 uProj;
+          uniform mat4 uModelView;
+          varying float vDepth;
+          void main() {
+            vec4 mv = uModelView * vec4(aPos, 1.0);
+            vDepth = clamp((-mv.z - 2.0) / 14.0, 0.0, 1.0);
+            gl_PointSize = aSize * (6.5 / max(1.0, -mv.z));
+            gl_Position = uProj * mv;
+          }
+          `,
+          `
+          precision mediump float;
+          uniform vec3 uColor;
+          varying float vDepth;
+          void main() {
+            vec2 c = gl_PointCoord - vec2(0.5);
+            float d = length(c);
+            if (d > 0.5) discard;
+            float soft = smoothstep(0.5, 0.05, d);
+            gl_FragColor = vec4(uColor, soft * (1.0 - vDepth * 0.65) * 0.85);
+          }
+          `
+        );
+
+        // Procedural subdivided icosahedron (faceted core + wireframe)
+        function buildGeodesic(radius, subdivisions) {
+          const t = (1 + Math.sqrt(5)) / 2;
+          let verts = [
+            [-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0],
+            [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t],
+            [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1],
+          ].map((v) => {
+            const l = Math.hypot(v[0], v[1], v[2]);
+            return [v[0]/l, v[1]/l, v[2]/l];
+          });
+
+          let faces = [
+            [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
+            [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+            [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
+            [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1],
+          ];
+
+          for (let s = 0; s < subdivisions; s++) {
+            const midCache = new Map();
+            const newFaces = [];
+            const mid = (i1, i2) => {
+              const key = i1 < i2 ? `${i1}_${i2}` : `${i2}_${i1}`;
+              if (midCache.has(key)) return midCache.get(key);
+              const a = verts[i1], b = verts[i2];
+              const m = [(a[0]+b[0])/2, (a[1]+b[1])/2, (a[2]+b[2])/2];
+              const l = Math.hypot(m[0], m[1], m[2]);
+              const idx = verts.length;
+              verts.push([m[0]/l, m[1]/l, m[2]/l]);
+              midCache.set(key, idx);
+              return idx;
+            };
+            for (const [a, b, c] of faces) {
+              const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
+              newFaces.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]);
+            }
+            faces = newFaces;
+          }
+
+          const pos = [];
+          const norm = [];
+          const wire = [];
+          for (const [a, b, c] of faces) {
+            const va = verts[a], vb = verts[b], vc = verts[c];
+            // Face normal for crisp faceted aerospace aesthetic
+            const ux = vb[0]-va[0], uy = vb[1]-va[1], uz = vb[2]-va[2];
+            const vx = vc[0]-va[0], vy = vc[1]-va[1], vz = vc[2]-va[2];
+            let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+            const nl = Math.hypot(nx, ny, nz) || 1;
+            nx /= nl; ny /= nl; nz /= nl;
+
+            [va, vb, vc].forEach((p) => {
+              pos.push(p[0]*radius, p[1]*radius, p[2]*radius);
+              norm.push(nx, ny, nz);
+            });
+            wire.push(
+              va[0]*radius*1.008, va[1]*radius*1.008, va[2]*radius*1.008,
+              vb[0]*radius*1.008, vb[1]*radius*1.008, vb[2]*radius*1.008,
+              vb[0]*radius*1.008, vb[1]*radius*1.008, vb[2]*radius*1.008,
+              vc[0]*radius*1.008, vc[1]*radius*1.008, vc[2]*radius*1.008,
+              vc[0]*radius*1.008, vc[1]*radius*1.008, vc[2]*radius*1.008,
+              va[0]*radius*1.008, va[1]*radius*1.008, va[2]*radius*1.008
+            );
+          }
+          return {
+            pos: new Float32Array(pos),
+            norm: new Float32Array(norm),
+            wire: new Float32Array(wire),
+            triCount: faces.length * 3,
+            wireCount: wire.length / 3,
+          };
+        }
+
+        // Procedural Torus Gimbal Ring
+        function buildTorus(R, r, segMajor, segMinor) {
+          const pos = [];
+          const norm = [];
+          for (let i = 0; i < segMajor; i++) {
+            const u0 = (i / segMajor) * Math.PI * 2;
+            const u1 = ((i + 1) / segMajor) * Math.PI * 2;
+            for (let j = 0; j < segMinor; j++) {
+              const v0 = (j / segMinor) * Math.PI * 2;
+              const v1 = ((j + 1) / segMinor) * Math.PI * 2;
+              const pt = (u, v) => {
+                const cu = Math.cos(u), su = Math.sin(u);
+                const cv = Math.cos(v), sv = Math.sin(v);
+                return [
+                  (R + r * cv) * cu,
+                  (R + r * cv) * su,
+                  r * sv,
+                  cv * cu,
+                  cv * su,
+                  sv,
+                ];
+              };
+              const p00 = pt(u0, v0), p10 = pt(u1, v0), p11 = pt(u1, v1), p01 = pt(u0, v1);
+              [p00, p10, p11, p00, p11, p01].forEach((p) => {
+                pos.push(p[0], p[1], p[2]);
+                norm.push(p[3], p[4], p[5]);
+              });
+            }
+          }
+          return {
+            pos: new Float32Array(pos),
+            norm: new Float32Array(norm),
+            count: pos.length / 3,
+          };
+        }
+
+        // Procedural orbital ring ticks
+        function buildOrbitTicks(R, count) {
+          const lines = [];
+          for (let i = 0; i < count; i++) {
+            const a = (i / count) * Math.PI * 2;
+            const len = i % 4 === 0 ? 0.14 : 0.06;
+            lines.push(
+              Math.cos(a) * R, Math.sin(a) * R, 0,
+              Math.cos(a) * (R + len), Math.sin(a) * (R + len), 0
+            );
+          }
+          return { lines: new Float32Array(lines), count: lines.length / 3 };
+        }
+
+        function createBuffer(data) {
+          const buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+          return buf;
+        }
+
+        const coreGeo = buildGeodesic(0.92, 1);
+        const corePosBuf = createBuffer(coreGeo.pos);
+        const coreNormBuf = createBuffer(coreGeo.norm);
+        const coreWireBuf = createBuffer(coreGeo.wire);
+
+        const ringOuter = buildTorus(1.88, 0.028, 72, 10);
+        const ringOuterPosBuf = createBuffer(ringOuter.pos);
+        const ringOuterNormBuf = createBuffer(ringOuter.norm);
+
+        const ringMid = buildTorus(1.52, 0.022, 64, 10);
+        const ringMidPosBuf = createBuffer(ringMid.pos);
+        const ringMidNormBuf = createBuffer(ringMid.norm);
+
+        const ringInner = buildTorus(1.22, 0.018, 56, 8);
+        const ringInnerPosBuf = createBuffer(ringInner.pos);
+        const ringInnerNormBuf = createBuffer(ringInner.norm);
+
+        const satNodeGeo = buildGeodesic(0.085, 0);
+        const satPosBuf = createBuffer(satNodeGeo.pos);
+        const satNormBuf = createBuffer(satNodeGeo.norm);
+
+        const ticks = buildOrbitTicks(2.12, 72);
+        const ticksBuf = createBuffer(ticks.lines);
+
+        // 1,200 3D particles
+        const PT_COUNT = 1200;
+        const ptPos = new Float32Array(PT_COUNT * 3);
+        const ptSize = new Float32Array(PT_COUNT);
+        for (let i = 0; i < PT_COUNT; i++) {
+          const r = 2.6 + Math.random() * 6.5;
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          ptPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+          ptPos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.68;
+          ptPos[i * 3 + 2] = r * Math.cos(phi);
+          ptSize[i] = 2.2 + Math.random() * 4.5;
+        }
+        const ptPosBuf = createBuffer(ptPos);
+        const ptSizeBuf = createBuffer(ptSize);
+
+        // Dynamic laser crosslink buffer
+        const laserBuf = gl.createBuffer();
+
+        function drawMesh(posBuf, normBuf, count, proj, mv, color, rimColor, alpha, glow) {
+          gl.useProgram(meshProg);
+          const aPos = gl.getAttribLocation(meshProg, "aPos");
+          const aNorm = gl.getAttribLocation(meshProg, "aNorm");
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+          gl.enableVertexAttribArray(aPos);
+          gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+          gl.enableVertexAttribArray(aNorm);
+          gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 0, 0);
+
+          gl.uniformMatrix4fv(gl.getUniformLocation(meshProg, "uProj"), false, proj);
+          gl.uniformMatrix4fv(gl.getUniformLocation(meshProg, "uModelView"), false, mv);
+          gl.uniform3fv(gl.getUniformLocation(meshProg, "uColor"), color);
+          gl.uniform3fv(gl.getUniformLocation(meshProg, "uRimColor"), rimColor);
+          gl.uniform1f(gl.getUniformLocation(meshProg, "uAlpha"), alpha);
+          gl.uniform1f(gl.getUniformLocation(meshProg, "uGlow"), glow);
+
+          gl.drawArrays(gl.TRIANGLES, 0, count);
+        }
+
+        function drawLines(buf, count, proj, mv, color, alpha, dynamicData) {
+          gl.useProgram(lineProg);
+          const aPos = gl.getAttribLocation(lineProg, "aPos");
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          if (dynamicData) {
+            gl.bufferData(gl.ARRAY_BUFFER, dynamicData, gl.DYNAMIC_DRAW);
+          }
+          gl.enableVertexAttribArray(aPos);
+          gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+          gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, "uProj"), false, proj);
+          gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, "uModelView"), false, mv);
+          gl.uniform3fv(gl.getUniformLocation(lineProg, "uColor"), color);
+          gl.uniform1f(gl.getUniformLocation(lineProg, "uAlpha"), alpha);
+          gl.drawArrays(gl.LINES, 0, count);
+        }
+
+        const startTime = performance.now();
+        function render(now) {
+          const t = (now - startTime) * 0.001;
+          const cfg = MODES[state.mode];
+
+          // Smoothly interpolate mode parameters
+          for (let i = 0; i < 3; i++) {
+            state.colorA[i] += (cfg.primary[i] - state.colorA[i]) * 0.08;
+            state.colorB[i] += (cfg.secondary[i] - state.colorB[i]) * 0.08;
+            state.colorC[i] += (cfg.accent[i] - state.colorC[i]) * 0.08;
+          }
+          state.ringSpeed += (cfg.ringSpeed - state.ringSpeed) * 0.08;
+          state.corePulse += (cfg.corePulse - state.corePulse) * 0.08;
+
+          // Smooth cursor spring
+          state.rotX += (state.targetRotX - state.rotX) * 0.07;
+          state.rotY += (state.targetRotY - state.rotY) * 0.07;
+          if (hudAttitudeEl) {
+            hudAttitudeEl.textContent = `YAW ${(state.rotY * 57.3).toFixed(1)}°`;
+          }
+
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          gl.enable(gl.DEPTH_TEST);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+          const aspect = canvas.width / Math.max(1, canvas.height);
+          const proj = mat4Perspective(0.76, aspect, 0.1, 40.0);
+
+          // Offset 3D centerpiece slightly right on desktop, centered-upper on mobile
+          const isMobile = window.innerWidth <= 960;
+          const offsetX = isMobile ? 0.0 : 1.38;
+          const offsetY = isMobile ? 0.52 : 0.05;
+          const camZ = isMobile ? -6.2 : -5.35;
+
+          let baseMV = mat4Identity();
+          baseMV = mat4Translate(baseMV, offsetX, offsetY, camZ);
+          baseMV = mat4RotateX(baseMV, state.rotX);
+          baseMV = mat4RotateY(baseMV, state.rotY + t * 0.18 * state.speedFactor);
+
+          // 1. Starfield / telemetry particles
+          gl.depthMask(false);
+          gl.useProgram(ptProg);
+          const ptMV = mat4RotateY(baseMV, t * 0.04);
+          gl.bindBuffer(gl.ARRAY_BUFFER, ptPosBuf);
+          const aPtPos = gl.getAttribLocation(ptProg, "aPos");
+          gl.enableVertexAttribArray(aPtPos);
+          gl.vertexAttribPointer(aPtPos, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, ptSizeBuf);
+          const aPtSize = gl.getAttribLocation(ptProg, "aSize");
+          gl.enableVertexAttribArray(aPtSize);
+          gl.vertexAttribPointer(aPtSize, 1, gl.FLOAT, false, 0, 0);
+          gl.uniformMatrix4fv(gl.getUniformLocation(ptProg, "uProj"), false, proj);
+          gl.uniformMatrix4fv(gl.getUniformLocation(ptProg, "uModelView"), false, ptMV);
+          gl.uniform3fv(gl.getUniformLocation(ptProg, "uColor"), state.colorB);
+          gl.drawArrays(gl.POINTS, 0, PT_COUNT);
+          gl.depthMask(true);
+
+          // 2. Central faceted spacecraft bus core
+          const pulse = 1.0 + Math.sin(t * 2.2 * state.corePulse) * 0.025;
+          let coreMV = mat4RotateY(baseMV, t * 0.35 * state.ringSpeed);
+          coreMV = mat4RotateX(coreMV, t * 0.21);
+          coreMV[0] *= pulse; coreMV[5] *= pulse; coreMV[10] *= pulse;
+          drawMesh(corePosBuf, coreNormBuf, coreGeo.triCount, proj, coreMV, [0.06, 0.11, 0.22], state.colorA, 0.96, 1.35);
+
+          // Additive glowing geodesic wireframe
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+          drawLines(coreWireBuf, coreGeo.wireCount, proj, coreMV, state.colorB, 0.52);
+
+          // 3. Three orthogonal gimbal rings
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          let r1 = mat4RotateX(baseMV, 1.12 + Math.sin(t * 0.4) * 0.15);
+          r1 = mat4RotateZ(r1, t * 0.42 * state.ringSpeed);
+          drawMesh(ringOuterPosBuf, ringOuterNormBuf, ringOuter.count, proj, r1, state.colorA, state.colorB, 0.9, 1.4);
+
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+          drawLines(ticksBuf, ticks.count, proj, r1, state.colorB, 0.45);
+
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          let r2 = mat4RotateY(baseMV, 0.88);
+          r2 = mat4RotateX(r2, -0.52 + t * 0.55 * state.ringSpeed);
+          drawMesh(ringMidPosBuf, ringMidNormBuf, ringMid.count, proj, r2, state.colorC, state.colorA, 0.88, 1.25);
+
+          let r3 = mat4RotateZ(baseMV, -0.75);
+          r3 = mat4RotateY(r3, t * -0.75 * state.ringSpeed);
+          drawMesh(ringInnerPosBuf, ringInnerNormBuf, ringInner.count, proj, r3, state.colorB, state.colorC, 0.92, 1.5);
+
+          // 4. Orbiting constellation relay satellites + laser links
+          const satCount = 6;
+          const laserVerts = [];
+          for (let i = 0; i < satCount; i++) {
+            const angle = t * (0.55 * state.ringSpeed) + (i / satCount) * Math.PI * 2;
+            const orbitR = 2.15 + (i % 2) * 0.25;
+            const sx = Math.cos(angle) * orbitR;
+            const sy = Math.sin(angle * 1.3) * 0.58;
+            const sz = Math.sin(angle) * orbitR;
+
+            const satMV = mat4Translate(baseMV, sx, sy, sz);
+            drawMesh(satPosBuf, satNormBuf, satNodeGeo.triCount, proj, satMV, state.colorC, state.colorB, 0.95, 1.6);
+
+            // Laser vector to core & neighbor
+            laserVerts.push(0, 0, 0, sx, sy, sz);
+            const nextA = t * (0.55 * state.ringSpeed) + (((i + 1) % satCount) / satCount) * Math.PI * 2;
+            const nextR = 2.15 + ((i + 1) % 2) * 0.25;
+            laserVerts.push(
+              sx, sy, sz,
+              Math.cos(nextA) * nextR, Math.sin(nextA * 1.3) * 0.58, Math.sin(nextA) * nextR
+            );
+          }
+
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+          const laserAlpha = state.mode === "mesh" ? 0.72 : 0.28;
+          drawLines(laserBuf, laserVerts.length / 3, proj, baseMV, state.colorC, laserAlpha, new Float32Array(laserVerts));
+
+          requestAnimationFrame(render);
+        }
+        requestAnimationFrame(render);
+      }
+    })();
+  </script>
+</body>
+</html>
