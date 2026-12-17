@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Chromalis Genomics — 3D Spatial DNA Sequencing &amp; CRISPR Intelligence</title>
+  <meta name="description" content="Interactive 60fps 3D spatial genomics, long-read nanopore basecalling, and CRISPR-Cas9 off-target verification platform." />
+  <meta name="theme-color" content="#03090c" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-void: #03090c;
+      --bg-surface: #071319;
+      --bg-card: rgba(9, 24, 31, 0.80);
+      --bg-card-solid: #09181f;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(45, 212, 191, 0.42);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #2dd4bf;
+      --accent-strong: #14b8a6;
+      --accent-glow: rgba(45, 212, 191, 0.24);
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --violet: #a78bfa;
+      --ice: #7dd3fc;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-void);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 74% 16%, rgba(45, 212, 191, 0.11), transparent 44%),
+        radial-gradient(circle at 14% 70%, rgba(52, 211, 153, 0.08), transparent 46%),
+        var(--bg-void);
+      color: var(--text-secondary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(3, 9, 12, 0.78);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.24), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      box-shadow: 0 0 22px rgba(45, 212, 191, 0.2);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a {
+      transition: color 0.18s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(45, 212, 191, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      color: #ccfbf1;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .header-cta:hover {
+      background: rgba(45, 212, 191, 0.24);
+      transform: translateY(-1px);
+    }
+
+    /* Interactive 3D Hero */
+    .hero {
+      position: relative;
+      min-height: calc(100vh - 68px);
+      min-height: 760px;
+      display: flex;
+      align-items: center;
+      padding: 40px 0 44px;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .hero-canvas-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    .hero-canvas-wrap:active {
+      cursor: grabbing;
+    }
+
+    #helix-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(3, 9, 12, 0.92) 0%, rgba(3, 9, 12, 0.72) 45%, rgba(3, 9, 12, 0.14) 100%),
+        linear-gradient(180deg, rgba(3, 9, 12, 0.36) 0%, transparent 22%, transparent 74%, rgba(3, 9, 12, 0.94) 100%);
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: 36px;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .hero-copy,
+    .hero-hud-col {
+      pointer-events: auto;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(9, 24, 31, 0.88);
+      border: 1px solid rgba(45, 212, 191, 0.36);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      color: #99f6e4;
+      margin-bottom: 20px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.84); }
+    }
+
+    .hero h1 {
+      color: var(--text-primary);
+      font-size: clamp(2.35rem, 4.6vw, 3.85rem);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      max-width: 15ch;
+    }
+
+    .gradient-text {
+      background: linear-gradient(110deg, #5eead4 0%, #34d399 48%, #a7f3d0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-lead {
+      margin-top: 18px;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 52ch;
+    }
+
+    /* Mode Switcher */
+    .mode-block {
+      margin-top: 26px;
+    }
+
+    .mode-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: rgba(9, 24, 31, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .mode-btn:hover {
+      border-color: rgba(248, 250, 252, 0.36);
+      transform: translateY(-1px);
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: rgba(15, 39, 48, 0.96);
+      border-color: currentColor;
+      box-shadow: 0 0 22px rgba(45, 212, 191, 0.18);
+    }
+
+    .mode-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    /* Hero Actions */
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 22px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2dd4bf 0%, #34d399 100%);
+      color: #031512;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(45, 212, 191, 0.28);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 36px rgba(45, 212, 191, 0.38);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 12px;
+      background: rgba(9, 24, 31, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: rgba(15, 39, 48, 0.92);
+    }
+
+    /* Right HUD Column */
+    .hero-hud-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      min-height: 520px;
+      pointer-events: none;
+    }
+
+    .hud-card {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 360px;
+      background: rgba(6, 17, 22, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.48);
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: #99f6e4;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .hud-metric {
+      background: rgba(3, 9, 12, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    .hud-k {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .hud-v {
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .hud-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Section Bands */
+    .band {
+      padding: 84px 0;
+    }
+
+    .section-head {
+      max-width: 68ch;
+      margin-bottom: 38px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      color: var(--text-primary);
+      font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+    }
+
+    .section-head p {
+      margin-top: 12px;
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    /* Engineered Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .bento-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.22s ease, transform 0.22s ease;
+    }
+
+    .bento-card:hover {
+      border-color: rgba(45, 212, 191, 0.36);
+      transform: translateY(-2px);
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-12 { grid-column: span 12; }
+
+    .card-tag {
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #99f6e4;
+      background: rgba(45, 212, 191, 0.12);
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .bento-card h3 {
+      color: var(--text-primary);
+      font-size: 1.32rem;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+
+    .bento-card p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: auto;
+    }
+
+    .kpi-box {
+      background: rgba(3, 9, 12, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 13px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kpi-lbl {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Nanopore Signal Visualizer */
+    .signal-box {
+      background: rgba(3, 9, 12, 0.78);
+      border: 1px solid rgba(45, 212, 191, 0.22);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .signal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .signal-head strong {
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    .signal-svg {
+      width: 100%;
+      height: 76px;
+      display: block;
+    }
+
+    .compliance-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .compliance-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: rgba(3, 9, 12, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 0.86rem;
+      color: var(--text-primary);
+    }
+
+    .badge-ok {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .locus-matrix {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .locus-cell {
+      background: rgba(3, 9, 12, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 11px;
+      padding: 11px;
+      font-family: var(--font-mono);
+    }
+
+    .locus-gene {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .locus-score {
+      margin-top: 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .locus-note {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Interactive Throughput Calculator */
+    .calc-shell {
+      background: linear-gradient(150deg, rgba(9, 24, 31, 0.94), rgba(5, 14, 19, 0.96));
+      border: 1px solid rgba(45, 212, 191, 0.30);
+      border-radius: 24px;
+      padding: 34px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    .calc-controls {
+      display: grid;
+      gap: 22px;
+    }
+
+    .slider-group {
+      display: grid;
+      gap: 9px;
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      background: rgba(45, 212, 191, 0.12);
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.24);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #2dd4bf;
+      border: 3px solid #03090c;
+      box-shadow: 0 0 14px rgba(45, 212, 191, 0.65);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #2dd4bf;
+      border: 3px solid #03090c;
+      box-shadow: 0 0 14px rgba(45, 212, 191, 0.65);
+    }
+
+    .calc-outputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .output-tile {
+      background: rgba(3, 9, 12, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .output-tile.highlight {
+      border-color: rgba(45, 212, 191, 0.48);
+      background: linear-gradient(145deg, rgba(45, 212, 191, 0.12), rgba(3, 9, 12, 0.88));
+    }
+
+    .output-label {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .output-number {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .output-sub {
+      font-size: 0.8rem;
+      color: var(--emerald);
+    }
+
+    /* Lab Readiness CTA */
+    .brief-box {
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.14), rgba(9, 24, 31, 0.94));
+      border: 1px solid rgba(45, 212, 191, 0.34);
+      border-radius: 24px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .brief-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(3, 9, 12, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+    }
+
+    .field::placeholder {
+      color: #7c8ea3;
+    }
+
+    .form-feedback {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--emerald);
+      min-height: 20px;
+    }
+
+    /* Footer */
+    footer.site-footer {
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 32px 0 42px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .webaura-credit a {
+      color: #5eead4;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .webaura-credit a:hover {
+      color: #f8fafc;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        min-height: 776px;
+        align-items: flex-end;
+        padding: 28px 0 28px;
+      }
+
+      .hero-scrim {
+        background:
+          linear-gradient(180deg, rgba(3, 9, 12, 0.22) 0%, rgba(3, 9, 12, 0.54) 44%, rgba(3, 9, 12, 0.94) 75%, #03090c 100%);
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .hero-hud-col {
+        min-height: 0;
+        align-items: stretch;
+      }
+
+      .hud-card {
+        max-width: 100%;
+      }
+
+      .span-7, .span-5 {
+        grid-column: span 12;
+      }
+
+      .locus-matrix {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .calc-shell, .brief-box {
+        grid-template-columns: 1fr;
+        padding: 22px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 0 18px;
+      }
+
+      .hero {
+        min-height: calc(100vh - 68px);
+        padding: 24px 0 24px;
+      }
+
+      .hero h1 {
+        font-size: 2rem;
+      }
+
+      .hero-lead {
+        font-size: 0.94rem;
+        margin-top: 12px;
+      }
+
+      .mode-block {
+        margin-top: 16px;
+      }
+
+      .mode-btn {
+        padding: 7px 11px;
+        font-size: 0.76rem;
+      }
+
+      .hero-actions {
+        margin-top: 18px;
+      }
+
+      .btn-primary, .btn-secondary {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .hud-card {
+        display: none;
+      }
+
+      .kpi-row, .calc-outputs {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Chromalis Genomics Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round">
+            <path d="M6 3c0 5 12 5 12 9s-12 4-12 9" />
+            <path d="M18 3c0 5-12 5-12 9s12 4 12 9" stroke="#34d399" />
+            <line x1="7.5" y1="6.5" x2="16.5" y2="6.5" />
+            <line x1="8" y1="12" x2="16" y2="12" />
+            <line x1="7.5" y1="17.5" x2="16.5" y2="17.5" />
+          </svg>
+        </span>
+        <span>Chromalis Genomics</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#architecture">Sequencing Engine</a>
+        <a href="#calculator">Throughput Estimator</a>
+        <a href="#deployment">Clinical Deployment</a>
+      </nav>
+
+      <a class="header-cta" href="#deployment">Request Assay Spec</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Interactive 3D DNA Helix Hero -->
+    <section class="hero" aria-label="Interactive 3D Double-Helix Genomics Showcase">
+      <div class="hero-canvas-wrap" id="canvas-stage" aria-label="Interactive 3D DNA Double Helix and CRISPR Scanning Model">
+        <canvas id="helix-canvas"></canvas>
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="status-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="telemetry-badge">FLOWCELL X4 // WGS BASECALLING ACTIVE</span>
+          </div>
+
+          <h1>
+            Spatial <span class="gradient-text">Genomics</span> &amp; Autonomous DNA Sequencing
+          </h1>
+
+          <p class="hero-lead">
+            Decode full-length human genomes in hours with solid-state nanopore flowcells, real-time epigenetic methylation calls, and sub-nanometer CRISPR-Cas9 off-target verification.
+          </p>
+
+          <div class="mode-block">
+            <div class="mode-label">3D Molecular &amp; Sequencing Mode</div>
+            <div class="mode-pills" role="group" aria-label="3D DNA Simulation Modes">
+              <button class="mode-btn" type="button" data-mode="wgs" aria-pressed="true" style="color:#5eead4">
+                <span class="mode-swatch"></span>WGS Sequencing
+              </button>
+              <button class="mode-btn" type="button" data-mode="crispr" aria-pressed="false" style="color:#fcd34d">
+                <span class="mode-swatch"></span>CRISPR-Cas9 Edit
+              </button>
+              <button class="mode-btn" type="button" data-mode="fold" aria-pressed="false" style="color:#c4b5fd">
+                <span class="mode-swatch"></span>AlphaFold Lattice
+              </button>
+              <button class="mode-btn" type="button" data-mode="cryo" aria-pressed="false" style="color:#7dd3fc">
+                <span class="mode-swatch"></span>Cryo-EM Density
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn-primary" href="#calculator">
+              Launch Throughput Estimator
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="btn-secondary" href="#architecture">Inspect Architecture</a>
+          </div>
+        </div>
+
+        <div class="hero-hud-col">
+          <aside class="hud-card" aria-label="Live Sequencing Telemetry">
+            <div class="hud-top">
+              <span id="hud-mode-name">MODE: WGS SEQUENCING</span>
+              <span id="hud-fps">60 FPS WEBGL</span>
+            </div>
+
+            <div class="hud-grid">
+              <div class="hud-metric">
+                <div class="hud-k">Modal Accuracy</div>
+                <div class="hud-v" id="hud-acc">Q42 (99.99%)</div>
+              </div>
+              <div class="hud-metric">
+                <div class="hud-k">Basecall Rate</div>
+                <div class="hud-v" id="hud-rate">480 bp/s</div>
+              </div>
+              <div class="hud-metric">
+                <div class="hud-k">Target Locus</div>
+                <div class="hud-v" id="hud-locus">BRCA1 · 17q21</div>
+              </div>
+              <div class="hud-metric">
+                <div class="hud-k">Cell Thermal</div>
+                <div class="hud-v" id="hud-temp">307.1 K</div>
+              </div>
+            </div>
+
+            <div class="hud-footer">
+              <span id="hud-attitude">HELIX PITCH +14.2° · YAW -24.8°</span>
+              <span>DRAG TO INSPECT</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineered Bento Architecture -->
+    <section class="band" id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Sequencing Architecture</div>
+          <h2>Engineered from nanopore pore-current physics to clinical variant reports.</h2>
+          <p>
+            Every Chromalis X4 instrument couples hardware-accelerated transformer basecalling with deterministic clinical pipelines—eliminating PCR amplification bias and short-read assembly gaps.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card span-7">
+            <span class="card-tag">Solid-State Nanopore Array</span>
+            <h3>Real-Time Ionic Current Basecalling &amp; 5mC Methylation</h3>
+            <p>
+              Native DNA strands translocate through 512,000 individually addressable silicon-nitride nanopores simultaneously, reading canonical bases and epigenetic modifications in a single pass.
+            </p>
+
+            <div class="signal-box" aria-label="Simulated Nanopore Ionic Current Trace">
+              <div class="signal-head">
+                <span>CHANNEL #0418 · PICOAMPERE TRACE</span>
+                <strong>5mC METHYLATED CPG DETECTED</strong>
+              </div>
+              <svg class="signal-svg" viewBox="0 0 600 84" fill="none" role="img" aria-label="Ionic current basecalling waveform">
+                <defs>
+                  <linearGradient id="waveGrad" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#2dd4bf" />
+                    <stop offset="50%" stop-color="#34d399" />
+                    <stop offset="100%" stop-color="#fbbf24" />
+                  </linearGradient>
+                  <linearGradient id="waveFill" x1="0" y1="0" x2="0" y2="84" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="rgba(45, 212, 191, 0.28)" />
+                    <stop offset="100%" stop-color="rgba(45, 212, 191, 0.0)" />
+                  </linearGradient>
+                </defs>
+                <line x1="0" y1="21" x2="600" y2="21" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 4" />
+                <line x1="0" y1="42" x2="600" y2="42" stroke="rgba(148,163,184,0.14)" stroke-dasharray="4 4" />
+                <line x1="0" y1="63" x2="600" y2="63" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 4" />
+                <path d="M0 54 L28 54 L36 28 L66 28 L74 62 L112 62 L120 18 L158 18 L166 49 L204 49 L212 24 L244 24 L252 66 L296 66 L304 14 L344 14 L352 46 L390 46 L398 22 L434 22 L442 58 L482 58 L490 19 L532 19 L540 50 L600 50 L600 84 L0 84 Z" fill="url(#waveFill)" />
+                <path d="M0 54 L28 54 L36 28 L66 28 L74 62 L112 62 L120 18 L158 18 L166 49 L204 49 L212 24 L244 24 L252 66 L296 66 L304 14 L344 14 L352 46 L390 46 L398 22 L434 22 L442 58 L482 58 L490 19 L532 19 L540 50 L600 50" stroke="url(#waveGrad)" stroke-width="2.4" stroke-linejoin="round" />
+                <circle cx="324" cy="14" r="4.5" fill="#fbbf24" />
+              </svg>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi-box">
+                <div class="kpi-val">14.2 Tb</div>
+                <div class="kpi-lbl">Max Output / 48h Run</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-val">Q42+</div>
+                <div class="kpi-lbl">Duplex Consensus Score</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-val">0.008%</div>
+                <div class="kpi-lbl">Homopolymer Indel Rate</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card span-5">
+            <span class="card-tag">Clinical Governance</span>
+            <h3>Zero-Copy Provenance &amp; Sovereign Enclaves</h3>
+            <p>
+              Every FASTQ/CRAM shard is signed on-instrument inside a hardware security module before streaming to hospital or pharma cloud clusters.
+            </p>
+            <ul class="compliance-list">
+              <li>
+                <span>CAP / CLIA Clinical Pipeline</span>
+                <span class="badge-ok">VERIFIED</span>
+              </li>
+              <li>
+                <span>HIPAA &amp; GDPR Vault Encryption</span>
+                <span class="badge-ok">AES-256-GCM</span>
+              </li>
+              <li>
+                <span>Deterministic Re-Basecalling</span>
+                <span class="badge-ok">SHA-3 HASH</span>
+              </li>
+              <li>
+                <span>Air-Gapped On-Prem Compute</span>
+                <span class="badge-ok">SUPPORTED</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="bento-card span-5">
+            <span class="card-tag">Spatial Multi-Omics</span>
+            <h3>3D Tissue Transcriptome &amp; Chromatin Atlas</h3>
+            <p>
+              Resolve single-cell RNA expression alongside long-range structural rearrangements at 2-micron spatial resolution across intact oncology biopsies.
+            </p>
+            <div class="kpi-row" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+              <div class="kpi-box">
+                <div class="kpi-val">2.0 µm</div>
+                <div class="kpi-lbl">Sub-Cellular Capture Pitch</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-val">98.7%</div>
+                <div class="kpi-lbl">Isoform Phasing Recall</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card span-7">
+            <span class="card-tag">CRISPR Guide Validation</span>
+            <h3>Genome-Wide Off-Target Cleavage Verification</h3>
+            <p>
+              Validate therapeutic Cas9 and base-editor edits across repetitive telomeric and centromeric regions where short-read assays remain blind.
+            </p>
+            <div class="locus-matrix" aria-label="CRISPR Target Locus Verification Matrix">
+              <div class="locus-cell">
+                <div class="locus-gene">BCL11A</div>
+                <div class="locus-score">99.94%</div>
+                <div class="locus-note">On-Target Lock</div>
+              </div>
+              <div class="locus-cell">
+                <div class="locus-gene">PCSK9</div>
+                <div class="locus-score">0.002%</div>
+                <div class="locus-note">Off-Target Drift</div>
+              </div>
+              <div class="locus-cell">
+                <div class="locus-gene">TTR-04</div>
+                <div class="locus-score">24.6 kb</div>
+                <div class="locus-note">Mean Phased Read</div>
+              </div>
+              <div class="locus-cell">
+                <div class="locus-gene">HBB-E6V</div>
+                <div class="locus-score">4.8 hrs</div>
+                <div class="locus-note">Sample to VCF</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Genomic Throughput Calculator -->
+    <section class="band" id="calculator" style="padding-top: 20px;">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Live Sequencing Simulator</div>
+          <h2>Model cohort yield, genome cost, and structural variant recall.</h2>
+          <p>
+            Adjust sample multiplexing, coverage depth, and HiFi read length below. Parameters synchronize live with the 3D helix scan flux.
+          </p>
+        </div>
+
+        <div class="calc-shell">
+          <div class="calc-controls">
+            <div class="slider-group">
+              <div class="slider-top">
+                <label for="calc-samples">Samples per Run</label>
+                <span class="slider-val" id="val-samples">96 genomes</span>
+              </div>
+              <input id="calc-samples" type="range" min="12" max="384" step="12" value="96" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-top">
+                <label for="calc-depth">Target Coverage Depth</label>
+                <span class="slider-val" id="val-depth">30× depth</span>
+              </div>
+              <input id="calc-depth" type="range" min="15" max="100" step="5" value="30" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-top">
+                <label for="calc-length">Mean Read Length (N50)</label>
+                <span class="slider-val" id="val-length">15.0 kb</span>
+              </div>
+              <input id="calc-length" type="range" min="1" max="25" step="1" value="15" />
+            </div>
+          </div>
+
+          <div class="calc-outputs" aria-live="polite">
+            <div class="output-tile highlight">
+              <div class="output-label">Total Cohort Data Yield</div>
+              <div class="output-number" id="out-yield">8.93 Tb</div>
+              <div class="output-sub">Native duplex + 5mC methylation</div>
+            </div>
+            <div class="output-tile">
+              <div class="output-label">Reagent Cost / Genome</div>
+              <div class="output-number" id="out-cost">$118</div>
+              <div class="output-sub">Zero PCR library prep required</div>
+            </div>
+            <div class="output-tile">
+              <div class="output-label">Sample-to-VCF Time</div>
+              <div class="output-number" id="out-time">14.2 hrs</div>
+              <div class="output-sub">On-instrument GPU basecalling</div>
+            </div>
+            <div class="output-tile">
+              <div class="output-label">Structural Variant Recall</div>
+              <div class="output-number" id="out-recall">99.84%</div>
+              <div class="output-sub">GIAB v4.2.1 benchmark F1</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clinical Deployment Brief -->
+    <section class="band" id="deployment" style="padding-top: 24px;">
+      <div class="container">
+        <div class="brief-box">
+          <div>
+            <div class="eyebrow">Clinical &amp; Biopharma Integration</div>
+            <h2 style="color:var(--text-primary); font-size:clamp(1.6rem, 2.8vw, 2.2rem); line-height:1.18;">
+              Deploy Chromalis X4 in your genomics core or therapeutics lab.
+            </h2>
+            <p style="margin-top:12px; color:var(--text-secondary);">
+              Receive an assay validation dossier, GIAB accuracy benchmark dataset, and facility power/rack architecture spec configured to your cohort volume.
+            </p>
+          </div>
+
+          <form class="brief-form" id="brief-form">
+            <input class="field" type="text" name="org" placeholder="Research Institute or Biopharma Organization" required aria-label="Research Institute or Biopharma Organization" />
+            <input class="field" type="email" name="email" placeholder="Principal Investigator or Lab Email" required aria-label="Principal Investigator or Lab Email" />
+            <button class="btn-primary" type="submit" style="justify-content:center;">
+              Generate Assay Validation Dossier
+            </button>
+            <div class="form-feedback" id="form-feedback" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Chromalis Genomics — Spatial DNA Sequencing &amp; CRISPR Intelligence</span>
+      <span class="webaura-credit">
+        3D Interactive Experience by <a href="https://webaura.site" target="_blank" rel="noopener noreferrer">WebAura</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const MODES = {
+        wgs: {
+          label: "MODE: WGS SEQUENCING",
+          badge: "FLOWCELL X4 // WGS BASECALLING ACTIVE",
+          strandA: [0.18, 0.83, 0.75],   // bioluminescent teal
+          strandB: [0.20, 0.83, 0.60],   // emerald
+          rungA: [0.22, 0.74, 0.97],     // cyan A-T
+          rungB: [0.98, 0.75, 0.14],     // amber G-C
+          scan: [0.37, 0.92, 0.83],
+          rotSpeed: 0.44,
+          scanSpeed: 0.95,
+          twistAmp: 0.0,
+          acc: "Q42 (99.99%)",
+          rate: "480 bp/s",
+          locus: "BRCA1 · 17q21",
+          temp: "307.1 K",
+        },
+        crispr: {
+          label: "MODE: CRISPR-CAS9 EDIT",
+          badge: "CAS9 RIBONUCLEOPROTEIN // PAM SITE LOCK",
+          strandA: [0.98, 0.75, 0.14],   // amber gold
+          strandB: [0.96, 0.45, 0.36],   // coral red
+          rungA: [0.99, 0.83, 0.30],
+          rungB: [0.20, 0.83, 0.60],
+          scan: [0.99, 0.62, 0.15],
+          rotSpeed: 0.76,
+          scanSpeed: 1.85,
+          twistAmp: 0.18,
+          acc: "99.94% On-Target",
+          rate: "2.4 ms Lock",
+          locus: "BCL11A · 2p16",
+          temp: "310.2 K",
+        },
+        fold: {
+          label: "MODE: ALPHAFOLD LATTICE",
+          badge: "STRUCTURAL TORSION // 3D FOLD PREDICTION",
+          strandA: [0.65, 0.55, 0.98],   // violet
+          strandB: [0.18, 0.83, 0.75],   // teal
+          rungA: [0.77, 0.71, 0.99],
+          rungB: [0.38, 0.88, 0.76],
+          scan: [0.75, 0.52, 0.99],
+          rotSpeed: 0.62,
+          scanSpeed: 1.25,
+          twistAmp: 0.28,
+          acc: "pLDDT 96.4",
+          rate: "0.82 Å RMSD",
+          locus: "TP53 · 17p13",
+          temp: "298.4 K",
+        },
+        cryo: {
+          label: "MODE: CRYO-EM DENSITY",
+          badge: "ELECTRON MICROSCOPY // 1.6Å VOXEL MAP",
+          strandA: [0.49, 0.83, 0.99],   // ice blue
+          strandB: [0.89, 0.94, 0.99],   // silver frost
+          rungA: [0.22, 0.74, 0.97],
+          rungB: [0.58, 0.90, 0.99],
+          scan: [0.75, 0.94, 1.00],
+          rotSpeed: 0.32,
+          scanSpeed: 0.65,
+          twistAmp: 0.06,
+          acc: "1.6 Å Map",
+          rate: "300 kV Beam",
+          locus: "RIBOSOME · 80S",
+          temp: "82.0 K",
+        },
+      };
+
+      const state = {
+        mode: "wgs",
+        targetRotX: 0.22,
+        targetRotY: -0.35,
+        rotX: 0.22,
+        rotY: -0.35,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        fluxFactor: 1.0,
+        strandA: [...MODES.wgs.strandA],
+        strandB: [...MODES.wgs.strandB],
+        rungA: [...MODES.wgs.rungA],
+        rungB: [...MODES.wgs.rungB],
+        scanCol: [...MODES.wgs.scan],
+        rotSpeed: MODES.wgs.rotSpeed,
+        scanSpeed: MODES.wgs.scanSpeed,
+        twistAmp: MODES.wgs.twistAmp,
+      };
+
+      // Mode Switcher
+      const modeButtons = Array.from(document.querySelectorAll(".mode-btn"));
+      const badgeEl = document.getElementById("telemetry-badge");
+      const hudModeEl = document.getElementById("hud-mode-name");
+      const hudAccEl = document.getElementById("hud-acc");
+      const hudRateEl = document.getElementById("hud-rate");
+      const hudLocusEl = document.getElementById("hud-locus");
+      const hudTempEl = document.getElementById("hud-temp");
+      const hudAttitudeEl = document.getElementById("hud-attitude");
+
+      function setMode(modeKey) {
+        const cfg = MODES[modeKey];
+        if (!cfg) return;
+        state.mode = modeKey;
+        modeButtons.forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.dataset.mode === modeKey ? "true" : "false");
+        });
+        badgeEl.textContent = cfg.badge;
+        hudModeEl.textContent = cfg.label;
+        hudAccEl.textContent = cfg.acc;
+        hudRateEl.textContent = cfg.rate;
+        hudLocusEl.textContent = cfg.locus;
+        hudTempEl.textContent = cfg.temp;
+      }
+
+      modeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => setMode(btn.dataset.mode));
+      });
+
+      // Throughput Calculator
+      const samplesSlider = document.getElementById("calc-samples");
+      const depthSlider = document.getElementById("calc-depth");
+      const lengthSlider = document.getElementById("calc-length");
+
+      const valSamples = document.getElementById("val-samples");
+      const valDepth = document.getElementById("val-depth");
+      const valLength = document.getElementById("val-length");
+
+      const outYield = document.getElementById("out-yield");
+      const outCost = document.getElementById("out-cost");
+      const outTime = document.getElementById("out-time");
+      const outRecall = document.getElementById("out-recall");
+
+      function updateCalculator() {
+        const samples = Number(samplesSlider.value);
+        const depth = Number(depthSlider.value);
+        const readKb = Number(lengthSlider.value);
+
+        valSamples.textContent = `${samples} genomes`;
+        valDepth.textContent = `${depth}× depth`;
+        valLength.textContent = readKb >= 1 ? `${readKb.toFixed(1)} kb` : `${Math.round(readKb * 1000)} bp`;
+
+        // Human genome ~3.1 Gb per 1x
+        const totalTb = (samples * depth * 3.1) / 1000;
+        const scaleDiscount = Math.max(0.68, 1 - (samples - 12) * 0.00075);
+        const costPerGenome = Math.round((48 + depth * 2.65) * scaleDiscount);
+        const hours = Math.max(4.5, (totalTb * 1.48) + 1.0);
+        const svRecall = Math.min(99.96, 96.4 + Math.log2(readKb + 1) * 0.72 + (depth / 100) * 1.15);
+
+        outYield.textContent = totalTb >= 1 ? `${totalTb.toFixed(2)} Tb` : `${Math.round(totalTb * 1000)} Gb`;
+        outCost.textContent = `$${costPerGenome}`;
+        outTime.textContent = `${hours.toFixed(1)} hrs`;
+        outRecall.textContent = `${svRecall.toFixed(2)}%`;
+
+        state.fluxFactor = 0.75 + (samples / 384) * 0.65 + (depth / 100) * 0.35;
+      }
+
+      [samplesSlider, depthSlider, lengthSlider].forEach((el) => {
+        el.addEventListener("input", updateCalculator);
+      });
+      updateCalculator();
+
+      // Deployment Brief Form
+      const briefForm = document.getElementById("brief-form");
+      const formFeedback = document.getElementById("form-feedback");
+      briefForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const org = new FormData(briefForm).get("org") || "Genomics Core";
+        formFeedback.textContent = `Assay Validation Dossier queued for ${org} (${samplesSlider.value} genomes @ ${depthSlider.value}× / ${lengthSlider.value} kb N50).`;
+        briefForm.reset();
+      });
+
+      // Pointer & Drag Interaction
+      const stage = document.getElementById("canvas-stage");
+      stage.addEventListener("pointerdown", (e) => {
+        state.dragging = true;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+      });
+      window.addEventListener("pointerup", () => {
+        state.dragging = false;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (state.dragging) {
+          const dx = e.clientX - state.lastX;
+          const dy = e.clientY - state.lastY;
+          state.lastX = e.clientX;
+          state.lastY = e.clientY;
+          state.targetRotY += dx * 0.008;
+          state.targetRotX = Math.max(-0.95, Math.min(0.95, state.targetRotX + dy * 0.006));
+        } else {
+          const nx = (e.clientX / window.innerWidth) * 2 - 1;
+          const ny = (e.clientY / window.innerHeight) * 2 - 1;
+          state.targetRotX = 0.22 + ny * 0.20;
+          state.targetRotY = -0.35 + nx * 0.34;
+        }
+      });
+
+      // =========================================================================
+      // Self-Contained 60fps WebGL 3D DNA Double Helix + CRISPR Scanner Engine
+      // =========================================================================
+      const canvas = document.getElementById("helix-canvas");
+      const gl = canvas.getContext("webgl", {
+        alpha: true,
+        antialias: true,
+        powerPreference: "high-performance",
+      }) || canvas.getContext("experimental-webgl");
+
+      if (!gl) return;
+
+      function compileShader(type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          console.error(gl.getShaderInfoLog(sh));
+          return null;
+        }
+        return sh;
+      }
+
+      function createProgram(vsSrc, fsSrc) {
+        const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+        const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        return prog;
+      }
+
+      // 1. Shaded 3D Molecular Mesh Shader (Phong + Fresnel + Live CRISPR Scan Band)
+      const meshProg = createProgram(
+        `
+        attribute vec3 aPos;
+        attribute vec3 aNorm;
+        attribute float aGroup;
+        uniform mat4 uProj;
+        uniform mat4 uView;
+        uniform mat4 uModel;
+        uniform float uTime;
+        uniform float uTwistAmp;
+        varying vec3 vNorm;
+        varying vec3 vWorldPos;
+        varying vec3 vLocalPos;
+        varying float vGroup;
+        void main() {
+          vec3 p = aPos;
+          float tw = sin(p.y * 0.85 + uTime * 1.4) * uTwistAmp;
+          float c = cos(tw), s = sin(tw);
+          p.xz = mat2(c, -s, s, c) * p.xz;
+          vec3 n = aNorm;
+          n.xz = mat2(c, -s, s, c) * n.xz;
+          vec4 world = uModel * vec4(p, 1.0);
+          vWorldPos = world.xyz;
+          vLocalPos = p;
+          vNorm = normalize(mat3(uModel) * n);
+          vGroup = aGroup;
+          gl_Position = uProj * uView * world;
+        }
+        `,
+        `
+        precision mediump float;
+        varying vec3 vNorm;
+        varying vec3 vWorldPos;
+        varying vec3 vLocalPos;
+        varying float vGroup;
+        uniform vec3 uCamPos;
+        uniform vec3 uStrandA;
+        uniform vec3 uStrandB;
+        uniform vec3 uRungA;
+        uniform vec3 uRungB;
+        uniform vec3 uScanCol;
+        uniform float uScanY;
+        uniform float uTime;
+
+        void main() {
+          vec3 baseColor = uStrandA;
+          if (vGroup > 0.5 && vGroup < 1.5) baseColor = uStrandB;
+          else if (vGroup >= 1.5 && vGroup < 2.5) baseColor = uRungA;
+          else if (vGroup >= 2.5 && vGroup < 3.5) baseColor = uRungB;
+          else if (vGroup >= 3.5) baseColor = mix(uStrandA, uScanCol, 0.55);
+
+          vec3 N = normalize(vNorm);
+          vec3 V = normalize(uCamPos - vWorldPos);
+          vec3 L1 = normalize(vec3(3.8, 5.2, 6.4));
+          vec3 L2 = normalize(vec3(-4.5, -2.2, 3.0));
+
+          float diff1 = max(dot(N, L1), 0.0);
+          float diff2 = max(dot(N, L2), 0.0) * 0.42;
+          vec3 H = normalize(L1 + V);
+          float spec = pow(max(dot(N, H), 0.0), 32.0);
+          float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.8);
+
+          // CRISPR optical scan band sweeping vertically along the DNA helix
+          float distScan = abs(vLocalPos.y - uScanY);
+          float scanGlow = exp(-distScan * distScan * 3.2);
+
+          vec3 col = baseColor * (0.28 + diff1 * 0.78 + diff2 * 0.55);
+          col += baseColor * fresnel * 0.95;
+          col += vec3(0.92, 0.98, 1.0) * spec * 0.55;
+          col += uScanCol * scanGlow * (0.72 + 0.18 * sin(uTime * 6.0));
+
+          // Subtle depth fog fade for deep contrast
+          float depthFade = clamp((vWorldPos.z + 4.0) / 8.0, 0.42, 1.0);
+          gl_FragColor = vec4(col * depthFade, 0.96);
+        }
+        `
+      );
+
+      // 2. Additive Glow Line Shader (Orbital Containment Rings + Scanner Reticle)
+      const lineProg = createProgram(
+        `
+        attribute vec3 aPos;
+        uniform mat4 uProj;
+        uniform mat4 uView;
+        uniform mat4 uModel;
+        void main() {
+          gl_Position = uProj * uView * uModel * vec4(aPos, 1.0);
+        }
+        `,
+        `
+        precision mediump float;
+        uniform vec3 uColor;
+        uniform float uAlpha;
+        void main() {
+          gl_FragColor = vec4(uColor, uAlpha);
+        }
+        `
+      );
+
+      // 3. Bioluminescent Molecular Point Sprite Shader
+      const pointProg = createProgram(
+        `
+        attribute vec3 aPos;
+        attribute float aSize;
+        attribute float aSeed;
+        uniform mat4 uProj;
+        uniform mat4 uView;
+        uniform mat4 uModel;
+        uniform float uTime;
+        uniform float uDpr;
+        varying float vAlpha;
+        varying float vSeed;
+        void main() {
+          vec3 p = aPos;
+          p.y += sin(uTime * 0.7 + aSeed * 12.0) * 0.14;
+          p.x += cos(uTime * 0.55 + aSeed * 9.0) * 0.10;
+          vec4 mv = uView * uModel * vec4(p, 1.0);
+          gl_Position = uProj * mv;
+          float dist = max(1.8, -mv.z);
+          gl_PointSize = clamp((aSize * uDpr * 19.0) / dist, 1.5, 16.0);
+          vAlpha = clamp(1.32 - dist * 0.085, 0.16, 0.92);
+          vSeed = aSeed;
+        }
+        `,
+        `
+        precision mediump float;
+        uniform vec3 uColorA;
+        uniform vec3 uColorB;
+        uniform vec3 uScanCol;
+        varying float vAlpha;
+        varying float vSeed;
+        void main() {
+          vec2 uv = gl_PointCoord - 0.5;
+          float d = length(uv);
+          if (d > 0.5) discard;
+          float soft = pow(1.0 - d * 2.0, 2.2);
+          vec3 col = mix(uColorA, uColorB, fract(vSeed * 3.7));
+          if (vSeed > 0.82) col = uScanCol;
+          gl_FragColor = vec4(col, soft * vAlpha);
+        }
+        `
+      );
+
+      // =========================================================================
+      // Procedural 3D Geometry Builders (Helix Tubes, Base-Pair Rungs, Spheres)
+      // =========================================================================
+      const meshPos = [];
+      const meshNorm = [];
+      const meshGroup = [];
+
+      function pushTri(p1, p2, p3, n1, n2, n3, grp) {
+        meshPos.push(p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], p3[0], p3[1], p3[2]);
+        meshNorm.push(n1[0], n1[1], n1[2], n2[0], n2[1], n2[2], n3[0], n3[1], n3[2]);
+        meshGroup.push(grp, grp, grp);
+      }
+
+      function normalize(v) {
+        const l = Math.hypot(v[0], v[1], v[2]) || 1;
+        return [v[0] / l, v[1] / l, v[2] / l];
+      }
+
+      function cross(a, b) {
+        return [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0],
+        ];
+      }
+
+      function addTubeAlongPoints(pts, radius, radialSegs, groupId) {
+        const rings = [];
+        for (let i = 0; i < pts.length; i++) {
+          const prev = pts[Math.max(0, i - 1)];
+          const next = pts[Math.min(pts.length - 1, i + 1)];
+          const tangent = normalize([next[0] - prev[0], next[1] - prev[1], next[2] - prev[2]]);
+          const up = Math.abs(tangent[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+          const right = normalize(cross(tangent, up));
+          const binorm = normalize(cross(right, tangent));
+          const ring = [];
+          for (let j = 0; j < radialSegs; j++) {
+            const ang = (j / radialSegs) * Math.PI * 2;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const n = [
+              right[0] * ca + binorm[0] * sa,
+              right[1] * ca + binorm[1] * sa,
+              right[2] * ca + binorm[2] * sa,
+            ];
+            const p = [
+              pts[i][0] + n[0] * radius,
+              pts[i][1] + n[1] * radius,
+              pts[i][2] + n[2] * radius,
+            ];
+            ring.push({ p, n });
+          }
+          rings.push(ring);
+        }
+        for (let i = 0; i < rings.length - 1; i++) {
+          for (let j = 0; j < radialSegs; j++) {
+            const jn = (j + 1) % radialSegs;
+            const a = rings[i][j];
+            const b = rings[i][jn];
+            const c = rings[i + 1][jn];
+            const d = rings[i + 1][j];
+            pushTri(a.p, b.p, c.p, a.n, b.n, c.n, groupId);
+            pushTri(a.p, c.p, d.p, a.n, c.n, d.n, groupId);
+          }
+        }
+      }
+
+      function addCylinder(pA, pB, radius, segs, groupId) {
+        const dir = normalize([pB[0] - pA[0], pB[1] - pA[1], pB[2] - pA[2]]);
+        const up = Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+        const right = normalize(cross(dir, up));
+        const binorm = normalize(cross(right, dir));
+        for (let j = 0; j < segs; j++) {
+          const a0 = (j / segs) * Math.PI * 2;
+          const a1 = ((j + 1) / segs) * Math.PI * 2;
+          const n0 = [
+            right[0] * Math.cos(a0) + binorm[0] * Math.sin(a0),
+            right[1] * Math.cos(a0) + binorm[1] * Math.sin(a0),
+            right[2] * Math.cos(a0) + binorm[2] * Math.sin(a0),
+          ];
+          const n1 = [
+            right[0] * Math.cos(a1) + binorm[0] * Math.sin(a1),
+            right[1] * Math.cos(a1) + binorm[1] * Math.sin(a1),
+            right[2] * Math.cos(a1) + binorm[2] * Math.sin(a1),
+          ];
+          const v0 = [pA[0] + n0[0] * radius, pA[1] + n0[1] * radius, pA[2] + n0[2] * radius];
+          const v1 = [pA[0] + n1[0] * radius, pA[1] + n1[1] * radius, pA[2] + n1[2] * radius];
+          const v2 = [pB[0] + n1[0] * radius, pB[1] + n1[1] * radius, pB[2] + n1[2] * radius];
+          const v3 = [pB[0] + n0[0] * radius, pB[1] + n0[1] * radius, pB[2] + n0[2] * radius];
+          pushTri(v0, v1, v2, n0, n1, n1, groupId);
+          pushTri(v0, v2, v3, n0, n1, n0, groupId);
+        }
+      }
+
+      function addSphere(center, radius, latSegs, lonSegs, groupId) {
+        for (let lat = 0; lat < latSegs; lat++) {
+          const th0 = (lat / latSegs) * Math.PI;
+          const th1 = ((lat + 1) / latSegs) * Math.PI;
+          for (let lon = 0; lon < lonSegs; lon++) {
+            const ph0 = (lon / lonSegs) * Math.PI * 2;
+            const ph1 = ((lon + 1) / lonSegs) * Math.PI * 2;
+            const pt = (th, ph) => {
+              const n = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)];
+              return {
+                n,
+                p: [center[0] + n[0] * radius, center[1] + n[1] * radius, center[2] + n[2] * radius],
+              };
+            };
+            const a = pt(th0, ph0);
+            const b = pt(th1, ph0);
+            const c = pt(th1, ph1);
+            const d = pt(th0, ph1);
+            pushTri(a.p, b.p, c.p, a.n, b.n, c.n, groupId);
+            pushTri(a.p, c.p, d.p, a.n, c.n, d.n, groupId);
+          }
+        }
+      }
+
+      // Build Double Helix Strands (B-DNA proportions)
+      const HELIX_HEIGHT = 6.8;
+      const HELIX_RADIUS = 1.26;
+      const TURNS = 2.15;
+      const PHASE_OFFSET = 2.55; // Major/minor groove asymmetry like true B-DNA!
+      const BACKBONE_STEPS = 128;
+
+      const strandAPts = [];
+      const strandBPts = [];
+      for (let i = 0; i <= BACKBONE_STEPS; i++) {
+        const t = i / BACKBONE_STEPS;
+        const y = (t - 0.5) * HELIX_HEIGHT;
+        const ang = t * Math.PI * 2 * TURNS;
+        strandAPts.push([Math.cos(ang) * HELIX_RADIUS, y, Math.sin(ang) * HELIX_RADIUS]);
+        strandBPts.push([Math.cos(ang + PHASE_OFFSET) * HELIX_RADIUS, y, Math.sin(ang + PHASE_OFFSET) * HELIX_RADIUS]);
+      }
+
+      addTubeAlongPoints(strandAPts, 0.115, 9, 0.0);
+      addTubeAlongPoints(strandBPts, 0.115, 9, 1.0);
+
+      // Build 26 Base-Pair Rungs + Phosphate Junction Beads + Hydrogen-Bond Centers
+      const RUNG_COUNT = 26;
+      for (let i = 0; i < RUNG_COUNT; i++) {
+        const t = (i + 0.5) / RUNG_COUNT;
+        const y = (t - 0.5) * (HELIX_HEIGHT - 0.35);
+        const ang = t * Math.PI * 2 * TURNS;
+        const pA = [Math.cos(ang) * HELIX_RADIUS, y, Math.sin(ang) * HELIX_RADIUS];
+        const pB = [Math.cos(ang + PHASE_OFFSET) * HELIX_RADIUS, y, Math.sin(ang + PHASE_OFFSET) * HELIX_RADIUS];
+        const mid = [(pA[0] + pB[0]) * 0.5, y, (pA[2] + pB[2]) * 0.5];
+
+        const isGC = (i % 3 === 0 || i % 5 === 0);
+        const g1 = isGC ? 2.0 : 3.0;
+        const g2 = isGC ? 3.0 : 2.0;
+
+        addCylinder(pA, mid, 0.055, 7, g1);
+        addCylinder(mid, pB, 0.055, 7, g2);
+        addSphere(pA, 0.165, 6, 8, 0.0);
+        addSphere(pB, 0.165, 6, 8, 1.0);
+        addSphere(mid, 0.095, 5, 6, 4.0);
+      }
+
+      // Upload Molecular Mesh Buffers
+      const meshPosBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, meshPosBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(meshPos), gl.STATIC_DRAW);
+
+      const meshNormBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, meshNormBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(meshNorm), gl.STATIC_DRAW);
+
+      const meshGroupBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, meshGroupBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(meshGroup), gl.STATIC_DRAW);
+      const meshVertCount = meshPos.length / 3;
+
+      // Build Orbital Telemetry Containment Rings + Sweeping Scanner Ring
+      function createRingBuffer(radius, segs, tiltX, tiltZ) {
+        const verts = [];
+        const cx = Math.cos(tiltX), sx = Math.sin(tiltX);
+        const cz = Math.cos(tiltZ), sz = Math.sin(tiltZ);
+        for (let i = 0; i < segs; i++) {
+          const a0 = (i / segs) * Math.PI * 2;
+          const a1 = ((i + 1) / segs) * Math.PI * 2;
+          const pts = [a0, a1].map((a) => {
+            let x = Math.cos(a) * radius;
+            let y = 0;
+            let z = Math.sin(a) * radius;
+            // rotate X
+            const y1 = y * cx - z * sx;
+            const z1 = y * sx + z * cx;
+            // rotate Z
+            const x2 = x * cz - y1 * sz;
+            const y2 = x * sz + y1 * cz;
+            return [x2, y2, z1];
+          });
+          verts.push(...pts[0], ...pts[1]);
+        }
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+        return { buf, count: verts.length / 3 };
+      }
+
+      const outerRing1 = createRingBuffer(2.65, 110, 0.36, 0.24);
+      const outerRing2 = createRingBuffer(3.15, 120, -0.48, -0.30);
+      const scannerRing = createRingBuffer(1.76, 96, 0.0, 0.0);
+      const scannerRingOuter = createRingBuffer(2.02, 48, 0.0, 0.0);
+
+      // Build 1,350 Depth-Cued Bioluminescent Nucleotide Particles
+      const PARTICLE_COUNT = 1350;
+      const pPos = new Float32Array(PARTICLE_COUNT * 3);
+      const pSize = new Float32Array(PARTICLE_COUNT);
+      const pSeed = new Float32Array(PARTICLE_COUNT);
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const isCloud = i > 450;
+        const r = isCloud ? 2.1 + Math.random() * 4.6 : 0.7 + Math.random() * 1.4;
+        const theta = Math.random() * Math.PI * 2;
+        const y = (Math.random() - 0.5) * (isCloud ? 8.8 : 6.6);
+        pPos[i * 3] = Math.cos(theta) * r;
+        pPos[i * 3 + 1] = y;
+        pPos[i * 3 + 2] = Math.sin(theta) * r;
+        pSize[i] = isCloud ? (0.8 + Math.random() * 1.7) : (1.1 + Math.random() * 2.1);
+        pSeed[i] = Math.random();
+      }
+
+      const pPosBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, pPosBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, pPos, gl.STATIC_DRAW);
+
+      const pSizeBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, pSizeBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, pSize, gl.STATIC_DRAW);
+
+      const pSeedBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, pSeedBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, pSeed, gl.STATIC_DRAW);
+
+      // Minimal 4x4 Matrix Math Helpers
+      function mat4Perspective(fovRad, aspect, near, far) {
+        const f = 1.0 / Math.tan(fovRad / 2);
+        const nf = 1 / (near - far);
+        return new Float32Array([
+          f / aspect, 0, 0, 0,
+          0, f, 0, 0,
+          0, 0, (far + near) * nf, -1,
+          0, 0, 2 * far * near * nf, 0,
+        ]);
+      }
+
+      function mat4Translate(x, y, z) {
+        return new Float32Array([
+          1, 0, 0, 0,
+          0, 1, 0, 0,
+          0, 0, 1, 0,
+          x, y, z, 1,
+        ]);
+      }
+
+      function mat4Mul(a, b) {
+        const out = new Float32Array(16);
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) {
+            let sum = 0;
+            for (let k = 0; k < 4; k++) {
+              sum += a[k * 4 + r] * b[c * 4 + k];
+            }
+            out[c * 4 + r] = sum;
+          }
+        }
+        return out;
+      }
+
+      function mat4RotateX(rad) {
+        const c = Math.cos(rad), s = Math.sin(rad);
+        return new Float32Array([
+          1, 0, 0, 0,
+          0, c, s, 0,
+          0, -s, c, 0,
+          0, 0, 0, 1,
+        ]);
+      }
+
+      function mat4RotateY(rad) {
+        const c = Math.cos(rad), s = Math.sin(rad);
+        return new Float32Array([
+          c, 0, -s, 0,
+          0, 1, 0, 0,
+          s, 0, c, 0,
+          0, 0, 0, 1,
+        ]);
+      }
+
+      function mat4RotateZ(rad) {
+        const c = Math.cos(rad), s = Math.sin(rad);
+        return new Float32Array([
+          c, s, 0, 0,
+          -s, c, 0, 0,
+          0, 0, 1, 0,
+          0, 0, 0, 1,
+        ]);
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function lerpVec3(cur, target, t) {
+        cur[0] = lerp(cur[0], target[0], t);
+        cur[1] = lerp(cur[1], target[1], t);
+        cur[2] = lerp(cur[2], target[2], t);
+      }
+
+      // Locations
+      const mLoc = {
+        aPos: gl.getAttribLocation(meshProg, "aPos"),
+        aNorm: gl.getAttribLocation(meshProg, "aNorm"),
+        aGroup: gl.getAttribLocation(meshProg, "aGroup"),
+        uProj: gl.getUniformLocation(meshProg, "uProj"),
+        uView: gl.getUniformLocation(meshProg, "uView"),
+        uModel: gl.getUniformLocation(meshProg, "uModel"),
+        uTime: gl.getUniformLocation(meshProg, "uTime"),
+        uTwistAmp: gl.getUniformLocation(meshProg, "uTwistAmp"),
+        uCamPos: gl.getUniformLocation(meshProg, "uCamPos"),
+        uStrandA: gl.getUniformLocation(meshProg, "uStrandA"),
+        uStrandB: gl.getUniformLocation(meshProg, "uStrandB"),
+        uRungA: gl.getUniformLocation(meshProg, "uRungA"),
+        uRungB: gl.getUniformLocation(meshProg, "uRungB"),
+        uScanCol: gl.getUniformLocation(meshProg, "uScanCol"),
+        uScanY: gl.getUniformLocation(meshProg, "uScanY"),
+      };
+
+      const lLoc = {
+        aPos: gl.getAttribLocation(lineProg, "aPos"),
+        uProj: gl.getUniformLocation(lineProg, "uProj"),
+        uView: gl.getUniformLocation(lineProg, "uView"),
+        uModel: gl.getUniformLocation(lineProg, "uModel"),
+        uColor: gl.getUniformLocation(lineProg, "uColor"),
+        uAlpha: gl.getUniformLocation(lineProg, "uAlpha"),
+      };
+
+      const pLoc = {
+        aPos: gl.getAttribLocation(pointProg, "aPos"),
+        aSize: gl.getAttribLocation(pointProg, "aSize"),
+        aSeed: gl.getAttribLocation(pointProg, "aSeed"),
+        uProj: gl.getUniformLocation(pointProg, "uProj"),
+        uView: gl.getUniformLocation(pointProg, "uView"),
+        uModel: gl.getUniformLocation(pointProg, "uModel"),
+        uTime: gl.getUniformLocation(pointProg, "uTime"),
+        uDpr: gl.getUniformLocation(pointProg, "uDpr"),
+        uColorA: gl.getUniformLocation(pointProg, "uColorA"),
+        uColorB: gl.getUniformLocation(pointProg, "uColorB"),
+        uScanCol: gl.getUniformLocation(pointProg, "uScanCol"),
+      };
+
+      let dpr = 1;
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.clientWidth || window.innerWidth;
+        const h = canvas.clientHeight || window.innerHeight;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      let startTime = performance.now();
+      let spinAngle = 0;
+      let prevTime = startTime;
+
+      function render(now) {
+        const dt = Math.min(0.05, (now - prevTime) / 1000);
+        prevTime = now;
+        const elapsed = (now - startTime) / 1000;
+
+        const targetCfg = MODES[state.mode];
+        const ease = 0.06;
+        lerpVec3(state.strandA, targetCfg.strandA, ease);
+        lerpVec3(state.strandB, targetCfg.strandB, ease);
+        lerpVec3(state.rungA, targetCfg.rungA, ease);
+        lerpVec3(state.rungB, targetCfg.rungB, ease);
+        lerpVec3(state.scanCol, targetCfg.scan, ease);
+        state.rotSpeed = lerp(state.rotSpeed, targetCfg.rotSpeed, ease);
+        state.scanSpeed = lerp(state.scanSpeed, targetCfg.scanSpeed, ease);
+        state.twistAmp = lerp(state.twistAmp, targetCfg.twistAmp, ease);
+
+        state.rotX = lerp(state.rotX, state.targetRotX, 0.07);
+        state.rotY = lerp(state.rotY, state.targetRotY, 0.07);
+        spinAngle += dt * state.rotSpeed * state.fluxFactor;
+
+        const w = canvas.clientWidth || window.innerWidth;
+        const h = canvas.clientHeight || window.innerHeight;
+        const isMobile = w < 960;
+        const aspect = w / Math.max(1, h);
+
+        const camZ = isMobile ? 10.6 : 8.6;
+        const offsetX = isMobile ? 0.0 : 1.75;
+        const offsetY = isMobile ? 1.55 : 0.08;
+
+        const proj = mat4Perspective((isMobile ? 48 : 42) * Math.PI / 180, aspect, 0.1, 60.0);
+        const view = mat4Translate(offsetX, offsetY, -camZ);
+
+        // Tilted sculptural DNA orientation
+        const tiltZ = mat4RotateZ(isMobile ? -0.34 : -0.26);
+        const userTilt = mat4Mul(mat4RotateX(state.rotX), mat4RotateY(state.rotY));
+        const helixSpin = mat4RotateY(spinAngle);
+        const helixModel = mat4Mul(mat4Mul(tiltZ, userTilt), helixSpin);
+
+        const scanY = Math.sin(elapsed * state.scanSpeed * state.fluxFactor) * 2.85;
+
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+
+        // 1. Draw Bioluminescent Nucleotide Particle Field (Additive)
+        gl.depthMask(false);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        gl.useProgram(pointProg);
+
+        const cloudModel = mat4Mul(userTilt, mat4RotateY(spinAngle * 0.22));
+        gl.uniformMatrix4fv(pLoc.uProj, false, proj);
+        gl.uniformMatrix4fv(pLoc.uView, false, view);
+        gl.uniformMatrix4fv(pLoc.uModel, false, cloudModel);
+        gl.uniform1f(pLoc.uTime, elapsed);
+        gl.uniform1f(pLoc.uDpr, dpr);
+        gl.uniform3fv(pLoc.uColorA, state.strandA);
+        gl.uniform3fv(pLoc.uColorB, state.strandB);
+        gl.uniform3fv(pLoc.uScanCol, state.scanCol);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, pPosBuf);
+        gl.enableVertexAttribArray(pLoc.aPos);
+        gl.vertexAttribPointer(pLoc.aPos, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, pSizeBuf);
+        gl.enableVertexAttribArray(pLoc.aSize);
+        gl.vertexAttribPointer(pLoc.aSize, 1, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, pSeedBuf);
+        gl.enableVertexAttribArray(pLoc.aSeed);
+        gl.vertexAttribPointer(pLoc.aSeed, 1, gl.FLOAT, false, 0, 0);
+
+        gl.drawArrays(gl.POINTS, 0, PARTICLE_COUNT);
+        gl.disableVertexAttribArray(pLoc.aPos);
+        gl.disableVertexAttribArray(pLoc.aSize);
+        gl.disableVertexAttribArray(pLoc.aSeed);
+
+        // 2. Draw Shaded 3D Double-Helix Macromolecule
+        gl.depthMask(true);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.useProgram(meshProg);
+
+        gl.uniformMatrix4fv(mLoc.uProj, false, proj);
+        gl.uniformMatrix4fv(mLoc.uView, false, view);
+        gl.uniformMatrix4fv(mLoc.uModel, false, helixModel);
+        gl.uniform1f(mLoc.uTime, elapsed);
+        gl.uniform1f(mLoc.uTwistAmp, state.twistAmp);
+        gl.uniform3f(mLoc.uCamPos, -offsetX, -offsetY, camZ);
+        gl.uniform3fv(mLoc.uStrandA, state.strandA);
+        gl.uniform3fv(mLoc.uStrandB, state.strandB);
+        gl.uniform3fv(mLoc.uRungA, state.rungA);
+        gl.uniform3fv(mLoc.uRungB, state.rungB);
+        gl.uniform3fv(mLoc.uScanCol, state.scanCol);
+        gl.uniform1f(mLoc.uScanY, scanY);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, meshPosBuf);
+        gl.enableVertexAttribArray(mLoc.aPos);
+        gl.vertexAttribPointer(mLoc.aPos, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, meshNormBuf);
+        gl.enableVertexAttribArray(mLoc.aNorm);
+        gl.vertexAttribPointer(mLoc.aNorm, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, meshGroupBuf);
+        gl.enableVertexAttribArray(mLoc.aGroup);
+        gl.vertexAttribPointer(mLoc.aGroup, 1, gl.FLOAT, false, 0, 0);
+
+        gl.drawArrays(gl.TRIANGLES, 0, meshVertCount);
+        gl.disableVertexAttribArray(mLoc.aPos);
+        gl.disableVertexAttribArray(mLoc.aNorm);
+        gl.disableVertexAttribArray(mLoc.aGroup);
+
+        // 3. Draw Containment Telemetry Rings & Sweeping CRISPR Scanner Ring
+        gl.depthMask(false);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        gl.useProgram(lineProg);
+        gl.uniformMatrix4fv(lLoc.uProj, false, proj);
+        gl.uniformMatrix4fv(lLoc.uView, false, view);
+
+        function drawRing(ringObj, modelMat, col, alpha) {
+          gl.uniformMatrix4fv(lLoc.uModel, false, modelMat);
+          gl.uniform3fv(lLoc.uColor, col);
+          gl.uniform1f(lLoc.uAlpha, alpha);
+          gl.bindBuffer(gl.ARRAY_BUFFER, ringObj.buf);
+          gl.enableVertexAttribArray(lLoc.aPos);
+          gl.vertexAttribPointer(lLoc.aPos, 3, gl.FLOAT, false, 0, 0);
+          gl.drawArrays(gl.LINES, 0, ringObj.count);
+          gl.disableVertexAttribArray(lLoc.aPos);
+        }
+
+        const ring1Model = mat4Mul(userTilt, mat4RotateY(elapsed * 0.25));
+        const ring2Model = mat4Mul(userTilt, mat4RotateY(-elapsed * 0.18));
+        drawRing(outerRing1, ring1Model, state.strandA, 0.34);
+        drawRing(outerRing2, ring2Model, state.strandB, 0.22);
+
+        const scanMat = mat4Mul(mat4Mul(tiltZ, userTilt), mat4Translate(0, scanY, 0));
+        const scanOuterMat = mat4Mul(scanMat, mat4RotateY(-elapsed * 1.1));
+        drawRing(scannerRing, scanMat, state.scanCol, 0.88);
+        drawRing(scannerRingOuter, scanOuterMat, state.strandA, 0.44);
+
+        gl.depthMask(true);
+
+        // Update HUD orientation readout
+        if (hudAttitudeEl) {
+          const pitchVal = state.rotX * 57.3;
+          const yawVal = state.rotY * 57.3;
+          hudAttitudeEl.textContent = `HELIX PITCH ${pitchVal >= 0 ? "+" : ""}${pitchVal.toFixed(1)}° · YAW ${yawVal >= 0 ? "+" : ""}${yawVal.toFixed(1)}°`;
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
