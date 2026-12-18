@@ -1,0 +1,3034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Vaucluse 1968 — Calibre VC-09 Mechanical Watchmaking Atelier</title>
+  <meta name="description" content="Explore the Vaucluse 1968 Calibre VC-09 in interactive 3D exploded view: hand-beveled maillechort bridges, twin-barrel going train, free-sprung balance wheel, and bespoke Geneva atelier commissioning." />
+  <meta name="theme-color" content="#F4F1EA" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #F4F1EA;
+      --surface: #FAF8F3;
+      --stage: #EAE4D7;
+      --stage-deep: #DFD8C8;
+      --ink: #181714;
+      --ink-2: #4A463F;
+      --ink-muted: #635E55;
+      --rule: rgba(24, 23, 20, 0.14);
+      --rule-strong: rgba(24, 23, 20, 0.28);
+      --bronze: #9C5E32;
+      --bronze-text: #7A421B;
+      --bronze-tint: rgba(156, 94, 50, 0.09);
+      --steel-blue: #1B456E;
+      --ruby: #8F1D2C;
+      --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      --font-sans: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--steel-blue);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 36px;
+    }
+
+    /* Editorial Masthead */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(244, 241, 234, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .masthead-inner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      justify-self: start;
+    }
+
+    .brand-emblem {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .brand-year {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      border-left: 1px solid var(--rule-strong);
+      padding-left: 10px;
+    }
+
+    .masthead-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .masthead-nav a {
+      position: relative;
+      padding: 4px 0;
+      transition: color 0.18s ease;
+    }
+
+    .masthead-nav a:hover {
+      color: var(--ink);
+    }
+
+    .masthead-right {
+      display: flex;
+      align-items: center;
+      justify-self: end;
+      gap: 18px;
+    }
+
+    .beat-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .beat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ruby);
+      animation: horology-tick 0.5s steps(2, end) infinite;
+    }
+
+    @keyframes horology-tick {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.82); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .btn-solid {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 22px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: var(--paper);
+      border: 1px solid var(--ink);
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-solid:hover {
+      background: var(--bronze-text);
+      border-color: var(--bronze-text);
+    }
+
+    /* Asymmetric 5/7 Hero Workbench */
+    .hero-section {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      min-height: calc(100vh - 64px);
+      max-height: 860px;
+    }
+
+    .hero-editorial {
+      padding: 36px 44px 32px 0;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .hero-actions {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .eyebrow-ref {
+      color: var(--bronze-text);
+      font-weight: 500;
+    }
+
+    .hero-title-group {
+      margin-top: 16px;
+    }
+
+    .hero-h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.85rem, 4.3vw, 4.35rem);
+      font-weight: 500;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .hero-h1 em {
+      font-style: italic;
+      color: var(--bronze-text);
+      font-weight: 400;
+    }
+
+    .hero-lead {
+      margin-top: 16px;
+      font-size: 0.95rem;
+      line-height: 1.62;
+      color: var(--ink-2);
+      max-width: 46ch;
+    }
+
+    /* Interactive 3D Tactile Control Strip in Hero */
+    .workbench-controls {
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .scrubber-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .control-label {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .scrubber-readout {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"].horology-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 24px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].horology-range::-webkit-slider-runnable-track {
+      height: 1px;
+      background: var(--rule-strong);
+    }
+
+    input[type="range"].horology-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid var(--paper);
+      box-shadow: 0 0 0 1px var(--ink);
+      margin-top: -7px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"].horology-range::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+      background: var(--bronze-text);
+    }
+
+    input[type="range"].horology-range::-moz-range-track {
+      height: 1px;
+      background: var(--rule-strong);
+    }
+
+    input[type="range"].horology-range::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid var(--paper);
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .preset-btn {
+      padding: 6px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: transparent;
+      border: 1px solid var(--rule-strong);
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .preset-btn[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+
+    .finish-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .finish-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .finish-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .finish-btn:hover {
+      border-color: var(--rule-strong);
+      color: var(--ink);
+    }
+
+    .finish-btn[aria-pressed="true"] {
+      border-color: var(--ink);
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(24, 23, 20, 0.25);
+    }
+
+    .swatch-bronze { background: linear-gradient(135deg, #CFA077, #8C522B); }
+    .swatch-titanium { background: linear-gradient(135deg, #B6B4AE, #696864); }
+    .swatch-rhodium { background: linear-gradient(135deg, #ECEAE4, #9E9B93); }
+
+    /* Hero 4-cell Hairline Ledger */
+    .spec-ledger {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--rule);
+      padding-top: 14px;
+      gap: 12px;
+    }
+
+    .spec-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .spec-cell + .spec-cell {
+      border-left: 1px solid var(--rule);
+      padding-left: 12px;
+    }
+
+    .spec-k {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .spec-v {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    /* Right 7-Column 3D Caliber Stage */
+    .hero-stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 48%, #EFECE3 0%, #E5DFD0 58%, #D6CEBC 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      min-height: 540px;
+    }
+
+    .stage-canvas-wrap {
+      position: absolute;
+      inset: 0;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    .stage-canvas-wrap:active {
+      cursor: grabbing;
+    }
+
+    #caliber-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Architectural Corner Ticks & Caliper Overlay */
+    .stage-hud-top {
+      position: relative;
+      z-index: 4;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 22px 26px 0;
+    }
+
+    .stage-plate-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      background: rgba(244, 241, 234, 0.84);
+      border: 1px solid var(--rule);
+      padding: 6px 10px;
+      backdrop-filter: blur(6px);
+    }
+
+    .stage-telemetry-mini {
+      display: flex;
+      gap: 18px;
+      background: rgba(244, 241, 234, 0.84);
+      border: 1px solid var(--rule);
+      padding: 6px 12px;
+      backdrop-filter: blur(6px);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-2);
+    }
+
+    .stage-telemetry-mini strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .stage-hud-bottom {
+      position: relative;
+      z-index: 4;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 26px 20px;
+      gap: 16px;
+    }
+
+    .stage-focus-note {
+      background: rgba(244, 241, 234, 0.88);
+      border: 1px solid var(--rule);
+      padding: 10px 14px;
+      max-width: 340px;
+      backdrop-filter: blur(6px);
+    }
+
+    .stage-focus-title {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--bronze-text);
+      font-weight: 500;
+    }
+
+    .stage-focus-desc {
+      margin-top: 3px;
+      font-size: 0.78rem;
+      color: var(--ink-2);
+      line-height: 1.42;
+    }
+
+    .stage-interaction-hint {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      background: rgba(244, 241, 234, 0.84);
+      border: 1px solid var(--rule);
+      padding: 6px 10px;
+    }
+
+    .webgl-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      text-align: center;
+      color: var(--ink-2);
+    }
+
+    /* Section 2: Asymmetric 4/8 Architecture Ledger */
+    .editorial-section {
+      padding: 84px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .split-4-8 {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: 56px;
+      align-items: start;
+    }
+
+    .section-index {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--bronze-text);
+      margin-bottom: 14px;
+    }
+
+    .section-h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 3vw, 3rem);
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .section-copy {
+      margin-top: 18px;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: var(--ink-2);
+    }
+
+    .caliper-diagram {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .caliper-caption {
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .layer-ledger {
+      border-top: 1px solid var(--ink);
+    }
+
+    .layer-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1.3fr) minmax(0, 1.7fr) 128px;
+      gap: 20px;
+      align-items: baseline;
+      padding: 22px 14px;
+      border: 0;
+      border-bottom: 1px solid var(--rule);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.18s ease;
+    }
+
+    .layer-row:hover,
+    .layer-row[aria-current="true"] {
+      background: var(--surface);
+    }
+
+    .layer-row[aria-current="true"] {
+      border-left: 2px solid var(--bronze-text);
+      padding-left: 12px;
+    }
+
+    .layer-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--bronze-text);
+      font-weight: 500;
+    }
+
+    .layer-title {
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .layer-sub {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .layer-desc {
+      font-size: 0.88rem;
+      color: var(--ink-2);
+      line-height: 1.56;
+    }
+
+    .layer-tol {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .layer-tol small {
+      display: block;
+      font-size: 0.64rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Section 3: Asymmetric 7/5 Chronometric Dossier */
+    .split-7-5 {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 56px;
+      align-items: start;
+    }
+
+    .chrono-panel {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 28px;
+    }
+
+    .chrono-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .freq-selector {
+      display: inline-flex;
+      border: 1px solid var(--rule-strong);
+    }
+
+    .freq-btn {
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: transparent;
+      border: 0;
+      border-right: 1px solid var(--rule);
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .freq-btn:last-child {
+      border-right: 0;
+    }
+
+    .freq-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .trace-canvas-box {
+      margin-top: 18px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      padding: 12px;
+    }
+
+    #chrono-canvas {
+      display: block;
+      width: 100%;
+      height: 112px;
+    }
+
+    .position-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-size: 0.82rem;
+    }
+
+    .position-table th {
+      text-align: left;
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .position-table td {
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .position-table td.num,
+    .position-table th.num {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    .rate-good {
+      color: var(--steel-blue);
+      font-weight: 500;
+    }
+
+    .provenance-list {
+      margin-top: 28px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .provenance-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .provenance-item dt {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .provenance-item dd {
+      font-size: 0.9rem;
+      color: var(--ink);
+      text-align: right;
+      font-weight: 500;
+    }
+
+    /* Section 4: Asymmetric 5/7 Bespoke Commission Specurator */
+    .split-5-7 {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 56px;
+      align-items: start;
+    }
+
+    .config-ledger {
+      border-top: 1px solid var(--ink);
+    }
+
+    .config-group {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .config-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    .config-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .config-selected {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--bronze-text);
+    }
+
+    .choice-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .choice-btn {
+      padding: 11px 12px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--rule-strong);
+    }
+
+    .choice-btn[aria-pressed="true"] {
+      border-color: var(--ink);
+      background: #FFFFFF;
+      box-shadow: inset 2px 0 0 var(--bronze-text);
+    }
+
+    .choice-name {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .choice-meta {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--ink-muted);
+    }
+
+    .dossier-card {
+      background: var(--surface);
+      border: 1px solid var(--ink);
+      padding: 32px;
+    }
+
+    .dossier-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .dossier-ref {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--bronze-text);
+    }
+
+    .dossier-price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--rule);
+      gap: 16px;
+    }
+
+    .dossier-price-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .dossier-price {
+      font-family: var(--font-serif);
+      font-size: 2.5rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dossier-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .dm-k {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .dm-v {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .salon-form {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 11px 13px;
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+
+    .field-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .form-note {
+      grid-column: 1 / -1;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--steel-blue);
+      min-height: 20px;
+    }
+
+    /* Quiet Editorial Footer */
+    .site-footer {
+      padding: 36px 0 44px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-credit a {
+      color: var(--ink);
+      border-bottom: 1px solid var(--rule-strong);
+      padding-bottom: 1px;
+      transition: color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .footer-credit a:hover {
+      color: var(--bronze-text);
+      border-color: var(--bronze-text);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .wrap {
+        padding: 0 24px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        max-height: none;
+        min-height: auto;
+      }
+
+      .hero-editorial {
+        order: 2;
+        border-right: 0;
+        border-top: 1px solid var(--rule);
+        padding: 28px 0 36px;
+      }
+
+      .hero-stage {
+        order: 1;
+        min-height: 460px;
+        margin: 0 -24px;
+      }
+
+      .split-4-8,
+      .split-7-5,
+      .split-5-7 {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .masthead-inner {
+        grid-template-columns: auto auto;
+        height: 56px;
+      }
+
+      .masthead-nav,
+      .beat-indicator {
+        display: none;
+      }
+
+      .brand-year {
+        display: none;
+      }
+
+      .wrap {
+        padding: 0 18px;
+      }
+
+      .hero-stage {
+        min-height: 390px;
+        margin: 0 -18px;
+      }
+
+      .stage-hud-top {
+        padding: 14px 16px 0;
+      }
+
+      .stage-telemetry-mini {
+        display: none;
+      }
+
+      .stage-hud-bottom {
+        padding: 0 16px 14px;
+      }
+
+      .stage-focus-note {
+        display: none;
+      }
+
+      .hero-editorial {
+        padding: 20px 0 28px;
+        gap: 16px;
+      }
+
+      .hero-h1 {
+        font-size: 2.35rem;
+      }
+
+      .hero-lead {
+        font-size: 0.88rem;
+        margin-top: 10px;
+      }
+
+      .workbench-controls {
+        padding: 14px 0;
+        gap: 12px;
+      }
+
+      .finish-pills {
+        grid-template-columns: 1fr;
+      }
+
+      .preset-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .spec-ledger {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 12px;
+      }
+
+      .spec-cell:nth-child(3) {
+        border-left: 0;
+        padding-left: 0;
+      }
+
+      .editorial-section {
+        padding: 56px 0;
+      }
+
+      .layer-row {
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: 8px 12px;
+        padding: 18px 8px;
+      }
+
+      .layer-desc {
+        grid-column: 2;
+      }
+
+      .layer-tol {
+        grid-column: 2;
+        text-align: left;
+      }
+
+      .choice-row,
+      .dossier-metrics,
+      .salon-form {
+        grid-template-columns: 1fr;
+      }
+
+      .dossier-card {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand-link" href="#top" aria-label="Vaucluse 1968 Home">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="9" />
+            <line x1="12" y1="12" x2="12" y2="6" />
+            <line x1="12" y1="12" x2="16.5" y2="14.5" />
+          </svg>
+        </span>
+        <span class="brand-wordmark">Vaucluse</span>
+        <span class="brand-year">EST. 1968 · GENÈVE</span>
+      </a>
+
+      <nav class="masthead-nav" aria-label="Primary Navigation">
+        <a href="#architecture">Architecture</a>
+        <a href="#chronometry">Chronometry</a>
+        <a href="#commission">Commission</a>
+      </nav>
+
+      <div class="masthead-right">
+        <span class="beat-indicator" aria-label="Live escapement frequency">
+          <span class="beat-dot" aria-hidden="true"></span>
+          <span id="masthead-hz">4.0 Hz · 28,800 VPH</span>
+        </span>
+        <a class="btn-outline" href="#commission">Allocation</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Asymmetric 5/7 Hero with Live Interactive 3D Mechanical Watch Caliber -->
+    <section class="hero-section" aria-label="Calibre VC-09 Interactive 3D Exploded Workbench">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-editorial">
+            <div>
+              <div class="eyebrow-row">
+                <span>Manufacture Horlogère · Genève</span>
+                <span class="eyebrow-ref">REF. VC-09 / 24 PCS YR</span>
+              </div>
+
+              <div class="hero-title-group">
+                <h1 class="hero-h1">
+                  Calibre VC-09<br />
+                  <em>Openworked</em>
+                </h1>
+                <p class="hero-lead">
+                  Hand-milled untreated maillechort bridges, a twin-barrel going train, and a free-sprung balance wheel regulated across six positions to ±0.8 seconds per day.
+                </p>
+                <div class="hero-actions">
+                  <a class="btn-solid" href="#commission">Configure Allocation →</a>
+                  <a class="btn-outline" href="#architecture">Six-Layer Ledger</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="workbench-controls" aria-label="3D Caliber Inspection Controls">
+              <div>
+                <div class="scrubber-header">
+                  <label class="control-label" for="explode-range">Exploded-Axis Separation</label>
+                  <span class="scrubber-readout" id="explode-readout">58% · 17.4 mm</span>
+                </div>
+                <div class="range-wrap">
+                  <input
+                    id="explode-range"
+                    class="horology-range"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="58"
+                    aria-label="Exploded view separation percentage"
+                  />
+                </div>
+                <div class="preset-row" role="group" aria-label="Exploded view presets">
+                  <button class="preset-btn" type="button" data-explode="0" aria-pressed="false">Assembled</button>
+                  <button class="preset-btn" type="button" data-explode="58" aria-pressed="true">Atelier 58%</button>
+                  <button class="preset-btn" type="button" data-explode="100" aria-pressed="false">Full Stack</button>
+                  <button class="preset-btn" type="button" data-view="escapement" aria-pressed="false">Balance Macro</button>
+                </div>
+              </div>
+
+              <div class="finish-row">
+                <span class="control-label">Bridge &amp; Case Metallurgy</span>
+                <div class="finish-pills" role="group" aria-label="Caliber metallurgy finish switcher">
+                  <button class="finish-btn" type="button" data-finish="bronze" aria-pressed="true">
+                    <span class="swatch swatch-bronze" aria-hidden="true"></span>
+                    <span>18K Rose Bronze</span>
+                  </button>
+                  <button class="finish-btn" type="button" data-finish="titanium" aria-pressed="false">
+                    <span class="swatch swatch-titanium" aria-hidden="true"></span>
+                    <span>Grade 5 Titanium</span>
+                  </button>
+                  <button class="finish-btn" type="button" data-finish="rhodium" aria-pressed="false">
+                    <span class="swatch swatch-rhodium" aria-hidden="true"></span>
+                    <span>Rhodium Silver</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="spec-ledger" aria-label="Primary caliber specifications">
+              <div class="spec-cell">
+                <span class="spec-k">Frequency</span>
+                <span class="spec-v" id="hero-spec-freq">28,800 vph</span>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Power Reserve</span>
+                <span class="spec-v">72 Hours</span>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Components</span>
+                <span class="spec-v">214 Parts</span>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Daily Rate</span>
+                <span class="spec-v">±0.8 s/day</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-stage" aria-label="Interactive 3D mechanical watch movement canvas">
+            <div class="stage-canvas-wrap" id="stage-wrap">
+              <canvas id="caliber-canvas"></canvas>
+              <div class="webgl-fallback" id="webgl-fallback">
+                <div>
+                  <p class="mono" style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;">Calibre VC-09 Technical Plate</p>
+                  <p style="margin-top:8px;max-width:34ch;font-size:0.88rem;">WebGL acceleration is unavailable in this browser. All caliber specifications and commission tools below remain active.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-hud-top">
+              <div class="stage-plate-tag" id="stage-plate-tag">PLATE I · 18K ROSE BRONZE · 31 RUBIES</div>
+              <div class="stage-telemetry-mini">
+                <span>AMP <strong id="hud-amp">298°</strong></span>
+                <span>LIFT <strong>51°</strong></span>
+                <span>AXIS <strong id="hud-axis">17.4 mm</strong></span>
+              </div>
+            </div>
+
+            <div class="stage-hud-bottom">
+              <div class="stage-focus-note">
+                <div class="stage-focus-title" id="focus-title">FULL CALIBER EXPLODED STACK</div>
+                <div class="stage-focus-desc" id="focus-desc">
+                  Six concentric mechanical assemblies separated along the central arbor: caseback, perlage mainplate, meshed gear train, free-sprung balance, Geneva-striped bridges, and box-sapphire.
+                </div>
+              </div>
+              <div class="stage-interaction-hint">DRAG TO ORBIT · USE SLIDER TO SEPARATE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Asymmetric 4/8 Architecture Ledger -->
+    <section class="editorial-section" id="architecture" aria-labelledby="arch-heading">
+      <div class="wrap split-4-8">
+        <div>
+          <p class="section-index">01 / Movement Architecture</p>
+          <h2 class="section-h2" id="arch-heading">Six layers milled to four-micron tolerances.</h2>
+          <p class="section-copy">
+            Every bridge in the VC-09 is cut from raw German silver (CuNi18Zn20) rather than stamped brass, allowing crisp 45-degree interior hand bevels and natural patina stability over decades. Select any layer in the ledger to inspect its position inside the live 3D assembly.
+          </p>
+
+          <div class="caliper-diagram" aria-hidden="true">
+            <svg viewBox="0 0 320 108" width="100%" height="108" fill="none">
+              <line x1="12" y1="22" x2="308" y2="22" stroke="#181714" stroke-opacity="0.22" stroke-dasharray="3 3" />
+              <rect x="44" y="14" width="232" height="7" rx="3" stroke="#7A421B" stroke-width="1.2" fill="#F4F1EA" />
+              <rect x="64" y="34" width="192" height="9" stroke="#181714" stroke-width="1.2" fill="#FAF8F3" />
+              <line x1="88" y1="56" x2="232" y2="56" stroke="#1B456E" stroke-width="2" />
+              <circle cx="160" cy="56" r="5" fill="#8F1D2C" />
+              <rect x="52" y="72" width="216" height="10" stroke="#181714" stroke-width="1.2" fill="#EAE4D7" />
+              <line x1="20" y1="14" x2="20" y2="82" stroke="#181714" stroke-width="1" />
+              <line x1="15" y1="14" x2="25" y2="14" stroke="#181714" stroke-width="1" />
+              <line x1="15" y1="82" x2="25" y2="82" stroke="#181714" stroke-width="1" />
+              <text x="160" y="102" text-anchor="middle" fill="#635E55" font-family="JetBrains Mono, monospace" font-size="9">TOTAL CALIBER HEIGHT: 4.85 MM · Ø 32.40 MM</text>
+            </svg>
+            <p class="caliper-caption">FIG. 01 — AXIAL PROFILE OF CALIBRE VC-09 (SCALE 4:1)</p>
+          </div>
+        </div>
+
+        <div class="layer-ledger" role="list" aria-label="Caliber mechanical layers">
+          <button class="layer-row" type="button" data-layer="sapphire" aria-current="false">
+            <span class="layer-num">01</span>
+            <span>
+              <span class="layer-title">Box-Sapphire &amp; Chapter Ring</span>
+              <span class="layer-sub">AR-COATED CORUNDUM · DAUPHINE HANDS</span>
+            </span>
+            <span class="layer-desc">Double-domed synthetic sapphire with seven-layer interior anti-reflective coating over an openworked peripheral chapter ring and diamond-cut dauphine hands.</span>
+            <span class="layer-tol">1.85 mm<small>Mohs 9 Crystal</small></span>
+          </button>
+
+          <button class="layer-row" type="button" data-layer="bridges" aria-current="false">
+            <span class="layer-num">02</span>
+            <span>
+              <span class="layer-title">Openworked Geneva Bridges</span>
+              <span class="layer-sub">CÔTES DE GENÈVE · 9 HEAT-BLUED SCREWS</span>
+            </span>
+            <span class="layer-desc">Hand-beveled bridges finished with parallel Geneva striping, countersunk 18k gold chatons, and 31 synthetic ruby bearings secured by flame-blued steel screws at 295°C.</span>
+            <span class="layer-tol">45° Anglage<small>168 Bench Hrs</small></span>
+          </button>
+
+          <button class="layer-row" type="button" data-layer="escapement" aria-current="false">
+            <span class="layer-num">03</span>
+            <span>
+              <span class="layer-title">Free-Sprung Balance &amp; Hairspring</span>
+              <span class="layer-sub">BREGUET OVERCOIL · 8 POISING WEIGHTS</span>
+            </span>
+            <span class="layer-desc">Variable-inertia glucydur balance wheel regulated solely via eight peripheral gold masselottes, paired with a terminal-curve blued hairspring for isochronous poise.</span>
+            <span class="layer-tol">±0.8 s/day<small>6-Pos Tested</small></span>
+          </button>
+
+          <button class="layer-row" type="button" data-layer="geartrain" aria-current="false">
+            <span class="layer-num">04</span>
+            <span>
+              <span class="layer-title">Twin-Barrel Going Train</span>
+              <span class="layer-sub">INVOLUTE TOOTH PROFILE · 72H TORQUE</span>
+            </span>
+            <span class="layer-desc">Series-coupled mainspring barrel driving circular-grained brass center, third, and small-seconds wheels with burnished steel pinions for flat torque delivery across three full days.</span>
+            <span class="layer-tol">±0.004 mm<small>Pivot Runout</small></span>
+          </button>
+
+          <button class="layer-row" type="button" data-layer="mainplate" aria-current="false">
+            <span class="layer-num">05</span>
+            <span>
+              <span class="layer-title">Perlage Mainplate &amp; Case Ring</span>
+              <span class="layer-sub">ENGINE-TURNED PLATINE · 39.5 MM CASE</span>
+            </span>
+            <span class="layer-desc">Hand-spotted engine-turned perlage beneath every wheel recess, cased in a three-part cold-forged architecture with brushed flanks and mirror-chamfered lugs.</span>
+            <span class="layer-tol">32.40 mm<small>Caliber Ø</small></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Asymmetric 7/5 Chronometric Testing Dossier -->
+    <section class="editorial-section" id="chronometry" aria-labelledby="chrono-heading">
+      <div class="wrap split-7-5">
+        <div class="chrono-panel">
+          <div class="chrono-top">
+            <div>
+              <p class="control-label">Acoustic Timing Bench · Live Oscillator</p>
+              <p class="mono" style="margin-top:4px;font-size:0.86rem;color:var(--ink);" id="chrono-summary">28,800 vph · Beat Error 0.1 ms · Amplitude 298°</p>
+            </div>
+            <div class="freq-selector" role="group" aria-label="Escapement beat frequency selector">
+              <button class="freq-btn" type="button" data-hz="3" aria-pressed="false">3.0 Hz</button>
+              <button class="freq-btn" type="button" data-hz="4" aria-pressed="true">4.0 Hz</button>
+              <button class="freq-btn" type="button" data-hz="5" aria-pressed="false">5.0 Hz</button>
+            </div>
+          </div>
+
+          <div class="trace-canvas-box">
+            <canvas id="chrono-canvas" width="680" height="112" aria-label="Live mechanical escapement acoustic beat waveform"></canvas>
+          </div>
+
+          <table class="position-table" aria-label="Six-position Geneva Observatory chronometric test ledger">
+            <thead>
+              <tr>
+                <th>Test Position</th>
+                <th>Chamber Temp</th>
+                <th class="num">Amplitude</th>
+                <th class="num">Beat Error</th>
+                <th class="num">Daily Rate</th>
+              </tr>
+            </thead>
+            <tbody id="chrono-table-body">
+              <tr>
+                <td>Dial Up (CH)</td>
+                <td class="mono">23.0 °C</td>
+                <td class="num">301°</td>
+                <td class="num">0.1 ms</td>
+                <td class="num rate-good">+0.4 s/d</td>
+              </tr>
+              <tr>
+                <td>Dial Down (FH)</td>
+                <td class="mono">23.0 °C</td>
+                <td class="num">298°</td>
+                <td class="num">0.1 ms</td>
+                <td class="num rate-good">+0.2 s/d</td>
+              </tr>
+              <tr>
+                <td>Crown Down (6H)</td>
+                <td class="mono">23.0 °C</td>
+                <td class="num">284°</td>
+                <td class="num">0.2 ms</td>
+                <td class="num rate-good">-0.3 s/d</td>
+              </tr>
+              <tr>
+                <td>Crown Left (9H)</td>
+                <td class="mono">23.0 °C</td>
+                <td class="num">281°</td>
+                <td class="num">0.2 ms</td>
+                <td class="num rate-good">-0.1 s/d</td>
+              </tr>
+              <tr>
+                <td>Crown Up (12H)</td>
+                <td class="mono">8.0 °C</td>
+                <td class="num">278°</td>
+                <td class="num">0.2 ms</td>
+                <td class="num rate-good">+0.6 s/d</td>
+              </tr>
+              <tr>
+                <td>Thermal Soak (3H)</td>
+                <td class="mono">38.0 °C</td>
+                <td class="num">292°</td>
+                <td class="num">0.1 ms</td>
+                <td class="num rate-good">+0.5 s/d</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <p class="section-index">02 / Chronometric Protocol</p>
+          <h2 class="section-h2" id="chrono-heading">Fourteen days on the bench before casing.</h2>
+          <p class="section-copy">
+            Unlike automated batch regulation, each Calibre VC-09 completes a 336-hour cased and uncased timing protocol across three thermal regimes in our Rue du Rhône workshop. Switching the beat frequency on the timing bench directly updates the 3D balance wheel oscillation above.
+          </p>
+
+          <dl class="provenance-list">
+            <div class="provenance-item">
+              <dt>Annual Output</dt>
+              <dd class="mono">24 Numbered Movements</dd>
+            </div>
+            <div class="provenance-item">
+              <dt>Hand-Finishing Standard</dt>
+              <dd>Poinçon de Genève Criteria</dd>
+            </div>
+            <div class="provenance-item">
+              <dt>Thermal Drift Limit</dt>
+              <dd class="mono">&lt; 0.35 s/day per °C</dd>
+            </div>
+            <div class="provenance-item">
+              <dt>Water Resistance</dt>
+              <dd class="mono">5 ATM (50 Meters)</dd>
+            </div>
+            <div class="provenance-item">
+              <dt>Service Interval</dt>
+              <dd class="mono">7 Years · Lifetime Parts Archive</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Asymmetric 5/7 Bespoke Atelier Commission Specurator -->
+    <section class="editorial-section" id="commission" aria-labelledby="comm-heading">
+      <div class="wrap split-5-7">
+        <div>
+          <p class="section-index">03 / Atelier Commission</p>
+          <h2 class="section-h2" id="comm-heading">Configure your numbered allocation.</h2>
+          <p class="section-copy">
+            Every specification change reflects actual workshop hours, metallurgical cost, and current Geneva bench scheduling. Selecting bridge metallurgy here synchronizes directly with the 3D caliber model.
+          </p>
+
+          <div class="config-ledger" style="margin-top:28px;">
+            <div class="config-group">
+              <div class="config-group-head">
+                <span class="config-title">Metallurgy &amp; Bridges</span>
+                <span class="config-selected" id="cfg-metal-label">18K Rose Bronze</span>
+              </div>
+              <div class="choice-row" role="group" aria-label="Commission metallurgy options">
+                <button class="choice-btn" type="button" data-cfg-metal="bronze" aria-pressed="true">
+                  <span class="choice-name">18K Rose Bronze</span>
+                  <span class="choice-meta">Included · Warm 5N</span>
+                </button>
+                <button class="choice-btn" type="button" data-cfg-metal="titanium" aria-pressed="false">
+                  <span class="choice-name">Grade 5 Titanium</span>
+                  <span class="choice-meta">- CHF 2,200 · 44g</span>
+                </button>
+                <button class="choice-btn" type="button" data-cfg-metal="rhodium" aria-pressed="false">
+                  <span class="choice-name">Rhodium Silver</span>
+                  <span class="choice-meta">+ CHF 3,600 · 950 Pt</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="config-group">
+              <div class="config-group-head">
+                <span class="config-title">Case Diameter</span>
+                <span class="config-selected" id="cfg-size-label">39.5 mm</span>
+              </div>
+              <div class="choice-row" role="group" aria-label="Case diameter options">
+                <button class="choice-btn" type="button" data-cfg-size="38" aria-pressed="false">
+                  <span class="choice-name">38.0 mm</span>
+                  <span class="choice-meta">Lug-to-lug 45.2 mm</span>
+                </button>
+                <button class="choice-btn" type="button" data-cfg-size="39.5" aria-pressed="true">
+                  <span class="choice-name">39.5 mm</span>
+                  <span class="choice-meta">Atelier Standard</span>
+                </button>
+                <button class="choice-btn" type="button" data-cfg-size="41" aria-pressed="false">
+                  <span class="choice-name">41.0 mm</span>
+                  <span class="choice-meta">+ CHF 1,400 · Wide</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="config-group">
+              <div class="config-group-head">
+                <span class="config-title">Strap &amp; Clasp</span>
+                <span class="config-selected" id="cfg-strap-label">Barenia Calfskin</span>
+              </div>
+              <div class="choice-row" role="group" aria-label="Strap and clasp options">
+                <button class="choice-btn" type="button" data-cfg-strap="calf" aria-pressed="true">
+                  <span class="choice-name">Barenia Calfskin</span>
+                  <span class="choice-meta">Pin Buckle · Incl.</span>
+                </button>
+                <button class="choice-btn" type="button" data-cfg-strap="alligator" aria-pressed="false">
+                  <span class="choice-name">Matte Alligator</span>
+                  <span class="choice-meta">+ CHF 950 · Deployant</span>
+                </button>
+                <button class="choice-btn" type="button" data-cfg-strap="bracelet" aria-pressed="false">
+                  <span class="choice-name">Brushed Link</span>
+                  <span class="choice-meta">+ CHF 2,800 · Integrated</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="dossier-card" aria-label="Atelier Commission Dossier Summary">
+          <div class="dossier-head">
+            <span class="dossier-ref" id="dossier-code">DOSSIER · VC09-BRZ-395-4HZ</span>
+            <span class="mono" style="font-size:0.72rem;color:var(--ink-muted);">DIRECT ATELIER PRICE</span>
+          </div>
+
+          <div class="dossier-price-row">
+            <div>
+              <div class="dossier-price-label">Estimated Commission (Excl. VAT)</div>
+              <div style="font-size:0.8rem;color:var(--ink-muted);margin-top:4px;">30% workshop deposit upon movement serial assignment</div>
+            </div>
+            <div class="dossier-price" id="dossier-price">CHF 38,400</div>
+          </div>
+
+          <div class="dossier-metrics">
+            <div>
+              <div class="dm-k">Watchmaker Bench</div>
+              <div class="dm-v" id="dossier-hours">194 Hours</div>
+            </div>
+            <div>
+              <div class="dm-k">Regulated Rate</div>
+              <div class="dm-v" id="dossier-rate">-0.4 / +0.8 s/d</div>
+            </div>
+            <div>
+              <div class="dm-k">Delivery Batch</div>
+              <div class="dm-v" id="dossier-batch">Q3 2027 · #19/24</div>
+            </div>
+          </div>
+
+          <form class="salon-form" id="salon-form">
+            <input class="field-input" type="text" name="collector" placeholder="Collector Full Name" required aria-label="Collector Full Name" />
+            <input class="field-input" type="email" name="email" placeholder="Private Email Address" required aria-label="Private Email Address" />
+            <input class="field-input field-full" type="text" name="engraving" maxlength="28" placeholder="Optional Caseback Engraving Initials (e.g. M.V. · MMXXVII)" aria-label="Optional Caseback Engraving" />
+            <button class="btn-solid field-full" type="submit">Request Geneva Salon Dossier</button>
+            <div class="form-note" id="form-note" role="status" aria-live="polite"></div>
+          </form>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <span>Vaucluse 1968 SA · Rue du Rhône 42, 1204 Genève · Independent Mechanical Watchmaking</span>
+      <span class="footer-credit">
+        Interactive 3D Atelier Study crafted by <a href="https://webaura.site" target="_blank" rel="noopener noreferrer">webaura.site</a>
+      </span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+    const FINISHES = {
+      bronze: {
+        label: "18K Rose Bronze",
+        plateTag: "PLATE I · 18K ROSE BRONZE · 31 RUBIES",
+        code: "BRZ",
+        priceDelta: 0,
+        hoursDelta: 0,
+        bridgeColor: 0xB57E56,
+        bridgeMetalness: 0.88,
+        bridgeRoughness: 0.27,
+        caseColor: 0xA66E46,
+        caseRoughness: 0.24,
+        mainplateColor: 0xB8B1A4,
+        chapterColor: 0x22201C,
+      },
+      titanium: {
+        label: "Grade 5 Titanium",
+        plateTag: "PLATE II · GRADE 5 TITANIUM · 31 RUBIES",
+        code: "TI5",
+        priceDelta: -2200,
+        hoursDelta: -8,
+        bridgeColor: 0x8F908C,
+        bridgeMetalness: 0.84,
+        bridgeRoughness: 0.34,
+        caseColor: 0x7A7C79,
+        caseRoughness: 0.30,
+        mainplateColor: 0xA8A7A2,
+        chapterColor: 0x1F2225,
+      },
+      rhodium: {
+        label: "Rhodium Silver",
+        plateTag: "PLATE III · RHODIUM MAILLECHORT · 31 RUBIES",
+        code: "RHD",
+        priceDelta: 3600,
+        hoursDelta: 14,
+        bridgeColor: 0xD8D6CF,
+        bridgeMetalness: 0.92,
+        bridgeRoughness: 0.22,
+        caseColor: 0xCFCBC2,
+        caseRoughness: 0.19,
+        mainplateColor: 0xC9C5BC,
+        chapterColor: 0x1B2B3A,
+      },
+    };
+
+    const LAYER_INFO = {
+      all: {
+        title: "FULL CALIBER EXPLODED STACK",
+        desc: "Six concentric mechanical assemblies separated along the central arbor: caseback, perlage mainplate, meshed gear train, free-sprung balance, Geneva-striped bridges, and box-sapphire.",
+        explode: 58,
+        rotX: -0.78,
+        rotY: 0.42,
+        zoom: 10.6,
+      },
+      sapphire: {
+        title: "01 · BOX-SAPPHIRE & CHAPTER RING",
+        desc: "1.85 mm double-domed AR sapphire crystal floating above the openworked chapter ring, 12 applied baton indices, and faceted dauphine hands.",
+        explode: 76,
+        rotX: -0.52,
+        rotY: 0.26,
+        zoom: 10.2,
+      },
+      bridges: {
+        title: "02 · OPENWORKED GENEVA BRIDGES",
+        desc: "Untreated maillechort three-quarter and balance bridges finished with Côtes de Genève striping, gold chatons, 31 crimson synthetic rubies, and 9 heat-blued slotted screws.",
+        explode: 62,
+        rotX: -0.62,
+        rotY: -0.26,
+        zoom: 9.8,
+      },
+      escapement: {
+        title: "03 · FREE-SPRUNG BALANCE & HAIRSPRING",
+        desc: "Variable-inertia balance wheel with 8 peripheral regulating masselottes and an Archimedean spiral blued hairspring oscillating in real time.",
+        explode: 36,
+        rotX: -0.36,
+        rotY: 0.44,
+        zoom: 7.4,
+      },
+      geartrain: {
+        title: "04 · TWIN-BARREL GOING TRAIN",
+        desc: "Series-coupled mainspring barrel meshing with spoked involute brass and rhodium gear wheels delivering flat torque for 72 hours.",
+        explode: 86,
+        rotX: -0.84,
+        rotY: 0.44,
+        zoom: 10.4,
+      },
+      mainplate: {
+        title: "05 · PERLAGE MAINPLATE & CASE RING",
+        desc: "Engine-turned circular-grained platine nested inside the 39.5 mm cold-forged case ring with exhibition sapphire bezel.",
+        explode: 94,
+        rotX: -0.92,
+        rotY: -0.38,
+        zoom: 10.8,
+      },
+    };
+
+    const appState = {
+      finish: "bronze",
+      size: "39.5",
+      strap: "calf",
+      hz: 4,
+      targetExplode: 0.58,
+      explode: 0.58,
+      targetRotX: -0.78,
+      targetRotY: 0.42,
+      rotX: -0.78,
+      rotY: 0.42,
+      targetCamZ: 10.6,
+      camZ: 10.6,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+    };
+
+    // Procedural Horological Canvas Textures
+    function createGenevaStripesTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      const stripes = 14;
+      const sw = c.width / stripes;
+      for (let i = 0; i < stripes; i++) {
+        const g = ctx.createLinearGradient(i * sw, 0, (i + 1) * sw, 0);
+        g.addColorStop(0.0, "#bcb8af");
+        g.addColorStop(0.18, "#ece9e1");
+        g.addColorStop(0.55, "#dad6cd");
+        g.addColorStop(0.88, "#f3f0e8");
+        g.addColorStop(1.0, "#b0aca3");
+        ctx.fillStyle = g;
+        ctx.fillRect(i * sw, 0, sw + 0.5, c.height);
+      }
+      ctx.strokeStyle = "rgba(40,38,34,0.06)";
+      ctx.lineWidth = 1;
+      for (let y = 0; y < c.height; y += 3) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(c.width, y);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1.5, 1.5);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createPerlageTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#c8c4ba";
+      ctx.fillRect(0, 0, 512, 512);
+      const step = 30;
+      for (let y = -step; y < 560; y += step * 0.72) {
+        const offset = (Math.round(y / (step * 0.72)) % 2) * (step * 0.5);
+        for (let x = -step; x < 560; x += step) {
+          const cx = x + offset;
+          const grad = ctx.createRadialGradient(cx, y, 2, cx, y, step * 0.54);
+          grad.addColorStop(0, "#ece9e2");
+          grad.addColorStop(0.45, "#cac6bc");
+          grad.addColorStop(0.8, "#f0ede6");
+          grad.addColorStop(1, "rgba(180,175,165,0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, y, step * 0.54, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 2);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Build Involute-Style Toothed Spoked Horological Gear
+    function createGearMesh(opts) {
+      const {
+        teeth = 32,
+        outerR = 0.85,
+        rootR = 0.74,
+        hubR = 0.22,
+        rimR = 0.62,
+        spokes = 5,
+        depth = 0.08,
+        material,
+      } = opts;
+
+      const shape = new THREE.Shape();
+      const step = (Math.PI * 2) / teeth;
+      for (let i = 0; i < teeth; i++) {
+        const a0 = i * step;
+        const a1 = a0 + step * 0.18;
+        const a2 = a0 + step * 0.34;
+        const a3 = a0 + step * 0.58;
+        const a4 = a0 + step * 0.74;
+        const p0x = Math.cos(a0) * rootR;
+        const p0y = Math.sin(a0) * rootR;
+        if (i === 0) shape.moveTo(p0x, p0y);
+        else shape.lineTo(p0x, p0y);
+        shape.lineTo(Math.cos(a1) * rootR, Math.sin(a1) * rootR);
+        shape.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+        shape.lineTo(Math.cos(a3) * outerR, Math.sin(a3) * outerR);
+        shape.lineTo(Math.cos(a4) * rootR, Math.sin(a4) * rootR);
+      }
+      shape.closePath();
+
+      // Center arbor hole
+      const centerHole = new THREE.Path();
+      centerHole.absarc(0, 0, hubR * 0.42, 0, Math.PI * 2, true);
+      shape.holes.push(centerHole);
+
+      // Spoke window cutouts
+      if (spokes > 0 && rimR > hubR + 0.08) {
+        const spokeStep = (Math.PI * 2) / spokes;
+        const gap = 0.20;
+        for (let s = 0; s < spokes; s++) {
+          const sa = s * spokeStep + gap;
+          const ea = (s + 1) * spokeStep - gap;
+          const win = new THREE.Path();
+          const segs = 10;
+          win.moveTo(Math.cos(sa) * hubR, Math.sin(sa) * hubR);
+          for (let k = 0; k <= segs; k++) {
+            const a = sa + ((ea - sa) * k) / segs;
+            win.lineTo(Math.cos(a) * rimR, Math.sin(a) * rimR);
+          }
+          for (let k = segs; k >= 0; k--) {
+            const a = sa + ((ea - sa) * k) / segs;
+            win.lineTo(Math.cos(a) * hubR, Math.sin(a) * hubR);
+          }
+          win.closePath();
+          shape.holes.push(win);
+        }
+      }
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth,
+        bevelEnabled: true,
+        bevelThickness: 0.012,
+        bevelSize: 0.01,
+        bevelSegments: 2,
+        curveSegments: 16,
+      });
+      geo.center();
+      const mesh = new THREE.Mesh(geo, material);
+      return mesh;
+    }
+
+    // Heat-Blued Slotted Watch Screw
+    function createBluedScrew(blueMat, darkSlotMat, radius = 0.095) {
+      const g = new THREE.Group();
+      const head = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius, radius * 0.96, 0.055, 20),
+        blueMat
+      );
+      head.rotation.x = Math.PI / 2;
+      g.add(head);
+
+      const slot = new THREE.Mesh(
+        new THREE.BoxGeometry(radius * 1.85, radius * 0.24, 0.02),
+        darkSlotMat
+      );
+      slot.position.z = 0.025;
+      g.add(slot);
+      return g;
+    }
+
+    // Gold Chaton + Synthetic Corundum Ruby Jewel Bearing
+    function createRubyChaton(goldMat, rubyMat, radius = 0.13) {
+      const g = new THREE.Group();
+      const collar = new THREE.Mesh(
+        new THREE.TorusGeometry(radius, radius * 0.28, 12, 24),
+        goldMat
+      );
+      g.add(collar);
+      const ruby = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius * 0.78, radius * 0.78, 0.06, 20),
+        rubyMat
+      );
+      ruby.rotation.x = Math.PI / 2;
+      g.add(ruby);
+      const jewelHole = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius * 0.26, radius * 0.26, 0.075, 14),
+        goldMat
+      );
+      jewelHole.rotation.x = Math.PI / 2;
+      g.add(jewelHole);
+      return g;
+    }
+
+    // Build Three.js Scene
+    const canvas = document.getElementById("caliber-canvas");
+    const stageWrap = document.getElementById("stage-wrap");
+    let renderer, scene, camera;
+    const materials = {};
+    const layers = {};
+    const animParts = {};
+    const guidePins = [];
+
+    function init3D() {
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance",
+        });
+      } catch (err) {
+        document.getElementById("webgl-fallback").style.display = "flex";
+        return false;
+      }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+
+      scene = new THREE.Scene();
+
+      // Procedural Warm Atelier Studio Softbox Environment (No external HDRI)
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0xE8E2D6);
+
+      const box1 = new THREE.Mesh(
+        new THREE.PlaneGeometry(16, 16),
+        new THREE.MeshBasicMaterial({ color: 0xFFFDF8, side: THREE.DoubleSide })
+      );
+      box1.position.set(0, 8, 4);
+      box1.rotation.x = Math.PI / 2.2;
+      envScene.add(box1);
+
+      const box2 = new THREE.Mesh(
+        new THREE.PlaneGeometry(12, 10),
+        new THREE.MeshBasicMaterial({ color: 0xF5DEC4, side: THREE.DoubleSide })
+      );
+      box2.position.set(-9, 2, 4);
+      box2.rotation.y = Math.PI / 2.4;
+      envScene.add(box2);
+
+      const box3 = new THREE.Mesh(
+        new THREE.PlaneGeometry(12, 10),
+        new THREE.MeshBasicMaterial({ color: 0xDCE6F2, side: THREE.DoubleSide })
+      );
+      box3.position.set(9, 3, -2);
+      box3.rotation.y = -Math.PI / 2.3;
+      envScene.add(box3);
+
+      const floorBounce = new THREE.Mesh(
+        new THREE.PlaneGeometry(20, 20),
+        new THREE.MeshBasicMaterial({ color: 0x6B655B, side: THREE.DoubleSide })
+      );
+      floorBounce.position.set(0, -7, 0);
+      floorBounce.rotation.x = -Math.PI / 2;
+      envScene.add(floorBounce);
+
+      scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+      pmrem.dispose();
+
+      camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
+      camera.position.set(0, 0.15, appState.camZ);
+
+      // Studio 3-point physical lighting
+      const keyLight = new THREE.DirectionalLight(0xFFF6E8, 2.2);
+      keyLight.position.set(4.5, 6.2, 7.5);
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xD8E4F0, 1.05);
+      fillLight.position.set(-5.8, -2.2, 4.2);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0xF6D5B0, 1.3);
+      rimLight.position.set(1.2, -5.5, -5.5);
+      scene.add(rimLight);
+
+      scene.add(new THREE.AmbientLight(0xF4F1EA, 0.45));
+
+      const genevaTex = createGenevaStripesTexture();
+      const perlageTex = createPerlageTexture();
+
+      // Shared PBR Materials
+      materials.bridge = new THREE.MeshStandardMaterial({
+        color: FINISHES.bronze.bridgeColor,
+        map: genevaTex,
+        bumpMap: genevaTex,
+        bumpScale: 0.015,
+        metalness: FINISHES.bronze.bridgeMetalness,
+        roughness: FINISHES.bronze.bridgeRoughness,
+      });
+
+      materials.caseMat = new THREE.MeshStandardMaterial({
+        color: FINISHES.bronze.caseColor,
+        metalness: 0.91,
+        roughness: FINISHES.bronze.caseRoughness,
+      });
+
+      materials.mainplate = new THREE.MeshStandardMaterial({
+        color: FINISHES.bronze.mainplateColor,
+        map: perlageTex,
+        bumpMap: perlageTex,
+        bumpScale: 0.018,
+        metalness: 0.80,
+        roughness: 0.34,
+      });
+
+      materials.brassGold = new THREE.MeshStandardMaterial({
+        color: 0xC69640,
+        metalness: 0.90,
+        roughness: 0.24,
+      });
+
+      materials.steelBright = new THREE.MeshStandardMaterial({
+        color: 0xB8B6B0,
+        metalness: 0.92,
+        roughness: 0.22,
+      });
+
+      materials.bluedSteel = new THREE.MeshStandardMaterial({
+        color: 0x164475,
+        metalness: 0.90,
+        roughness: 0.18,
+      });
+
+      materials.darkSlot = new THREE.MeshStandardMaterial({
+        color: 0x121417,
+        metalness: 0.4,
+        roughness: 0.7,
+      });
+
+      materials.ruby = new THREE.MeshPhysicalMaterial({
+        color: 0x7A061C,
+        emissive: 0x2A0209,
+        metalness: 0.14,
+        roughness: 0.10,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.08,
+        reflectivity: 0.92,
+      });
+
+      materials.chapterRing = new THREE.MeshStandardMaterial({
+        color: FINISHES.bronze.chapterColor,
+        metalness: 0.35,
+        roughness: 0.55,
+      });
+
+      materials.sapphire = new THREE.MeshPhysicalMaterial({
+        color: 0xEEF4F8,
+        metalness: 0.02,
+        roughness: 0.04,
+        transparent: true,
+        opacity: 0.22,
+        reflectivity: 0.95,
+        clearcoat: 1.0,
+        depthWrite: false,
+      });
+
+      materials.guidePin = new THREE.MeshBasicMaterial({
+        color: 0x7A421B,
+        transparent: true,
+        opacity: 0.28,
+      });
+
+      // Master Caliber Assembly Group
+      const caliberRoot = new THREE.Group();
+      scene.add(caliberRoot);
+      animParts.caliberRoot = caliberRoot;
+
+      // ---- LAYER 0: Exhibition Caseback & Case Band ----
+      const layerCase = new THREE.Group();
+      const outerBandShape = new THREE.Shape();
+      outerBandShape.absarc(0, 0, 2.54, 0, Math.PI * 2, false);
+      const outerBandHole = new THREE.Path();
+      outerBandHole.absarc(0, 0, 2.24, 0, Math.PI * 2, true);
+      outerBandShape.holes.push(outerBandHole);
+      const caseRingGeo = new THREE.ExtrudeGeometry(outerBandShape, {
+        depth: 0.44,
+        bevelEnabled: true,
+        bevelThickness: 0.05,
+        bevelSize: 0.045,
+        bevelSegments: 3,
+        curveSegments: 64,
+      });
+      caseRingGeo.center();
+      const caseRing = new THREE.Mesh(caseRingGeo, materials.caseMat);
+      layerCase.add(caseRing);
+
+      // Sculpted Lugs (4 architectural lugs)
+      const lugPositions = [
+        [-1.32, 2.48, 0.24],
+        [1.32, 2.48, -0.24],
+        [-1.32, -2.48, -0.24],
+        [1.32, -2.48, 0.24],
+      ];
+      lugPositions.forEach(([lx, ly, tilt]) => {
+        const lug = new THREE.Mesh(
+          new THREE.BoxGeometry(0.42, 0.88, 0.34),
+          materials.caseMat
+        );
+        lug.position.set(lx, ly, -0.02);
+        lug.rotation.z = tilt;
+        layerCase.add(lug);
+      });
+
+      // Fluted Winding Crown at 3 o'clock
+      const crownGroup = new THREE.Group();
+      crownGroup.position.set(2.74, 0, 0.02);
+      const crownBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.30, 0.34, 24),
+        materials.caseMat
+      );
+      crownBody.rotation.z = Math.PI / 2;
+      crownGroup.add(crownBody);
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const flute = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28, 0.035, 0.05),
+          materials.caseMat
+        );
+        flute.position.set(0, Math.cos(a) * 0.31, Math.sin(a) * 0.31);
+        flute.rotation.x = a;
+        crownGroup.add(flute);
+      }
+      layerCase.add(crownGroup);
+      animParts.crown = crownGroup;
+
+      caliberRoot.add(layerCase);
+      layers.caseback = { group: layerCase, baseZ: -0.26, offset: -1.45 };
+
+      // ---- LAYER 1: Perlage Mainplate ----
+      const layerMainplate = new THREE.Group();
+      const mpShape = new THREE.Shape();
+      mpShape.absarc(0, 0, 2.18, 0, Math.PI * 2, false);
+      // Architectural cutout revealing balance wheel underside
+      const mpCutout = new THREE.Path();
+      mpCutout.absarc(0.98, -0.06, 0.68, 0, Math.PI * 2, true);
+      mpShape.holes.push(mpCutout);
+      const mpCenterHole = new THREE.Path();
+      mpCenterHole.absarc(0, 0, 0.16, 0, Math.PI * 2, true);
+      mpShape.holes.push(mpCenterHole);
+
+      const mpGeo = new THREE.ExtrudeGeometry(mpShape, {
+        depth: 0.14,
+        bevelEnabled: true,
+        bevelThickness: 0.016,
+        bevelSize: 0.015,
+        bevelSegments: 2,
+        curveSegments: 56,
+      });
+      mpGeo.center();
+      const mpMesh = new THREE.Mesh(mpGeo, materials.mainplate);
+      layerMainplate.add(mpMesh);
+
+      // Subtle brass inner step ring on mainplate
+      const innerStep = new THREE.Mesh(
+        new THREE.TorusGeometry(2.05, 0.03, 12, 64),
+        materials.brassGold
+      );
+      innerStep.position.z = 0.075;
+      layerMainplate.add(innerStep);
+
+      caliberRoot.add(layerMainplate);
+      layers.mainplate = { group: layerMainplate, baseZ: -0.14, offset: -0.82 };
+
+      // ---- LAYER 2: Going Gear Train & Mainspring Barrel ----
+      const layerGears = new THREE.Group();
+
+      // Mainspring Barrel at (-0.84, 0.56)
+      const barrelGroup = new THREE.Group();
+      barrelGroup.position.set(-0.84, 0.56, 0);
+      const barrelGear = createGearMesh({
+        teeth: 46,
+        outerR: 0.94,
+        rootR: 0.85,
+        hubR: 0.24,
+        rimR: 0.24, // solid drum
+        spokes: 0,
+        depth: 0.18,
+        material: materials.steelBright,
+      });
+      barrelGroup.add(barrelGear);
+      const barrelDrum = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.76, 0.76, 0.22, 40),
+        materials.brassGold
+      );
+      barrelDrum.rotation.x = Math.PI / 2;
+      barrelGroup.add(barrelDrum);
+      // Coiled blued-steel mainspring visible motif inside recessed barrel cap
+      const barrelCapRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.46, 0.045, 10, 32),
+        materials.bluedSteel
+      );
+      barrelCapRing.position.z = 0.11;
+      barrelGroup.add(barrelCapRing);
+      const barrelScrew = createBluedScrew(materials.bluedSteel, materials.darkSlot, 0.14);
+      barrelScrew.position.z = 0.12;
+      barrelGroup.add(barrelScrew);
+      layerGears.add(barrelGroup);
+      animParts.barrel = barrelGroup;
+
+      // Center Wheel at (0, 0)
+      const centerWheel = createGearMesh({
+        teeth: 38,
+        outerR: 0.80,
+        rootR: 0.71,
+        hubR: 0.19,
+        rimR: 0.58,
+        spokes: 5,
+        depth: 0.075,
+        material: materials.brassGold,
+      });
+      centerWheel.position.set(0, 0, 0.03);
+      layerGears.add(centerWheel);
+      animParts.centerWheel = centerWheel;
+
+      // Third Wheel at (0.64, 0.86)
+      const thirdWheel = createGearMesh({
+        teeth: 28,
+        outerR: 0.54,
+        rootR: 0.46,
+        hubR: 0.15,
+        rimR: 0.37,
+        spokes: 5,
+        depth: 0.07,
+        material: materials.steelBright,
+      });
+      thirdWheel.position.set(0.64, 0.86, 0.07);
+      layerGears.add(thirdWheel);
+      animParts.thirdWheel = thirdWheel;
+
+      // Fourth (Small-Seconds) Wheel at (-0.18, -1.06)
+      const fourthWheel = createGearMesh({
+        teeth: 26,
+        outerR: 0.50,
+        rootR: 0.42,
+        hubR: 0.14,
+        rimR: 0.34,
+        spokes: 4,
+        depth: 0.07,
+        material: materials.brassGold,
+      });
+      fourthWheel.position.set(-0.18, -1.06, 0.05);
+      layerGears.add(fourthWheel);
+      animParts.fourthWheel = fourthWheel;
+
+      // Escape Wheel at (0.58, -0.82)
+      const escapeWheel = createGearMesh({
+        teeth: 15,
+        outerR: 0.36,
+        rootR: 0.25,
+        hubR: 0.11,
+        rimR: 0.21,
+        spokes: 3,
+        depth: 0.055,
+        material: materials.steelBright,
+      });
+      escapeWheel.position.set(0.58, -0.82, 0.08);
+      layerGears.add(escapeWheel);
+      animParts.escapeWheel = escapeWheel;
+
+      // Center Steel Arbor Pinion
+      const centerArbor = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.085, 0.085, 0.38, 18),
+        materials.steelBright
+      );
+      centerArbor.rotation.x = Math.PI / 2;
+      layerGears.add(centerArbor);
+
+      caliberRoot.add(layerGears);
+      layers.geartrain = { group: layerGears, baseZ: 0.02, offset: -0.18 };
+
+      // ---- LAYER 3: Free-Sprung Balance Wheel & Breguet Hairspring ----
+      const layerEscapement = new THREE.Group();
+      const balancePivot = new THREE.Group();
+      balancePivot.position.set(0.98, -0.06, 0);
+
+      // Balance Rim
+      const balRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.60, 0.045, 14, 48),
+        materials.brassGold
+      );
+      balancePivot.add(balRim);
+
+      // 3 Balance Spokes
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2;
+        const sp = new THREE.Mesh(
+          new THREE.BoxGeometry(0.58, 0.042, 0.032),
+          materials.brassGold
+        );
+        sp.position.set(Math.cos(a) * 0.29, Math.sin(a) * 0.29, 0);
+        sp.rotation.z = a;
+        balancePivot.add(sp);
+      }
+
+      // 8 Micro Regulating Poising Screws around Balance Rim
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const wt = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.034, 0.034, 0.065, 10),
+          materials.steelBright
+        );
+        wt.position.set(Math.cos(a) * 0.65, Math.sin(a) * 0.65, 0);
+        wt.rotation.z = a + Math.PI / 2;
+        balancePivot.add(wt);
+      }
+
+      // Archimedean Spiral Blued-Steel Hairspring
+      const spiralPts = [];
+      const turns = 4.6;
+      const samples = 110;
+      for (let i = 0; i <= samples; i++) {
+        const t = i / samples;
+        const angle = t * turns * Math.PI * 2;
+        const r = 0.09 + t * 0.34;
+        spiralPts.push(new THREE.Vector3(Math.cos(angle) * r, Math.sin(angle) * r, 0.075));
+      }
+      const spiralCurve = new THREE.CatmullRomCurve3(spiralPts);
+      const spiralGeo = new THREE.TubeGeometry(spiralCurve, 100, 0.011, 6, false);
+      const hairspring = new THREE.Mesh(spiralGeo, materials.bluedSteel);
+      balancePivot.add(hairspring);
+
+      // Balance Staff Ruby Cap
+      const balChaton = createRubyChaton(materials.brassGold, materials.ruby, 0.11);
+      balChaton.position.z = 0.09;
+      balancePivot.add(balChaton);
+
+      layerEscapement.add(balancePivot);
+      animParts.balancePivot = balancePivot;
+
+      // Pallet Fork Accent next to Escape Wheel
+      const palletBridge = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.09, 0.045),
+        materials.steelBright
+      );
+      palletBridge.position.set(0.78, -0.52, -0.02);
+      palletBridge.rotation.z = 0.95;
+      layerEscapement.add(palletBridge);
+
+      caliberRoot.add(layerEscapement);
+      layers.escapement = { group: layerEscapement, baseZ: 0.14, offset: 0.42 };
+
+      // ---- LAYER 4: Openworked Geneva-Striped Bridges, Chatons & Blued Screws ----
+      const layerBridges = new THREE.Group();
+
+      // Sculpted Openworked Three-Quarter Bridge (leaving right balance opening clear)
+      const brShape = new THREE.Shape();
+      brShape.absarc(0, 0, 2.12, Math.PI * 0.24, Math.PI * 1.72, false);
+      brShape.quadraticCurveTo(0.45, -1.12, 0.22, -0.54);
+      brShape.quadraticCurveTo(0.02, 0.0, 0.30, 0.62);
+      brShape.quadraticCurveTo(0.74, 1.15, Math.cos(Math.PI * 0.24) * 2.12, Math.sin(Math.PI * 0.24) * 2.12);
+      brShape.closePath();
+
+      // Openworked inspection windows in bridge showing barrel & fourth wheel
+      const barrelWindow = new THREE.Path();
+      barrelWindow.absarc(-0.84, 0.56, 0.42, 0, Math.PI * 2, true);
+      brShape.holes.push(barrelWindow);
+
+      const lowerWindow = new THREE.Path();
+      lowerWindow.absarc(-0.88, -0.86, 0.36, 0, Math.PI * 2, true);
+      brShape.holes.push(lowerWindow);
+
+      const brGeo = new THREE.ExtrudeGeometry(brShape, {
+        depth: 0.12,
+        bevelEnabled: true,
+        bevelThickness: 0.024,
+        bevelSize: 0.022,
+        bevelSegments: 3,
+        curveSegments: 48,
+      });
+      // Normalize UVs for clean Geneva stripes
+      const uvAttr = brGeo.attributes.uv;
+      for (let i = 0; i < uvAttr.count; i++) {
+        uvAttr.setXY(i, (uvAttr.getX(i) + 2.2) / 4.4, (uvAttr.getY(i) + 2.2) / 4.4);
+      }
+      brGeo.center();
+      const mainBridge = new THREE.Mesh(brGeo, materials.bridge);
+      mainBridge.position.set(-0.32, 0.02, 0);
+      layerBridges.add(mainBridge);
+
+      // Sculpted Arched Balance Cock (Pont de Balancier) spanning over balance wheel
+      const cockShape = new THREE.Shape();
+      cockShape.moveTo(0.84, 0.92);
+      cockShape.quadraticCurveTo(1.62, 0.85, 1.84, 0.16);
+      cockShape.lineTo(1.56, -0.96);
+      cockShape.lineTo(1.22, -0.84);
+      cockShape.quadraticCurveTo(1.36, -0.18, 0.98, -0.06);
+      cockShape.quadraticCurveTo(0.88, 0.44, 0.64, 0.72);
+      cockShape.closePath();
+      const cockGeo = new THREE.ExtrudeGeometry(cockShape, {
+        depth: 0.09,
+        bevelEnabled: true,
+        bevelThickness: 0.02,
+        bevelSize: 0.018,
+        bevelSegments: 2,
+      });
+      const cockUV = cockGeo.attributes.uv;
+      for (let i = 0; i < cockUV.count; i++) {
+        cockUV.setXY(i, (cockUV.getX(i) + 2) / 4, (cockUV.getY(i) + 2) / 4);
+      }
+      const balanceCock = new THREE.Mesh(cockGeo, materials.bridge);
+      balanceCock.position.z = 0.02;
+      layerBridges.add(balanceCock);
+
+      // Synthetic Ruby Chatons seated cleanly into bridge hubs
+      const rubyCoords = [
+        [0, 0, 0.15],
+        [-0.84, 0.56, 0.14],
+        [0.64, 0.86, 0.11],
+        [-0.18, -1.06, 0.12],
+        [0.98, -0.06, 0.14],
+      ];
+      rubyCoords.forEach(([rx, ry, rr]) => {
+        const ch = createRubyChaton(materials.brassGold, materials.ruby, rr);
+        ch.position.set(rx, ry, 0.09);
+        layerBridges.add(ch);
+      });
+
+      // 9 Heat-Blued Slotted Screws on bridge perimeter
+      const screwCoords = [
+        [-1.72, 0.76],
+        [-1.82, -0.22],
+        [-1.36, -1.46],
+        [-0.36, 1.82],
+        [0.42, 1.72],
+        [-0.52, -1.78],
+        [1.56, 0.56],
+        [1.46, -0.78],
+        [-0.32, 0.88],
+      ];
+      screwCoords.forEach(([sx, sy], idx) => {
+        const sc = createBluedScrew(materials.bluedSteel, materials.darkSlot, 0.092);
+        sc.position.set(sx, sy, 0.09);
+        sc.rotation.z = idx * 0.7;
+        layerBridges.add(sc);
+      });
+
+      caliberRoot.add(layerBridges);
+      layers.bridges = { group: layerBridges, baseZ: 0.28, offset: 1.02 };
+
+      // ---- LAYER 5: Skeleton Chapter Ring, Dauphine Hands & Box-Sapphire Crystal ----
+      const layerDial = new THREE.Group();
+
+      // Peripheral Chapter Ring
+      const chShape = new THREE.Shape();
+      chShape.absarc(0, 0, 2.26, 0, Math.PI * 2, false);
+      const chHole = new THREE.Path();
+      chHole.absarc(0, 0, 1.94, 0, Math.PI * 2, true);
+      chShape.holes.push(chHole);
+      const chGeo = new THREE.ExtrudeGeometry(chShape, {
+        depth: 0.06,
+        bevelEnabled: true,
+        bevelThickness: 0.012,
+        bevelSize: 0.012,
+        bevelSegments: 2,
+        curveSegments: 64,
+      });
+      chGeo.center();
+      const chMesh = new THREE.Mesh(chGeo, materials.chapterRing);
+      layerDial.add(chMesh);
+
+      // 12 Applied Metallic Baton Indices
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 + Math.PI / 2;
+        const isCardinal = i % 3 === 0;
+        const len = isCardinal ? 0.24 : 0.16;
+        const wid = isCardinal ? 0.055 : 0.036;
+        const baton = new THREE.Mesh(
+          new THREE.BoxGeometry(len, wid, 0.045),
+          materials.brassGold
+        );
+        baton.position.set(Math.cos(a) * 2.09, Math.sin(a) * 2.09, 0.05);
+        baton.rotation.z = a;
+        layerDial.add(baton);
+      }
+
+      // Faceted Dauphine Hour & Minute Hands (set to classic 10:10 horological pose + live slow sweep)
+      const hourHandGroup = new THREE.Group();
+      const hourShape = new THREE.Shape();
+      hourShape.moveTo(0, -0.22);
+      hourShape.lineTo(0.085, 0);
+      hourShape.lineTo(0, 1.24);
+      hourShape.lineTo(-0.085, 0);
+      hourShape.closePath();
+      const hourGeo = new THREE.ExtrudeGeometry(hourShape, {
+        depth: 0.025,
+        bevelEnabled: true,
+        bevelThickness: 0.012,
+        bevelSize: 0.008,
+        bevelSegments: 1,
+      });
+      const hourMesh = new THREE.Mesh(hourGeo, materials.brassGold);
+      hourMesh.position.z = 0.09;
+      hourHandGroup.add(hourMesh);
+      hourHandGroup.rotation.z = 0.94; // ~10 o'clock
+      layerDial.add(hourHandGroup);
+      animParts.hourHand = hourHandGroup;
+
+      const minHandGroup = new THREE.Group();
+      const minShape = new THREE.Shape();
+      minShape.moveTo(0, -0.28);
+      minShape.lineTo(0.068, 0);
+      minShape.lineTo(0, 1.82);
+      minShape.lineTo(-0.068, 0);
+      minShape.closePath();
+      const minGeo = new THREE.ExtrudeGeometry(minShape, {
+        depth: 0.022,
+        bevelEnabled: true,
+        bevelThickness: 0.01,
+        bevelSize: 0.006,
+        bevelSegments: 1,
+      });
+      const minMesh = new THREE.Mesh(minGeo, materials.steelBright);
+      minMesh.position.z = 0.14;
+      minHandGroup.add(minMesh);
+      minHandGroup.rotation.z = -1.04; // ~10 minutes
+      layerDial.add(minHandGroup);
+      animParts.minHand = minHandGroup;
+
+      // Blued-Steel Small-Seconds Hand at 6 o'clock (-0.18, -1.06)
+      const secHandGroup = new THREE.Group();
+      secHandGroup.position.set(-0.18, -1.06, 0.11);
+      const secNeedle = new THREE.Mesh(
+        new THREE.BoxGeometry(0.026, 0.44, 0.02),
+        materials.bluedSteel
+      );
+      secNeedle.position.y = 0.14;
+      secHandGroup.add(secNeedle);
+      layerDial.add(secHandGroup);
+      animParts.secHand = secHandGroup;
+
+      // Center Hand Cap
+      const centerCap = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, 0.12, 20),
+        materials.steelBright
+      );
+      centerCap.rotation.x = Math.PI / 2;
+      centerCap.position.z = 0.15;
+      layerDial.add(centerCap);
+
+      // Box-Sapphire Domed Crystal + Metallic Bezel Rim
+      const bezelRim = new THREE.Mesh(
+        new THREE.TorusGeometry(2.38, 0.085, 16, 64),
+        materials.caseMat
+      );
+      bezelRim.position.z = 0.24;
+      layerDial.add(bezelRim);
+
+      const crystalGeo = new THREE.SphereGeometry(4.4, 48, 24, 0, Math.PI * 2, 0, 0.56);
+      const crystalMesh = new THREE.Mesh(crystalGeo, materials.sapphire);
+      crystalMesh.rotation.x = Math.PI / 2;
+      crystalMesh.position.z = -3.48;
+      layerDial.add(crystalMesh);
+
+      caliberRoot.add(layerDial);
+      layers.sapphire = { group: layerDial, baseZ: 0.42, offset: 1.68 };
+
+      // Hairline Axial Alignment Guide Lines (visible when exploded)
+      const pinCoords = [
+        [0, 0],
+        [-0.84, 0.56],
+        [0.98, -0.06],
+        [-0.18, -1.06],
+      ];
+      pinCoords.forEach(([px, py]) => {
+        const pinGeo = new THREE.CylinderGeometry(0.006, 0.006, 1, 6);
+        const pin = new THREE.Mesh(pinGeo, materials.guidePin);
+        pin.rotation.x = Math.PI / 2;
+        pin.position.set(px, py, 0.12);
+        caliberRoot.add(pin);
+        guidePins.push(pin);
+      });
+
+      resize3D();
+      window.addEventListener("resize", resize3D);
+      bindStagePointer();
+      return true;
+    }
+
+    function resize3D() {
+      if (!renderer || !camera) return;
+      const rect = stageWrap.getBoundingClientRect();
+      const w = Math.max(1, Math.floor(rect.width));
+      const h = Math.max(1, Math.floor(rect.height));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      // Slightly pull camera back on narrower viewports so the full exploded stack fits cleanly
+      if (w < 540) {
+        appState.targetCamZ = 11.4;
+        appState.camZ = 11.4;
+      } else if (w < 820) {
+        appState.targetCamZ = 11.0;
+        appState.camZ = 11.0;
+      } else {
+        appState.targetCamZ = 10.6;
+      }
+    }
+
+    function bindStagePointer() {
+      stageWrap.addEventListener("pointerdown", (ev) => {
+        appState.dragging = true;
+        appState.lastX = ev.clientX;
+        appState.lastY = ev.clientY;
+        stageWrap.setPointerCapture(ev.pointerId);
+      });
+
+      stageWrap.addEventListener("pointermove", (ev) => {
+        if (!appState.dragging) return;
+        const dx = ev.clientX - appState.lastX;
+        const dy = ev.clientY - appState.lastY;
+        appState.lastX = ev.clientX;
+        appState.lastY = ev.clientY;
+        appState.targetRotY += dx * 0.0075;
+        appState.targetRotX = Math.max(-1.35, Math.min(0.65, appState.targetRotX + dy * 0.0075));
+      });
+
+      const endDrag = () => {
+        appState.dragging = false;
+      };
+      stageWrap.addEventListener("pointerup", endDrag);
+      stageWrap.addEventListener("pointercancel", endDrag);
+    }
+
+    // Apply Finish Across 3D Scene & UI
+    function applyFinish(key) {
+      const cfg = FINISHES[key];
+      if (!cfg) return;
+      appState.finish = key;
+
+      if (materials.bridge) {
+        materials.bridge.color.setHex(cfg.bridgeColor);
+        materials.bridge.metalness = cfg.bridgeMetalness;
+        materials.bridge.roughness = cfg.bridgeRoughness;
+        materials.caseMat.color.setHex(cfg.caseColor);
+        materials.caseMat.roughness = cfg.caseRoughness;
+        materials.mainplate.color.setHex(cfg.mainplateColor);
+        materials.chapterRing.color.setHex(cfg.chapterColor);
+      }
+
+      document.querySelectorAll("[data-finish]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", btn.dataset.finish === key ? "true" : "false");
+      });
+      document.querySelectorAll("[data-cfg-metal]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", btn.dataset.cfgMetal === key ? "true" : "false");
+      });
+      document.getElementById("stage-plate-tag").textContent = cfg.plateTag;
+      document.getElementById("cfg-metal-label").textContent = cfg.label;
+      updateDossier();
+    }
+
+    // Apply Exploded Separation
+    function setExplodePercent(pct, updatePresets = true) {
+      const clamped = Math.max(0, Math.min(100, Number(pct)));
+      appState.targetExplode = clamped / 100;
+      const rangeEl = document.getElementById("explode-range");
+      rangeEl.value = String(clamped);
+      const mm = (clamped * 0.30).toFixed(1);
+      document.getElementById("explode-readout").textContent = `${clamped}% · ${mm} mm`;
+      document.getElementById("hud-axis").textContent = `${mm} mm`;
+
+      if (updatePresets) {
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.setAttribute(
+            "aria-pressed",
+            btn.dataset.explode !== undefined && Number(btn.dataset.explode) === clamped ? "true" : "false"
+          );
+        });
+      }
+    }
+
+    // Focus Mechanical Layer
+    function focusLayer(layerKey) {
+      const info = LAYER_INFO[layerKey] || LAYER_INFO.all;
+      setExplodePercent(info.explode, false);
+      appState.targetRotX = info.rotX;
+      appState.targetRotY = info.rotY;
+      appState.targetCamZ = window.innerWidth < 540 ? info.zoom + 0.8 : info.zoom;
+      document.getElementById("focus-title").textContent = info.title;
+      document.getElementById("focus-desc").textContent = info.desc;
+
+      document.querySelectorAll(".layer-row").forEach((row) => {
+        row.setAttribute("aria-current", row.dataset.layer === layerKey ? "true" : "false");
+      });
+    }
+
+    // Apply Beat Frequency (3 Hz / 4 Hz / 5 Hz)
+    function applyFrequency(hz) {
+      appState.hz = Number(hz);
+      const vph = (appState.hz * 7200).toLocaleString("en-US");
+      document.getElementById("masthead-hz").textContent = `${appState.hz}.0 Hz · ${vph} VPH`;
+      document.getElementById("hero-spec-freq").textContent = `${vph} vph`;
+      const amp = appState.hz === 5 ? 286 : appState.hz === 3 ? 304 : 298;
+      document.getElementById("hud-amp").textContent = `${amp}°`;
+      document.getElementById("chrono-summary").textContent = `${vph} vph · Beat Error 0.1 ms · Amplitude ${amp}°`;
+      document.querySelectorAll(".freq-btn").forEach((btn) => {
+        btn.setAttribute("aria-pressed", Number(btn.dataset.hz) === appState.hz ? "true" : "false");
+      });
+      updateDossier();
+    }
+
+    // Update Commission Dossier Calculator
+    function updateDossier() {
+      const metal = FINISHES[appState.finish];
+      const sizeDelta = appState.size === "41" ? 1400 : 0;
+      const strapDelta = appState.strap === "alligator" ? 950 : appState.strap === "bracelet" ? 2800 : 0;
+      const freqDelta = appState.hz === 5 ? 1800 : 0;
+      const total = 38400 + metal.priceDelta + sizeDelta + strapDelta + freqDelta;
+      const hours = 194 + metal.hoursDelta + (appState.hz === 5 ? 12 : 0) + (appState.strap === "bracelet" ? 10 : 0);
+      const rate = appState.hz === 5 ? "-0.3 / +0.6 s/d" : appState.hz === 3 ? "-0.6 / +1.0 s/d" : "-0.4 / +0.8 s/d";
+      const batch = appState.finish === "rhodium" ? "Q4 2027 · #22/24" : "Q3 2027 · #19/24";
+
+      document.getElementById("dossier-price").textContent = `CHF ${total.toLocaleString("en-US")}`;
+      document.getElementById("dossier-hours").textContent = `${hours} Hours`;
+      document.getElementById("dossier-rate").textContent = rate;
+      document.getElementById("dossier-batch").textContent = batch;
+      const sizeCode = appState.size.replace(".", "");
+      document.getElementById("dossier-code").textContent = `DOSSIER · VC09-${metal.code}-${sizeCode}-${appState.hz}HZ`;
+    }
+
+    // Acoustic Chronometer Waveform Canvas
+    const chronoCanvas = document.getElementById("chrono-canvas");
+    const chronoCtx = chronoCanvas.getContext("2d");
+
+    function drawChronoTrace(t) {
+      const w = chronoCanvas.width;
+      const h = chronoCanvas.height;
+      chronoCtx.clearRect(0, 0, w, h);
+
+      // Subtle architectural grid lines
+      chronoCtx.strokeStyle = "rgba(24, 23, 20, 0.08)";
+      chronoCtx.lineWidth = 1;
+      for (let x = 0; x <= w; x += 68) {
+        chronoCtx.beginPath();
+        chronoCtx.moveTo(x + 0.5, 0);
+        chronoCtx.lineTo(x + 0.5, h);
+        chronoCtx.stroke();
+      }
+      chronoCtx.beginPath();
+      chronoCtx.moveTo(0, h / 2 + 0.5);
+      chronoCtx.lineTo(w, h / 2 + 0.5);
+      chronoCtx.stroke();
+
+      // Mechanical escapement impulse spikes + damped hairspring ring
+      chronoCtx.strokeStyle = "#1B456E";
+      chronoCtx.lineWidth = 1.6;
+      chronoCtx.beginPath();
+      const ticksPerWindow = appState.hz * 2;
+      for (let x = 0; x < w; x++) {
+        const u = x / w;
+        const phase = (u * ticksPerWindow - t * appState.hz * 0.65) % 1;
+        const normP = phase < 0 ? phase + 1 : phase;
+        // Sharp escapement impulse at normP ~ 0.08 followed by quick acoustic decay
+        const dist = normP;
+        const impulse = Math.exp(-dist * 26) * Math.sin(dist * 95) * 34;
+        const secondary = Math.exp(-Math.abs(dist - 0.14) * 36) * Math.sin(dist * 130) * 14;
+        const y = h / 2 - (impulse + secondary);
+        if (x === 0) chronoCtx.moveTo(x, y);
+        else chronoCtx.lineTo(x, y);
+      }
+      chronoCtx.stroke();
+
+      // Reference tolerance envelope lines
+      chronoCtx.strokeStyle = "rgba(122, 66, 27, 0.35)";
+      chronoCtx.setLineDash([4, 4]);
+      chronoCtx.beginPath();
+      chronoCtx.moveTo(0, 18);
+      chronoCtx.lineTo(w, 18);
+      chronoCtx.moveTo(0, h - 18);
+      chronoCtx.lineTo(w, h - 18);
+      chronoCtx.stroke();
+      chronoCtx.setLineDash([]);
+    }
+
+    // Bind UI Event Listeners
+    document.getElementById("explode-range").addEventListener("input", (ev) => {
+      setExplodePercent(ev.target.value, true);
+      document.getElementById("focus-title").textContent = "CUSTOM AXIAL INSPECTION";
+      document.getElementById("focus-desc").textContent =
+        "Drag directly across the stage to inspect bridge beveling, ruby chatons, and gear tooth engagement from any elevation.";
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.view === "escapement") {
+          focusLayer("escapement");
+          document.querySelectorAll(".preset-btn").forEach((b) => {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+        } else {
+          setExplodePercent(btn.dataset.explode, true);
+          appState.targetRotX = -0.78;
+          appState.targetRotY = 0.42;
+          appState.targetCamZ = window.innerWidth < 540 ? 11.4 : 10.6;
+          document.getElementById("focus-title").textContent = LAYER_INFO.all.title;
+          document.getElementById("focus-desc").textContent = LAYER_INFO.all.desc;
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-finish]").forEach((btn) => {
+      btn.addEventListener("click", () => applyFinish(btn.dataset.finish));
+    });
+
+    document.querySelectorAll("[data-cfg-metal]").forEach((btn) => {
+      btn.addEventListener("click", () => applyFinish(btn.dataset.cfgMetal));
+    });
+
+    document.querySelectorAll("[data-cfg-size]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        appState.size = btn.dataset.cfgSize;
+        document.querySelectorAll("[data-cfg-size]").forEach((b) => {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        document.getElementById("cfg-size-label").textContent = `${appState.size} mm`;
+        updateDossier();
+      });
+    });
+
+    document.querySelectorAll("[data-cfg-strap]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        appState.strap = btn.dataset.cfgStrap;
+        document.querySelectorAll("[data-cfg-strap]").forEach((b) => {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        const names = { calf: "Barenia Calfskin", alligator: "Matte Alligator", bracelet: "Brushed Link" };
+        document.getElementById("cfg-strap-label").textContent = names[appState.strap];
+        updateDossier();
+      });
+    });
+
+    document.querySelectorAll(".freq-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyFrequency(btn.dataset.hz));
+    });
+
+    document.querySelectorAll(".layer-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        focusLayer(row.dataset.layer);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.getElementById("salon-form").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(ev.currentTarget);
+      const collector = String(fd.get("collector") || "").trim();
+      const code = document.getElementById("dossier-code").textContent;
+      document.getElementById("form-note").textContent =
+        `Recorded ${code} for ${collector}. Our Geneva watchmaker desk responds within one business day.`;
+      ev.currentTarget.reset();
+    });
+
+    // Main Animation Loop (60fps mechanical kinematics)
+    const has3D = init3D();
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      drawChronoTrace(t);
+
+      if (!has3D) return;
+
+      // Smooth damped interpolation for exploded view & camera attitude
+      appState.explode += (appState.targetExplode - appState.explode) * 0.085;
+      appState.rotX += (appState.targetRotX - appState.rotX) * 0.08;
+      appState.rotY += (appState.targetRotY - appState.rotY) * 0.08;
+      appState.camZ += (appState.targetCamZ - appState.camZ) * 0.08;
+
+      camera.position.z = appState.camZ;
+
+      // Subtle restrained studio drift when not dragging
+      const idleSweep = appState.dragging ? 0 : Math.sin(t * 0.28) * 0.16;
+      animParts.caliberRoot.rotation.x = appState.rotX;
+      animParts.caliberRoot.rotation.y = appState.rotY + idleSweep;
+
+      // Exploded axial Z positioning for all 6 layers
+      Object.values(layers).forEach((layer) => {
+        layer.group.position.z = layer.baseZ + layer.offset * appState.explode;
+      });
+
+      // Alignment guide pins scale with exploded stack height
+      const stackSpan = Math.max(0.01, 3.15 * appState.explode);
+      const pinOpacity = Math.max(0, Math.min(0.32, (appState.explode - 0.06) * 0.55));
+      materials.guidePin.opacity = pinOpacity;
+      guidePins.forEach((pin) => {
+        pin.visible = appState.explode > 0.05;
+        pin.scale.set(1, stackSpan, 1);
+      });
+
+      // Coupled Mechanical Gear Kinematics
+      const freqFactor = appState.hz / 4;
+      // Oscillating free-sprung balance wheel (true harmonic beat)
+      animParts.balancePivot.rotation.z = Math.sin(t * Math.PI * 2 * (appState.hz * 0.65)) * 1.45;
+
+      // Ticking escape wheel & smoothly linked gear train
+      const stepPhase = Math.floor(t * appState.hz * 2) / (appState.hz * 2);
+      const smoothTick = stepPhase + Math.pow((t * appState.hz * 2) % 1, 3) / (appState.hz * 2);
+      animParts.escapeWheel.rotation.z = -smoothTick * 1.45;
+      animParts.fourthWheel.rotation.z = smoothTick * 0.52;
+      animParts.thirdWheel.rotation.z = -t * 0.32 * freqFactor;
+      animParts.centerWheel.rotation.z = t * 0.16 * freqFactor;
+      animParts.barrel.rotation.z = -t * 0.09 * freqFactor;
+      animParts.secHand.rotation.z = -smoothTick * (Math.PI * 2 / 60) * 6;
+      animParts.minHand.rotation.z = -1.04 - t * 0.008;
+      animParts.crown.rotation.x = t * 0.18;
+
+      renderer.render(scene, camera);
+    }
+
+    updateDossier();
+    animate();
+  </script>
+</body>
+</html>
