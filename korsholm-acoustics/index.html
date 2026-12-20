@@ -1,0 +1,3245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Korsholm Lydteknik — KL-4M Reference 3-Way Studio Monitor | Aarhus</title>
+  <meta name="description" content="Explore the Korsholm KL-4M active 3-way mastering monitor in real-time 3D exploded view: pleated Kapton AMT tweeter, 8-inch carbon woofer with OFC copper voice coil, 24mm Finnish birch enclosure, and live control-room acoustic bench." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-ground: #151311;
+      --bg-panel: #1C1916;
+      --bg-elevated: #24201C;
+      --bg-well: #100E0C;
+      --ink-primary: #F2EDE4;
+      --ink-secondary: #C4BBB0;
+      --ink-muted: #988F84;
+      --copper: #E0824A;
+      --copper-bright: #EEA06E;
+      --copper-dim: rgba(224, 130, 74, 0.16);
+      --sage: #8DB395;
+      --sage-dim: rgba(141, 179, 149, 0.14);
+      --rule: rgba(242, 237, 228, 0.14);
+      --rule-strong: rgba(242, 237, 228, 0.28);
+      --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-sm: 2px;
+      --radius-md: 4px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-ground);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background:
+        radial-gradient(1200px 640px at 78% 12%, rgba(224, 130, 74, 0.07), transparent 62%),
+        radial-gradient(900px 540px at 14% 72%, rgba(141, 179, 149, 0.045), transparent 60%),
+        var(--bg-ground);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--copper-bright);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Top Editorial Masthead */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(21, 19, 17, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .masthead-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 60px;
+      gap: 20px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
+    .brand-emblem {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--copper);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-emblem span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--copper);
+    }
+
+    .brand-name {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .brand-origin {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+      padding-left: 12px;
+      border-left: 1px solid var(--rule);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .nav-links a {
+      padding: 6px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink-primary);
+      border-bottom-color: var(--copper);
+    }
+
+    .nav-cta {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 9px 15px;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-primary);
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .nav-cta:hover {
+      background: var(--ink-primary);
+      color: var(--bg-ground);
+      border-color: var(--ink-primary);
+    }
+
+    /* Hero: Asymmetric 5/7 Studio Split */
+    .hero {
+      border-bottom: 1px solid var(--rule);
+      padding: 26px 0 34px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 0;
+      border: 1px solid var(--rule);
+      background: var(--bg-panel);
+    }
+
+    .hero-editorial {
+      padding: 36px 34px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--rule);
+      min-height: 670px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--copper-bright);
+      margin-bottom: 18px;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--copper);
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.8rem, 4.5vw, 4.25rem);
+      line-height: 0.98;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      margin-bottom: 20px;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--copper-bright);
+    }
+
+    .hero-copy {
+      font-size: 0.98rem;
+      color: var(--ink-secondary);
+      max-width: 44ch;
+      line-height: 1.65;
+      margin-bottom: 28px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 28px;
+    }
+
+    .metric-cell {
+      padding: 16px 14px 16px 0;
+      border-right: 1px solid var(--rule);
+    }
+
+    .metric-cell:not(:first-child) {
+      padding-left: 14px;
+    }
+
+    .metric-cell:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .metric-label {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 22px;
+      background: var(--copper);
+      color: #151311;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--copper);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--copper-bright);
+      border-color: var(--copper-bright);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 20px;
+      background: transparent;
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink-primary);
+      background: rgba(242, 237, 228, 0.06);
+    }
+
+    .hero-footnote {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .hero-footnote strong {
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    /* 3D Acoustic Stage */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-well);
+      min-width: 0;
+    }
+
+    .stage-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 515px;
+      width: 100%;
+      overflow: hidden;
+      cursor: grab;
+      background:
+        radial-gradient(circle at 52% 46%, #28231E 0%, #171412 52%, #0F0D0B 100%);
+    }
+
+    .stage-viewport:active {
+      cursor: grabbing;
+    }
+
+    #monitor-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-hud-top {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .hud-tag {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background: rgba(16, 14, 12, 0.82);
+      border: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .hud-tag .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--sage);
+    }
+
+    .cam-group {
+      pointer-events: auto;
+      display: inline-flex;
+      background: rgba(16, 14, 12, 0.86);
+      border: 1px solid var(--rule);
+    }
+
+    .cam-btn {
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--rule);
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .cam-btn:last-child {
+      border-right: none;
+    }
+
+    .cam-btn.active, .cam-btn:hover {
+      background: var(--ink-primary);
+      color: var(--bg-ground);
+    }
+
+    .stage-hud-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      z-index: 5;
+    }
+
+    .callout-pill {
+      pointer-events: auto;
+      background: rgba(16, 14, 12, 0.82);
+      border: 1px solid var(--rule);
+      padding: 5px 10px;
+      color: var(--ink-secondary);
+    }
+
+    .callout-pill strong {
+      color: var(--copper-bright);
+      font-weight: 600;
+    }
+
+    /* Tactile Hardware Dock */
+    .stage-dock {
+      border-top: 1px solid var(--rule);
+      background: var(--bg-panel);
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr 1.4fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .dock-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dock-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    .dock-label-row span:last-child {
+      color: var(--copper-bright);
+      font-weight: 600;
+    }
+
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: rgba(242, 237, 228, 0.18);
+      border-radius: 1px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 20px;
+      background: var(--copper);
+      border: 1px solid var(--ink-primary);
+      border-radius: 1px;
+      cursor: ew-resize;
+    }
+
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 14px;
+      height: 20px;
+      background: var(--copper);
+      border: 1px solid var(--ink-primary);
+      border-radius: 1px;
+      cursor: ew-resize;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      padding: 6px 9px;
+      background: var(--bg-well);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--rule-strong);
+      color: var(--ink-primary);
+    }
+
+    .pill-btn.active {
+      background: var(--copper);
+      border-color: var(--copper);
+      color: #151311;
+      font-weight: 600;
+    }
+
+    .pill-btn.sage-active {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #151311;
+      font-weight: 600;
+    }
+
+    /* Section Architecture */
+    .section {
+      padding: 72px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section-header {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: 32px;
+      align-items: end;
+      margin-bottom: 36px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--copper-bright);
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.1rem, 3.4vw, 3.15rem);
+      line-height: 1.04;
+      color: var(--ink-primary);
+    }
+
+    .section-lead {
+      margin-top: 10px;
+      font-size: 0.96rem;
+      color: var(--ink-secondary);
+      max-width: 64ch;
+    }
+
+    /* Section 01: 4/8 Transducer Assembly Ledger */
+    .ledger-split {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .inspector-card {
+      position: sticky;
+      top: 84px;
+      background: var(--bg-panel);
+      border: 1px solid var(--rule);
+      padding: 26px;
+    }
+
+    .inspector-index {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--copper-bright);
+      margin-bottom: 10px;
+    }
+
+    .inspector-name {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      line-height: 1.08;
+      margin-bottom: 14px;
+      color: var(--ink-primary);
+    }
+
+    .inspector-desc {
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+      margin-bottom: 22px;
+    }
+
+    .inspector-specs {
+      border-top: 1px solid var(--rule);
+    }
+
+    .inspector-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .inspector-row span:first-child {
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .inspector-row span:last-child {
+      color: var(--ink-primary);
+      text-align: right;
+    }
+
+    .ledger-table-wrap {
+      border-top: 1px solid var(--rule-strong);
+      overflow-x: auto;
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 600px;
+    }
+
+    .ledger-table th {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .ledger-table tbody tr {
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .ledger-table tbody tr:hover {
+      background: rgba(242, 237, 228, 0.04);
+    }
+
+    .ledger-table tbody tr.selected {
+      background: var(--copper-dim);
+    }
+
+    .ledger-table td {
+      padding: 16px 12px;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      vertical-align: top;
+    }
+
+    .ledger-table td.col-idx {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--copper-bright);
+      width: 56px;
+    }
+
+    .ledger-table td.col-name {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .ledger-table td.col-mono {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    /* Section 02: Control-Room Acoustic Bench (5/7) */
+    .bench-split {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 0;
+      border: 1px solid var(--rule);
+      background: var(--bg-panel);
+    }
+
+    .bench-controls {
+      padding: 28px;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .control-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .control-head output {
+      color: var(--copper-bright);
+      font-weight: 600;
+    }
+
+    .bench-output {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background: var(--bg-well);
+    }
+
+    .plot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .plot-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 2px;
+      display: inline-block;
+    }
+
+    .plot-frame {
+      border: 1px solid var(--rule);
+      background: #12100E;
+      padding: 14px 12px 10px;
+    }
+
+    #room-response-svg {
+      width: 100%;
+      height: 270px;
+      display: block;
+    }
+
+    .bench-readouts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--rule);
+      border-left: 1px solid var(--rule);
+    }
+
+    .readout-box {
+      padding: 14px 14px;
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      background: var(--bg-panel);
+    }
+
+    .readout-box .rk {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink-muted);
+    }
+
+    .readout-box .rv {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .readout-box .rv.sage {
+      color: var(--sage);
+    }
+
+    .readout-box .rv.copper {
+      color: var(--copper-bright);
+    }
+
+    .audition-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .audition-note {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    /* Section 03: Anechoic Technical Specifications (4/8) */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: 36px;
+      align-items: start;
+    }
+
+    .cert-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--rule);
+      padding: 26px;
+    }
+
+    .cert-stamp {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border: 1px solid var(--copper);
+      color: var(--copper-bright);
+      margin-bottom: 16px;
+    }
+
+    .cert-panel h3 {
+      font-family: var(--font-serif);
+      font-size: 1.85rem;
+      font-weight: 400;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .cert-panel p {
+      font-size: 0.91rem;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+      margin-bottom: 18px;
+    }
+
+    .cert-meta {
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      line-height: 1.8;
+    }
+
+    .spec-ledger {
+      border-top: 1px solid var(--rule-strong);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .spec-item {
+      padding: 16px 18px 16px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .spec-item:nth-child(even) {
+      padding-left: 20px;
+      padding-right: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .spec-k {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .spec-v {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    /* Section 04: Aarhus Pair Allocation Specurator (7/5) */
+    .alloc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .config-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .config-section {
+      border-top: 1px solid var(--rule);
+      padding-top: 18px;
+    }
+
+    .config-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--copper-bright);
+      margin-bottom: 12px;
+    }
+
+    .option-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .option-card {
+      text-align: left;
+      padding: 14px 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .option-card:hover {
+      border-color: var(--rule-strong);
+    }
+
+    .option-card.selected {
+      border-color: var(--copper);
+      background: var(--copper-dim);
+    }
+
+    .option-card .opt-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .option-card .opt-sub {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    .option-card .opt-price {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--copper-bright);
+    }
+
+    .summary-ledger {
+      background: var(--bg-panel);
+      border: 1px solid var(--rule-strong);
+      padding: 28px;
+    }
+
+    .summary-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 16px;
+    }
+
+    .summary-head h3 {
+      font-family: var(--font-serif);
+      font-size: 1.85rem;
+      font-weight: 400;
+    }
+
+    .batch-tag {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--sage);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .summary-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .summary-line span:last-child {
+      color: var(--ink-primary);
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .summary-total .label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    .summary-total .amount {
+      font-family: var(--font-mono);
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .summary-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-bottom: 20px;
+    }
+
+    .alloc-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .studio-input {
+      width: 100%;
+      padding: 11px 13px;
+      background: var(--bg-well);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+    }
+
+    .studio-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .form-feedback {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--sage);
+      min-height: 1.3em;
+    }
+
+    /* Footer */
+    .footer {
+      padding: 36px 0 46px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-credit a {
+      color: var(--ink-secondary);
+      border-bottom: 1px solid var(--rule-strong);
+      padding-bottom: 1px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .footer-credit a:hover {
+      color: var(--copper-bright);
+      border-bottom-color: var(--copper);
+    }
+
+    /* Responsive Degradation */
+    @media (max-width: 1080px) {
+      .hero-grid,
+      .bench-split,
+      .ledger-split,
+      .spec-grid,
+      .alloc-grid,
+      .section-header {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-editorial {
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+        min-height: auto;
+        order: 2;
+      }
+
+      .stage-column {
+        order: 1;
+      }
+
+      .stage-viewport {
+        min-height: 410px;
+      }
+
+      .bench-controls {
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .inspector-card {
+        position: static;
+      }
+
+      .stage-dock {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .nav-links,
+      .brand-origin {
+        display: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .hero {
+        padding: 14px 0 24px;
+      }
+
+      .stage-viewport {
+        min-height: 350px;
+      }
+
+      .hero-editorial {
+        padding: 24px 18px 22px;
+      }
+
+      .hero-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .metric-val {
+        font-size: 0.96rem;
+      }
+
+      .stage-hud-bottom {
+        display: none;
+      }
+
+      .stage-hud-top {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        gap: 8px;
+      }
+
+      .hud-tag {
+        display: none;
+      }
+
+      .cam-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .cam-btn {
+        flex: 1;
+        padding: 7px 6px;
+        font-size: 0.65rem;
+        white-space: nowrap;
+      }
+
+      .bench-readouts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .option-row,
+      .spec-ledger {
+        grid-template-columns: 1fr;
+      }
+
+      .spec-item:nth-child(even) {
+        padding-left: 0;
+        border-left: none;
+      }
+
+      .section {
+        padding: 48px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <a href="#top" class="brand-mark" aria-label="Korsholm Lydteknik Home">
+        <span class="brand-emblem" aria-hidden="true"><span></span></span>
+        <span class="brand-name">Korsholm Lydteknik</span>
+        <span class="brand-origin">Aarhus · Est. 1984</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#architecture">01 Architecture</a>
+        <a href="#acoustic-bench">02 Room Bench</a>
+        <a href="#specifications">03 Anechoic Ledger</a>
+        <a href="#allocation">04 Allocation</a>
+      </nav>
+      <a href="#allocation" class="nav-cta">Configure Pair</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO: Asymmetric 5/7 Studio Editorial + Interactive 3D Monitor Stage -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-editorial">
+            <div>
+              <div class="eyebrow">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                <span>Model KL-4M · Active 3-Way Mastering Monitor</span>
+              </div>
+              <h1 class="hero-title">Uncolored truth from <em>29&nbsp;Hz to 34&nbsp;kHz.</em></h1>
+              <p class="hero-copy">
+                Hand-built in Aarhus around a CNC-milled 24 mm Finnish birch cabinet, a pleated Kapton AMT ribbon tweeter, and an 8-inch long-throw carbon woofer wound on an oxygen-free copper voice coil. Individually measured in our hemi-anechoic chamber to ±0.8 dB.
+              </p>
+
+              <div class="hero-metrics tabular">
+                <div class="metric-cell">
+                  <div class="metric-val">±0.8 dB</div>
+                  <div class="metric-label">42 Hz–24 kHz</div>
+                </div>
+                <div class="metric-cell">
+                  <div class="metric-val">116 dB</div>
+                  <div class="metric-label">Peak Pair @ 1 m</div>
+                </div>
+                <div class="metric-cell">
+                  <div class="metric-val">620 W</div>
+                  <div class="metric-label">Tri-Amp RMS</div>
+                </div>
+              </div>
+
+              <div class="hero-actions">
+                <a href="#allocation" class="btn-primary">Configure Studio Pair</a>
+                <a href="#acoustic-bench" class="btn-secondary">Open Room Bench</a>
+              </div>
+            </div>
+
+            <div class="hero-footnote tabular">
+              <span><strong>Pair Price:</strong> €6,480 Excl. VAT</span>
+              <span><strong>Lead Time:</strong> 4 Weeks · Aarhus</span>
+            </div>
+          </div>
+
+          <div class="stage-column">
+            <div class="stage-viewport" id="stage-viewport" aria-label="Interactive 3D exploded view of Korsholm KL-4M studio monitor">
+              <canvas id="monitor-canvas"></canvas>
+
+              <div class="stage-hud-top">
+                <div class="hud-tag tabular">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <span id="hud-assembly-readout">KL-4M · 7 ASSEMBLIES · 44% EXPLODED</span>
+                </div>
+                <div class="cam-group" role="group" aria-label="Camera Presets">
+                  <button type="button" class="cam-btn active" data-cam="threeQuarter">3/4</button>
+                  <button type="button" class="cam-btn" data-cam="side">Side</button>
+                  <button type="button" class="cam-btn" data-cam="front">Front</button>
+                  <button type="button" class="cam-btn" data-cam="rear">Rear</button>
+                </div>
+              </div>
+
+              <div class="stage-hud-bottom">
+                <div class="callout-pill tabular">
+                  Drag to orbit · Active Focus: <strong id="stage-focus-name">8" Carbon Woofer &amp; OFC Voice Coil</strong>
+                </div>
+                <div class="callout-pill tabular" id="excursion-readout">
+                  Excursion: <strong>±2.4 mm @ 48 Hz</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-dock">
+              <div class="dock-group">
+                <div class="dock-label-row tabular">
+                  <label for="explode-slider">Axial Explode</label>
+                  <span id="explode-val">44%</span>
+                </div>
+                <input id="explode-slider" class="studio-slider" type="range" min="0" max="100" value="44" aria-label="Explode monitor assemblies along acoustic axis" />
+              </div>
+
+              <div class="dock-group">
+                <div class="dock-label-row">
+                  <span>Cabinet Veneer</span>
+                  <span id="finish-label">Walnut</span>
+                </div>
+                <div class="pill-row" role="group" aria-label="Cabinet Finish">
+                  <button type="button" class="pill-btn active" data-finish="walnut">Walnut</button>
+                  <button type="button" class="pill-btn" data-finish="birch">Birch</button>
+                  <button type="button" class="pill-btn" data-finish="basalt">Basalt</button>
+                </div>
+              </div>
+
+              <div class="dock-group">
+                <div class="dock-label-row">
+                  <span>Acoustic Drive</span>
+                  <span id="drive-label">48 Hz Sub</span>
+                </div>
+                <div class="pill-row" role="group" aria-label="Driver Excitation Mode">
+                  <button type="button" class="pill-btn active" data-drive="sub">48 Hz</button>
+                  <button type="button" class="pill-btn" data-drive="mid">1.2 kHz</button>
+                  <button type="button" class="pill-btn" data-drive="still">Still</button>
+                  <button type="button" class="pill-btn sage-active" id="wave-toggle" aria-pressed="true">Waves</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 01: Asymmetric 4/8 Transducer Architecture Ledger -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">01 / Transducer Architecture</div>
+          <div>
+            <h2 class="section-title">Seven machined layers, zero cabinet overhang.</h2>
+            <p class="section-lead">
+              Select any sub-assembly in the acoustic ledger to inspect its material tolerance and separate the 3D monitor to the corresponding inspection depth.
+            </p>
+          </div>
+        </div>
+
+        <div class="ledger-split">
+          <aside class="inspector-card" aria-live="polite">
+            <div class="inspector-index tabular" id="insp-index">LAYER 03 / LOW-FREQUENCY MOTOR</div>
+            <h3 class="inspector-name" id="insp-name">8" Carbon-Pulp Woofer &amp; OFC Voice Coil</h3>
+            <p class="inspector-desc" id="insp-desc">
+              A 38 mm four-layer oxygen-free copper voice coil wound on a vented titanium former drives a braided carbon-cellulose cone with ±9.5 mm linear excursion, keeping second-harmonic distortion below 0.22% at 95 dB SPL.
+            </p>
+            <div class="inspector-specs tabular">
+              <div class="inspector-row">
+                <span>Primary Material</span>
+                <span id="insp-mat">Carbon-Cellulose / OFC Cu</span>
+              </div>
+              <div class="inspector-row">
+                <span>Passband</span>
+                <span id="insp-band">29 Hz – 310 Hz (24 dB/oct)</span>
+              </div>
+              <div class="inspector-row">
+                <span>Machining Tolerance</span>
+                <span id="insp-tol">±0.03 mm Air-Gap Concentricity</span>
+              </div>
+              <div class="inspector-row">
+                <span>Assembly Mass</span>
+                <span id="insp-mass">3.84 kg</span>
+              </div>
+            </div>
+          </aside>
+
+          <div class="ledger-table-wrap">
+            <table class="ledger-table tabular">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Sub-Assembly</th>
+                  <th>Material Spec</th>
+                  <th>Band / Role</th>
+                  <th>Tolerance</th>
+                </tr>
+              </thead>
+              <tbody id="assembly-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: Control-Room Acoustic & Boundary-EQ Bench -->
+    <section class="section" id="acoustic-bench">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">02 / Control-Room Acoustic Bench</div>
+          <div>
+            <h2 class="section-title">Model your room modes before unpacking a crate.</h2>
+            <p class="section-lead">
+              Enter your studio dimensions and wall proximity to calculate axial standing waves, speaker-boundary interference (SBIR), and the onboard 32-bit FIR-DSP boundary correction curve.
+            </p>
+          </div>
+        </div>
+
+        <div class="bench-split">
+          <div class="bench-controls">
+            <div class="control-block">
+              <div class="control-head tabular">
+                <label for="room-len">Room Length (Front-to-Back)</label>
+                <output id="room-len-out">5.4 m</output>
+              </div>
+              <input id="room-len" class="studio-slider" type="range" min="3.2" max="9.0" step="0.1" value="5.4" />
+            </div>
+
+            <div class="control-block">
+              <div class="control-head tabular">
+                <label for="room-wid">Room Width (Side-to-Side)</label>
+                <output id="room-wid-out">4.2 m</output>
+              </div>
+              <input id="room-wid" class="studio-slider" type="range" min="2.8" max="7.5" step="0.1" value="4.2" />
+            </div>
+
+            <div class="control-block">
+              <div class="control-head tabular">
+                <label for="listen-dist">Listening Triangle Distance</label>
+                <output id="listen-dist-out">1.9 m</output>
+              </div>
+              <input id="listen-dist" class="studio-slider" type="range" min="1.2" max="3.4" step="0.1" value="1.9" />
+            </div>
+
+            <div class="control-block">
+              <div class="control-head">
+                <span>Rear Wall Boundary Placement</span>
+                <output id="boundary-out">Near Wall</output>
+              </div>
+              <div class="pill-row" id="boundary-pills">
+                <button type="button" class="pill-btn" data-boundary="free">Free-Field</button>
+                <button type="button" class="pill-btn active" data-boundary="wall">Near Wall (&lt;40 cm)</button>
+                <button type="button" class="pill-btn" data-boundary="corner">Corner</button>
+                <button type="button" class="pill-btn" data-boundary="soffit">Soffit Flush</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="control-head">
+                <span>Acoustic Absorption Grade</span>
+                <output id="treat-out">Broadband Studio</output>
+              </div>
+              <div class="pill-row" id="treat-pills">
+                <button type="button" class="pill-btn" data-treat="raw">Untreated</button>
+                <button type="button" class="pill-btn active" data-treat="studio">Broadband Studio</button>
+                <button type="button" class="pill-btn" data-treat="master">Mastering RT60 0.22s</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bench-output">
+            <div class="plot-header">
+              <div class="dock-label-row" style="gap: 10px;">
+                <span>In-Room Magnitude Response (20 Hz – 20 kHz, ±12 dB)</span>
+              </div>
+              <div class="plot-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background: #E0824A;"></span>KL-4M Anechoic</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: #988F84; border-top: 1px dashed #988F84;"></span>Uncorrected Room</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: #8DB395;"></span>FIR-DSP Corrected</span>
+              </div>
+            </div>
+
+            <div class="plot-frame">
+              <svg id="room-response-svg" viewBox="0 0 680 270" role="img" aria-label="Frequency response graph comparing anechoic monitor response, uncorrected room response, and FIR-DSP corrected studio curve"></svg>
+            </div>
+
+            <div class="bench-readouts tabular">
+              <div class="readout-box">
+                <div class="rk">1st Axial Mode</div>
+                <div class="rv copper" id="out-mode">31.8 Hz</div>
+              </div>
+              <div class="readout-box">
+                <div class="rk">Schroeder Freq</div>
+                <div class="rv" id="out-schroeder">146 Hz</div>
+              </div>
+              <div class="readout-box">
+                <div class="rk">Recommended Trim</div>
+                <div class="rv sage" id="out-trim">-3.2 dB @ 64 Hz</div>
+              </div>
+              <div class="readout-box">
+                <div class="rk">Peak SPL @ Mix</div>
+                <div class="rv" id="out-spl">110.4 dB</div>
+              </div>
+            </div>
+
+            <div class="audition-bar">
+              <span class="audition-note">Optional Web Audio reference oscillator (muted by default, -18 dBFS soft ramp):</span>
+              <div class="pill-row">
+                <button type="button" class="pill-btn" id="tone-btn" data-tone="off">Audition 100 Hz Tone: Off</button>
+                <button type="button" class="pill-btn" id="tone-freq-btn" data-freq="100">Freq: 100 Hz</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: Anechoic Calibration & Component Ledger (4/8) -->
+    <section class="section" id="specifications">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">03 / Anechoic Ledger &amp; Tolerances</div>
+          <div>
+            <h2 class="section-title">Measured in Aarhus, matched within 0.25 dB.</h2>
+            <p class="section-lead">
+              Every KL-4M pair is run-in for 18 hours, swept at 192 kHz in our 650 m³ hemi-anechoic chamber, and shipped with a signed calibration sheet tied to its serial plate.
+            </p>
+          </div>
+        </div>
+
+        <div class="spec-grid">
+          <div class="cert-panel">
+            <span class="cert-stamp">ISO 3745 · Chamber #02</span>
+            <h3>Individual Serial Calibration Certificate</h3>
+            <p>
+              Left and right enclosures are pair-matched across 1/12-octave bands from 40 Hz to 24 kHz before lacquer curing. Each rear heatsink carries a laser-etched calibration QR linking to its raw impulse and waterfall CSV.
+            </p>
+            <div class="cert-meta tabular">
+              CHAMBER FLOOR NOISE: 8.4 dB(A)<br />
+              PAIR MATCHING WINDOW: ≤ 0.25 dB (100 Hz–16 kHz)<br />
+              WARRANTY: 7 Years Transducers &amp; Amplification<br />
+              WORKSHOP: Mejlgade 48B, 8000 Aarhus C, Denmark
+            </div>
+          </div>
+
+          <div class="spec-ledger tabular">
+            <div class="spec-item">
+              <div class="spec-k">Free-Field Frequency Response</div>
+              <div class="spec-v">42 Hz – 24 kHz (±0.8 dB) · -6 dB @ 29 Hz</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-k">High-Frequency Transducer</div>
+              <div class="spec-v">AMT-28 Pleated Kapton Ribbon, 480 mm² effective area</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-k">Midrange Transducer</div>
+              <div class="spec-v">115 mm Woven Aramid Cone, machined C11000 Copper Plug</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-k">Low-Frequency Transducer</div>
+              <div class="spec-v">205 mm Carbon-Pulp Woofer, 38 mm 4-Layer OFC Coil</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-k">Tri-Amplification Architecture</div>
+              <div class="spec-v">320 W LF + 180 W MF + 120 W HF Class-D (Hypex NCore)</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-k">DSP &amp; Crossover Slopes</div>
+              <div class="spec-v">AKM 32-bit / 192 kHz · Linear-Phase FIR @ 310 Hz &amp; 2.6 kHz</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-k">Total Harmonic Distortion</div>
+              <div class="spec-v">&lt; 0.18% (100 Hz – 20 kHz @ 95 dB SPL, 1 m)</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-k">Cabinet Construction &amp; Mass</div>
+              <div class="spec-v">24 mm CNC Finnish Birch Ply + 8 mm 6082-T6 Baffle · 21.4 kg</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-k">Inputs &amp; Sync</div>
+              <div class="spec-v">Balanced XLR (10 kΩ), AES3 / EBU In &amp; Thru, RJ45 Room Link</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-k">Dimensions (H × W × D)</div>
+              <div class="spec-v">462 mm × 268 mm × 346 mm (Vertical or Horizontal)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: Aarhus Workshop Pair Allocation (7/5) -->
+    <section class="section" id="allocation">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">04 / Aarhus Workshop Allocation</div>
+          <div>
+            <h2 class="section-title">Reserve Batch #19 directly from the bench.</h2>
+            <p class="section-lead">
+              We build 28 matched pairs per quarterly batch. Configure your finish, array topology, and mounting hardware for transparent ex-works Aarhus pricing.
+            </p>
+          </div>
+        </div>
+
+        <div class="alloc-grid">
+          <div class="config-stack">
+            <div class="config-section">
+              <div class="config-title">01 · Cabinet Finish (Syncs With 3D Stage)</div>
+              <div class="option-row" id="opt-finish">
+                <button type="button" class="option-card selected" data-group="finish" data-val="walnut" data-price="0" data-label="Smoked Danish Walnut">
+                  <span class="opt-name">Smoked Danish Walnut</span>
+                  <span class="opt-sub">Hand-oiled veneer + copper phase plug</span>
+                  <span class="opt-price tabular">Included</span>
+                </button>
+                <button type="button" class="option-card" data-group="finish" data-val="birch" data-price="0" data-label="Oiled Nordic Birch">
+                  <span class="opt-name">Oiled Nordic Birch</span>
+                  <span class="opt-sub">Natural matte birch + brushed brass trim</span>
+                  <span class="opt-price tabular">Included</span>
+                </button>
+                <button type="button" class="option-card" data-group="finish" data-val="basalt" data-price="650" data-label="Anodized Basalt Monoblock">
+                  <span class="opt-name">Anodized Basalt</span>
+                  <span class="opt-sub">Bead-blasted aluminum shell + bronze accents</span>
+                  <span class="opt-price tabular">+€650 / pair</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="config-section">
+              <div class="config-title">02 · Monitoring Array Format</div>
+              <div class="option-row" id="opt-format">
+                <button type="button" class="option-card selected" data-group="format" data-val="stereo" data-price="6480" data-weeks="4" data-label="Stereo Pair (2× KL-4M)">
+                  <span class="opt-name">Stereo Pair (2×)</span>
+                  <span class="opt-sub">Pair-matched L/R for mastering &amp; mix</span>
+                  <span class="opt-price tabular">€6,480</span>
+                </button>
+                <button type="button" class="option-card" data-group="format" data-val="sub21" data-price="8920" data-weeks="5" data-label="2.1 System (+ KL-12S Sub)">
+                  <span class="opt-name">2.1 Extended (+ KL-12S)</span>
+                  <span class="opt-sub">Adds sealed 12" sub down to 17 Hz</span>
+                  <span class="opt-price tabular">€8,920</span>
+                </button>
+                <button type="button" class="option-card" data-group="format" data-val="atmos" data-price="15600" data-weeks="6" data-label="5.0 Mastering Array (5× KL-4M)">
+                  <span class="opt-name">5.0 Mastering Array (5×)</span>
+                  <span class="opt-sub">Five matched monitors + AES sync hub</span>
+                  <span class="opt-price tabular">€15,600</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="config-section">
+              <div class="config-title">03 · Mounting &amp; On-Site Commissioning</div>
+              <div class="option-row" id="opt-mount">
+                <button type="button" class="option-card selected" data-group="mount" data-val="plinth" data-price="0" data-label="Iso-Acoustic Desk Plinths">
+                  <span class="opt-name">Iso-Acoustic Plinths</span>
+                  <span class="opt-sub">Sorbothane damped bridge mounts</span>
+                  <span class="opt-price tabular">Included</span>
+                </button>
+                <button type="button" class="option-card" data-group="mount" data-val="stands" data-price="780" data-label="Cast-Iron Floor Stands">
+                  <span class="opt-name">Cast-Iron Stands</span>
+                  <span class="opt-sub">Sand-fillable 44 kg floor columns</span>
+                  <span class="opt-price tabular">+€780</span>
+                </button>
+                <button type="button" class="option-card" data-group="mount" data-val="onsite" data-price="1450" data-label="Stands + Aarhus Engineer Tuning">
+                  <span class="opt-name">Stands + On-Site FIR</span>
+                  <span class="opt-sub">EU room measurement &amp; FIR loading</span>
+                  <span class="opt-price tabular">+€1,450</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-ledger">
+            <div class="summary-head">
+              <h3>Build Dossier</h3>
+              <span class="batch-tag tabular">Batch #19 · 6 Slots Open</span>
+            </div>
+
+            <div class="summary-lines tabular">
+              <div class="summary-line">
+                <span>Array</span>
+                <span id="sum-format">Stereo Pair (2× KL-4M)</span>
+              </div>
+              <div class="summary-line">
+                <span>Finish</span>
+                <span id="sum-finish">Smoked Danish Walnut</span>
+              </div>
+              <div class="summary-line">
+                <span>Hardware</span>
+                <span id="sum-mount">Iso-Acoustic Desk Plinths</span>
+              </div>
+              <div class="summary-line">
+                <span>Est. Aarhus Build</span>
+                <span id="sum-weeks">4 Weeks (Ex-Works)</span>
+              </div>
+              <div class="summary-line">
+                <span>30% Bench Deposit</span>
+                <span id="sum-deposit">€1,944</span>
+              </div>
+            </div>
+
+            <div class="summary-total tabular">
+              <span class="label">Total Excl. VAT</span>
+              <span class="amount" id="sum-total">€6,480</span>
+            </div>
+            <p class="summary-sub tabular">Includes flight cases, calibrated XLR leads, and signed ISO 3745 sheet.</p>
+
+            <form class="alloc-form" id="allocation-form" novalidate>
+              <input class="studio-input" type="text" id="studio-name" name="studio" placeholder="Studio or engineer name" required />
+              <input class="studio-input" type="email" id="studio-email" name="email" placeholder="Work email for calibration dossier" required />
+              <button type="submit" class="btn-primary" style="width: 100%;">Request Build Slot &amp; Anechoic PDF</button>
+              <div class="form-feedback tabular" id="form-feedback" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>KORSHOLM LYDTEKNIK ApS · 56.1629° N, 10.2039° E · AARHUS, DENMARK</div>
+      <div class="footer-credit">
+        Interactive 3D Studio Experience engineered by <a href="https://webaura.site" target="_blank" rel="noopener noreferrer">webaura.site</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+    /* =====================================================================
+       1. ASSEMBLIES DATA & FINISH DEFINITIONS
+    ===================================================================== */
+    const ASSEMBLIES = [
+      {
+        id: "01",
+        key: "amt",
+        layerLabel: "LAYER 01 / HIGH-FREQUENCY RIBBON",
+        name: "AMT-28 Pleated Kapton Ribbon Tweeter",
+        material: "25 µm Kapton Foil / Etched Aluminum",
+        band: "2.6 kHz – 34 kHz (-3 dB)",
+        tolerance: "±0.015 mm Pleat Pitch",
+        mass: "0.62 kg",
+        explodeTarget: 52,
+        desc: "An accordion-folded Kapton diaphragm moves air laterally at 4.2× the velocity of a dome tweeter, mounted inside a CNC-milled elliptical waveguide that maintains 100° horizontal dispersion without high-frequency beaming."
+      },
+      {
+        id: "02",
+        key: "midrange",
+        layerLabel: "LAYER 02 / MIDRANGE TRANSDUCER",
+        name: "4.5\" Woven Aramid Midrange & Copper Plug",
+        material: "Doped Aramid / C11000 Copper",
+        band: "310 Hz – 2.6 kHz (24 dB/oct)",
+        tolerance: "±0.02 mm Phase Plug Runout",
+        mass: "1.45 kg",
+        explodeTarget: 46,
+        desc: "Isolated inside a dedicated 2.4-liter damped birch sub-chamber so woofer back-pressure never modulates vocal transients. A solid machined copper phase plug acts as both acoustic wave-shaper and shorting-ring heatsink."
+      },
+      {
+        id: "03",
+        key: "woofer",
+        layerLabel: "LAYER 03 / LOW-FREQUENCY MOTOR",
+        name: "8\" Carbon-Pulp Woofer & OFC Voice Coil",
+        material: "Carbon-Cellulose / OFC Copper",
+        band: "29 Hz – 310 Hz (24 dB/oct)",
+        tolerance: "±0.03 mm Air-Gap Concentricity",
+        mass: "3.84 kg",
+        explodeTarget: 68,
+        desc: "A 38 mm four-layer oxygen-free copper voice coil wound on a vented titanium former drives a braided carbon-cellulose cone with ±9.5 mm linear excursion, keeping second-harmonic distortion below 0.22% at 95 dB SPL."
+      },
+      {
+        id: "04",
+        key: "baffle",
+        layerLabel: "LAYER 04 / ACOUSTIC WAVEGUIDE FACE",
+        name: "8 mm Machined 6082-T6 Front Baffle",
+        material: "Bead-Blasted 6082-T6 Aluminum",
+        band: "Zero-Diffraction Chamfer Plane",
+        tolerance: "±0.04 mm CNC Flatness",
+        mass: "2.75 kg",
+        explodeTarget: 36,
+        desc: "Five-axis machined from solid billet aluminum with 22-degree compound diffraction chamfers and recessed driver flanges so acoustic energy leaves the baffle cleanly without secondary edge reflections."
+      },
+      {
+        id: "05",
+        key: "bracing",
+        layerLabel: "LAYER 05 / INTERNAL MATRIX",
+        name: "24 mm Finnish Birch Cross-Bracing & Wool",
+        material: "17-Ply Birch + Danish Carded Wool",
+        band: "Resonance Suppression > 480 Hz",
+        tolerance: "±0.08 mm Mortise Interlock",
+        mass: "3.10 kg",
+        explodeTarget: 82,
+        desc: "Three interlocking figure-eight bulkheads tie all six cabinet walls together and split internal standing waves, packed with long-fiber Danish sheep wool for linear viscous damping."
+      },
+      {
+        id: "06",
+        key: "cabinet",
+        layerLabel: "LAYER 06 / ENCLOSURE SHELL",
+        name: "Veneered Birch Shell & Laminar Rear Port",
+        material: "24 mm Baltic Birch / Smoked Veneer",
+        band: "31 Hz Flared Helmholtz Tuning",
+        tolerance: "±0.10 mm Mitre Seam",
+        mass: "6.42 kg",
+        explodeTarget: 24,
+        desc: "Cold-pressed in Aarhus using moisture-cured polyurethane adhesives and finished in three hand-rubbed coats of hardwax oil that preserve open wood pore warmth while preventing micro-cracking."
+      },
+      {
+        id: "07",
+        key: "amp",
+        layerLabel: "LAYER 07 / REAR ELECTRONICS MODULE",
+        name: "620 W Tri-Amp Heatsink & Toroidal PSU",
+        material: "Anodized Extrusion / Toroidal Cu",
+        band: "32-bit / 192 kHz Linear FIR DSP",
+        tolerance: "118 dB Dynamic Range (A-Wtd)",
+        mass: "3.22 kg",
+        explodeTarget: 92,
+        desc: "Sealed in its own rear air-tight aluminum tray with 14 deep convective heatsink fins, a low-flux toroidal transformer, balanced Neutrik XLR / AES3 I/O, and hardware boundary EQ DIP switches."
+      }
+    ];
+
+    const FINISHES = {
+      walnut: {
+        label: "Walnut",
+        woodBase: "#5A3A27",
+        woodGrain: "#2D1B11",
+        woodHighlight: "#7D5239",
+        woodRoughness: 0.48,
+        woodMetalness: 0.06,
+        baffleColor: 0x2b2926,
+        baffleMetalness: 0.56,
+        baffleRoughness: 0.36,
+        accentColor: 0xe6884e,
+        accentMetalness: 0.86,
+        accentRoughness: 0.22
+      },
+      birch: {
+        label: "Birch",
+        woodBase: "#D4BA94",
+        woodGrain: "#A68A62",
+        woodHighlight: "#E7D3B4",
+        woodRoughness: 0.55,
+        woodMetalness: 0.03,
+        baffleColor: 0x302f2d,
+        baffleMetalness: 0.52,
+        baffleRoughness: 0.38,
+        accentColor: 0xd6ae68,
+        accentMetalness: 0.84,
+        accentRoughness: 0.25
+      },
+      basalt: {
+        label: "Basalt",
+        woodBase: "#323438",
+        woodGrain: "#202225",
+        woodHighlight: "#494C52",
+        woodRoughness: 0.38,
+        woodMetalness: 0.68,
+        baffleColor: 0x222326,
+        baffleMetalness: 0.72,
+        baffleRoughness: 0.32,
+        accentColor: 0xcf8454,
+        accentMetalness: 0.86,
+        accentRoughness: 0.24
+      }
+    };
+
+    const CAM_PRESETS = {
+      threeQuarter: { theta: 0.86, phi: 0.16, radius: 8.15, targetY: 0.02 },
+      side: { theta: 1.48, phi: 0.08, radius: 8.4, targetY: 0.02 },
+      front: { theta: 0.14, phi: 0.05, radius: 7.5, targetY: 0.02 },
+      rear: { theta: 2.48, phi: 0.18, radius: 8.1, targetY: 0.02 }
+    };
+
+    /* =====================================================================
+       2. PROCEDURAL CANVAS TEXTURES (WOOD VENEER, CARBON CONE, COPPER COIL)
+    ===================================================================== */
+    function makeWoodTexture(palette) {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = palette.woodBase;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Longitudinal fine wood grain
+      for (let i = 0; i < 420; i++) {
+        const x = (i / 420) * 512;
+        const w = 0.8 + Math.random() * 2.4;
+        ctx.fillStyle = i % 3 === 0 ? palette.woodHighlight : palette.woodGrain;
+        ctx.globalAlpha = 0.08 + Math.random() * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        const sway = (Math.random() - 0.5) * 14;
+        ctx.bezierCurveTo(x + sway, 170, x - sway, 340, x + sway * 0.4, 512);
+        ctx.lineWidth = w;
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.stroke();
+      }
+      // Subtle pores
+      ctx.globalAlpha = 0.16;
+      ctx.fillStyle = palette.woodGrain;
+      for (let p = 0; p < 1600; p++) {
+        const px = Math.random() * 512;
+        const py = Math.random() * 512;
+        ctx.fillRect(px, py, 1, 4 + Math.random() * 14);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeCarbonTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#191817";
+      ctx.fillRect(0, 0, 256, 256);
+      const step = 8;
+      for (let y = 0; y < 256; y += step) {
+        for (let x = 0; x < 256; x += step) {
+          const odd = ((x + y) / step) % 2 === 0;
+          ctx.fillStyle = odd ? "#252321" : "#141312";
+          ctx.fillRect(x, y, step - 1, step - 1);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(5, 5);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeCopperWindingTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#B8602D";
+      ctx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y += 3) {
+        ctx.fillStyle = y % 6 === 0 ? "#E89962" : "#7F3B17";
+        ctx.fillRect(0, y, 256, 1.4);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 3);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    /* =====================================================================
+       3. THREE.JS 3D SCENE — KL-4M 7-ASSEMBLY STUDIO MONITOR
+    ===================================================================== */
+    const viewportEl = document.getElementById("stage-viewport");
+    const canvasEl = document.getElementById("monitor-canvas");
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: canvasEl,
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance"
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.48;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(34, 16 / 10, 0.1, 60);
+
+    // Warm studio key, soft cool north fill, copper rim light & side wood grazing light
+    const hemiLight = new THREE.HemisphereLight(0xfff5e8, 0x302721, 1.35);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff2e0, 2.75);
+    keyLight.position.set(5.8, 6.2, 6.8);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(512, 512);
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const woodLight = new THREE.DirectionalLight(0xf3cba4, 1.55);
+    woodLight.position.set(6.4, 2.2, 1.8);
+    scene.add(woodLight);
+
+    const rimLight = new THREE.DirectionalLight(0xeb9b62, 1.75);
+    rimLight.position.set(-5.8, 3.6, -4.2);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.PointLight(0xede6dc, 1.6, 20);
+    fillLight.position.set(-3.4, 0.8, 5.2);
+    scene.add(fillLight);
+
+    // Studio calibration plinth / subtle ground plane
+    const floorMat = new THREE.MeshStandardMaterial({
+      color: 0x141210,
+      roughness: 0.88,
+      metalness: 0.08
+    });
+    const floorDisc = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, 0.06, 64), floorMat);
+    floorDisc.position.y = -1.96;
+    floorDisc.receiveShadow = true;
+    scene.add(floorDisc);
+
+    // Subtle concentric calibration floor rings
+    const ringLineMat = new THREE.LineBasicMaterial({
+      color: 0xf2ede4,
+      transparent: true,
+      opacity: 0.12
+    });
+    [1.65, 2.45, 3.25].forEach((r) => {
+      const pts = [];
+      for (let i = 0; i <= 96; i++) {
+        const a = (i / 96) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * r, -1.925, Math.sin(a) * r));
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      scene.add(new THREE.Line(geo, ringLineMat));
+    });
+
+    // Shared PBR materials updated by Finish Switcher
+    const woodTextures = {
+      walnut: makeWoodTexture(FINISHES.walnut),
+      birch: makeWoodTexture(FINISHES.birch),
+      basalt: makeWoodTexture(FINISHES.basalt)
+    };
+    const carbonTex = makeCarbonTexture();
+    const copperCoilTex = makeCopperWindingTexture();
+
+    const cabinetMat = new THREE.MeshStandardMaterial({
+      map: woodTextures.walnut,
+      roughness: FINISHES.walnut.woodRoughness,
+      metalness: FINISHES.walnut.woodMetalness
+    });
+
+    const baffleMat = new THREE.MeshStandardMaterial({
+      color: FINISHES.walnut.baffleColor,
+      roughness: FINISHES.walnut.baffleRoughness,
+      metalness: FINISHES.walnut.baffleMetalness
+    });
+
+    const accentMetalMat = new THREE.MeshStandardMaterial({
+      color: FINISHES.walnut.accentColor,
+      roughness: FINISHES.walnut.accentRoughness,
+      metalness: FINISHES.walnut.accentMetalness
+    });
+
+    const darkSteelMat = new THREE.MeshStandardMaterial({
+      color: 0x262524,
+      roughness: 0.36,
+      metalness: 0.84
+    });
+
+    const rubberMat = new THREE.MeshStandardMaterial({
+      color: 0x151413,
+      roughness: 0.78,
+      metalness: 0.05
+    });
+
+    const carbonConeMat = new THREE.MeshStandardMaterial({
+      map: carbonTex,
+      roughness: 0.52,
+      metalness: 0.16,
+      side: THREE.DoubleSide
+    });
+
+    const aramidConeMat = new THREE.MeshStandardMaterial({
+      color: 0x352e27,
+      roughness: 0.62,
+      metalness: 0.08,
+      side: THREE.DoubleSide
+    });
+
+    const copperCoilMat = new THREE.MeshStandardMaterial({
+      map: copperCoilTex,
+      roughness: 0.28,
+      metalness: 0.9
+    });
+
+    const birchPlyMat = new THREE.MeshStandardMaterial({
+      color: 0xc5aa82,
+      roughness: 0.75,
+      metalness: 0.02
+    });
+
+    const woolMat = new THREE.MeshStandardMaterial({
+      color: 0xdfd7ca,
+      roughness: 0.95,
+      metalness: 0.0
+    });
+
+    const spiderMat = new THREE.MeshStandardMaterial({
+      color: 0xc2923c,
+      roughness: 0.72,
+      metalness: 0.05,
+      side: THREE.DoubleSide
+    });
+
+    // Root monitor container
+    const monitorRoot = new THREE.Group();
+    monitorRoot.position.y = 0.04;
+    scene.add(monitorRoot);
+
+    // 7 Explodable Z-axis layer groups
+    const layerGroups = {
+      cabinet: new THREE.Group(),
+      bracing: new THREE.Group(),
+      baffle: new THREE.Group(),
+      amt: new THREE.Group(),
+      midrange: new THREE.Group(),
+      woofer: new THREE.Group(),
+      amp: new THREE.Group()
+    };
+    Object.values(layerGroups).forEach((g) => monitorRoot.add(g));
+
+    // Monitor coordinate proportions: W=1.96, H=3.34, D=2.18
+    const CAB_W = 1.96;
+    const CAB_H = 3.34;
+    const CAB_D = 2.08;
+    const WALL = 0.14;
+
+    /* ---- LAYER 06: Hollow Cabinet Shell (4 thick mitered birch walls + feet) ---- */
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(WALL, CAB_H, CAB_D), cabinetMat);
+    leftWall.position.set(-(CAB_W - WALL) / 2, 0, 0);
+    leftWall.castShadow = true;
+    leftWall.receiveShadow = true;
+
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(WALL, CAB_H, CAB_D), cabinetMat);
+    rightWall.position.set((CAB_W - WALL) / 2, 0, 0);
+    rightWall.castShadow = true;
+    rightWall.receiveShadow = true;
+
+    const topWall = new THREE.Mesh(new THREE.BoxGeometry(CAB_W - WALL * 2, WALL, CAB_D), cabinetMat);
+    topWall.position.set(0, (CAB_H - WALL) / 2, 0);
+    topWall.castShadow = true;
+
+    const botWall = new THREE.Mesh(new THREE.BoxGeometry(CAB_W - WALL * 2, WALL, CAB_D), cabinetMat);
+    botWall.position.set(0, -(CAB_H - WALL) / 2, 0);
+    botWall.castShadow = true;
+
+    layerGroups.cabinet.add(leftWall, rightWall, topWall, botWall);
+
+    // Iso-Acoustic feet under cabinet
+    const footGeo = new THREE.CylinderGeometry(0.14, 0.16, 0.14, 24);
+    const footRingGeo = new THREE.CylinderGeometry(0.145, 0.145, 0.03, 24);
+    [[-0.68, -0.7], [0.68, -0.7], [-0.68, 0.7], [0.68, 0.7]].forEach(([fx, fz]) => {
+      const foot = new THREE.Mesh(footGeo, rubberMat);
+      foot.position.set(fx, -CAB_H / 2 - 0.07, fz);
+      const ring = new THREE.Mesh(footRingGeo, accentMetalMat);
+      ring.position.set(fx, -CAB_H / 2 - 0.02, fz);
+      layerGroups.cabinet.add(foot, ring);
+    });
+
+    /* ---- LAYER 05: Internal 24mm Birch Cross-Bracing + Acoustic Wool ---- */
+    const braceOffsets = [-0.62, 0.12, 0.86];
+    braceOffsets.forEach((by) => {
+      const shelf = new THREE.Mesh(
+        new THREE.BoxGeometry(CAB_W - WALL * 2 - 0.03, 0.09, CAB_D - 0.36),
+        birchPlyMat
+      );
+      shelf.position.set(0, by, -0.04);
+      layerGroups.bracing.add(shelf);
+    });
+
+    // Vertical center spine brace
+    const spine = new THREE.Mesh(
+      new THREE.BoxGeometry(0.09, CAB_H - WALL * 2 - 0.06, 0.52),
+      birchPlyMat
+    );
+    spine.position.set(0, 0, -0.58);
+    layerGroups.bracing.add(spine);
+
+    // Midrange isolated sub-chamber box
+    const midChamber = new THREE.Mesh(
+      new THREE.BoxGeometry(1.12, 0.76, 0.72),
+      birchPlyMat
+    );
+    midChamber.position.set(0, 0.42, 0.12);
+    layerGroups.bracing.add(midChamber);
+
+    // Carded acoustic wool batting blocks
+    const woolBlock1 = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.56, 0.45), woolMat);
+    woolBlock1.position.set(0, -1.12, -0.45);
+    const woolBlock2 = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.48, 0.4), woolMat);
+    woolBlock2.position.set(0, 1.18, -0.45);
+    layerGroups.bracing.add(woolBlock1, woolBlock2);
+
+    /* ---- LAYER 04: 8mm CNC Machined Front Baffle + Waveguide Recesses ---- */
+    const baffleShape = new THREE.Shape();
+    const bw = CAB_W / 2 - 0.02;
+    const bh = CAB_H / 2 - 0.02;
+    const ch = 0.14;
+    baffleShape.moveTo(-bw + ch, -bh);
+    baffleShape.lineTo(bw - ch, -bh);
+    baffleShape.lineTo(bw, -bh + ch);
+    baffleShape.lineTo(bw, bh - ch);
+    baffleShape.lineTo(bw - ch, bh);
+    baffleShape.lineTo(-bw + ch, bh);
+    baffleShape.lineTo(-bw, bh - ch);
+    baffleShape.lineTo(-bw, -bh + ch);
+    baffleShape.closePath();
+
+    // Circular cutout holes for Woofer & Midrange + rounded rect for AMT
+    const wooferHole = new THREE.Path();
+    wooferHole.absarc(0, -0.68, 0.67, 0, Math.PI * 2, true);
+    baffleShape.holes.push(wooferHole);
+
+    const midHole = new THREE.Path();
+    midHole.absarc(0, 0.42, 0.36, 0, Math.PI * 2, true);
+    baffleShape.holes.push(midHole);
+
+    const amtHole = new THREE.Path();
+    amtHole.moveTo(-0.26, 0.97);
+    amtHole.lineTo(0.26, 0.97);
+    amtHole.lineTo(0.26, 1.37);
+    amtHole.lineTo(-0.26, 1.37);
+    amtHole.closePath();
+    baffleShape.holes.push(amtHole);
+
+    const baffleGeo = new THREE.ExtrudeGeometry(baffleShape, {
+      depth: 0.11,
+      bevelEnabled: true,
+      bevelThickness: 0.035,
+      bevelSize: 0.03,
+      bevelSegments: 3
+    });
+    const baffleMesh = new THREE.Mesh(baffleGeo, baffleMat);
+    baffleMesh.position.set(0, 0, CAB_D / 2 - 0.05);
+    baffleMesh.castShadow = true;
+    baffleMesh.receiveShadow = true;
+    layerGroups.baffle.add(baffleMesh);
+
+    // Precision copper nameplate badge at bottom of baffle
+    const badgeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.045, 0.02), accentMetalMat);
+    badgeMesh.position.set(0, -1.5, CAB_D / 2 + 0.095);
+    layerGroups.baffle.add(badgeMesh);
+
+    // 8 machined perimeter Torx bolts on baffle
+    const boltGeo = new THREE.CylinderGeometry(0.026, 0.026, 0.03, 12);
+    boltGeo.rotateX(Math.PI / 2);
+    [
+      [-0.84, 1.48], [0.84, 1.48],
+      [-0.84, 0.56], [0.84, 0.56],
+      [-0.84, -0.42], [0.84, -0.42],
+      [-0.84, -1.48], [0.84, -1.48]
+    ].forEach(([bx, by]) => {
+      const bolt = new THREE.Mesh(boltGeo, accentMetalMat);
+      bolt.position.set(bx, by, CAB_D / 2 + 0.09);
+      layerGroups.baffle.add(bolt);
+    });
+
+    /* ---- LAYER 01: AMT-28 Pleated Ribbon Tweeter + CNC Elliptical Waveguide ---- */
+    const amtGroup = new THREE.Group();
+    amtGroup.position.set(0, 1.17, CAB_D / 2 + 0.08);
+    layerGroups.amt.add(amtGroup);
+
+    // Outer waveguide bezel frame
+    const wgShape = new THREE.Shape();
+    wgShape.moveTo(-0.46, -0.26);
+    wgShape.lineTo(0.46, -0.26);
+    wgShape.lineTo(0.46, 0.26);
+    wgShape.lineTo(-0.46, 0.26);
+    wgShape.closePath();
+    const wgInner = new THREE.Path();
+    wgInner.moveTo(-0.22, -0.17);
+    wgInner.lineTo(0.22, -0.17);
+    wgInner.lineTo(0.22, 0.17);
+    wgInner.lineTo(-0.22, 0.17);
+    wgInner.closePath();
+    wgShape.holes.push(wgInner);
+
+    const wgMesh = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(wgShape, {
+        depth: 0.07,
+        bevelEnabled: true,
+        bevelThickness: 0.025,
+        bevelSize: 0.025,
+        bevelSegments: 2
+      }),
+      darkSteelMat
+    );
+    wgMesh.position.z = -0.02;
+    amtGroup.add(wgMesh);
+
+    // Pleated Kapton/copper accordion ribbon fins
+    const pleatCount = 11;
+    for (let i = 0; i < pleatCount; i++) {
+      const px = -0.18 + (i / (pleatCount - 1)) * 0.36;
+      const fin = new THREE.Mesh(
+        new THREE.BoxGeometry(0.014, 0.31, 0.065),
+        i % 2 === 0 ? accentMetalMat : copperCoilMat
+      );
+      fin.position.set(px, 0, -0.01);
+      fin.rotation.y = i % 2 === 0 ? 0.28 : -0.28;
+      amtGroup.add(fin);
+    }
+
+    // Rear neodymium bar magnets behind AMT
+    const amtRear = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.38, 0.22), darkSteelMat);
+    amtRear.position.z = -0.17;
+    amtGroup.add(amtRear);
+
+    /* ---- LAYER 02: 4.5" Aramid Midrange Driver + Copper Phase Plug ---- */
+    const midGroup = new THREE.Group();
+    midGroup.position.set(0, 0.42, CAB_D / 2 + 0.08);
+    layerGroups.midrange.add(midGroup);
+
+    // Trim bezel ring
+    const midBezel = new THREE.Mesh(new THREE.TorusGeometry(0.41, 0.045, 16, 48), darkSteelMat);
+    midBezel.position.z = 0.02;
+    midGroup.add(midBezel);
+
+    // Rubber surround
+    const midSurround = new THREE.Mesh(new THREE.TorusGeometry(0.355, 0.036, 16, 48), rubberMat);
+    midSurround.position.z = 0.02;
+    midGroup.add(midSurround);
+
+    // Animated midrange cone + copper phase plug
+    const midMoving = new THREE.Group();
+    midGroup.add(midMoving);
+
+    const midConeGeo = new THREE.CylinderGeometry(0.34, 0.11, 0.16, 48, 1, true);
+    midConeGeo.rotateX(Math.PI / 2);
+    const midCone = new THREE.Mesh(midConeGeo, aramidConeMat);
+    midCone.position.z = -0.06;
+    midMoving.add(midCone);
+
+    // Solid machined copper bullet phase plug
+    const phasePlugGeo = new THREE.CapsuleGeometry(0.082, 0.09, 12, 24);
+    phasePlugGeo.rotateX(Math.PI / 2);
+    const phasePlug = new THREE.Mesh(phasePlugGeo, accentMetalMat);
+    phasePlug.position.z = -0.02;
+    midGroup.add(phasePlug);
+
+    // Midrange rear magnet pot + copper voice coil neck
+    const midCoil = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.115, 0.115, 0.14, 32).rotateX(Math.PI / 2),
+      copperCoilMat
+    );
+    midCoil.position.z = -0.19;
+    const midMagnet = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.24, 0.16, 32).rotateX(Math.PI / 2),
+      darkSteelMat
+    );
+    midMagnet.position.z = -0.34;
+    midGroup.add(midCoil, midMagnet);
+
+    /* ---- LAYER 03: 8" Carbon-Pulp Woofer + Exposed Copper Voice Coil + Motor ---- */
+    const wooferGroup = new THREE.Group();
+    wooferGroup.position.set(0, -0.68, CAB_D / 2 + 0.08);
+    layerGroups.woofer.add(wooferGroup);
+
+    // Outer cast-aluminum flange ring with 6 mounting screws
+    const wFlange = new THREE.Mesh(new THREE.TorusGeometry(0.73, 0.055, 16, 64), darkSteelMat);
+    wFlange.position.z = 0.02;
+    wooferGroup.add(wFlange);
+
+    for (let s = 0; s < 6; s++) {
+      const a = (s / 6) * Math.PI * 2 + Math.PI / 6;
+      const screw = new THREE.Mesh(boltGeo, accentMetalMat);
+      screw.position.set(Math.cos(a) * 0.73, Math.sin(a) * 0.73, 0.065);
+      wooferGroup.add(screw);
+    }
+
+    // Half-roll butyl rubber surround
+    const wSurround = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.064, 20, 64), rubberMat);
+    wSurround.position.z = 0.025;
+    wooferGroup.add(wSurround);
+
+    // Moving woofer cone + dust cap + copper voice coil former
+    const wooferMoving = new THREE.Group();
+    wooferGroup.add(wooferMoving);
+
+    const wConeGeo = new THREE.CylinderGeometry(0.61, 0.19, 0.30, 64, 1, true);
+    wConeGeo.rotateX(Math.PI / 2);
+    const wCone = new THREE.Mesh(wConeGeo, carbonConeMat);
+    wCone.position.z = -0.12;
+    wooferMoving.add(wCone);
+
+    // Concave carbon dust cap with thin copper accent ring
+    const dustCapGeo = new THREE.SphereGeometry(0.2, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.42);
+    dustCapGeo.rotateX(Math.PI / 2);
+    const dustCap = new THREE.Mesh(dustCapGeo, carbonConeMat);
+    dustCap.position.z = -0.22;
+    const capRing = new THREE.Mesh(new THREE.TorusGeometry(0.195, 0.011, 10, 48), accentMetalMat);
+    capRing.position.z = -0.18;
+    wooferMoving.add(dustCap, capRing);
+
+    // Yellow Nomex corrugated spider suspension
+    const spiderGeo = new THREE.RingGeometry(0.19, 0.42, 48);
+    const spiderMesh = new THREE.Mesh(spiderGeo, spiderMat);
+    spiderMesh.position.z = -0.34;
+    wooferMoving.add(spiderMesh);
+
+    // Exposed 38mm 4-layer OFC copper voice coil cylinder!
+    const voiceCoilMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.185, 0.185, 0.28, 40).rotateX(Math.PI / 2),
+      copperCoilMat
+    );
+    voiceCoilMesh.position.z = -0.44;
+    wooferMoving.add(voiceCoilMesh);
+
+    // Cast aluminum ventilated basket spokes (6 struts)
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2;
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.04, 0.56), darkSteelMat);
+      strut.position.set(Math.cos(a) * 0.51, Math.sin(a) * 0.51, -0.26);
+      strut.rotation.z = a;
+      strut.rotation.y = Math.cos(a) * 0.25;
+      wooferGroup.add(strut);
+    }
+
+    // Heavy rear magnet motor stack (front pole plate + ferrite ring + copper shorting ring + backplate)
+    const motorGroup = new THREE.Group();
+    motorGroup.position.z = -0.62;
+    wooferGroup.add(motorGroup);
+
+    const poleFront = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.39, 0.39, 0.07, 48).rotateX(Math.PI / 2),
+      darkSteelMat
+    );
+    poleFront.position.z = 0.11;
+    const ferriteCore = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.43, 0.43, 0.2, 48).rotateX(Math.PI / 2),
+      rubberMat
+    );
+    const copperRing = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.44, 0.44, 0.045, 48).rotateX(Math.PI / 2),
+      accentMetalMat
+    );
+    copperRing.position.z = 0.04;
+    const poleBack = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.39, 0.39, 0.08, 48).rotateX(Math.PI / 2),
+      darkSteelMat
+    );
+    poleBack.position.z = -0.14;
+    motorGroup.add(poleFront, ferriteCore, copperRing, poleBack);
+
+    /* ---- LAYER 07: Rear Tri-Amp Class-D Module, Heatsink Fins & Toroidal Transformer ---- */
+    const ampGroup = new THREE.Group();
+    ampGroup.position.set(0, 0, -CAB_D / 2);
+    layerGroups.amp.add(ampGroup);
+
+    const backPlate = new THREE.Mesh(
+      new THREE.BoxGeometry(CAB_W - 0.12, CAB_H - 0.12, 0.10),
+      baffleMat
+    );
+    ampGroup.add(backPlate);
+
+    // 14 vertical anodized heatsink fins on the rear face
+    for (let f = 0; f < 14; f++) {
+      const fx = -0.74 + (f / 13) * 1.48;
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.025, 1.52, 0.16), darkSteelMat);
+      fin.position.set(fx, 0.56, -0.11);
+      ampGroup.add(fin);
+    }
+
+    // Internal PCB + Copper Toroidal Transformer + Filter Capacitors (visible when exploded!)
+    const pcbMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1.38, 2.35, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x1d2b22, roughness: 0.55, metalness: 0.18 })
+    );
+    pcbMesh.position.set(0, -0.05, 0.12);
+    ampGroup.add(pcbMesh);
+
+    const toroid = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.14, 20, 48), copperCoilMat);
+    toroid.position.set(0, -0.58, 0.28);
+    ampGroup.add(toroid);
+
+    const toroidCap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.18, 0.24, 24).rotateX(Math.PI / 2),
+      darkSteelMat
+    );
+    toroidCap.position.set(0, -0.58, 0.28);
+    ampGroup.add(toroidCap);
+
+    // Twin power filter capacitors
+    [-0.42, 0.42].forEach((cx) => {
+      const cap = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.12, 0.12, 0.34, 24).rotateX(Math.PI / 2),
+        darkSteelMat
+      );
+      cap.position.set(cx, 0.38, 0.3);
+      const capTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.115, 0.115, 0.02, 24).rotateX(Math.PI / 2),
+        accentMetalMat
+      );
+      capTop.position.set(cx, 0.38, 0.475);
+      ampGroup.add(cap, capTop);
+    });
+
+    // Rear Neutrik XLR + AES3 jacks + Boundary DIP switches
+    [-0.36, 0, 0.36].forEach((jx) => {
+      const jack = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.08, 0.07, 20).rotateX(Math.PI / 2),
+        accentMetalMat
+      );
+      jack.position.set(jx, -0.78, -0.08);
+      ampGroup.add(jack);
+    });
+
+    /* ---- ACOUSTIC WAVEFRONT PROPAGATION ARCS ---- */
+    const waveGroup = new THREE.Group();
+    monitorRoot.add(waveGroup);
+
+    const waveRings = [];
+    const waveSpecs = [
+      { y: 1.17, color: 0xe0824a, maxR: 1.05, speed: 1.15, phase: 0.0 },
+      { y: 1.17, color: 0xe0824a, maxR: 1.05, speed: 1.15, phase: 0.5 },
+      { y: 0.42, color: 0xf2ede4, maxR: 1.35, speed: 0.85, phase: 0.2 },
+      { y: -0.68, color: 0x8db395, maxR: 1.85, speed: 0.65, phase: 0.0 },
+      { y: -0.68, color: 0x8db395, maxR: 1.85, speed: 0.65, phase: 0.5 }
+    ];
+
+    waveSpecs.forEach((ws) => {
+      const pts = [];
+      const arcSpan = Math.PI * 0.72;
+      for (let i = 0; i <= 48; i++) {
+        const a = -arcSpan / 2 + (i / 48) * arcSpan;
+        pts.push(new THREE.Vector3(Math.sin(a), 0, Math.cos(a) - 1));
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineBasicMaterial({
+        color: ws.color,
+        transparent: true,
+        opacity: 0.45
+      });
+      const line = new THREE.Line(geo, mat);
+      line.position.set(0, ws.y, CAB_D / 2 + 0.25);
+      waveGroup.add(line);
+      waveRings.push({ line, mat, ...ws });
+    });
+
+    /* =====================================================================
+       4. INTERACTIVE STATE, ORBIT CONTROLS & ANIMATION LOOP
+    ===================================================================== */
+    const state = {
+      explode: 0.44,
+      targetExplode: 0.44,
+      finish: "walnut",
+      drive: "sub", // 'sub' | 'mid' | 'still'
+      waves: true,
+      theta: CAM_PRESETS.threeQuarter.theta,
+      targetTheta: CAM_PRESETS.threeQuarter.theta,
+      phi: CAM_PRESETS.threeQuarter.phi,
+      targetPhi: CAM_PRESETS.threeQuarter.phi,
+      radius: CAM_PRESETS.threeQuarter.radius,
+      targetRadius: CAM_PRESETS.threeQuarter.radius,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      autoIdleTime: 0
+    };
+
+    function resizeStage() {
+      const w = viewportEl.clientWidth || 720;
+      const h = viewportEl.clientHeight || 515;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    resizeStage();
+    window.addEventListener("resize", resizeStage);
+
+    // Pointer orbit interaction
+    viewportEl.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      state.dragging = true;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+      viewportEl.setPointerCapture(e.pointerId);
+    });
+
+    viewportEl.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      const dx = e.clientX - state.lastX;
+      const dy = e.clientY - state.lastY;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+      state.targetTheta -= dx * 0.008;
+      state.targetPhi = Math.max(-0.45, Math.min(0.68, state.targetPhi + dy * 0.006));
+    });
+
+    const stopDrag = () => { state.dragging = false; };
+    viewportEl.addEventListener("pointerup", stopDrag);
+    viewportEl.addEventListener("pointercancel", stopDrag);
+
+    const clock = new THREE.Clock();
+
+    function applyExplodePositions(e) {
+      // Smooth axial displacement along acoustic Z axis
+      layerGroups.amp.position.z = -e * 1.48;
+      layerGroups.cabinet.position.z = -e * 0.18;
+      layerGroups.bracing.position.z = -e * 0.72;
+      layerGroups.baffle.position.z = e * 0.56;
+      layerGroups.amt.position.z = e * 1.18;
+      layerGroups.midrange.position.z = e * 1.04;
+      layerGroups.woofer.position.z = e * 1.38;
+      motorGroup.position.z = -0.62 - e * 0.42;
+      voiceCoilMesh.position.z = -0.44 - e * 0.12;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      // Subtle continuous breathing turn when untouched
+      if (!state.dragging) {
+        state.autoIdleTime += dt;
+        state.targetTheta += Math.sin(t * 0.28) * 0.00055;
+      }
+
+      state.explode += (state.targetExplode - state.explode) * Math.min(1, dt * 8);
+      state.theta += (state.targetTheta - state.theta) * Math.min(1, dt * 7);
+      state.phi += (state.targetPhi - state.phi) * Math.min(1, dt * 7);
+      state.radius += (state.targetRadius - state.radius) * Math.min(1, dt * 7);
+
+      applyExplodePositions(state.explode);
+
+      // Physical driver excursion
+      if (state.drive === "sub") {
+        const ex = Math.sin(t * 14.5) * 0.048;
+        wooferMoving.position.z = ex;
+        midMoving.position.z = Math.sin(t * 22.0) * 0.008;
+      } else if (state.drive === "mid") {
+        wooferMoving.position.z = Math.sin(t * 12.0) * 0.012;
+        midMoving.position.z = Math.sin(t * 36.0) * 0.026;
+      } else {
+        wooferMoving.position.z *= 0.85;
+        midMoving.position.z *= 0.85;
+      }
+
+      // Wavefront rings
+      waveGroup.visible = state.waves && state.drive !== "still";
+      if (waveGroup.visible) {
+        const frontZ = CAB_D / 2 + 0.2 + state.explode * 1.35;
+        waveRings.forEach((w) => {
+          const p = (t * w.speed + w.phase) % 1;
+          const r = 0.24 + p * w.maxR;
+          w.line.scale.set(r, r, r);
+          w.line.position.z = frontZ + p * 0.95;
+          w.mat.opacity = (1 - p) * (1 - p) * 0.52;
+        });
+      }
+
+      const effectiveRadius = camera.aspect < 1.05 ? state.radius * 1.12 : state.radius;
+      camera.position.set(
+        Math.sin(state.theta) * Math.cos(state.phi) * effectiveRadius,
+        Math.sin(state.phi) * effectiveRadius + 0.08,
+        Math.cos(state.theta) * Math.cos(state.phi) * effectiveRadius
+      );
+      camera.lookAt(0, -0.02, state.explode * 0.22);
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    /* =====================================================================
+       5. STAGE CONTROLS, FINISH SYNC & ASSEMBLY LEDGER
+    ===================================================================== */
+    const explodeSlider = document.getElementById("explode-slider");
+    const explodeValEl = document.getElementById("explode-val");
+    const hudAssemblyEl = document.getElementById("hud-assembly-readout");
+    const finishLabelEl = document.getElementById("finish-label");
+    const driveLabelEl = document.getElementById("drive-label");
+    const excursionEl = document.getElementById("excursion-readout");
+    const focusNameEl = document.getElementById("stage-focus-name");
+
+    function setExplodePercent(pct) {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      state.targetExplode = clamped / 100;
+      explodeSlider.value = String(clamped);
+      explodeValEl.textContent = `${clamped}%`;
+      hudAssemblyEl.textContent = `KL-4M · 7 ASSEMBLIES · ${clamped}% EXPLODED`;
+    }
+
+    explodeSlider.addEventListener("input", () => {
+      setExplodePercent(Number(explodeSlider.value));
+    });
+
+    function applyFinish(key) {
+      const f = FINISHES[key];
+      if (!f) return;
+      state.finish = key;
+      cabinetMat.map = woodTextures[key];
+      cabinetMat.roughness = f.woodRoughness;
+      cabinetMat.metalness = f.woodMetalness;
+      cabinetMat.needsUpdate = true;
+
+      baffleMat.color.setHex(f.baffleColor);
+      baffleMat.metalness = f.baffleMetalness;
+      baffleMat.roughness = f.baffleRoughness;
+
+      accentMetalMat.color.setHex(f.accentColor);
+      accentMetalMat.metalness = f.accentMetalness;
+      accentMetalMat.roughness = f.accentRoughness;
+
+      finishLabelEl.textContent = f.label;
+      document.querySelectorAll("[data-finish]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.finish === key);
+      });
+
+      // Also sync Allocation Configurator finish cards
+      document.querySelectorAll('#opt-finish .option-card').forEach((card) => {
+        if (card.dataset.val === key) {
+          selectConfigCard(card, false);
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-finish]").forEach((btn) => {
+      btn.addEventListener("click", () => applyFinish(btn.dataset.finish));
+    });
+
+    document.querySelectorAll("[data-drive]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.drive;
+        state.drive = mode;
+        document.querySelectorAll("[data-drive]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.drive === mode);
+        });
+        if (mode === "sub") {
+          driveLabelEl.textContent = "48 Hz Sub";
+          excursionEl.innerHTML = "Excursion: <strong>±2.4 mm @ 48 Hz</strong>";
+        } else if (mode === "mid") {
+          driveLabelEl.textContent = "1.2 kHz Mid";
+          excursionEl.innerHTML = "Excursion: <strong>±0.4 mm @ 1.2 kHz</strong>";
+        } else {
+          driveLabelEl.textContent = "Still / Idle";
+          excursionEl.innerHTML = "Excursion: <strong>0.0 mm (Muted)</strong>";
+        }
+      });
+    });
+
+    const waveToggleBtn = document.getElementById("wave-toggle");
+    waveToggleBtn.addEventListener("click", () => {
+      state.waves = !state.waves;
+      waveToggleBtn.classList.toggle("sage-active", state.waves);
+      waveToggleBtn.setAttribute("aria-pressed", String(state.waves));
+    });
+
+    document.querySelectorAll("[data-cam]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const preset = CAM_PRESETS[btn.dataset.cam];
+        if (!preset) return;
+        state.targetTheta = preset.theta;
+        state.targetPhi = preset.phi;
+        state.targetRadius = preset.radius;
+        document.querySelectorAll("[data-cam]").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+      });
+    });
+
+    // Populate 7-row Transducer Architecture Ledger
+    const tbody = document.getElementById("assembly-tbody");
+    const inspIndex = document.getElementById("insp-index");
+    const inspName = document.getElementById("insp-name");
+    const inspDesc = document.getElementById("insp-desc");
+    const inspMat = document.getElementById("insp-mat");
+    const inspBand = document.getElementById("insp-band");
+    const inspTol = document.getElementById("insp-tol");
+    const inspMass = document.getElementById("insp-mass");
+
+    function selectAssembly(idx, syncStage = true) {
+      const a = ASSEMBLIES[idx];
+      if (!a) return;
+      inspIndex.textContent = a.layerLabel;
+      inspName.textContent = a.name;
+      inspDesc.textContent = a.desc;
+      inspMat.textContent = a.material;
+      inspBand.textContent = a.band;
+      inspTol.textContent = a.tolerance;
+      inspMass.textContent = a.mass;
+      focusNameEl.textContent = a.name;
+
+      tbody.querySelectorAll("tr").forEach((tr, i) => {
+        tr.classList.toggle("selected", i === idx);
+      });
+
+      if (syncStage) {
+        setExplodePercent(a.explodeTarget);
+        if (a.key === "amp") {
+          state.targetTheta = CAM_PRESETS.rear.theta;
+          state.targetPhi = CAM_PRESETS.rear.phi;
+        } else if (a.key === "bracing") {
+          state.targetTheta = CAM_PRESETS.side.theta;
+          state.targetPhi = 0.14;
+        } else {
+          state.targetTheta = CAM_PRESETS.threeQuarter.theta;
+          state.targetPhi = CAM_PRESETS.threeQuarter.phi;
+        }
+      }
+    }
+
+    ASSEMBLIES.forEach((a, idx) => {
+      const tr = document.createElement("tr");
+      if (idx === 2) tr.classList.add("selected");
+      tr.innerHTML = `
+        <td class="col-idx">${a.id}</td>
+        <td class="col-name">${a.name}</td>
+        <td>${a.material}</td>
+        <td>${a.band}</td>
+        <td class="col-mono">${a.tolerance}</td>
+      `;
+      tr.addEventListener("click", () => selectAssembly(idx, true));
+      tbody.appendChild(tr);
+    });
+
+    /* =====================================================================
+       6. CONTROL-ROOM ACOUSTIC & BOUNDARY-EQ BENCH (REAL ACOUSTIC PHYSICS)
+    ===================================================================== */
+    const roomLenInput = document.getElementById("room-len");
+    const roomWidInput = document.getElementById("room-wid");
+    const listenDistInput = document.getElementById("listen-dist");
+    const roomLenOut = document.getElementById("room-len-out");
+    const roomWidOut = document.getElementById("room-wid-out");
+    const listenDistOut = document.getElementById("listen-dist-out");
+    const boundaryOut = document.getElementById("boundary-out");
+    const treatOut = document.getElementById("treat-out");
+    const outMode = document.getElementById("out-mode");
+    const outSchroeder = document.getElementById("out-schroeder");
+    const outTrim = document.getElementById("out-trim");
+    const outSpl = document.getElementById("out-spl");
+    const svgPlot = document.getElementById("room-response-svg");
+
+    const benchState = {
+      length: 5.4,
+      width: 4.2,
+      ceiling: 2.85,
+      dist: 1.9,
+      boundary: "wall", // free | wall | corner | soffit
+      treat: "studio"   // raw | studio | master
+    };
+
+    const BOUNDARY_LABELS = {
+      free: "Free-Field",
+      wall: "Near Wall",
+      corner: "Corner Loaded",
+      soffit: "Soffit Flush"
+    };
+
+    const TREAT_SPECS = {
+      raw: { label: "Untreated", rt60: 0.68, qFactor: 1.45 },
+      studio: { label: "Broadband Studio", rt60: 0.34, qFactor: 0.92 },
+      master: { label: "Mastering RT60 0.22s", rt60: 0.22, qFactor: 0.56 }
+    };
+
+    function freqToX(f) {
+      const minL = Math.log10(20);
+      const maxL = Math.log10(20000);
+      const padL = 44;
+      const padR = 660;
+      return padL + ((Math.log10(f) - minL) / (maxL - minL)) * (padR - padL);
+    }
+
+    function dbToY(db) {
+      // +12 dB at y=22, 0 dB at y=130, -12 dB at y=238
+      return 130 - (db / 12) * 108;
+    }
+
+    function gaussianPeak(f, center, amp, widthOct) {
+      const d = Math.log2(f / center) / widthOct;
+      return amp * Math.exp(-0.5 * d * d);
+    }
+
+    function renderAcousticBench() {
+      const L = benchState.length;
+      const W = benchState.width;
+      const H = benchState.ceiling;
+      const V = L * W * H;
+      const c = 343;
+      const tr = TREAT_SPECS[benchState.treat];
+
+      const f1L = c / (2 * L);
+      const f1W = c / (2 * W);
+      const f2L = c / L;
+      const schroeder = 2000 * Math.sqrt(tr.rt60 / V);
+      const peakSpl = 116 - 20 * Math.log10(Math.max(1, benchState.dist));
+
+      let boundaryBoost = 0;
+      let sbirFreq = 0;
+      let sbirDepth = 0;
+      if (benchState.boundary === "wall") {
+        boundaryBoost = 3.2;
+        sbirFreq = 165;
+        sbirDepth = -4.2 * tr.qFactor;
+      } else if (benchState.boundary === "corner") {
+        boundaryBoost = 6.0;
+        sbirFreq = 128;
+        sbirDepth = -3.4 * tr.qFactor;
+      } else if (benchState.boundary === "soffit") {
+        boundaryBoost = 2.4;
+        sbirFreq = 0;
+        sbirDepth = 0;
+      } else {
+        boundaryBoost = 0;
+        sbirFreq = 92;
+        sbirDepth = -3.8 * tr.qFactor;
+      }
+
+      const trimDb = -(boundaryBoost + 2.2 * tr.qFactor * 0.45);
+      const trimFreq = Math.round(f2L);
+
+      roomLenOut.textContent = `${L.toFixed(1)} m`;
+      roomWidOut.textContent = `${W.toFixed(1)} m`;
+      listenDistOut.textContent = `${benchState.dist.toFixed(1)} m`;
+      boundaryOut.textContent = BOUNDARY_LABELS[benchState.boundary];
+      treatOut.textContent = tr.label;
+
+      outMode.textContent = `${f1L.toFixed(1)} Hz`;
+      outSchroeder.textContent = `${Math.round(schroeder)} Hz`;
+      outTrim.textContent = `${trimDb.toFixed(1)} dB @ ${trimFreq} Hz`;
+      outSpl.textContent = `${peakSpl.toFixed(1)} dB`;
+
+      // Build curves across 96 log-spaced points from 20 Hz to 20 kHz
+      const anechoicPts = [];
+      const roomPts = [];
+      const dspPts = [];
+
+      for (let i = 0; i <= 96; i++) {
+        const f = 20 * Math.pow(1000, i / 96);
+        const x = freqToX(f);
+
+        // KL-4M Anechoic curve: ultra flat 42 Hz - 24 kHz, smooth -6 dB roll-off at 29 Hz
+        let anechoic = 0;
+        if (f < 42) {
+          anechoic = -6 * Math.pow((42 - f) / (42 - 29), 1.65);
+          anechoic = Math.max(-11.5, anechoic);
+        } else {
+          anechoic = Math.sin(Math.log10(f) * 7.5) * 0.35;
+        }
+
+        // Room contribution: boundary shelf + 1st & 2nd axial modes + SBIR dip
+        const shelf = boundaryBoost / (1 + Math.pow(f / 145, 2.2));
+        const mode1 = gaussianPeak(f, f1L, 4.6 * tr.qFactor, 0.14);
+        const modeW = gaussianPeak(f, f1W, 3.3 * tr.qFactor, 0.15);
+        const mode2 = gaussianPeak(f, f2L, -3.1 * tr.qFactor, 0.13);
+        const sbir = sbirFreq ? gaussianPeak(f, sbirFreq, sbirDepth, 0.18) : 0;
+        const hfAir = f > 8000 ? -0.8 * ((Math.log10(f) - Math.log10(8000)) / 0.4) * (benchState.dist / 2) : 0;
+
+        const roomRaw = Math.max(-11.5, Math.min(11.2, anechoic + shelf + mode1 + modeW + mode2 + sbir + hfAir));
+
+        // Korsholm 32-bit FIR-DSP tames modal peaks & boundary shelf (cannot fill deep physics nulls completely)
+        const residualNull = sbir < 0 ? sbir * 0.28 : 0;
+        const residualPeak = (mode1 + modeW) * 0.16;
+        const dspCorr = Math.max(-11.5, Math.min(11.0, anechoic + residualPeak + residualNull + hfAir * 0.25));
+
+        anechoicPts.push(`${x.toFixed(1)},${dbToY(anechoic).toFixed(1)}`);
+        roomPts.push(`${x.toFixed(1)},${dbToY(roomRaw).toFixed(1)}`);
+        dspPts.push(`${x.toFixed(1)},${dbToY(dspCorr).toFixed(1)}`);
+      }
+
+      // Render crisp technical SVG grid + curves
+      const gridFreqs = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
+      const gridDbs = [12, 6, 0, -6, -12];
+
+      let svgHtml = "";
+      gridDbs.forEach((db) => {
+        const y = dbToY(db);
+        const isZero = db === 0;
+        svgHtml += `<line x1="44" y1="${y}" x2="660" y2="${y}" stroke="${isZero ? "rgba(242,237,228,0.28)" : "rgba(242,237,228,0.08)"}" stroke-width="1" />`;
+        svgHtml += `<text x="38" y="${y + 3}" text-anchor="end" fill="#988F84" font-family="IBM Plex Mono, monospace" font-size="9.5">${db > 0 ? "+" + db : db}</text>`;
+      });
+
+      gridFreqs.forEach((f) => {
+        const x = freqToX(f);
+        svgHtml += `<line x1="${x.toFixed(1)}" y1="22" x2="${x.toFixed(1)}" y2="238" stroke="rgba(242,237,228,0.08)" stroke-width="1" />`;
+        const lbl = f >= 1000 ? `${f / 1000}k` : `${f}`;
+        svgHtml += `<text x="${x.toFixed(1)}" y="256" text-anchor="middle" fill="#988F84" font-family="IBM Plex Mono, monospace" font-size="9.5">${lbl}</text>`;
+      });
+
+      // Schroeder vertical marker
+      const sx = freqToX(Math.max(25, Math.min(800, schroeder)));
+      svgHtml += `<line x1="${sx.toFixed(1)}" y1="22" x2="${sx.toFixed(1)}" y2="238" stroke="rgba(224,130,74,0.45)" stroke-dasharray="3 3" stroke-width="1" />`;
+      svgHtml += `<text x="${(sx + 5).toFixed(1)}" y="34" fill="#EEA06E" font-family="IBM Plex Mono, monospace" font-size="9">Fs ${Math.round(schroeder)} Hz</text>`;
+
+      // Curves
+      svgHtml += `<polyline fill="none" stroke="#988F84" stroke-width="1.5" stroke-dasharray="4 3" points="${roomPts.join(" ")}" />`;
+      svgHtml += `<polyline fill="none" stroke="#E0824A" stroke-width="1.8" opacity="0.82" points="${anechoicPts.join(" ")}" />`;
+      svgHtml += `<polyline fill="none" stroke="#8DB395" stroke-width="2.4" points="${dspPts.join(" ")}" />`;
+
+      svgPlot.innerHTML = svgHtml;
+    }
+
+    roomLenInput.addEventListener("input", () => {
+      benchState.length = Number(roomLenInput.value);
+      renderAcousticBench();
+    });
+    roomWidInput.addEventListener("input", () => {
+      benchState.width = Number(roomWidInput.value);
+      renderAcousticBench();
+    });
+    listenDistInput.addEventListener("input", () => {
+      benchState.dist = Number(listenDistInput.value);
+      renderAcousticBench();
+    });
+
+    document.querySelectorAll("#boundary-pills button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        benchState.boundary = btn.dataset.boundary;
+        document.querySelectorAll("#boundary-pills button").forEach((b) => b.classList.toggle("active", b === btn));
+        renderAcousticBench();
+      });
+    });
+
+    document.querySelectorAll("#treat-pills button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        benchState.treat = btn.dataset.treat;
+        document.querySelectorAll("#treat-pills button").forEach((b) => b.classList.toggle("active", b === btn));
+        renderAcousticBench();
+      });
+    });
+
+    renderAcousticBench();
+
+    /* ---- Optional User-Initiated Web Audio Reference Tone ---- */
+    let audioCtx = null;
+    let osc = null;
+    let gainNode = null;
+    let toneOn = false;
+    const toneFreqs = [100, 440, 1000];
+    let toneFreqIdx = 0;
+
+    const toneBtn = document.getElementById("tone-btn");
+    const toneFreqBtn = document.getElementById("tone-freq-btn");
+
+    function updateToneUI() {
+      const f = toneFreqs[toneFreqIdx];
+      toneFreqBtn.textContent = `Freq: ${f} Hz`;
+      toneBtn.textContent = `Audition ${f} Hz Tone: ${toneOn ? "On" : "Off"}`;
+      toneBtn.classList.toggle("sage-active", toneOn);
+    }
+
+    toneBtn.addEventListener("click", () => {
+      if (!toneOn) {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        osc = audioCtx.createOscillator();
+        gainNode = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = toneFreqs[toneFreqIdx];
+        gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.08);
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.start();
+        toneOn = true;
+      } else {
+        if (gainNode && audioCtx) {
+          gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.06);
+          const oldOsc = osc;
+          setTimeout(() => { try { oldOsc.stop(); } catch {} }, 80);
+        }
+        toneOn = false;
+      }
+      updateToneUI();
+    });
+
+    toneFreqBtn.addEventListener("click", () => {
+      toneFreqIdx = (toneFreqIdx + 1) % toneFreqs.length;
+      if (toneOn && osc && audioCtx) {
+        osc.frequency.setValueAtTime(toneFreqs[toneFreqIdx], audioCtx.currentTime);
+      }
+      updateToneUI();
+    });
+
+    /* =====================================================================
+       7. AARHUS ALLOCATION CONFIGURATOR & FORM
+    ===================================================================== */
+    const allocState = {
+      finish: { val: "walnut", price: 0, label: "Smoked Danish Walnut" },
+      format: { val: "stereo", price: 6480, weeks: 4, label: "Stereo Pair (2× KL-4M)" },
+      mount: { val: "plinth", price: 0, label: "Iso-Acoustic Desk Plinths" }
+    };
+
+    const sumFormat = document.getElementById("sum-format");
+    const sumFinish = document.getElementById("sum-finish");
+    const sumMount = document.getElementById("sum-mount");
+    const sumWeeks = document.getElementById("sum-weeks");
+    const sumDeposit = document.getElementById("sum-deposit");
+    const sumTotal = document.getElementById("sum-total");
+
+    function formatEur(n) {
+      return `€${Math.round(n).toLocaleString("en-US")}`;
+    }
+
+    function updateAllocationSummary() {
+      const finishMult = allocState.format.val === "atmos" ? 2.5 : 1;
+      const total = allocState.format.price + allocState.finish.price * finishMult + allocState.mount.price;
+      const deposit = total * 0.3;
+
+      sumFormat.textContent = allocState.format.label;
+      sumFinish.textContent = allocState.finish.label;
+      sumMount.textContent = allocState.mount.label;
+      sumWeeks.textContent = `${allocState.format.weeks} Weeks (Ex-Works)`;
+      sumDeposit.textContent = formatEur(deposit);
+      sumTotal.textContent = formatEur(total);
+    }
+
+    function selectConfigCard(card, syncThree = true) {
+      const group = card.dataset.group;
+      const parent = card.parentElement;
+      parent.querySelectorAll(".option-card").forEach((c) => c.classList.toggle("selected", c === card));
+      allocState[group] = {
+        val: card.dataset.val,
+        price: Number(card.dataset.price || 0),
+        weeks: Number(card.dataset.weeks || allocState.format.weeks),
+        label: card.dataset.label
+      };
+      updateAllocationSummary();
+      if (syncThree && group === "finish") {
+        applyFinish(card.dataset.val);
+      }
+    }
+
+    document.querySelectorAll(".option-card").forEach((card) => {
+      card.addEventListener("click", () => selectConfigCard(card, true));
+    });
+
+    const allocForm = document.getElementById("allocation-form");
+    const formFeedback = document.getElementById("form-feedback");
+
+    allocForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const studio = document.getElementById("studio-name").value.trim();
+      const email = document.getElementById("studio-email").value.trim();
+      if (!studio || !email || !email.includes("@")) {
+        formFeedback.style.color = "#EEA06E";
+        formFeedback.textContent = "Please enter your studio name and a valid email address.";
+        return;
+      }
+      const refId = `KL4M-${Math.floor(1000 + Math.random() * 9000)}`;
+      formFeedback.style.color = "#8DB395";
+      formFeedback.textContent = `Dossier ${refId} logged for ${studio} (${allocState.finish.label}, ${sumTotal.textContent}). Aarhus desk responds within 1 business day.`;
+      allocForm.reset();
+    });
+
+    updateAllocationSummary();
+  </script>
+</body>
+</html>
