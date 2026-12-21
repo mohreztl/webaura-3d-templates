@@ -1,0 +1,3543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Haldor Mechatronics AG — HR-600 6-Axis Micro-Surgical Arm | Winterthur</title>
+  <meta name="description" content="Explore the Haldor HR-600 6-DOF strain-wave micro-surgical robotic arm in interactive 3D: forged Ti-6Al-4V links, ±4.2 µm repeatability, exploded harmonic drives, alloy finish switcher, and live 6-axis kinematics & torque bench." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-ground: #141619;
+      --bg-panel: #1A1D22;
+      --bg-elevated: #22262D;
+      --bg-well: #0E1013;
+      --ink-primary: #F1F3F6;
+      --ink-secondary: #C1C8D2;
+      --ink-muted: #8C95A3;
+      --amber: #E59A3C;
+      --amber-bright: #F0B05C;
+      --amber-dim: rgba(229, 154, 60, 0.14);
+      --amber-border: rgba(229, 154, 60, 0.42);
+      --sage: #6AA89F;
+      --sage-dim: rgba(106, 168, 159, 0.14);
+      --rule: rgba(241, 243, 246, 0.12);
+      --rule-strong: rgba(241, 243, 246, 0.24);
+      --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius: 2px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-ground);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background:
+        radial-gradient(1080px 580px at 76% 14%, rgba(229, 154, 60, 0.065), transparent 62%),
+        radial-gradient(840px 520px at 14% 78%, rgba(106, 168, 159, 0.04), transparent 58%),
+        var(--bg-ground);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--amber-bright);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* =====================================================================
+       MASTHEAD
+    ===================================================================== */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(20, 22, 25, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .masthead-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--rule-strong);
+      display: grid;
+      place-items: center;
+      position: relative;
+      background: var(--bg-panel);
+    }
+
+    .brand-mark::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--amber);
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.92rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+      border-left: 1px solid var(--rule);
+      padding-left: 12px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .nav-links a {
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink-primary);
+      border-bottom-color: var(--amber);
+    }
+
+    .masthead-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .cert-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      color: var(--sage);
+      background: var(--sage-dim);
+      border: 1px solid rgba(106, 168, 159, 0.3);
+      padding: 4px 9px;
+      border-radius: var(--radius);
+    }
+
+    .btn-amber {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--amber);
+      color: #141619;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 9px 16px;
+      border: 1px solid var(--amber);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.14s ease;
+    }
+
+    .btn-amber:hover {
+      background: var(--amber-bright);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 9px 16px;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--amber);
+      color: var(--amber-bright);
+      background: rgba(229, 154, 60, 0.06);
+    }
+
+    /* =====================================================================
+       HERO — ASYMMETRIC 5 / 7 EDITORIAL + LIVE 3D KINEMATIC STAGE
+    ===================================================================== */
+    .hero {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      min-height: calc(100vh - 60px);
+      max-height: 860px;
+    }
+
+    .hero-editorial {
+      padding: 36px 34px 30px 0;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background: var(--amber);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.25rem, 3.65vw, 3.55rem);
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.032em;
+      margin-top: 16px;
+      color: var(--ink-primary);
+    }
+
+    .hero-title .accent-num {
+      color: var(--amber);
+    }
+
+    .hero-lead {
+      margin-top: 18px;
+      font-size: 0.96rem;
+      line-height: 1.64;
+      color: var(--ink-secondary);
+      max-width: 48ch;
+    }
+
+    /* Architectural 3-Column Hairline Ledger (Not cards!) */
+    .hero-ledger {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      margin-top: 26px;
+    }
+
+    .ledger-cell {
+      padding: 15px 14px 15px 0;
+      border-right: 1px solid var(--rule);
+    }
+
+    .ledger-cell:not(:first-child) {
+      padding-left: 14px;
+    }
+
+    .ledger-cell:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .ledger-val {
+      font-family: var(--font-display);
+      font-size: 1.48rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .ledger-val span {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--amber);
+      margin-left: 2px;
+    }
+
+    .ledger-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .hero-footnote {
+      border-top: 1px solid var(--rule);
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .hero-footnote strong {
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    /* Right 7-Column Interactive 3D Viewport */
+    .hero-stage-col {
+      display: flex;
+      flex-direction: column;
+      padding: 20px 0 20px 24px;
+      min-width: 0;
+    }
+
+    .stage-frame {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-well);
+      border: 1px solid var(--rule);
+      min-height: 540px;
+      position: relative;
+    }
+
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--bg-panel);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      gap: 12px;
+    }
+
+    .stage-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-secondary);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--amber);
+      display: inline-block;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 410px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 62% at 52% 48%, rgba(44, 50, 59, 0.42), rgba(14, 16, 19, 0.98) 76%);
+      cursor: grab;
+    }
+
+    .canvas-wrap:active {
+      cursor: grabbing;
+    }
+
+    #robot-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Crisp Architectural Telemetry Overlays */
+    .hud-tl {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      pointer-events: none;
+      background: rgba(20, 22, 25, 0.84);
+      border: 1px solid var(--rule);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      min-width: 186px;
+    }
+
+    .hud-title {
+      color: var(--amber);
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 4px;
+    }
+
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .hud-row strong {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    .hud-tr {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      pointer-events: none;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      background: rgba(20, 22, 25, 0.84);
+      border: 1px solid var(--rule);
+      padding: 8px 11px;
+      color: var(--ink-muted);
+    }
+
+    .hud-tr .active-mode {
+      color: var(--ink-primary);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hud-bl {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      background: rgba(14, 16, 19, 0.78);
+      padding: 4px 8px;
+      border: 1px solid var(--rule);
+    }
+
+    /* Tactile Stage Control Deck */
+    .stage-deck {
+      border-top: 1px solid var(--rule);
+      background: var(--bg-panel);
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr 1.0fr;
+    }
+
+    .deck-group {
+      padding: 12px 14px;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .deck-group:last-child {
+      border-right: none;
+    }
+
+    .deck-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .deck-label span.val {
+      color: var(--amber);
+      font-weight: 500;
+    }
+
+    .seg-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--rule-strong);
+      background: var(--bg-well);
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--rule);
+      padding: 6px 4px;
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      letter-spacing: 0.03em;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .seg-btn:last-child {
+      border-right: none;
+    }
+
+    .seg-btn:hover {
+      color: var(--ink-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .seg-btn.active {
+      background: var(--amber);
+      color: #141619;
+      font-weight: 600;
+    }
+
+    .finish-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .finish-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 5px;
+      background: var(--bg-well);
+      border: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .finish-btn:hover {
+      border-color: var(--rule-strong);
+      color: var(--ink-primary);
+    }
+
+    .finish-btn.active {
+      border-color: var(--amber);
+      color: var(--ink-primary);
+      background: var(--amber-dim);
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    /* Tactile Precision Range Input */
+    input[type="range"].precision-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 22px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].precision-range::-webkit-slider-runnable-track {
+      height: 2px;
+      background: var(--rule-strong);
+    }
+
+    input[type="range"].precision-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 16px;
+      margin-top: -7px;
+      background: var(--amber);
+      border: 1px solid #141619;
+      border-radius: 1px;
+    }
+
+    input[type="range"].precision-range::-moz-range-track {
+      height: 2px;
+      background: var(--rule-strong);
+    }
+
+    input[type="range"].precision-range::-moz-range-thumb {
+      width: 12px;
+      height: 16px;
+      background: var(--amber);
+      border: 1px solid #141619;
+      border-radius: 1px;
+    }
+
+    /* =====================================================================
+       EDITORIAL SECTIONS — ASYMMETRIC 4/8 AND 5/7 SPLITS
+    ===================================================================== */
+    .section {
+      border-bottom: 1px solid var(--rule);
+      padding: 72px 0;
+    }
+
+    .split-4-8 {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: 44px;
+      align-items: start;
+    }
+
+    .split-5-7 {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 44px;
+      align-items: start;
+    }
+
+    .sec-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    .sec-heading {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 2.5vw, 2.35rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      margin-top: 12px;
+      color: var(--ink-primary);
+    }
+
+    .sec-copy {
+      margin-top: 14px;
+      font-size: 0.94rem;
+      line-height: 1.64;
+      color: var(--ink-secondary);
+    }
+
+    /* Joint Detail Inspector Box */
+    .joint-inspector {
+      margin-top: 26px;
+      background: var(--bg-panel);
+      border: 1px solid var(--rule);
+      border-top: 2px solid var(--amber);
+      padding: 20px;
+    }
+
+    .ji-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 12px;
+    }
+
+    .ji-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--amber);
+      letter-spacing: 0.08em;
+    }
+
+    .ji-title {
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .ji-desc {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    .ji-specs {
+      margin-top: 16px;
+      border-top: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ji-spec-item {
+      padding: 10px 10px 10px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .ji-spec-item:nth-child(even) {
+      padding-left: 12px;
+      border-left: 1px solid var(--rule);
+    }
+
+    .ji-spec-k {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .ji-spec-v {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink-primary);
+      margin-top: 3px;
+    }
+
+    .ji-actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Architectural Ledger Table */
+    .ledger-table-wrap {
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule-strong);
+      overflow-x: auto;
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .ledger-table th {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--rule);
+      font-weight: 500;
+    }
+
+    .ledger-table td {
+      padding: 15px 12px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-secondary);
+      vertical-align: middle;
+    }
+
+    .ledger-table tbody tr {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .ledger-table tbody tr:hover {
+      background: rgba(241, 243, 246, 0.03);
+    }
+
+    .ledger-table tbody tr.active {
+      background: var(--amber-dim);
+    }
+
+    .ledger-table tbody tr.active td:first-child {
+      box-shadow: inset 3px 0 0 var(--amber);
+    }
+
+    .ledger-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .joint-badge {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.78rem;
+      color: var(--amber);
+    }
+
+    .joint-name-cell {
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .mono-cell {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    /* =====================================================================
+       SECTION 02 — INTERACTIVE KINEMATICS & TORQUE BENCH
+    ===================================================================== */
+    .bench-controls {
+      background: var(--bg-panel);
+      border: 1px solid var(--rule);
+      padding: 22px;
+    }
+
+    .bench-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .bench-head-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+    }
+
+    .slider-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+    }
+
+    .slider-meta label {
+      color: var(--ink-secondary);
+    }
+
+    .slider-meta output {
+      color: var(--amber);
+      font-weight: 500;
+    }
+
+    .bench-divider {
+      height: 1px;
+      background: var(--rule);
+      margin: 18px 0;
+    }
+
+    .bench-visual-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .envelope-panel {
+      background: var(--bg-well);
+      border: 1px solid var(--rule);
+    }
+
+    .envelope-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--bg-panel);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    #kinematics-2d {
+      width: 100%;
+      height: 290px;
+      display: block;
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--rule);
+      background: var(--bg-panel);
+    }
+
+    .tele-cell {
+      padding: 12px 14px;
+      border-right: 1px solid var(--rule);
+    }
+
+    .tele-cell:last-child {
+      border-right: none;
+    }
+
+    .tele-k {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .tele-v {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-top: 3px;
+    }
+
+    .tele-v.amber {
+      color: var(--amber);
+    }
+
+    /* Joint Torque Utilization Bars */
+    .torque-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--rule);
+      padding: 18px 20px;
+    }
+
+    .torque-title {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .torque-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .torque-row {
+      display: grid;
+      grid-template-columns: 128px minmax(0, 1fr) 118px;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .torque-track {
+      height: 8px;
+      background: var(--bg-well);
+      border: 1px solid var(--rule);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .torque-fill {
+      height: 100%;
+      background: var(--amber);
+      transition: width 0.15s ease, background 0.15s ease;
+    }
+
+    .torque-val {
+      text-align: right;
+      color: var(--ink-secondary);
+    }
+
+    /* =====================================================================
+       SECTION 03 — FACTORY ALLOCATION & SPECIFICATION CONFIGURATOR
+    ===================================================================== */
+    .summary-ledger {
+      margin-top: 24px;
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule-strong);
+      background: var(--bg-panel);
+      padding: 20px;
+    }
+
+    .sum-price-label {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .sum-price {
+      font-family: var(--font-display);
+      font-size: 2.3rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      margin-top: 4px;
+    }
+
+    .sum-price span {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--amber);
+      margin-right: 6px;
+    }
+
+    .sum-rows {
+      margin-top: 16px;
+      border-top: 1px solid var(--rule);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .sum-row strong {
+      color: var(--ink-primary);
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .compliance-list {
+      margin-top: 20px;
+      border-top: 1px solid var(--rule);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+    }
+
+    .compliance-item {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 8px;
+    }
+
+    .compliance-item span:last-child {
+      color: var(--sage);
+    }
+
+    .config-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .config-group-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .opt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--rule);
+      background: var(--bg-panel);
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--rule);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.16s ease;
+    }
+
+    .opt-btn:last-child {
+      border-right: none;
+    }
+
+    .opt-btn:hover {
+      background: rgba(241, 243, 246, 0.03);
+    }
+
+    .opt-btn.selected {
+      background: var(--amber-dim);
+      box-shadow: inset 0 2px 0 var(--amber);
+    }
+
+    .opt-name {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: var(--ink-primary);
+    }
+
+    .opt-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .opt-price {
+      margin-top: auto;
+      padding-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--amber);
+      font-weight: 500;
+    }
+
+    /* Engineering Dossier / RFQ Form */
+    .rfq-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--rule);
+      padding: 22px;
+    }
+
+    .rfq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .field input {
+      background: var(--bg-well);
+      border: 1px solid var(--rule-strong);
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+      border-radius: var(--radius);
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--amber);
+    }
+
+    .rfq-footer {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .rfq-status {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--sage);
+    }
+
+    /* =====================================================================
+       QUIET EDITORIAL FOOTER
+    ===================================================================== */
+    .footer {
+      padding: 28px 0 36px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer a {
+      color: var(--ink-secondary);
+      border-bottom: 1px solid var(--rule-strong);
+      padding-bottom: 1px;
+      transition: color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .footer a:hover {
+      color: var(--amber);
+      border-color: var(--amber);
+    }
+
+    /* =====================================================================
+       RESPONSIVE — MOBILE REFINEMENT (390×844 FIRST-FOLD PRIORITY)
+    ===================================================================== */
+    @media (max-width: 1120px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        max-height: none;
+      }
+
+      .hero-editorial {
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+        padding: 24px 0 22px;
+        gap: 16px;
+      }
+
+      .hero-stage-col {
+        padding: 18px 0 24px;
+      }
+
+      .stage-frame {
+        min-height: 430px;
+      }
+
+      .stage-deck {
+        grid-template-columns: 1fr;
+      }
+
+      .deck-group {
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .deck-group:last-child {
+        border-bottom: none;
+      }
+
+      .split-4-8,
+      .split-5-7 {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .nav-links,
+      .brand-sub,
+      .cert-tag {
+        display: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .masthead-inner {
+        height: 52px;
+      }
+
+      .brand-name {
+        font-size: 0.78rem;
+      }
+
+      .btn-amber {
+        padding: 7px 11px;
+        font-size: 0.66rem;
+      }
+
+      /* Compact top editorial so 3D arm appears prominently in 390x844 mobile screenshot */
+      .hero-editorial {
+        padding: 16px 0 14px;
+        gap: 10px;
+      }
+
+      .hero-title {
+        font-size: 1.72rem;
+        margin-top: 8px;
+      }
+
+      .hero-lead {
+        font-size: 0.84rem;
+        margin-top: 8px;
+        line-height: 1.48;
+      }
+
+      .hero-ledger {
+        margin-top: 12px;
+      }
+
+      .ledger-cell {
+        padding: 10px 8px 10px 0;
+      }
+
+      .ledger-cell:not(:first-child) {
+        padding-left: 8px;
+      }
+
+      .ledger-val {
+        font-size: 1.12rem;
+      }
+
+      .ledger-lbl {
+        font-size: 0.58rem;
+      }
+
+      .hero-cta-row,
+      .hero-footnote {
+        display: none;
+      }
+
+      .hero-stage-col {
+        padding: 12px 0 18px;
+      }
+
+      .stage-frame {
+        min-height: 365px;
+      }
+
+      .canvas-wrap {
+        min-height: 295px;
+      }
+
+      .hud-tl {
+        top: 8px;
+        left: 8px;
+        padding: 5px 8px;
+        min-width: 126px;
+        font-size: 0.56rem;
+        line-height: 1.4;
+      }
+
+      .hud-tl .hud-row:nth-child(n+4) {
+        display: none;
+      }
+
+      .hud-tr {
+        top: 8px;
+        right: 8px;
+        padding: 5px 8px;
+        font-size: 0.56rem;
+      }
+
+      .hud-bl {
+        display: none;
+      }
+
+      .section {
+        padding: 44px 0;
+      }
+
+      .telemetry-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .tele-cell:nth-child(2) {
+        border-right: none;
+      }
+
+      .tele-cell:nth-child(1),
+      .tele-cell:nth-child(2) {
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .torque-row {
+        grid-template-columns: 92px minmax(0, 1fr) 86px;
+        gap: 8px;
+        font-size: 0.66rem;
+      }
+
+      .opt-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .opt-btn {
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .opt-btn:last-child {
+        border-bottom: none;
+      }
+
+      .rfq-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP EDITORIAL MASTHEAD -->
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <a href="#top" class="brand" aria-label="Haldor Mechatronics Home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Haldor Mechatronics</span>
+        <span class="brand-sub">HR-600 · WINTERTHUR</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary sections">
+        <a href="#top">01 Viewport</a>
+        <a href="#drivetrain">02 Drivetrain</a>
+        <a href="#kinematics-bench">03 Torque Bench</a>
+        <a href="#allocation">04 Allocation</a>
+      </nav>
+
+      <div class="masthead-actions">
+        <span class="cert-tag tabular">ISO-13485 · ±4.2 µm</span>
+        <a href="#allocation" class="btn-amber">Configure Unit</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ===================================================================
+         HERO — ASYMMETRIC 5/7 EDITORIAL SPECIFICATION + 3D KINEMATIC STAGE
+    ==================================================================== -->
+    <section class="hero" aria-label="HR-600 Interactive 3D Overview">
+      <div class="container hero-grid">
+        <!-- Left 5 Columns -->
+        <div class="hero-editorial">
+          <div>
+            <p class="eyebrow">Catalogue № HR-600 · 6-DOF Harmonic Series</p>
+            <h1 class="hero-title">
+              Six-axis strain-wave precision down to <span class="accent-num tabular">4.2&nbsp;µm</span>.
+            </h1>
+            <p class="hero-lead">
+              CNC-machined from forged Ti-6Al-4V billet in Winterthur. Zero-backlash strain-wave gearheads, 21-bit BiSS-C optical encoders, and dual-loop joint torque sensing built for micro-vascular suturing and cleanroom optical assembly.
+            </p>
+
+            <div class="hero-ledger" role="list" aria-label="Primary engineering tolerances">
+              <div class="ledger-cell" role="listitem">
+                <div class="ledger-val tabular">±4.2<span>µm</span></div>
+                <div class="ledger-lbl">ISO-9283 Repeatability</div>
+              </div>
+              <div class="ledger-cell" role="listitem">
+                <div class="ledger-val tabular">820<span>mm</span></div>
+                <div class="ledger-lbl">Spherical Reach</div>
+              </div>
+              <div class="ledger-cell" role="listitem">
+                <div class="ledger-val tabular">18.4<span>kg</span></div>
+                <div class="ledger-lbl">Ti-6Al-4V Arm Mass</div>
+              </div>
+            </div>
+
+            <div class="hero-cta-row">
+              <a href="#kinematics-bench" class="btn-amber">Open Torque Bench ↓</a>
+              <a href="#drivetrain" class="btn-ghost">Inspect 6 Joints</a>
+            </div>
+          </div>
+
+          <div class="hero-footnote tabular">
+            <span>EX-WORKS WINTERTHUR · <strong>CHF 68,400</strong> BASE</span>
+            <span>LEAD TIME · <strong>14 WEEKS</strong></span>
+          </div>
+        </div>
+
+        <!-- Right 7 Columns: Live 60fps Three.js Kinematic Stage -->
+        <div class="hero-stage-col">
+          <div class="stage-frame">
+            <div class="stage-topbar">
+              <span class="stage-status">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>LIVE 6-DOF KINEMATIC MODEL · HR-600</span>
+              </span>
+              <span class="tabular">1000 Hz SERVO LOOP · DRAG TO ORBIT</span>
+            </div>
+
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas id="robot-canvas" aria-label="Interactive 3D model of the Haldor HR-600 6-axis articulated micro-surgical robotic arm"></canvas>
+
+              <div class="hud-tl tabular" aria-live="polite">
+                <div class="hud-title">TCP COORDINATE TELEMETRY</div>
+                <div class="hud-row"><span>X / Y / Z</span><strong id="hud-xyz">412 / 298 / 0 mm</strong></div>
+                <div class="hud-row"><span>REACH RADIUS</span><strong id="hud-reach">508.5 mm</strong></div>
+                <div class="hud-row"><span>JAW APERTURE</span><strong id="hud-jaw">4.8 mm</strong></div>
+                <div class="hud-row"><span>J2 LOAD TORQUE</span><strong id="hud-torque">19.4 N·m</strong></div>
+              </div>
+
+              <div class="hud-tr tabular">
+                <div class="active-mode" id="hud-mode-label">MICRO-SUTURE TRACK</div>
+                <div id="hud-finish-label">TI-6AL-4V MATTE</div>
+              </div>
+
+              <div class="hud-bl tabular">
+                OPTICAL BREADBOARD M6 · 25 mm PITCH · COAXIAL 635 nm RETICLE
+              </div>
+            </div>
+
+            <!-- Tactile Stage Control Strip -->
+            <div class="stage-deck">
+              <div class="deck-group">
+                <div class="deck-label">
+                  <span>Kinematic Pose</span>
+                  <span class="val tabular" id="pose-readout">AUTO PATH</span>
+                </div>
+                <div class="seg-bar" role="group" aria-label="Robotic arm kinematic poses">
+                  <button type="button" class="seg-btn active" data-pose="suture">Suture</button>
+                  <button type="button" class="seg-btn" data-pose="reach">Reach</button>
+                  <button type="button" class="seg-btn" data-pose="home">Home 0°</button>
+                  <button type="button" class="seg-btn" data-pose="explode">Explode</button>
+                </div>
+              </div>
+
+              <div class="deck-group">
+                <div class="deck-label">
+                  <label for="explode-scrubber">Harmonic Drivetrain Explode</label>
+                  <span class="val tabular" id="explode-val">0%</span>
+                </div>
+                <input
+                  id="explode-scrubber"
+                  class="precision-range"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="0"
+                  aria-label="Harmonic drivetrain exploded view percentage"
+                />
+              </div>
+
+              <div class="deck-group">
+                <div class="deck-label">
+                  <span>Alloy Surface Finish</span>
+                  <span class="val" id="finish-short">GRADE 5</span>
+                </div>
+                <div class="finish-bar" role="group" aria-label="Chassis alloy finish switcher">
+                  <button type="button" class="finish-btn active" data-finish="titanium">
+                    <span class="swatch" style="background:#575E68"></span>Ti-6Al
+                  </button>
+                  <button type="button" class="finish-btn" data-finish="steel">
+                    <span class="swatch" style="background:#BCC3CC"></span>316L
+                  </button>
+                  <button type="button" class="finish-btn" data-finish="dlc">
+                    <span class="swatch" style="background:#262A30"></span>DLC
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 01 — 4/8 ASYMMETRIC DRIVETRAIN ARCHITECTURE & JOINT LEDGER
+    ==================================================================== -->
+    <section class="section" id="drivetrain" aria-labelledby="drivetrain-heading">
+      <div class="container split-4-8">
+        <div>
+          <p class="sec-num">01 / Kinematic Chain &amp; Drivetrain</p>
+          <h2 class="sec-heading" id="drivetrain-heading">
+            Six hollow-shaft harmonic stages, zero measurable backlash.
+          </h2>
+          <p class="sec-copy">
+            Every axis pairs a vacuum-degassed strain-wave flexspline with crossed-roller output bearings and dual optical encoders—one on the frameless motor rotor, one on the link output—eliminating lost motion during sub-millimeter surgical approach.
+          </p>
+
+          <div class="joint-inspector" id="joint-inspector" aria-live="polite">
+            <div class="ji-head">
+              <div>
+                <div class="ji-code tabular" id="ji-code">AXIS J2 · SHOULDER PITCH</div>
+                <h3 class="ji-title" id="ji-title">Primary Harmonic Lift Actuator</h3>
+              </div>
+              <span class="cert-tag tabular" id="ji-ratio">100:1</span>
+            </div>
+            <p class="ji-desc" id="ji-desc">
+              Dual-cheek forged Ti-6Al-4V clevis carrying the primary gravitational moment of the upper arm and payload. Integrated copper thermal bridge conducts stator heat into the housing skin.
+            </p>
+            <div class="ji-specs tabular">
+              <div class="ji-spec-item">
+                <div class="ji-spec-k">Peak Torque</div>
+                <div class="ji-spec-v" id="ji-torque">92.0 N·m</div>
+              </div>
+              <div class="ji-spec-item">
+                <div class="ji-spec-k">Angular Range</div>
+                <div class="ji-spec-v" id="ji-range">-45° to +65°</div>
+              </div>
+              <div class="ji-spec-item">
+                <div class="ji-spec-k">Encoder Resolution</div>
+                <div class="ji-spec-v" id="ji-encoder">21-bit BiSS-C</div>
+              </div>
+              <div class="ji-spec-item">
+                <div class="ji-spec-k">Lost Motion</div>
+                <div class="ji-spec-v" id="ji-backlash">&lt; 0.6 arcmin</div>
+              </div>
+            </div>
+            <div class="ji-actions">
+              <button type="button" class="btn-amber" id="focus-joint-btn">Highlight Axis in 3D ↑</button>
+              <button type="button" class="btn-ghost" id="explode-joint-btn">Inspect Internal Gear</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="ledger-table-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Axis</th>
+                  <th>Mechanical Assembly</th>
+                  <th>Reduction</th>
+                  <th>Rated / Peak</th>
+                  <th>Max Velocity</th>
+                  <th>Encoder</th>
+                </tr>
+              </thead>
+              <tbody id="joint-ledger-body">
+                <tr data-joint="J1">
+                  <td class="joint-badge tabular">J1</td>
+                  <td class="joint-name-cell">Base Slew Pedestal</td>
+                  <td class="mono-cell tabular">100:1 HDS</td>
+                  <td class="mono-cell tabular">48 / 92 N·m</td>
+                  <td class="mono-cell tabular">145 °/s</td>
+                  <td class="mono-cell tabular">21-bit Dual</td>
+                </tr>
+                <tr data-joint="J2" class="active">
+                  <td class="joint-badge tabular">J2</td>
+                  <td class="joint-name-cell">Shoulder Pitch Clevis</td>
+                  <td class="mono-cell tabular">100:1 HDS</td>
+                  <td class="mono-cell tabular">54 / 92 N·m</td>
+                  <td class="mono-cell tabular">135 °/s</td>
+                  <td class="mono-cell tabular">21-bit Dual</td>
+                </tr>
+                <tr data-joint="J3">
+                  <td class="joint-badge tabular">J3</td>
+                  <td class="joint-name-cell">Elbow Pitch Harmonic Drum</td>
+                  <td class="mono-cell tabular">80:1 HDS</td>
+                  <td class="mono-cell tabular">31 / 58 N·m</td>
+                  <td class="mono-cell tabular">180 °/s</td>
+                  <td class="mono-cell tabular">21-bit Dual</td>
+                </tr>
+                <tr data-joint="J4">
+                  <td class="joint-badge tabular">J4</td>
+                  <td class="joint-name-cell">Forearm Rotary Slip-Ring</td>
+                  <td class="mono-cell tabular">50:1 HDS</td>
+                  <td class="mono-cell tabular">14 / 26 N·m</td>
+                  <td class="mono-cell tabular">260 °/s</td>
+                  <td class="mono-cell tabular">19-bit BiSS</td>
+                </tr>
+                <tr data-joint="J5">
+                  <td class="joint-badge tabular">J5</td>
+                  <td class="joint-name-cell">Spherical Wrist Pitch Gimbal</td>
+                  <td class="mono-cell tabular">50:1 HDS</td>
+                  <td class="mono-cell tabular">12 / 22 N·m</td>
+                  <td class="mono-cell tabular">280 °/s</td>
+                  <td class="mono-cell tabular">19-bit BiSS</td>
+                </tr>
+                <tr data-joint="J6">
+                  <td class="joint-badge tabular">J6</td>
+                  <td class="joint-name-cell">ISO-9409-50-4-M6 Tool Flange</td>
+                  <td class="mono-cell tabular">30:1 Direct</td>
+                  <td class="mono-cell tabular">6.4 / 11 N·m</td>
+                  <td class="mono-cell tabular">360 °/s</td>
+                  <td class="mono-cell tabular">19-bit + F/T</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="sec-copy" style="margin-top: 16px; font-size: 0.82rem; color: var(--ink-muted);">
+            Select any axis row to inspect strain-wave tolerances, internal flexspline architecture, and live thermal-drift limits. All joints carry IP65 sterile-wipe fluorocarbon seals and internal Kevlar-sheathed EtherCAT cabling.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 02 — 5/7 INTERACTIVE 6-DOF KINEMATICS & TORQUE BENCH
+    ==================================================================== -->
+    <section class="section" id="kinematics-bench" aria-labelledby="bench-heading">
+      <div class="container split-5-7">
+        <div>
+          <p class="sec-num">02 / Live Kinematics &amp; Torque Bench</p>
+          <h2 class="sec-heading" id="bench-heading">
+            Verify reach envelope and harmonic torque margins in real time.
+          </h2>
+          <p class="sec-copy">
+            Adjust individual joint coordinates, end-effector jaw opening, and payload mass below. Every input updates both the 2D planar elevation solver and the live 3D robotic arm simultaneously.
+          </p>
+
+          <div class="bench-controls" style="margin-top: 24px;">
+            <div class="bench-head">
+              <span class="bench-head-title">Manual Forward Kinematics</span>
+              <button type="button" class="btn-ghost" id="resume-path-btn" style="padding: 5px 10px; font-size: 0.66rem;">Resume Auto-Path</button>
+            </div>
+
+            <div class="slider-stack">
+              <div class="slider-row">
+                <div class="slider-meta tabular">
+                  <label for="sl-j1">J1 Base Yaw</label>
+                  <output id="out-j1">+18°</output>
+                </div>
+                <input id="sl-j1" class="precision-range" type="range" min="-150" max="150" value="18" step="1" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-meta tabular">
+                  <label for="sl-j2">J2 Shoulder Pitch</label>
+                  <output id="out-j2">+24°</output>
+                </div>
+                <input id="sl-j2" class="precision-range" type="range" min="-45" max="65" value="24" step="1" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-meta tabular">
+                  <label for="sl-j3">J3 Elbow Pitch</label>
+                  <output id="out-j3">-62°</output>
+                </div>
+                <input id="sl-j3" class="precision-range" type="range" min="-115" max="20" value="-62" step="1" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-meta tabular">
+                  <label for="sl-j5">J5 Wrist Pitch</label>
+                  <output id="out-j5">-52°</output>
+                </div>
+                <input id="sl-j5" class="precision-range" type="range" min="-95" max="95" value="-52" step="1" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-meta tabular">
+                  <label for="sl-jaw">Micro-Forceps Jaw Aperture</label>
+                  <output id="out-jaw">4.8 mm</output>
+                </div>
+                <input id="sl-jaw" class="precision-range" type="range" min="0" max="14" value="4.8" step="0.2" />
+              </div>
+            </div>
+
+            <div class="bench-divider"></div>
+
+            <div class="slider-stack">
+              <div class="slider-row">
+                <div class="slider-meta tabular">
+                  <label for="sl-payload">Tool + Specimen Payload</label>
+                  <output id="out-payload">1.8 kg</output>
+                </div>
+                <input id="sl-payload" class="precision-range" type="range" min="0.2" max="4.5" value="1.8" step="0.1" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-meta tabular">
+                  <label for="sl-speed">Kinematic Cycle Speed</label>
+                  <output id="out-speed">65%</output>
+                </div>
+                <input id="sl-speed" class="precision-range" type="range" min="10" max="100" value="65" step="5" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bench-visual-col">
+          <div class="envelope-panel">
+            <div class="envelope-bar tabular">
+              <span>PLANAR REACH ENVELOPE · L1=380 mm / L2=310 mm / L3=130 mm</span>
+              <span id="bench-mode-pill" style="color: var(--amber);">SYNCED WITH 3D</span>
+            </div>
+            <canvas id="kinematics-2d" width="760" height="290" aria-label="2D planar kinematic elevation and reach envelope diagram"></canvas>
+            <div class="telemetry-strip tabular">
+              <div class="tele-cell">
+                <div class="tele-k">TCP Radial X</div>
+                <div class="tele-v" id="bench-x">412.4 mm</div>
+              </div>
+              <div class="tele-cell">
+                <div class="tele-k">TCP Height Z</div>
+                <div class="tele-v" id="bench-z">298.1 mm</div>
+              </div>
+              <div class="tele-cell">
+                <div class="tele-k">Thermal Drift (8h)</div>
+                <div class="tele-v amber" id="bench-drift">±3.8 µm</div>
+              </div>
+              <div class="tele-cell">
+                <div class="tele-k">Servo Bus Power</div>
+                <div class="tele-v" id="bench-power">214 W</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="torque-panel">
+            <div class="torque-title tabular">
+              <span>REAL-TIME GRAVITATIONAL + INERTIAL JOINT TORQUE MARGIN</span>
+              <span id="torque-status" style="color: var(--sage);">NOMINAL SAFETY FACTOR</span>
+            </div>
+            <div class="torque-list tabular">
+              <div class="torque-row">
+                <span>J2 SHOULDER</span>
+                <div class="torque-track"><div class="torque-fill" id="bar-j2" style="width: 34%"></div></div>
+                <span class="torque-val" id="val-j2">18.4 / 54 N·m</span>
+              </div>
+              <div class="torque-row">
+                <span>J3 ELBOW</span>
+                <div class="torque-track"><div class="torque-fill" id="bar-j3" style="width: 28%"></div></div>
+                <span class="torque-val" id="val-j3">8.7 / 31 N·m</span>
+              </div>
+              <div class="torque-row">
+                <span>J5 WRIST</span>
+                <div class="torque-track"><div class="torque-fill" id="bar-j5" style="width: 21%"></div></div>
+                <span class="torque-val" id="val-j5">2.5 / 12 N·m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 03 — 4/8 EX-WORKS WINTERTHUR ALLOCATION & DOSSIER
+    ==================================================================== -->
+    <section class="section" id="allocation" aria-labelledby="alloc-heading">
+      <div class="container split-4-8">
+        <div>
+          <p class="sec-num">03 / Direct Factory Allocation</p>
+          <h2 class="sec-heading" id="alloc-heading">
+            Built to order, laser-interferometer certified before shipment.
+          </h2>
+          <p class="sec-copy">
+            Every HR-600 ships from Winterthur with a signed 6-axis Renishaw XL-80 repeatability certificate, spare sterile flange seals, and open C++ / ROS 2 real-time EtherCAT motion headers.
+          </p>
+
+          <div class="summary-ledger">
+            <div class="sum-price-label">Configured Ex-Works Winterthur</div>
+            <div class="sum-price tabular" id="sum-price"><span>CHF</span>68,400</div>
+            <div class="sum-rows tabular">
+              <div class="sum-row"><span>Chassis Finish</span><strong id="sum-finish">Ti-6Al-4V Matte</strong></div>
+              <div class="sum-row"><span>End-Effector</span><strong id="sum-tool">Dual-Jaw Micro-Forceps</strong></div>
+              <div class="sum-row"><span>Validation Package</span><strong id="sum-val">48V Rack Servo Cabinet</strong></div>
+              <div class="sum-row"><span>Total Arm Mass</span><strong id="sum-mass">18.4 kg</strong></div>
+              <div class="sum-row"><span>Build Slot Lead Time</span><strong id="sum-lead">14 Weeks</strong></div>
+            </div>
+          </div>
+
+          <div class="compliance-list tabular">
+            <div class="compliance-item"><span>ISO 13485:2016 Medical QMS</span><span>CERTIFIED</span></div>
+            <div class="compliance-item"><span>IEC 60601-1 Ed. 3.2 Electrical Safety</span><span>COMPLIANT</span></div>
+            <div class="compliance-item"><span>ISO 9283 Pose Repeatability Test</span><span>INCLUDED</span></div>
+          </div>
+        </div>
+
+        <div class="config-panel">
+          <div>
+            <div class="config-group-title">01 · Forged Link Surface Metallurgy</div>
+            <div class="opt-grid" data-config-group="finish">
+              <button type="button" class="opt-btn selected" data-val="titanium" data-price="0" data-mass="0" data-weeks="0" data-label="Ti-6Al-4V Matte">
+                <span class="opt-name">Ti-6Al-4V Matte</span>
+                <span class="opt-sub">Glass-bead blasted Grade 5 titanium with warm-amber anodized collars</span>
+                <span class="opt-price tabular">Included</span>
+              </button>
+              <button type="button" class="opt-btn" data-val="steel" data-price="2400" data-mass="1.9" data-weeks="1" data-label="316L Surgical Steel">
+                <span class="opt-name">316L Surgical Steel</span>
+                <span class="opt-sub">Electropolished stainless outer shells for autoclave-grade washdown</span>
+                <span class="opt-price tabular">+CHF 2,400</span>
+              </button>
+              <button type="button" class="opt-btn" data-val="dlc" data-price="3800" data-mass="0.1" data-weeks="2" data-label="DLC Ceramic Slate">
+                <span class="opt-name">DLC Ceramic Slate</span>
+                <span class="opt-sub">3.2 µm diamond-like carbon low-glare coating for optical microscopy</span>
+                <span class="opt-price tabular">+CHF 3,800</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="config-group-title">02 · Precision End-Effector Module</div>
+            <div class="opt-grid" data-config-group="tool">
+              <button type="button" class="opt-btn selected" data-val="forceps" data-price="0" data-mass="0" data-weeks="0" data-label="Dual-Jaw Micro-Forceps">
+                <span class="opt-name">Micro-Forceps</span>
+                <span class="opt-sub">0–14 mm servo-actuated titanium jaws with 0.05 N grip feedback</span>
+                <span class="opt-price tabular">Included</span>
+              </button>
+              <button type="button" class="opt-btn" data-val="ft" data-price="5600" data-mass="0.35" data-weeks="1" data-label="6-Axis Optical F/T Flange">
+                <span class="opt-name">6-Axis F/T Flange</span>
+                <span class="opt-sub">Sub-millinewton optical force-torque transducer at ISO wrist</span>
+                <span class="opt-price tabular">+CHF 5,600</span>
+              </button>
+              <button type="button" class="opt-btn" data-val="laser" data-price="7200" data-mass="0.45" data-weeks="2" data-label="Coaxial Diode Alignment Head">
+                <span class="opt-name">Coaxial Laser Head</span>
+                <span class="opt-sub">635 nm collimated alignment reticle with telecentric inspection port</span>
+                <span class="opt-price tabular">+CHF 7,200</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="config-group-title">03 · Servo Controller &amp; Commissioning</div>
+            <div class="opt-grid" data-config-group="validation">
+              <button type="button" class="opt-btn selected" data-val="rack" data-price="0" data-mass="0" data-weeks="0" data-label="48V Rack Servo Cabinet">
+                <span class="opt-name">48V Rack Cabinet</span>
+                <span class="opt-sub">2U fanless EtherCAT real-time motion controller + E-Stop pendant</span>
+                <span class="opt-price tabular">Included</span>
+              </button>
+              <button type="button" class="opt-btn" data-val="cleanroom" data-price="4900" data-mass="0.2" data-weeks="2" data-label="ISO-Class 5 Cleanroom Seal">
+                <span class="opt-name">ISO-Class 5 Seal</span>
+                <span class="opt-sub">Positive-pressure nitrogen purge manifold &amp; FKM low-outgas seals</span>
+                <span class="opt-price tabular">+CHF 4,900</span>
+              </button>
+              <button type="button" class="opt-btn" data-val="onsite" data-price="6200" data-mass="0.2" data-weeks="2" data-label="On-Site Winterthur Commissioning">
+                <span class="opt-name">On-Site Validation</span>
+                <span class="opt-sub">3-day Haldor field engineer installation &amp; optical cell calibration</span>
+                <span class="opt-price tabular">+CHF 6,200</span>
+              </button>
+            </div>
+          </div>
+
+          <form class="rfq-box" id="rfq-form" novalidate>
+            <div class="config-group-title" style="margin-bottom: 4px;">Request CAD STEP Package &amp; Formal Quotation</div>
+            <div class="rfq-grid">
+              <div class="field">
+                <label for="rfq-org">Hospital / Research Institution</label>
+                <input id="rfq-org" name="org" type="text" placeholder="e.g. ETH Zurich Micro-Robotics Lab" required />
+              </div>
+              <div class="field">
+                <label for="rfq-email">Engineering Contact Email</label>
+                <input id="rfq-email" name="email" type="email" placeholder="dr.meier@institution.ch" required />
+              </div>
+              <div class="field full">
+                <label for="rfq-notes">Kinematic Envelope or Cleanroom Notes</label>
+                <input id="rfq-notes" name="notes" type="text" placeholder="Target payload, mounting orientation, or EtherCAT cycle rate" />
+              </div>
+            </div>
+            <div class="rfq-footer">
+              <button type="submit" class="btn-amber">Generate Engineering Dossier</button>
+              <div class="rfq-status tabular" id="rfq-status" role="status" aria-live="polite"></div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>HALDOR MECHATRONICS AG · TECHNOPARKSTRASSE 14, 8406 WINTERTHUR · 47.4988° N, 8.7237° E</div>
+      <div>
+        Interactive 3D Studio Experience engineered by <a href="https://webaura.site" target="_blank" rel="noopener noreferrer">webaura.site</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+    /* =====================================================================
+       1. ENGINEERING METADATA & JOINT SPECIFICATIONS
+    ===================================================================== */
+    const JOINT_SPECS = {
+      J1: {
+        code: "AXIS J1 · BASE SLEW PEDESTAL",
+        title: "Cross-Roller Azimuth Turret",
+        ratio: "100:1",
+        torque: "92.0 N·m",
+        range: "-165° to +165°",
+        encoder: "21-bit BiSS-C",
+        backlash: "< 0.6 arcmin",
+        desc: "Flanged forged titanium turret bolted directly to an M6 optical breadboard via eight M8 socket cap fasteners. Houses the primary hollow-shaft cable bore and anodized degree vernier collar.",
+        cameraAngle: 0.72,
+        explodeHint: 38
+      },
+      J2: {
+        code: "AXIS J2 · SHOULDER PITCH",
+        title: "Primary Harmonic Lift Actuator",
+        ratio: "100:1",
+        torque: "92.0 N·m",
+        range: "-45° to +65°",
+        encoder: "21-bit BiSS-C",
+        backlash: "< 0.6 arcmin",
+        desc: "Dual-cheek forged Ti-6Al-4V clevis carrying the primary gravitational moment of the upper arm and payload. Integrated copper thermal bridge conducts stator heat into the housing skin.",
+        cameraAngle: 0.56,
+        explodeHint: 65
+      },
+      J3: {
+        code: "AXIS J3 · ELBOW PITCH",
+        title: "Offset Strain-Wave Elbow Drum",
+        ratio: "80:1",
+        torque: "58.0 N·m",
+        range: "-115° to +25°",
+        encoder: "21-bit BiSS-C",
+        backlash: "< 0.7 arcmin",
+        desc: "Transverse strain-wave reducer with radial CNC cooling fins and rear counterbalance mass, minimizing rotational inertia during high-cadence micro-stitching trajectories.",
+        cameraAngle: 0.95,
+        explodeHint: 75
+      },
+      J4: {
+        code: "AXIS J4 · FOREARM ROLL",
+        title: "Fluted Forearm Rotary Actuator",
+        ratio: "50:1",
+        torque: "26.0 N·m",
+        range: "-180° to +180°",
+        encoder: "19-bit BiSS-C",
+        backlash: "< 0.8 arcmin",
+        desc: "Continuous-rotation hollow-bore forearm stage with 24-channel gold-on-gold optical slip-ring carrying sensor telemetry without flexing internal fiber bundles.",
+        cameraAngle: 0.42,
+        explodeHint: 55
+      },
+      J5: {
+        code: "AXIS J5 · WRIST PITCH",
+        title: "Spherical Micro-Gimbal Pitch",
+        ratio: "50:1",
+        torque: "22.0 N·m",
+        range: "-95° to +95°",
+        encoder: "19-bit BiSS-C",
+        backlash: "< 0.8 arcmin",
+        desc: "Zero-offset wrist yoke keeping the surgical tool center point invariant around the incision pivot while maintaining ±4.2 µm repeatability under 4.5 kg load.",
+        cameraAngle: 0.35,
+        explodeHint: 68
+      },
+      J6: {
+        code: "AXIS J6 · TOOL FLANGE & JAWS",
+        title: "ISO-9409 Flange & Micro-Forceps",
+        ratio: "30:1",
+        torque: "11.0 N·m",
+        range: "±360° Cont.",
+        encoder: "19-bit + F/T",
+        backlash: "< 0.5 arcmin",
+        desc: "Quick-lock stainless bayonet supporting autoclave-sterilizable dual-jaw micro-forceps, coaxial 635 nm alignment laser, and 6-axis optical force-torque feedback.",
+        cameraAngle: 0.28,
+        explodeHint: 82
+      }
+    };
+
+    const FINISHES = {
+      titanium: {
+        label: "TI-6AL-4V MATTE",
+        short: "GRADE 5",
+        bodyColor: 0x7b8592,
+        bodyMetalness: 0.56,
+        bodyRoughness: 0.32,
+        darkColor: 0x303741,
+        darkRoughness: 0.4,
+        accentColor: 0xe59a3c
+      },
+      steel: {
+        label: "316L SURGICAL STEEL",
+        short: "316L SS",
+        bodyColor: 0xc8cfd8,
+        bodyMetalness: 0.68,
+        bodyRoughness: 0.24,
+        darkColor: 0x454d58,
+        darkRoughness: 0.34,
+        accentColor: 0xd98f32
+      },
+      dlc: {
+        label: "DLC CERAMIC SLATE",
+        short: "DLC 3.2µm",
+        bodyColor: 0x353b45,
+        bodyMetalness: 0.46,
+        bodyRoughness: 0.28,
+        darkColor: 0x1d2128,
+        darkRoughness: 0.36,
+        accentColor: 0xeb9f40
+      }
+    };
+
+    /* =====================================================================
+       2. PROCEDURAL PBR CANVAS TEXTURES (NO EXTERNAL BITMAPS)
+    ===================================================================== */
+    function createBrushedMetalMap() {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#808080";
+      ctx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y++) {
+        const shade = 114 + Math.floor(Math.random() * 28);
+        ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+        ctx.fillRect(0, y, 256, 1);
+      }
+      ctx.globalAlpha = 0.14;
+      for (let i = 0; i < 420; i++) {
+        const y = Math.random() * 256;
+        ctx.fillStyle = i % 2 ? "#d0d0d0" : "#444444";
+        ctx.fillRect(0, y, 256, 1);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 2);
+      return tex;
+    }
+
+    function createOpticalBreadboardMap() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#191c21";
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Subtle architectural millimeter grid
+      ctx.strokeStyle = "rgba(241, 243, 246, 0.06)";
+      ctx.lineWidth = 1;
+      const step = 32;
+      for (let i = 0; i <= 512; i += step) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, 512);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(512, i);
+        ctx.stroke();
+      }
+
+      // M6 tapped hole pattern with machined chamfer rim
+      for (let x = 16; x < 512; x += step) {
+        for (let y = 16; y < 512; y += step) {
+          ctx.beginPath();
+          ctx.arc(x, y, 4.4, 0, Math.PI * 2);
+          ctx.fillStyle = "#2b3038";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x, y, 2.7, 0, Math.PI * 2);
+          ctx.fillStyle = "#0b0d10";
+          ctx.fill();
+        }
+      }
+
+      // Outer milled registration line
+      ctx.strokeStyle = "rgba(229, 154, 60, 0.34)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(10, 10, 492, 492);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createVernierRingMap() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 64;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#22262d";
+      ctx.fillRect(0, 0, 512, 64);
+
+      ctx.strokeStyle = "rgba(241, 243, 246, 0.55)";
+      ctx.fillStyle = "rgba(229, 154, 60, 0.92)";
+      ctx.font = "600 12px monospace";
+      for (let i = 0; i < 72; i++) {
+        const x = (i / 72) * 512;
+        const major = i % 6 === 0;
+        ctx.lineWidth = major ? 2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, major ? 24 : 13);
+        ctx.stroke();
+        if (major) {
+          ctx.fillText(`${i * 5}°`, x + 3, 46);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    /* =====================================================================
+       3. THREE.JS 6-DOF ARTICULATED SURGICAL ROBOTIC ARM SCENE
+    ===================================================================== */
+    const canvas = document.getElementById("robot-canvas");
+    const wrap = document.getElementById("canvas-wrap");
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    } catch {
+      wrap.innerHTML = `<div style="display:grid;place-items:center;height:100%;padding:28px;font-family:var(--font-mono);font-size:0.8rem;color:var(--ink-secondary);text-align:center;">WebGL unavailable on this device. Use the interactive 2D Kinematics &amp; Torque Bench below to inspect HR-600 reach and harmonic loads.</div>`;
+    }
+
+    // Shared kinematic state (degrees)
+    const isMobileInit = window.innerWidth < 680;
+    const state = {
+      mode: "suture", // suture | reach | home | explode | manual
+      finish: "titanium",
+      explodeTarget: 0,
+      explodeCurrent: 0,
+      highlightJoint: "J2",
+      payloadKg: 1.8,
+      speedPct: 65,
+      // Current & target joint angles in degrees
+      j1: -6, j2: 18, j3: -18, j4: 8, j5: -48, j6: 0, jawMm: 4.8,
+      tJ1: -6, tJ2: 18, tJ3: -18, tJ4: 8, tJ5: -48, tJ6: 0, tJawMm: 4.8,
+      // Orbit camera spherical controls
+      camTheta: 0.48,
+      camPhi: 1.15,
+      camRadius: isMobileInit ? 6.05 : 5.55,
+      targetTheta: 0.48,
+      targetPhi: 1.15,
+      targetRadius: isMobileInit ? 6.05 : 5.55
+    };
+
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.38;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 40);
+      const lookTarget = new THREE.Vector3(0.26, 1.16, 0.04);
+
+      // Multi-point studio lighting rig (zero PMREM compile overhead, crisp metallic speculars)
+      const hemi = new THREE.HemisphereLight(0xf3f6fa, 0x22262e, 1.25);
+      scene.add(hemi);
+
+      const keyLight = new THREE.DirectionalLight(0xfff5e8, 2.75);
+      keyLight.position.set(4.6, 7.2, 5.2);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(512, 512);
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = 18;
+      const d = 3.6;
+      keyLight.shadow.camera.left = -d;
+      keyLight.shadow.camera.right = d;
+      keyLight.shadow.camera.top = d;
+      keyLight.shadow.camera.bottom = -d;
+      keyLight.shadow.bias = -0.0005;
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xc8daf0, 1.75);
+      rimLight.position.set(-5.2, 4.4, -3.6);
+      scene.add(rimLight);
+
+      const frontFill = new THREE.DirectionalLight(0xe4eaf2, 1.15);
+      frontFill.position.set(2.4, 2.6, 5.5);
+      scene.add(frontFill);
+
+      const amberFill = new THREE.PointLight(0xe59a3c, 1.65, 12, 1.6);
+      amberFill.position.set(2.3, 1.2, 2.2);
+      scene.add(amberFill);
+
+      const coolSpec = new THREE.PointLight(0xd9e4f2, 1.35, 14, 1.6);
+      coolSpec.position.set(-2.6, 2.8, 3.6);
+      scene.add(coolSpec);
+
+      // Materials
+      const brushedMap = createBrushedMetalMap();
+      const breadboardMap = createOpticalBreadboardMap();
+      const vernierMap = createVernierRingMap();
+
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: FINISHES.titanium.bodyColor,
+        metalness: FINISHES.titanium.bodyMetalness,
+        roughness: FINISHES.titanium.bodyRoughness,
+        bumpMap: brushedMap,
+        bumpScale: 0.004,
+        roughnessMap: brushedMap
+      });
+
+      const darkMetalMat = new THREE.MeshStandardMaterial({
+        color: FINISHES.titanium.darkColor,
+        metalness: 0.65,
+        roughness: 0.42,
+        bumpMap: brushedMap,
+        bumpScale: 0.003
+      });
+
+      const steelFastenerMat = new THREE.MeshStandardMaterial({
+        color: 0xd4dae2,
+        metalness: 0.92,
+        roughness: 0.18
+      });
+
+      const amberCollarMat = new THREE.MeshStandardMaterial({
+        color: 0xe2973b,
+        metalness: 0.78,
+        roughness: 0.26,
+        emissive: 0x3b2204,
+        emissiveIntensity: 0.22
+      });
+
+      const copperGearMat = new THREE.MeshStandardMaterial({
+        color: 0xc97b42,
+        metalness: 0.88,
+        roughness: 0.24
+      });
+
+      const vernierMat = new THREE.MeshStandardMaterial({
+        map: vernierMap,
+        metalness: 0.55,
+        roughness: 0.35
+      });
+
+      const conduitMat = new THREE.MeshStandardMaterial({
+        color: 0x16181c,
+        metalness: 0.25,
+        roughness: 0.72
+      });
+
+      const highlightGlowMat = new THREE.MeshStandardMaterial({
+        color: 0xf4b35e,
+        metalness: 0.72,
+        roughness: 0.2,
+        emissive: 0xe59a3c,
+        emissiveIntensity: 0.65
+      });
+
+      const jointRingRefs = {};
+
+      // Helper: create radial ring of hex socket cap bolts
+      function addBoltCircle(parent, radius, count, y, axis = "y", boltR = 0.022, boltH = 0.026) {
+        const boltGeo = new THREE.CylinderGeometry(boltR, boltR, boltH, 6);
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2;
+          const b = new THREE.Mesh(boltGeo, steelFastenerMat);
+          if (axis === "y") {
+            b.position.set(Math.cos(a) * radius, y, Math.sin(a) * radius);
+          } else if (axis === "z") {
+            b.rotation.x = Math.PI / 2;
+            b.position.set(Math.cos(a) * radius, Math.sin(a) * radius, y);
+          } else {
+            b.rotation.z = Math.PI / 2;
+            b.position.set(y, Math.cos(a) * radius, Math.sin(a) * radius);
+          }
+          parent.add(b);
+        }
+      }
+
+      // Helper: internal harmonic strain-wave gear (visible when exploded!)
+      function createHarmonicGearMesh(radius, depth, teeth = 24) {
+        const g = new THREE.Group();
+        const core = new THREE.Mesh(
+          new THREE.CylinderGeometry(radius * 0.84, radius * 0.84, depth, 28),
+          copperGearMat
+        );
+        core.rotation.x = Math.PI / 2;
+        g.add(core);
+
+        const innerHole = new THREE.Mesh(
+          new THREE.CylinderGeometry(radius * 0.42, radius * 0.42, depth + 0.015, 20),
+          darkMetalMat
+        );
+        innerHole.rotation.x = Math.PI / 2;
+        g.add(innerHole);
+
+        const toothGeo = new THREE.BoxGeometry(radius * 0.14, radius * 0.16, depth * 0.88);
+        for (let i = 0; i < teeth; i++) {
+          const a = (i / teeth) * Math.PI * 2;
+          const t = new THREE.Mesh(toothGeo, copperGearMat);
+          t.position.set(Math.cos(a) * radius * 0.9, Math.sin(a) * radius * 0.9, 0);
+          t.rotation.z = a;
+          g.add(t);
+        }
+        return g;
+      }
+
+      /* -------------------------------------------------------------------
+         A. MACHINED M6 OPTICAL BREADBOARD & CALIBRATION PHANTOM
+      ------------------------------------------------------------------- */
+      const rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      const board = new THREE.Mesh(
+        new THREE.BoxGeometry(4.6, 0.14, 3.6),
+        new THREE.MeshStandardMaterial({
+          map: breadboardMap,
+          metalness: 0.55,
+          roughness: 0.46
+        })
+      );
+      board.position.set(0.38, -0.07, 0);
+      board.receiveShadow = true;
+      rootGroup.add(board);
+
+      // Machined aluminum side trim frame on optical breadboard
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x353b45, metalness: 0.8, roughness: 0.28 });
+      const boardEdge = new THREE.Mesh(new THREE.BoxGeometry(4.64, 0.05, 3.64), trimMat);
+      boardEdge.position.set(0.38, -0.14, 0);
+      rootGroup.add(boardEdge);
+
+      // Calibration Surgical Phantom Target sitting directly beneath TCP working zone
+      const phantomGroup = new THREE.Group();
+      phantomGroup.position.set(1.06, 0, 0.12);
+      rootGroup.add(phantomGroup);
+
+      const phantomBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.46, 0.08, 36),
+        darkMetalMat
+      );
+      phantomBase.position.y = 0.04;
+      phantomBase.castShadow = true;
+      phantomBase.receiveShadow = true;
+      phantomGroup.add(phantomBase);
+
+      const phantomRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.36, 0.014, 12, 40),
+        amberCollarMat
+      );
+      phantomRing.rotation.x = Math.PI / 2;
+      phantomRing.position.y = 0.085;
+      phantomGroup.add(phantomRing);
+
+      // Translucent borosilicate optical phantom dome / tissue gel puck
+      const phantomPuck = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.3, 0.18, 32),
+        new THREE.MeshStandardMaterial({
+          color: 0x3f5d60,
+          metalness: 0.1,
+          roughness: 0.18,
+          transparent: true,
+          opacity: 0.52
+        })
+      );
+      phantomPuck.position.y = 0.17;
+      phantomGroup.add(phantomPuck);
+
+      // Calibration crosshair rings on top of phantom
+      const reticleRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.11, 0.125, 36),
+        new THREE.MeshBasicMaterial({ color: 0xe59a3c, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+      );
+      reticleRing.rotation.x = -Math.PI / 2;
+      reticleRing.position.y = 0.264;
+      phantomGroup.add(reticleRing);
+
+      // Dynamic laser impact dot on table/phantom
+      const laserDot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.024, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0xffb347 })
+      );
+      scene.add(laserDot);
+
+      /* -------------------------------------------------------------------
+         B. ROBOT KINEMATIC CHAIN (J1 -> J2 -> J3 -> J4 -> J5 -> J6)
+         Scaled: 1 scene unit = 250 mm (L1=1.52, L2=1.24, L3=0.52)
+      ------------------------------------------------------------------- */
+      const robotOrigin = new THREE.Group();
+      robotOrigin.position.set(-0.52, 0, 0);
+      rootGroup.add(robotOrigin);
+
+      // Fixed Base Flange bolted to breadboard
+      const basePlate = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.56, 0.62, 0.12, 36),
+        darkMetalMat
+      );
+      basePlate.position.y = 0.06;
+      basePlate.castShadow = true;
+      basePlate.receiveShadow = true;
+      robotOrigin.add(basePlate);
+      addBoltCircle(robotOrigin, 0.5, 8, 0.125, "y", 0.028, 0.032);
+
+      // Umbilical rear power / EtherCAT bulkhead block
+      const bulkhead = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.2, 0.34), darkMetalMat);
+      bulkhead.position.set(-0.56, 0.14, 0);
+      bulkhead.castShadow = true;
+      robotOrigin.add(bulkhead);
+
+      const connectorPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.1, 16), amberCollarMat);
+      connectorPlug.rotation.z = Math.PI / 2;
+      connectorPlug.position.set(-0.73, 0.14, 0.07);
+      robotOrigin.add(connectorPlug);
+
+      // Armored braided power cable curving onto breadboard
+      const baseCableCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.76, 0.14, 0.07),
+        new THREE.Vector3(-1.02, 0.12, 0.14),
+        new THREE.Vector3(-1.26, 0.035, 0.42),
+        new THREE.Vector3(-1.55, 0.03, 0.88)
+      ]);
+      const baseCable = new THREE.Mesh(
+        new THREE.TubeGeometry(baseCableCurve, 28, 0.032, 10, false),
+        conduitMat
+      );
+      baseCable.castShadow = true;
+      robotOrigin.add(baseCable);
+
+      // --- J1 ROTATING TURRET GROUP ---
+      const j1Group = new THREE.Group();
+      j1Group.position.y = 0.12;
+      robotOrigin.add(j1Group);
+
+      const j1Vernier = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.45, 0.09, 40, 1, true),
+        vernierMat
+      );
+      j1Vernier.position.y = 0.045;
+      j1Group.add(j1Vernier);
+
+      const j1Collar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.458, 0.458, 0.034, 40),
+        amberCollarMat
+      );
+      j1Collar.position.y = 0.105;
+      j1Group.add(j1Collar);
+      jointRingRefs.J1 = j1Collar;
+
+      // Explodable J1 outer pedestal housing
+      const j1Pedestal = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.36, 0.43, 0.46, 36),
+        bodyMat
+      );
+      j1Pedestal.position.y = 0.35;
+      j1Pedestal.castShadow = true;
+      j1Pedestal.receiveShadow = true;
+      j1Group.add(j1Pedestal);
+
+      // Shoulder Yoke Dual Cheeks rising from J1
+      const yokeBase = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.16, 0.56), bodyMat);
+      yokeBase.position.set(0, 0.62, 0);
+      yokeBase.castShadow = true;
+      j1Group.add(yokeBase);
+
+      const cheekGeo = new THREE.BoxGeometry(0.42, 0.46, 0.11);
+      const cheekL = new THREE.Mesh(cheekGeo, bodyMat);
+      cheekL.position.set(0.02, 0.84, 0.24);
+      cheekL.castShadow = true;
+      j1Group.add(cheekL);
+
+      const cheekR = new THREE.Mesh(cheekGeo, bodyMat);
+      cheekR.position.set(0.02, 0.84, -0.24);
+      cheekR.castShadow = true;
+      j1Group.add(cheekR);
+
+      // --- J2 SHOULDER PITCH GROUP ---
+      const j2Group = new THREE.Group();
+      j2Group.position.set(0.04, 0.94, 0);
+      j1Group.add(j2Group);
+
+      // J2 Strain-Wave Harmonic Drum
+      const j2Drum = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.28, 0.66, 36),
+        darkMetalMat
+      );
+      j2Drum.rotation.x = Math.PI / 2;
+      j2Drum.castShadow = true;
+      j2Group.add(j2Drum);
+
+      // Internal J2 copper harmonic gear (revealed when exploded!)
+      const j2InternalGear = createHarmonicGearMesh(0.22, 0.1, 24);
+      j2InternalGear.position.z = 0.31;
+      j2Group.add(j2InternalGear);
+
+      // Explodable J2 Front Harmonic Dust Cap + Amber Encoder Ring
+      const j2CapGroup = new THREE.Group();
+      j2Group.add(j2CapGroup);
+
+      const j2Ring = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.292, 0.292, 0.046, 36),
+        amberCollarMat
+      );
+      j2Ring.rotation.x = Math.PI / 2;
+      j2Ring.position.z = 0.34;
+      j2CapGroup.add(j2Ring);
+      jointRingRefs.J2 = j2Ring;
+
+      const j2Cap = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.255, 0.28, 0.08, 32),
+        bodyMat
+      );
+      j2Cap.rotation.x = Math.PI / 2;
+      j2Cap.position.z = 0.39;
+      j2Cap.castShadow = true;
+      j2CapGroup.add(j2Cap);
+      addBoltCircle(j2CapGroup, 0.2, 6, 0.432, "z", 0.018, 0.022);
+
+      // Rear J2 cap (symmetry)
+      const j2BackCap = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.25, 0.275, 0.07, 32),
+        bodyMat
+      );
+      j2BackCap.rotation.x = Math.PI / 2;
+      j2BackCap.position.z = -0.36;
+      j2Group.add(j2BackCap);
+
+      // UPPER ARM STRUCTURAL BOOM (L1 = 1.34 along +Y in J2 local frame)
+      const L1 = 1.34;
+      const boomGroup = new THREE.Group();
+      j2Group.add(boomGroup);
+
+      // Twin CNC structural sideplates with dark milled weight-relief pockets
+      const boomPlateGeo = new THREE.BoxGeometry(0.28, L1 - 0.14, 0.085);
+      const boomPlateF = new THREE.Mesh(boomPlateGeo, bodyMat);
+      boomPlateF.position.set(0, L1 * 0.5, 0.13);
+      boomPlateF.castShadow = true;
+      boomGroup.add(boomPlateF);
+
+      const boomPlateB = new THREE.Mesh(boomPlateGeo, bodyMat);
+      boomPlateB.position.set(0, L1 * 0.5, -0.13);
+      boomPlateB.castShadow = true;
+      boomGroup.add(boomPlateB);
+
+      // Recessed machined weight-relief pockets (front & back)
+      const pocketGeo = new THREE.BoxGeometry(0.14, L1 * 0.54, 0.02);
+      const pocketF = new THREE.Mesh(pocketGeo, darkMetalMat);
+      pocketF.position.set(0, L1 * 0.5, 0.172);
+      boomGroup.add(pocketF);
+      const pocketB = new THREE.Mesh(pocketGeo, darkMetalMat);
+      pocketB.position.set(0, L1 * 0.5, -0.172);
+      boomGroup.add(pocketB);
+
+      // Central titanium structural spine & amber telemetry pinstripe
+      const boomSpine = new THREE.Mesh(new THREE.BoxGeometry(0.17, L1 - 0.22, 0.18), darkMetalMat);
+      boomSpine.position.set(0, L1 * 0.5, 0);
+      boomSpine.castShadow = true;
+      boomGroup.add(boomSpine);
+
+      const boomStripe = new THREE.Mesh(new THREE.BoxGeometry(0.025, L1 * 0.44, 0.022), amberCollarMat);
+      boomStripe.position.set(0.135, L1 * 0.5, 0.14);
+      boomGroup.add(boomStripe);
+
+      // External Kevlar armored fiber loop along upper arm back
+      const armConduitCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.14, 0.22, 0),
+        new THREE.Vector3(-0.26, 0.65, 0.02),
+        new THREE.Vector3(-0.24, 1.15, 0.02),
+        new THREE.Vector3(-0.12, L1 - 0.12, 0)
+      ]);
+      const armConduit = new THREE.Mesh(
+        new THREE.TubeGeometry(armConduitCurve, 24, 0.024, 8, false),
+        conduitMat
+      );
+      boomGroup.add(armConduit);
+
+      // --- J3 ELBOW PITCH GROUP ---
+      const j3Group = new THREE.Group();
+      j3Group.position.set(0, L1, 0);
+      j2Group.add(j3Group);
+
+      const j3Drum = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.23, 0.23, 0.54, 34),
+        darkMetalMat
+      );
+      j3Drum.rotation.x = Math.PI / 2;
+      j3Drum.castShadow = true;
+      j3Group.add(j3Drum);
+
+      // Cooling fins on elbow rear housing
+      for (let i = 0; i < 5; i++) {
+        const fin = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.245, 0.245, 0.014, 28),
+          bodyMat
+        );
+        fin.rotation.x = Math.PI / 2;
+        fin.position.z = -0.18 - i * 0.032;
+        j3Group.add(fin);
+      }
+
+      // Internal J3 copper strain-wave gear (revealed on explode!)
+      const j3InternalGear = createHarmonicGearMesh(0.175, 0.09, 20);
+      j3InternalGear.position.z = 0.25;
+      j3Group.add(j3InternalGear);
+
+      // Explodable J3 Front Cap + Amber Encoder Collar
+      const j3CapGroup = new THREE.Group();
+      j3Group.add(j3CapGroup);
+
+      const j3Ring = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.242, 0.242, 0.04, 34),
+        amberCollarMat
+      );
+      j3Ring.rotation.x = Math.PI / 2;
+      j3Ring.position.z = 0.275;
+      j3CapGroup.add(j3Ring);
+      jointRingRefs.J3 = j3Ring;
+
+      const j3Cap = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.205, 0.23, 0.07, 30),
+        bodyMat
+      );
+      j3Cap.rotation.x = Math.PI / 2;
+      j3Cap.position.z = 0.32;
+      j3Cap.castShadow = true;
+      j3CapGroup.add(j3Cap);
+      addBoltCircle(j3CapGroup, 0.16, 6, 0.356, "z", 0.015, 0.02);
+
+      // Counterbalance stub behind elbow
+      const elbowCounter = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.145, 0.165, 0.28, 24),
+        bodyMat
+      );
+      elbowCounter.rotation.z = Math.PI / 2;
+      elbowCounter.position.set(-0.24, 0.04, 0);
+      elbowCounter.castShadow = true;
+      j3Group.add(elbowCounter);
+
+      // FOREARM ASSEMBLY (L2 = 1.12 along +X in J3 local frame)
+      const L2 = 1.12;
+      const forearmHousing = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.125, 0.155, 0.48, 28),
+        bodyMat
+      );
+      forearmHousing.rotation.z = -Math.PI / 2;
+      forearmHousing.position.set(0.32, 0.04, 0);
+      forearmHousing.castShadow = true;
+      j3Group.add(forearmHousing);
+
+      // --- J4 FOREARM ROLL GROUP ---
+      const j4Group = new THREE.Group();
+      j4Group.position.set(0.58, 0.04, 0);
+      j3Group.add(j4Group);
+
+      const j4Ring = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.132, 0.132, 0.045, 30),
+        amberCollarMat
+      );
+      j4Ring.rotation.z = Math.PI / 2;
+      j4Group.add(j4Ring);
+      jointRingRefs.J4 = j4Ring;
+
+      // Explodable Forearm Fluted Tube
+      const j4TubeGroup = new THREE.Group();
+      j4Group.add(j4TubeGroup);
+
+      const forearmTube = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.095, 0.12, L2 - 0.62, 24),
+        bodyMat
+      );
+      forearmTube.rotation.z = -Math.PI / 2;
+      forearmTube.position.set((L2 - 0.62) * 0.5 + 0.03, 0, 0);
+      forearmTube.castShadow = true;
+      j4TubeGroup.add(forearmTube);
+
+      // Longitudinal machined ribs along forearm
+      for (let i = 0; i < 4; i++) {
+        const ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
+        const flute = new THREE.Mesh(
+          new THREE.BoxGeometry(L2 - 0.76, 0.018, 0.018),
+          darkMetalMat
+        );
+        flute.position.set((L2 - 0.62) * 0.5 + 0.03, Math.cos(ang) * 0.106, Math.sin(ang) * 0.106);
+        j4TubeGroup.add(flute);
+      }
+
+      // Wrist Yoke Forks at end of Forearm
+      const wristForkL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.045), darkMetalMat);
+      wristForkL.position.set(L2 - 0.52, 0, 0.095);
+      j4TubeGroup.add(wristForkL);
+      const wristForkR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.045), darkMetalMat);
+      wristForkR.position.set(L2 - 0.52, 0, -0.095);
+      j4TubeGroup.add(wristForkR);
+
+      // --- J5 WRIST PITCH GROUP ---
+      const j5Group = new THREE.Group();
+      j5Group.position.set(L2 - 0.44, 0, 0);
+      j4TubeGroup.add(j5Group);
+
+      const j5Drum = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.115, 0.115, 0.24, 28),
+        darkMetalMat
+      );
+      j5Drum.rotation.x = Math.PI / 2;
+      j5Drum.castShadow = true;
+      j5Group.add(j5Drum);
+
+      const j5Ring = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.122, 0.122, 0.03, 28),
+        amberCollarMat
+      );
+      j5Ring.rotation.x = Math.PI / 2;
+      j5Ring.position.z = 0.12;
+      j5Group.add(j5Ring);
+      jointRingRefs.J5 = j5Ring;
+
+      // --- J6 TOOL FLANGE & ARTICULATED DUAL-JAW MICRO-FORCEPS ---
+      const j6Group = new THREE.Group();
+      j6Group.position.set(0.16, 0, 0);
+      j5Group.add(j6Group);
+
+      const j6Neck = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.088, 0.102, 0.15, 24),
+        bodyMat
+      );
+      j6Neck.rotation.z = -Math.PI / 2;
+      j6Neck.position.x = 0.02;
+      j6Neck.castShadow = true;
+      j6Group.add(j6Neck);
+
+      const j6FlangeRing = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.096, 0.096, 0.026, 28),
+        amberCollarMat
+      );
+      j6FlangeRing.rotation.z = Math.PI / 2;
+      j6FlangeRing.position.x = 0.1;
+      j6Group.add(j6FlangeRing);
+      jointRingRefs.J6 = j6FlangeRing;
+
+      // End-Effector Housing (explodable along tool X axis)
+      const toolGroup = new THREE.Group();
+      toolGroup.position.x = 0.11;
+      j6Group.add(toolGroup);
+
+      const toolBarrel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.056, 0.078, 0.2, 24),
+        darkMetalMat
+      );
+      toolBarrel.rotation.z = -Math.PI / 2;
+      toolBarrel.position.x = 0.1;
+      toolBarrel.castShadow = true;
+      toolGroup.add(toolBarrel);
+
+      // Coaxial laser emitter aperture ring
+      const laserLens = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.022, 0.022, 0.02, 16),
+        new THREE.MeshBasicMaterial({ color: 0xffb14a })
+      );
+      laserLens.rotation.z = Math.PI / 2;
+      laserLens.position.x = 0.205;
+      toolGroup.add(laserLens);
+
+      // Articulated Twin Micro-Forceps Jaws (Top & Bottom)
+      function buildJaw(sign) {
+        const pivot = new THREE.Group();
+        pivot.position.set(0.19, sign * 0.032, 0);
+
+        const baseSeg = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, 0.018, 0.026),
+          steelFastenerMat
+        );
+        baseSeg.position.set(0.065, sign * 0.008, 0);
+        baseSeg.rotation.z = -sign * 0.1;
+        baseSeg.castShadow = true;
+        pivot.add(baseSeg);
+
+        const tipSeg = new THREE.Mesh(
+          new THREE.BoxGeometry(0.12, 0.012, 0.018),
+          steelFastenerMat
+        );
+        tipSeg.position.set(0.18, -sign * 0.008, 0);
+        tipSeg.rotation.z = -sign * 0.28;
+        pivot.add(tipSeg);
+
+        return pivot;
+      }
+
+      const jawUpper = buildJaw(1);
+      const jawLower = buildJaw(-1);
+      toolGroup.add(jawUpper);
+      toolGroup.add(jawLower);
+
+      // Coaxial Amber Laser Reticle Cone projecting from TCP onto phantom
+      const laserConeGeo = new THREE.CylinderGeometry(0.005, 0.068, 0.92, 20, 1, true);
+      laserConeGeo.translate(0, -0.46, 0);
+      laserConeGeo.rotateZ(Math.PI / 2);
+      const laserCone = new THREE.Mesh(
+        laserConeGeo,
+        new THREE.MeshBasicMaterial({
+          color: 0xe59a3c,
+          transparent: true,
+          opacity: 0.28,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      );
+      laserCone.position.set(0.22, 0, 0);
+      toolGroup.add(laserCone);
+
+      // TCP Tip Marker (invisible world-space locator)
+      const tcpTip = new THREE.Object3D();
+      tcpTip.position.set(0.42, 0, 0);
+      toolGroup.add(tcpTip);
+
+      /* -------------------------------------------------------------------
+         C. FINISH SWITCHER & JOINT HIGHLIGHT SYNC
+      ------------------------------------------------------------------- */
+      function applyFinish(key) {
+        const f = FINISHES[key] || FINISHES.titanium;
+        state.finish = key;
+        bodyMat.color.setHex(f.bodyColor);
+        bodyMat.metalness = f.bodyMetalness;
+        bodyMat.roughness = f.bodyRoughness;
+        darkMetalMat.color.setHex(f.darkColor);
+        darkMetalMat.roughness = f.darkRoughness;
+        amberCollarMat.color.setHex(f.accentColor);
+
+        document.getElementById("hud-finish-label").textContent = f.label;
+        document.getElementById("finish-short").textContent = f.short;
+
+        document.querySelectorAll(".finish-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.finish === key);
+        });
+      }
+
+      function applyJointHighlight(jointKey) {
+        state.highlightJoint = jointKey;
+        Object.entries(jointRingRefs).forEach(([k, mesh]) => {
+          mesh.material = k === jointKey ? highlightGlowMat : amberCollarMat;
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         D. ORBIT DRAG & WHEEL ZOOM CONTROLS
+      ------------------------------------------------------------------- */
+      let dragging = false;
+      let prevX = 0;
+      let prevY = 0;
+
+      wrap.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        wrap.setPointerCapture(e.pointerId);
+      });
+
+      wrap.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        state.targetTheta -= dx * 0.0075;
+        state.targetPhi = Math.max(0.42, Math.min(1.44, state.targetPhi - dy * 0.0065));
+      });
+
+      wrap.addEventListener("pointerup", () => { dragging = false; });
+      wrap.addEventListener("pointercancel", () => { dragging = false; });
+
+      wrap.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        state.targetRadius = Math.max(3.3, Math.min(7.4, state.targetRadius + e.deltaY * 0.0026));
+      }, { passive: false });
+
+      /* -------------------------------------------------------------------
+         E. RESIZE HANDLER
+      ------------------------------------------------------------------- */
+      function resize3D() {
+        const w = wrap.clientWidth;
+        const h = wrap.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+      window.addEventListener("resize", resize3D);
+      resize3D();
+
+      /* -------------------------------------------------------------------
+         F. ANIMATION & KINEMATICS LOOP (60FPS)
+      ------------------------------------------------------------------- */
+      const clock = new THREE.Clock();
+      const tmpPos = new THREE.Vector3();
+      let hudTick = 0;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const t = clock.elapsedTime;
+        const speedFactor = state.speedPct / 65;
+
+        // Pose targets (calibrated so TCP & coaxial laser hover cleanly over phantom!)
+        if (state.mode === "suture") {
+          const phase = prefersReducedMotion ? 0.5 : t * 0.68 * speedFactor;
+          state.tJ1 = -6 + Math.sin(phase) * 9;
+          state.tJ2 = 18 + Math.cos(phase * 1.3) * 4.5;
+          state.tJ3 = -18 + Math.sin(phase * 1.3) * 5.5;
+          state.tJ4 = Math.sin(phase * 0.9) * 14;
+          state.tJ5 = -48 + Math.cos(phase * 1.3) * 5;
+          state.tJ6 = phase * 18;
+          state.tJawMm = 3.2 + (Math.sin(phase * 2.2) * 0.5 + 0.5) * 4.8;
+        } else if (state.mode === "reach") {
+          state.tJ1 = -8;
+          state.tJ2 = 38;
+          state.tJ3 = 16;
+          state.tJ4 = 0;
+          state.tJ5 = -22;
+          state.tJ6 = 0;
+          state.tJawMm = 9.5;
+        } else if (state.mode === "home") {
+          state.tJ1 = 0;
+          state.tJ2 = 0;
+          state.tJ3 = 0;
+          state.tJ4 = 0;
+          state.tJ5 = 0;
+          state.tJ6 = 0;
+          state.tJawMm = 2.0;
+        } else if (state.mode === "explode") {
+          const gentle = prefersReducedMotion ? 0 : Math.sin(t * 0.45) * 5;
+          state.tJ1 = 10 + gentle;
+          state.tJ2 = 16;
+          state.tJ3 = -14;
+          state.tJ4 = 8;
+          state.tJ5 = -34;
+          state.tJ6 = 0;
+          state.tJawMm = 10.0;
+        }
+
+        // Smooth joint damping
+        const k = 1 - Math.exp(-6.5 * dt);
+        state.j1 += (state.tJ1 - state.j1) * k;
+        state.j2 += (state.tJ2 - state.j2) * k;
+        state.j3 += (state.tJ3 - state.j3) * k;
+        state.j4 += (state.tJ4 - state.j4) * k;
+        state.j5 += (state.tJ5 - state.j5) * k;
+        state.j6 += (state.tJ6 - state.j6) * k;
+        state.jawMm += (state.tJawMm - state.jawMm) * k;
+        state.explodeCurrent += (state.explodeTarget - state.explodeCurrent) * k;
+
+        // Apply rotations to physical Three.js kinematic chain
+        const deg = Math.PI / 180;
+        j1Group.rotation.y = state.j1 * deg;
+        j2Group.rotation.z = -state.j2 * deg;
+        j3Group.rotation.z = state.j3 * deg;
+        j4Group.rotation.x = state.j4 * deg;
+        j5Group.rotation.z = state.j5 * deg;
+        j6Group.rotation.x = state.j6 * deg;
+
+        // Jaw articulation (0..14 mm -> 0..0.34 rad)
+        const jawAngle = (state.jawMm / 14) * 0.32;
+        jawUpper.rotation.z = jawAngle;
+        jawLower.rotation.z = -jawAngle;
+
+        // Apply harmonic drivetrain axial separation (Explode 0..1)
+        const ex = state.explodeCurrent / 100;
+        j1Pedestal.position.y = 0.35 + ex * 0.12;
+        j2CapGroup.position.z = ex * 0.44;
+        j2InternalGear.position.z = 0.31 + ex * 0.2;
+        j3CapGroup.position.z = ex * 0.38;
+        j3InternalGear.position.z = 0.25 + ex * 0.16;
+        j4TubeGroup.position.x = ex * 0.26;
+        toolGroup.position.x = 0.11 + ex * 0.24;
+
+        // Project laser dot onto phantom/table height
+        tcpTip.getWorldPosition(tmpPos);
+        const targetY = tmpPos.distanceTo(new THREE.Vector3(1.06, tmpPos.y, 0.12)) < 0.42 ? 0.268 : 0.012;
+        laserDot.position.set(tmpPos.x, targetY, tmpPos.z);
+        laserDot.visible = ex < 0.45;
+        laserCone.visible = ex < 0.45;
+
+        // Smooth camera spherical orbit
+        if (!dragging && !prefersReducedMotion && state.mode === "suture") {
+          state.targetTheta += dt * 0.04;
+        }
+        state.camTheta += (state.targetTheta - state.camTheta) * (1 - Math.exp(-7 * dt));
+        state.camPhi += (state.targetPhi - state.camPhi) * (1 - Math.exp(-7 * dt));
+        state.camRadius += (state.targetRadius - state.camRadius) * (1 - Math.exp(-7 * dt));
+
+        camera.position.set(
+          lookTarget.x + state.camRadius * Math.sin(state.camPhi) * Math.sin(state.camTheta),
+          lookTarget.y + state.camRadius * Math.cos(state.camPhi),
+          lookTarget.z + state.camRadius * Math.sin(state.camPhi) * Math.cos(state.camTheta)
+        );
+        camera.lookAt(lookTarget);
+
+        renderer.render(scene, camera);
+
+        // Periodic HUD & 2D bench sync (15 Hz)
+        hudTick += dt;
+        if (hudTick > 0.065) {
+          hudTick = 0;
+          updateKinematicsTelemetry();
+        }
+      }
+
+      applyJointHighlight("J2");
+      animate();
+
+      // Expose finish & highlight updaters to UI handlers
+      window.__haldorApplyFinish = applyFinish;
+      window.__haldorHighlightJoint = applyJointHighlight;
+    }
+
+    /* =====================================================================
+       5. FORWARD KINEMATICS SOLVER, 2D ELEVATION PLOT & TORQUE BENCH
+    ===================================================================== */
+    const canvas2d = document.getElementById("kinematics-2d");
+    const ctx2d = canvas2d.getContext("2d");
+
+    function computeKinematics() {
+      // Exact HR-600 link lengths in millimeters
+      const baseH = 265;
+      const L1mm = 380;
+      const L2mm = 310;
+      const L3mm = 130;
+      const deg = Math.PI / 180;
+
+      // Planar elevation angle convention matching 3D arm (forearm is orthogonal at J3=0°)
+      const a1 = (90 - state.j2) * deg;
+      const a2 = a1 - Math.PI / 2 + state.j3 * deg;
+      const a3 = a2 + state.j5 * deg;
+
+      const p0 = { r: 0, z: baseH };
+      const p1 = { r: p0.r + L1mm * Math.cos(a1), z: p0.z + L1mm * Math.sin(a1) };
+      const p2 = { r: p1.r + L2mm * Math.cos(a2), z: p1.z + L2mm * Math.sin(a2) };
+      const p3 = { r: p2.r + L3mm * Math.cos(a3), z: p2.z + L3mm * Math.sin(a3) };
+
+      const yaw = state.j1 * deg;
+      const x = p3.r * Math.cos(yaw);
+      const y = p3.r * Math.sin(yaw);
+      const z = Math.max(0, p3.z);
+      const reach = Math.hypot(p3.r, p3.z - baseH);
+
+      // Physics-based static gravitational + dynamic acceleration torque (N·m)
+      const g = 9.81;
+      const dynFactor = 1 + (state.speedPct / 100) * 0.24;
+      const mUpper = 3.2;
+      const mFore = 2.1;
+      const mTool = 0.85 + state.payloadKg;
+
+      const rUpperMid = (p0.r + p1.r) * 0.5 / 1000;
+      const rForeMid = (p1.r + p2.r) * 0.5 / 1000;
+      const rTool = p3.r / 1000;
+
+      const tauJ2 = Math.abs(
+        (mUpper * g * rUpperMid + mFore * g * rForeMid + mTool * g * rTool) * dynFactor
+      );
+      const tauJ3 = Math.abs(
+        (mFore * g * ((p2.r - p1.r) * 0.5 / 1000) + mTool * g * ((p3.r - p1.r) / 1000)) * dynFactor
+      );
+      const tauJ5 = Math.abs(
+        (mTool * g * ((p3.r - p2.r) / 1000)) * dynFactor
+      );
+
+      const powerW = Math.round(92 + tauJ2 * 4.4 + tauJ3 * 3.1 + (state.speedPct * 0.68));
+      const driftUm = (2.6 + (powerW - 110) * 0.0085).toFixed(1);
+
+      return { p0, p1, p2, p3, x, y, z, reach, tauJ2, tauJ3, tauJ5, powerW, driftUm, baseH };
+    }
+
+    function draw2DElevation(k) {
+      const W = canvas2d.width;
+      const H = canvas2d.height;
+      ctx2d.clearRect(0, 0, W, H);
+
+      // Background
+      ctx2d.fillStyle = "#0E1013";
+      ctx2d.fillRect(0, 0, W, H);
+
+      const ox = 160;
+      const oy = H - 36;
+      const scale = 0.245; // px per mm
+      const toX = (r) => ox + r * scale;
+      const toY = (z) => oy - z * scale;
+
+      // 100mm millimeter technical drafting grid
+      ctx2d.strokeStyle = "rgba(241, 243, 246, 0.065)";
+      ctx2d.lineWidth = 1;
+      for (let r = -400; r <= 1200; r += 100) {
+        const px = toX(r);
+        ctx2d.beginPath();
+        ctx2d.moveTo(px, 0);
+        ctx2d.lineTo(px, H);
+        ctx2d.stroke();
+      }
+      for (let z = 0; z <= 1000; z += 100) {
+        const py = toY(z);
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, py);
+        ctx2d.lineTo(W, py);
+        ctx2d.stroke();
+      }
+
+      // Breadboard datum line (Z = 0)
+      ctx2d.strokeStyle = "rgba(241, 243, 246, 0.26)";
+      ctx2d.lineWidth = 1.5;
+      ctx2d.beginPath();
+      ctx2d.moveTo(20, oy);
+      ctx2d.lineTo(W - 20, oy);
+      ctx2d.stroke();
+
+      // 820mm Max Spherical Reach Envelope Arc
+      ctx2d.save();
+      ctx2d.strokeStyle = "rgba(229, 154, 60, 0.28)";
+      ctx2d.setLineDash([5, 5]);
+      ctx2d.lineWidth = 1.25;
+      ctx2d.beginPath();
+      ctx2d.arc(toX(0), toY(k.baseH), 820 * scale, -Math.PI * 0.72, Math.PI * 0.14);
+      ctx2d.stroke();
+      ctx2d.restore();
+
+      // Base pedestal silhouette
+      ctx2d.fillStyle = "#242931";
+      ctx2d.strokeStyle = "rgba(241, 243, 246, 0.35)";
+      ctx2d.lineWidth = 1.2;
+      ctx2d.fillRect(toX(-48), toY(k.baseH), 96 * scale, k.baseH * scale);
+      ctx2d.strokeRect(toX(-48), toY(k.baseH), 96 * scale, k.baseH * scale);
+
+      // Articulated linkage segments
+      ctx2d.lineCap = "round";
+      ctx2d.lineJoin = "round";
+      ctx2d.strokeStyle = "#C1C8D2";
+      ctx2d.lineWidth = 5;
+      ctx2d.beginPath();
+      ctx2d.moveTo(toX(k.p0.r), toY(k.p0.z));
+      ctx2d.lineTo(toX(k.p1.r), toY(k.p1.z));
+      ctx2d.lineTo(toX(k.p2.r), toY(k.p2.z));
+      ctx2d.stroke();
+
+      // Wrist + end-effector link in amber
+      ctx2d.strokeStyle = "#E59A3C";
+      ctx2d.lineWidth = 3.2;
+      ctx2d.beginPath();
+      ctx2d.moveTo(toX(k.p2.r), toY(k.p2.z));
+      ctx2d.lineTo(toX(k.p3.r), toY(k.p3.z));
+      ctx2d.stroke();
+
+      // Gravity vector from TCP
+      const gx = toX(k.p3.r);
+      const gy = toY(k.p3.z);
+      ctx2d.strokeStyle = "rgba(106, 168, 159, 0.8)";
+      ctx2d.lineWidth = 1.4;
+      ctx2d.beginPath();
+      ctx2d.moveTo(gx, gy);
+      ctx2d.lineTo(gx, Math.min(oy, gy + 18 + state.payloadKg * 12));
+      ctx2d.stroke();
+
+      // Joint pivot nodes
+      const nodes = [
+        { p: k.p0, lbl: "J2" },
+        { p: k.p1, lbl: "J3" },
+        { p: k.p2, lbl: "J5" },
+        { p: k.p3, lbl: "TCP" }
+      ];
+      ctx2d.font = "500 11px 'IBM Plex Mono', monospace";
+      nodes.forEach((n, idx) => {
+        const nx = toX(n.p.r);
+        const ny = toY(n.p.z);
+        ctx2d.beginPath();
+        ctx2d.arc(nx, ny, idx === 3 ? 5 : 6, 0, Math.PI * 2);
+        ctx2d.fillStyle = idx === 3 ? "#E59A3C" : "#141619";
+        ctx2d.fill();
+        ctx2d.strokeStyle = "#E59A3C";
+        ctx2d.lineWidth = 1.8;
+        ctx2d.stroke();
+
+        ctx2d.fillStyle = idx === 3 ? "#E59A3C" : "#C1C8D2";
+        ctx2d.fillText(n.lbl, nx + 10, ny - 8);
+      });
+
+      // Axis labels
+      ctx2d.fillStyle = "#8C95A3";
+      ctx2d.font = "400 10px 'IBM Plex Mono', monospace";
+      ctx2d.fillText("R = 820 mm SPHERICAL ENVELOPE", W - 210, 22);
+      ctx2d.fillText("DATUM Z = 0 mm (OPTICAL TABLE)", 24, H - 14);
+      ctx2d.fillText(`PAYLOAD ${state.payloadKg.toFixed(1)} kg`, gx + 8, Math.min(oy - 6, gy + 32));
+    }
+
+    function updateKinematicsTelemetry() {
+      const k = computeKinematics();
+
+      // Hero 3D HUD
+      document.getElementById("hud-xyz").textContent = `${Math.round(k.x)} / ${Math.round(k.z)} / ${Math.round(k.y)} mm`;
+      document.getElementById("hud-reach").textContent = `${k.reach.toFixed(1)} mm`;
+      document.getElementById("hud-jaw").textContent = `${state.jawMm.toFixed(1)} mm`;
+      document.getElementById("hud-torque").textContent = `${k.tauJ2.toFixed(1)} N·m`;
+
+      // Bench readouts
+      document.getElementById("bench-x").textContent = `${k.p3.r.toFixed(1)} mm`;
+      document.getElementById("bench-z").textContent = `${k.z.toFixed(1)} mm`;
+      document.getElementById("bench-drift").textContent = `±${k.driftUm} µm`;
+      document.getElementById("bench-power").textContent = `${k.powerW} W`;
+
+      // Sync sliders gently when running Auto-Path
+      if (state.mode !== "manual") {
+        document.getElementById("sl-j1").value = Math.round(state.j1);
+        document.getElementById("out-j1").textContent = `${state.j1 >= 0 ? "+" : ""}${Math.round(state.j1)}°`;
+        document.getElementById("sl-j2").value = Math.round(state.j2);
+        document.getElementById("out-j2").textContent = `${state.j2 >= 0 ? "+" : ""}${Math.round(state.j2)}°`;
+        document.getElementById("sl-j3").value = Math.round(state.j3);
+        document.getElementById("out-j3").textContent = `${state.j3 >= 0 ? "+" : ""}${Math.round(state.j3)}°`;
+        document.getElementById("sl-j5").value = Math.round(state.j5);
+        document.getElementById("out-j5").textContent = `${state.j5 >= 0 ? "+" : ""}${Math.round(state.j5)}°`;
+        document.getElementById("sl-jaw").value = state.jawMm.toFixed(1);
+        document.getElementById("out-jaw").textContent = `${state.jawMm.toFixed(1)} mm`;
+      }
+
+      // Joint torque margin bars (rated continuous limits: J2=54, J3=31, J5=12 N·m)
+      const pct2 = Math.min(100, (k.tauJ2 / 54) * 100);
+      const pct3 = Math.min(100, (k.tauJ3 / 31) * 100);
+      const pct5 = Math.min(100, (k.tauJ5 / 12) * 100);
+
+      const b2 = document.getElementById("bar-j2");
+      const b3 = document.getElementById("bar-j3");
+      const b5 = document.getElementById("bar-j5");
+      b2.style.width = `${pct2.toFixed(1)}%`;
+      b3.style.width = `${pct3.toFixed(1)}%`;
+      b5.style.width = `${pct5.toFixed(1)}%`;
+
+      const maxPct = Math.max(pct2, pct3, pct5);
+      const statusEl = document.getElementById("torque-status");
+      if (maxPct > 82) {
+        statusEl.textContent = "HIGH DUTY — REDUCE SPEED";
+        statusEl.style.color = "#E59A3C";
+      } else {
+        statusEl.textContent = `NOMINAL · ${(100 - maxPct).toFixed(0)}% HEADROOM`;
+        statusEl.style.color = "#6AA89F";
+      }
+
+      document.getElementById("val-j2").textContent = `${k.tauJ2.toFixed(1)} / 54 N·m`;
+      document.getElementById("val-j3").textContent = `${k.tauJ3.toFixed(1)} / 31 N·m`;
+      document.getElementById("val-j5").textContent = `${k.tauJ5.toFixed(1)} / 12 N·m`;
+
+      draw2DElevation(k);
+    }
+
+    /* =====================================================================
+       6. UI BINDINGS: POSES, EXPLODE SCRUBBER, FINISHES, LEDGER & RFQ
+    ===================================================================== */
+    const explodeScrubber = document.getElementById("explode-scrubber");
+    const explodeVal = document.getElementById("explode-val");
+
+    function setExplode(val) {
+      state.explodeTarget = Number(val);
+      explodeScrubber.value = val;
+      explodeVal.textContent = `${Math.round(val)}%`;
+    }
+
+    function setPose(pose) {
+      state.mode = pose;
+      document.querySelectorAll(".seg-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.pose === pose);
+      });
+      const labels = {
+        suture: ["MICRO-SUTURE TRACK", "AUTO PATH"],
+        reach: ["FULL REACH 820 MM", "EXTENDED"],
+        home: ["HOME CALIBRATION 0°", "ZEROED"],
+        explode: ["EXPLODED HARMONIC VIEW", "DRIVETRAIN"],
+        manual: ["MANUAL KINEMATICS", "BENCH SYNC"]
+      };
+      const pair = labels[pose] || labels.suture;
+      document.getElementById("hud-mode-label").textContent = pair[0];
+      document.getElementById("pose-readout").textContent = pair[1];
+      document.getElementById("bench-mode-pill").textContent = pose === "manual" ? "MANUAL BENCH ACTIVE" : "SYNCED WITH 3D";
+
+      if (pose === "explode") {
+        setExplode(82);
+      } else if (pose !== "manual" && state.explodeTarget > 0) {
+        setExplode(0);
+      }
+    }
+
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setPose(btn.dataset.pose));
+    });
+
+    explodeScrubber.addEventListener("input", (e) => {
+      setExplode(e.target.value);
+    });
+
+    document.querySelectorAll(".finish-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.finish;
+        if (window.__haldorApplyFinish) window.__haldorApplyFinish(key);
+        // Also sync configurator finish button
+        const cfgBtn = document.querySelector(`[data-config-group="finish"] .opt-btn[data-val="${key}"]`);
+        if (cfgBtn) cfgBtn.click();
+      });
+    });
+
+    // Joint Drivetrain Ledger interaction
+    let activeJointKey = "J2";
+    function selectJointRow(key) {
+      const spec = JOINT_SPECS[key];
+      if (!spec) return;
+      activeJointKey = key;
+      document.querySelectorAll("#joint-ledger-body tr").forEach((tr) => {
+        tr.classList.toggle("active", tr.dataset.joint === key);
+      });
+      document.getElementById("ji-code").textContent = spec.code;
+      document.getElementById("ji-title").textContent = spec.title;
+      document.getElementById("ji-ratio").textContent = spec.ratio;
+      document.getElementById("ji-desc").textContent = spec.desc;
+      document.getElementById("ji-torque").textContent = spec.torque;
+      document.getElementById("ji-range").textContent = spec.range;
+      document.getElementById("ji-encoder").textContent = spec.encoder;
+      document.getElementById("ji-backlash").textContent = spec.backlash;
+      if (window.__haldorHighlightJoint) window.__haldorHighlightJoint(key);
+    }
+
+    document.querySelectorAll("#joint-ledger-body tr").forEach((tr) => {
+      tr.addEventListener("click", () => selectJointRow(tr.dataset.joint));
+    });
+
+    document.getElementById("focus-joint-btn").addEventListener("click", () => {
+      const spec = JOINT_SPECS[activeJointKey];
+      state.targetTheta = spec.cameraAngle;
+      state.targetPhi = 1.08;
+      state.targetRadius = 4.65;
+      document.getElementById("top").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("explode-joint-btn").addEventListener("click", () => {
+      const spec = JOINT_SPECS[activeJointKey];
+      setPose("explode");
+      setExplode(spec.explodeHint);
+      document.getElementById("top").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // Manual Forward-Kinematics Sliders
+    function bindManualSlider(id, outId, stateKey, unit, signed = true) {
+      const el = document.getElementById(id);
+      const out = document.getElementById(outId);
+      el.addEventListener("input", () => {
+        const v = parseFloat(el.value);
+        state[stateKey] = v;
+        if (stateKey !== "payloadKg" && stateKey !== "speedPct") {
+          setPose("manual");
+        }
+        out.textContent = `${signed && v > 0 ? "+" : ""}${unit === "mm" || unit === "kg" ? v.toFixed(1) : Math.round(v)}${unit === "°" || unit === "%" ? unit : " " + unit}`;
+        updateKinematicsTelemetry();
+      });
+    }
+
+    bindManualSlider("sl-j1", "out-j1", "tJ1", "°", true);
+    bindManualSlider("sl-j2", "out-j2", "tJ2", "°", true);
+    bindManualSlider("sl-j3", "out-j3", "tJ3", "°", true);
+    bindManualSlider("sl-j5", "out-j5", "tJ5", "°", true);
+    bindManualSlider("sl-jaw", "out-jaw", "tJawMm", "mm", false);
+    bindManualSlider("sl-payload", "out-payload", "payloadKg", "kg", false);
+    bindManualSlider("sl-speed", "out-speed", "speedPct", "%", false);
+
+    document.getElementById("resume-path-btn").addEventListener("click", () => {
+      setPose("suture");
+    });
+
+    // Ex-Works Winterthur Configurator
+    const configState = {
+      finish: { price: 0, mass: 0, weeks: 0, label: "Ti-6Al-4V Matte" },
+      tool: { price: 0, mass: 0, weeks: 0, label: "Dual-Jaw Micro-Forceps" },
+      validation: { price: 0, mass: 0, weeks: 0, label: "48V Rack Servo Cabinet" }
+    };
+
+    function renderConfigSummary() {
+      const totalChf = 68400 + configState.finish.price + configState.tool.price + configState.validation.price;
+      const totalMass = 18.4 + configState.finish.mass + configState.tool.mass + configState.validation.mass;
+      const totalWeeks = 14 + configState.finish.weeks + configState.tool.weeks + configState.validation.weeks;
+
+      document.getElementById("sum-price").innerHTML = `<span>CHF</span>${totalChf.toLocaleString("en-US")}`;
+      document.getElementById("sum-finish").textContent = configState.finish.label;
+      document.getElementById("sum-tool").textContent = configState.tool.label;
+      document.getElementById("sum-val").textContent = configState.validation.label;
+      document.getElementById("sum-mass").textContent = `${totalMass.toFixed(1)} kg`;
+      document.getElementById("sum-lead").textContent = `${totalWeeks} Weeks`;
+    }
+
+    document.querySelectorAll("[data-config-group]").forEach((groupEl) => {
+      const groupName = groupEl.dataset.configGroup;
+      groupEl.querySelectorAll(".opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          groupEl.querySelectorAll(".opt-btn").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          configState[groupName] = {
+            price: Number(btn.dataset.price),
+            mass: Number(btn.dataset.mass),
+            weeks: Number(btn.dataset.weeks),
+            label: btn.dataset.label
+          };
+          renderConfigSummary();
+          if (groupName === "finish" && window.__haldorApplyFinish) {
+            window.__haldorApplyFinish(btn.dataset.val);
+          }
+        });
+      });
+    });
+
+    // RFQ Form handler
+    document.getElementById("rfq-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const org = document.getElementById("rfq-org").value.trim();
+      const email = document.getElementById("rfq-email").value.trim();
+      const status = document.getElementById("rfq-status");
+
+      if (!org || !email || !email.includes("@")) {
+        status.style.color = "#E59A3C";
+        status.textContent = "ENTER INSTITUTION NAME & VALID WORK EMAIL.";
+        return;
+      }
+
+      const refId = `HLD-26-${Math.floor(1000 + Math.random() * 9000)}`;
+      status.style.color = "#6AA89F";
+      status.textContent = `DOSSIER ${refId} PREPARED FOR ${org.toUpperCase()} · CAD + ISO-9283 PACK QUEUED`;
+    });
+
+    // Initial render of 2D kinematics bench
+    updateKinematicsTelemetry();
+  </script>
+</body>
+</html>
