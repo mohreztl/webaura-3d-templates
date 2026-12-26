@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CREMONA C-04 — Concert Acoustic Cello & Soundpost Lab · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D Cremona concert cello configurator with lift-off alpine spruce soundboard cutaway revealing internal bass-bar & soundpost, live harmonic resonance, and bespoke varnishes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 38% 40%, #faf5ec 0%, #ece2d3 56%, #ddd0bc 100%);
+      --surface: rgba(255, 253, 249, 0.88);
+      --ink: #201610;
+      --muted: #69574b;
+      --hairline: rgba(32, 22, 16, 0.12);
+      --amber: #9b481b;
+      --gold: #c68634;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-weight: 700; font-size: 14px; letter-spacing: 0.24em; text-transform: uppercase; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .cut-pill {
+      border: 1px solid var(--amber); background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: #36251b; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #f2b450; box-shadow: 0 0 8px rgba(242, 180, 80, 0.85); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 350px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 18px 46px -22px rgba(32, 22, 16, 0.18);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600;
+      font-size: 38px; line-height: 1.0; color: var(--ink); letter-spacing: -0.01em;
+    }
+    h1 em { font-style: italic; color: var(--amber); font-weight: 500; }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .res-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .res-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.65);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .res-btn.active { background: var(--amber); border-color: var(--amber); color: #fff; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.65);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--amber); background: #fff; box-shadow: 0 4px 12px -4px rgba(155, 72, 27, 0.28); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #36251b; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #f4c886; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Cremona C-04 Concert Acoustic Cello & Soundpost Lab"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">CREMONA · C-04</span>
+      <span class="brand-sub">MASTER LUTHIER ACOUSTICS · VAL DI FIEMME SPRUCE</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="atelier">Atelier 3/4</button>
+        <button class="cam-btn" data-cam="soundpost">Soundpost</button>
+        <button class="cam-btn" data-cam="scroll">Bridge & Scroll</button>
+      </div>
+      <button class="cut-pill" id="cutBtn" type="button">
+        <span class="dot"></span>
+        <span id="cutLabel">Soundboard Cutaway: Open</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">Carved Alpine Spruce · Stradivari Form B</div>
+      <h1>Carved wood that <em>sings</em> for centuries.</h1>
+      <p class="lede">
+        Hand-graduated concert cello in 18-year seasoned Val di Fiemme spruce and flamed Bosnian maple, featuring an explodable top plate showing bass-bar, soundpost, and live harmonic waves.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Acoustic Harmonic Mode</span>
+        <span class="sec-val" id="resReadout">65.4 Hz · Open C2 Resonance</span>
+      </div>
+      <div class="res-row">
+        <button class="res-btn active" data-res="play" type="button">Bow C2 (65.4 Hz)</button>
+        <button class="res-btn" data-res="rest" type="button">Silent Inspection</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Hand-Rubbed Oil Varnish</span>
+        <span class="sec-val" id="finishName">Cremona Amber Oil</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="amber" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #c76926, #72310c);"></div>
+          <span>Amber</span>
+        </button>
+        <button class="swatch" data-finish="crimson" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #9b2220, #4e0f0e);"></div>
+          <span>Venetian</span>
+        </button>
+        <button class="swatch" data-finish="carbon" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #333840, #15171b);"></div>
+          <span>Carbon</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Back Length</span>
+          <span class="metric-v">756 mm</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Wood Age</span>
+          <span class="metric-v">18 Years</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">A0 Mode</span>
+          <span class="metric-v">65.4 Hz</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Reserve Private Audition</span>
+        <span class="cta-price">€28,000</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>INTERIOR <strong id="tInterior">BASS-BAR + SOUNDPOST EXPOSED</strong></span>
+    <span class="sep"></span>
+    <span>FITTINGS <strong>WEST AFRICAN EBONY</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(28, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(isMobile ? 4.2 : 3.75, isMobile ? 2.45 : 2.18, isMobile ? 6.2 : 5.45);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.6;
+    controls.maxDistance = 12;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMobile ? 0 : 0.65, 1.55, 0);
+    controls.update();
+
+    // Warm Cremona Luthier Studio Lighting
+    scene.add(new THREE.HemisphereLight(0xfffaf0, 0xd9cbb6, 1.15));
+    const key = new THREE.DirectionalLight(0xfff3de, 2.4);
+    key.position.set(5.5, 9, 6.5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+    key.shadow.camera.top = 5; key.shadow.camera.bottom = -2;
+    key.shadow.bias = -0.0005;
+    scene.add(key);
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 64), new THREE.ShadowMaterial({ opacity: 0.24 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const standDisc = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.75, 1.85, 0.06, 64),
+      new THREE.MeshStandardMaterial({ color: 0xe6dccb, roughness: 0.78, metalness: 0.04 }),
+    );
+    standDisc.position.set(isMobile ? 0 : -0.35, 0.03, 0);
+    standDisc.receiveShadow = true;
+    scene.add(standDisc);
+
+    // Master Luthiery Materials
+    const finishes = {
+      amber: { name: "Cremona Amber Oil", body: 0xa44b19, rough: 0.16, metal: 0.08 },
+      crimson: { name: "Venetian Crimson Spirit", body: 0x7a1a18, rough: 0.14, metal: 0.10 },
+      carbon: { name: "Concert Woven Carbon", body: 0x20242a, rough: 0.24, metal: 0.48 },
+    };
+
+    const varnishMat = new THREE.MeshPhysicalMaterial({
+      color: finishes.amber.body,
+      roughness: finishes.amber.rough,
+      metalness: finishes.amber.metal,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.05,
+    });
+    const rawSpruceMat = new THREE.MeshStandardMaterial({ color: 0xe2c396, roughness: 0.62, metalness: 0.02 });
+    const rawMapleMat = new THREE.MeshStandardMaterial({ color: 0xcfa46e, roughness: 0.56, metalness: 0.04 });
+    const ebonyMat = new THREE.MeshStandardMaterial({ color: 0x161414, roughness: 0.28, metalness: 0.16 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.16, metalness: 0.96 });
+    const waveMat = new THREE.MeshBasicMaterial({
+      color: 0xd9862b, transparent: true, opacity: 0.45, side: THREE.DoubleSide,
+    });
+
+    // Cello Root (standing majestically upright on its steel endpin!)
+    const celloRoot = new THREE.Group();
+    celloRoot.position.set(isMobile ? 0 : -0.35, 0.06, 0);
+    scene.add(celloRoot);
+
+    // Steel Endpin & Turned Maple Floor Stop
+    const endpin = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.012, 0.52, 16), steelMat);
+    endpin.position.set(0, 0.26, 0);
+    celloRoot.add(endpin);
+
+    // Classic Figure-8 Cello Body Silhouette (2D Shape)
+    function makeCelloShape(scale = 1) {
+      const s = new THREE.Shape();
+      s.moveTo(0, 0);
+      s.bezierCurveTo(0.46 * scale, 0.01 * scale, 0.66 * scale, 0.28 * scale, 0.62 * scale, 0.56 * scale);
+      s.bezierCurveTo(0.58 * scale, 0.78 * scale, 0.34 * scale, 0.84 * scale, 0.32 * scale, 1.02 * scale);
+      s.bezierCurveTo(0.32 * scale, 1.18 * scale, 0.52 * scale, 1.28 * scale, 0.50 * scale, 1.48 * scale);
+      s.bezierCurveTo(0.48 * scale, 1.72 * scale, 0.24 * scale, 1.84 * scale, 0, 1.84 * scale);
+      s.bezierCurveTo(-0.24 * scale, 1.84 * scale, -0.48 * scale, 1.72 * scale, -0.50 * scale, 1.48 * scale);
+      s.bezierCurveTo(-0.52 * scale, 1.28 * scale, -0.32 * scale, 1.18 * scale, -0.32 * scale, 1.02 * scale);
+      s.bezierCurveTo(-0.34 * scale, 0.84 * scale, -0.58 * scale, 0.78 * scale, -0.62 * scale, 0.56 * scale);
+      s.bezierCurveTo(-0.66 * scale, 0.28 * scale, -0.46 * scale, 0.01 * scale, 0, 0);
+      return s;
+    }
+
+    const bodyBaseY = 0.50;
+
+    // 1. Hollow Maple Back Plate & Curved Rib Garland (Cavity open at front when soundboard lifts!)
+    const backPlateGeo = new THREE.ExtrudeGeometry(makeCelloShape(1), {
+      depth: 0.055, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.02, bevelSegments: 4,
+    });
+    const backPlate = new THREE.Mesh(backPlateGeo, varnishMat);
+    backPlate.position.set(0, bodyBaseY, -0.14);
+    backPlate.castShadow = true; backPlate.receiveShadow = true;
+    celloRoot.add(backPlate);
+
+    // Hollowed Rib Side Wall (outer shape minus inner cutout!)
+    const ribShape = makeCelloShape(1);
+    const innerHole = makeCelloShape(0.89);
+    // Offset inner hole slightly up so wall thickness is uniform
+    const holePts = innerHole.getPoints(48).map((p) => new THREE.Vector2(p.x, p.y + 0.10));
+    ribShape.holes.push(new THREE.Path(holePts));
+
+    const ribGeo = new THREE.ExtrudeGeometry(ribShape, {
+      depth: 0.22, bevelEnabled: false,
+    });
+    const ribWall = new THREE.Mesh(ribGeo, varnishMat);
+    ribWall.position.set(0, bodyBaseY, -0.11);
+    ribWall.castShadow = true;
+    celloRoot.add(ribWall);
+
+    // Raw Unvarnished Interior Spruce Lining, Bass-Bar & Soundpost (The Luthier's Secret!)
+    const interiorBack = new THREE.Mesh(
+      new THREE.ShapeGeometry(new THREE.Shape(holePts)),
+      rawSpruceMat,
+    );
+    interiorBack.position.set(0, bodyBaseY, -0.08);
+    celloRoot.add(interiorBack);
+
+    const bassBar = new THREE.Mesh(new THREE.BoxGeometry(0.038, 1.18, 0.09), rawSpruceMat);
+    bassBar.position.set(-0.14, bodyBaseY + 0.94, 0.02);
+    bassBar.rotation.z = -0.04;
+    celloRoot.add(bassBar);
+
+    const soundPost = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.22, 16), rawMapleMat);
+    soundPost.rotation.x = Math.PI / 2;
+    soundPost.position.set(0.14, bodyBaseY + 0.82, 0.01);
+    celloRoot.add(soundPost);
+
+    // 2. Explodable Carved Alpine Spruce Front Soundboard + F-Holes + Maple Bridge + Tailpiece!
+    const topGroup = new THREE.Group();
+    topGroup.position.set(0, bodyBaseY, 0.11);
+
+    const frontPlateGeo = new THREE.ExtrudeGeometry(makeCelloShape(1), {
+      depth: 0.045, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.02, bevelSegments: 4,
+    });
+    const frontPlate = new THREE.Mesh(frontPlateGeo, varnishMat);
+    frontPlate.castShadow = true; frontPlate.receiveShadow = true;
+    topGroup.add(frontPlate);
+
+    // Sculpted Classic F-Holes on Front Soundboard
+    for (const sx of [-0.21, 0.21]) {
+      const fHole = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.36, 0.02), ebonyMat);
+      fHole.position.set(sx, 0.86, 0.068);
+      fHole.rotation.z = sx > 0 ? 0.16 : -0.16;
+      topGroup.add(fHole);
+    }
+
+    // Carved Maple Bridge & Ebony Tailpiece
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.035, 0.11), rawMapleMat);
+    bridge.position.set(0, 0.84, 0.11);
+    bridge.castShadow = true;
+    topGroup.add(bridge);
+
+    const tailpiece = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.48, 0.035), ebonyMat);
+    tailpiece.position.set(0, 0.34, 0.10);
+    topGroup.add(tailpiece);
+
+    celloRoot.add(topGroup);
+
+    // 3. Flamed Maple Neck, Ebony Fingerboard, Scroll Pegbox & 4 Steel Strings
+    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.96, 0.08), rawMapleMat);
+    neck.position.set(0, bodyBaseY + 2.24, -0.02);
+    neck.castShadow = true;
+    celloRoot.add(neck);
+
+    const fingerboard = new THREE.Mesh(new THREE.BoxGeometry(0.125, 1.38, 0.045), ebonyMat);
+    fingerboard.position.set(0, bodyBaseY + 2.02, 0.06);
+    fingerboard.castShadow = true;
+    celloRoot.add(fingerboard);
+
+    // Iconic Carved Scroll Volute & 4 Ebony Tuning Pegs
+    const scrollHead = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.035, 14, 28), varnishMat);
+    scrollHead.rotation.y = Math.PI / 2;
+    scrollHead.position.set(0, bodyBaseY + 2.84, -0.03);
+    celloRoot.add(scrollHead);
+
+    for (const [px, py] of [[-0.14, 2.62], [0.14, 2.66], [-0.14, 2.74], [0.14, 2.78]]) {
+      const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.012, 0.22, 12), ebonyMat);
+      peg.rotation.z = Math.PI / 2;
+      peg.position.set(px, bodyBaseY + py, -0.02);
+      celloRoot.add(peg);
+    }
+
+    // 4 Taut Steel Strings (C-G-D-A) stretching from Tailpiece over Bridge to Pegbox
+    const strings = [];
+    for (let i = 0; i < 4; i++) {
+      const x = -0.042 + i * 0.028;
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 2.15, 8), steelMat);
+      st.position.set(x, bodyBaseY + 1.56, 0.12);
+      celloRoot.add(st);
+      strings.push(st);
+    }
+
+    // 4. Concentric Golden Acoustic Resonance Ripples Radiating from F-Holes!
+    const waves = [];
+    for (let i = 0; i < 3; i++) {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.305, 48), waveMat.clone());
+      ring.position.set(0, bodyBaseY + 0.88, 0.24);
+      celloRoot.add(ring);
+      waves.push({ mesh: ring, phase: i / 3 });
+    }
+
+    // Interactive State
+    let cutawayOpen = true;
+    let cutProgress = 1;
+    let playing = true;
+
+    document.getElementById("cutBtn").addEventListener("click", () => {
+      cutawayOpen = !cutawayOpen;
+      document.getElementById("cutLabel").textContent = cutawayOpen ? "Soundboard Cutaway: Open" : "Soundboard Cutaway: Sealed";
+      document.getElementById("tInterior").textContent = cutawayOpen ? "BASS-BAR + SOUNDPOST EXPOSED" : "SEALED RESONANCE CHAMBER";
+    });
+
+    document.querySelectorAll(".res-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".res-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        playing = btn.dataset.res === "play";
+        document.getElementById("resReadout").textContent = playing ? "65.4 Hz · Open C2 Resonance" : "Silent Luthier Inspection";
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = finishes[btn.dataset.finish];
+        if (!f) return;
+        varnishMat.color.setHex(f.body);
+        varnishMat.roughness = f.rough;
+        varnishMat.metalness = f.metal;
+        document.getElementById("finishName").textContent = f.name;
+      });
+    });
+
+    const camPresets = {
+      atelier: {
+        pos: new THREE.Vector3(isMobile ? 4.2 : 3.75, isMobile ? 2.45 : 2.18, isMobile ? 6.2 : 5.45),
+        target: new THREE.Vector3(isMobile ? 0 : 0.65, 1.55, 0),
+      },
+      soundpost: {
+        pos: new THREE.Vector3(2.45, 1.55, 2.35),
+        target: new THREE.Vector3(-0.25, 1.40, 0.25),
+      },
+      scroll: {
+        pos: new THREE.Vector3(1.95, 3.15, 2.65),
+        target: new THREE.Vector3(-0.25, 2.75, 0),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Cremona Audition Booked ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Reserve Private Audition";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Smooth Exploded Soundboard Cutaway (slides carved spruce plate cleanly forward!)
+      cutProgress += ((cutawayOpen ? 1 : 0) - cutProgress) * 0.08;
+      topGroup.position.z = 0.11 + cutProgress * 0.44;
+      topGroup.position.x = cutProgress * 0.18;
+
+      // Live String Harmonic Vibration + Concentric Golden Acoustic Ripples
+      for (let i = 0; i < strings.length; i++) {
+        strings[i].position.x = (-0.042 + i * 0.028) + (playing ? Math.sin(t * 42 + i) * 0.004 : 0);
+      }
+      for (const w of waves) {
+        w.mesh.visible = playing;
+        const u = (w.phase + t * 0.45) % 1;
+        const s = 0.6 + u * 2.1;
+        w.mesh.scale.set(s, s, 1);
+        w.mesh.position.z = 0.24 + cutProgress * 0.44 + u * 0.45;
+        w.mesh.material.opacity = (1 - u) * 0.55;
+      }
+
+      // Gentle Gallery Orbit Drift
+      celloRoot.rotation.y = Math.sin(t * 0.24) * 0.20 - 0.25;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
