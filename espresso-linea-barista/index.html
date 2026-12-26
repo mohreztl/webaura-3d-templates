@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LINEA M02 — Milanese Dual-Boiler PID Espresso Studio · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D Italian dual-boiler espresso machine configurator with live 9-bar bottomless portafilter shot extraction, lift-off copper boiler cutaway, and custom panel finishes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 38% 40%, #faf6f0 0%, #ede6db 56%, #dfd5c7 100%);
+      --surface: rgba(255, 253, 250, 0.88);
+      --ink: #1e1916;
+      --muted: #655a51;
+      --hairline: rgba(30, 25, 22, 0.11);
+      --crema: #9a5525;
+      --copper: #b66535;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-weight: 700; font-size: 14px; letter-spacing: 0.24em; text-transform: uppercase; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .cut-pill {
+      border: 1px solid var(--crema); background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: #312924; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #f3a153; box-shadow: 0 0 8px rgba(243, 161, 83, 0.85); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 350px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 18px 46px -22px rgba(30, 25, 22, 0.17);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--crema);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600;
+      font-size: 38px; line-height: 1.0; color: var(--ink); letter-spacing: -0.01em;
+    }
+    h1 em { font-style: italic; color: var(--crema); font-weight: 500; }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .brew-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .brew-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.65);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .brew-btn.active { background: var(--crema); border-color: var(--crema); color: #fff; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.65);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--crema); background: #fff; box-shadow: 0 4px 12px -4px rgba(154, 85, 37, 0.26); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #332a24; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #f3c18f; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Linea M02 Milanese Dual-Boiler PID Espresso Machine Configurator"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">LINEA · M02</span>
+      <span class="brand-sub">DUAL-BOILER SATURATED ESPRESSO · MILAN ROASTERY LAB</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="barista">Barista 3/4</button>
+        <button class="cam-btn" data-cam="shot">9-Bar Shot</button>
+        <button class="cam-btn" data-cam="boilers">Copper Boilers</button>
+      </div>
+      <button class="cut-pill" id="cutBtn" type="button">
+        <span class="dot"></span>
+        <span id="cutLabel">Boiler Cutaway: Open</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">Dual Copper PID · ±0.1°C Stability</div>
+      <h1>Nine bars of <em>velvet</em> crema.</h1>
+      <p class="lede">
+        Commercial saturated-group espresso machine hand-built in Milan with twin insulated copper boilers, turned walnut paddle & portafilters, and live pressure-profiling telemetry.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Extraction Profiling</span>
+        <span class="sec-val" id="brewReadout">9.0 Bar · Live Crema Flow</span>
+      </div>
+      <div class="brew-row">
+        <button class="brew-btn active" data-brew="pull" type="button">Pull 9-Bar Shot</button>
+        <button class="brew-btn" data-brew="idle" type="button">Standby (93.5°C)</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Hand-Built Chassis Livery</span>
+        <span class="sec-val" id="finishName">Milano Steel & Walnut</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="steel" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #e7edf3, #9aa5b2);"></div>
+          <span>Steel</span>
+        </button>
+        <button class="swatch" data-finish="panna" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #f6efe2, #d4c5ad);"></div>
+          <span>Panna</span>
+        </button>
+        <button class="swatch" data-finish="nocturne" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #32353b, #141619);"></div>
+          <span>Nocturne</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Brew Temp</span>
+          <span class="metric-v">93.5 °C</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Pressure</span>
+          <span class="metric-v" id="mBar">9.0 bar</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Boilers</span>
+          <span class="metric-v">1.8 + 4.5 L</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Configure Café Machine</span>
+        <span class="cta-price">€6,450</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>ROTARY PUMP <strong id="tPump">ACTIVE · 9.0 BAR</strong></span>
+    <span class="sep"></span>
+    <span>GROUPHEAD <strong>SATURATED 58 MM</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(28, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(isMobile ? 4.3 : 3.95, isMobile ? 2.2 : 1.92, isMobile ? 4.8 : 4.35);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.2;
+    controls.maxDistance = 10;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMobile ? 0 : 0.56, 0.85, 0);
+    controls.update();
+
+    // Warm Milanese Café Daylight Lighting
+    scene.add(new THREE.HemisphereLight(0xfffbf4, 0xd8cbb9, 1.15));
+    const key = new THREE.DirectionalLight(0xfff5e4, 2.35);
+    key.position.set(5, 8.5, 6);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+    key.shadow.camera.top = 4; key.shadow.camera.bottom = -2;
+    key.shadow.bias = -0.0005;
+    scene.add(key);
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 64), new THREE.ShadowMaterial({ opacity: 0.24 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const counterSlab = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.15, 2.24, 0.07, 64),
+      new THREE.MeshStandardMaterial({ color: 0xe9e1d4, roughness: 0.72, metalness: 0.04 }),
+    );
+    counterSlab.position.set(isMobile ? 0 : -0.34, 0.035, 0);
+    counterSlab.receiveShadow = true;
+    scene.add(counterSlab);
+
+    // Finishes Palette
+    const finishes = {
+      steel: { name: "Milano Steel & Walnut", panel: 0xd9e0e8, metal: 0.86, rough: 0.18 },
+      panna: { name: "Panna Cream & Olive", panel: 0xf1e8d8, metal: 0.12, rough: 0.22 },
+      nocturne: { name: "Nocturne Matte & Brass", panel: 0x202328, metal: 0.44, rough: 0.28 },
+    };
+
+    const panelMat = new THREE.MeshPhysicalMaterial({
+      color: finishes.steel.panel,
+      metalness: finishes.steel.metal,
+      roughness: finishes.steel.rough,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.12,
+    });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe6ecf2, roughness: 0.14, metalness: 0.96 });
+    const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x1b1e23, roughness: 0.42, metalness: 0.72 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0xc9703b, roughness: 0.24, metalness: 0.92 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd5ab5e, roughness: 0.24, metalness: 0.90 });
+    const walnutMat = new THREE.MeshStandardMaterial({ color: 0x5c3720, roughness: 0.48, metalness: 0.05 });
+    const ceramicMat = new THREE.MeshPhysicalMaterial({ color: 0xfbf8f2, roughness: 0.14, clearcoat: 1.0 });
+    const cremaMat = new THREE.MeshPhysicalMaterial({
+      color: 0x9b4d1e, roughness: 0.16, metalness: 0.12, clearcoat: 0.9,
+    });
+
+    // Machine Root
+    const machineRoot = new THREE.Group();
+    machineRoot.position.set(isMobile ? 0 : -0.34, 0.07, 0);
+    scene.add(machineRoot);
+
+    // 1. Stainless Steel Drip Tray, Rubber Feet & Rear Chassis Frame
+    for (const [fx, fz] of [[-0.85, -0.58], [0.85, -0.58], [-0.85, 0.56], [0.85, 0.56]]) {
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.08, 20), darkSteelMat);
+      foot.position.set(fx, 0.04, fz);
+      machineRoot.add(foot);
+    }
+
+    const baseDeck = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.14, 1.46), darkSteelMat);
+    baseDeck.position.set(0, 0.15, 0.02);
+    baseDeck.castShadow = true; baseDeck.receiveShadow = true;
+    machineRoot.add(baseDeck);
+
+    // Slotted Stainless Drip Grate
+    const dripTray = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.04, 0.54), chromeMat);
+    dripTray.position.set(0, 0.23, 0.48);
+    dripTray.receiveShadow = true;
+    machineRoot.add(dripTray);
+
+    // Rear Machine Body Shell + Front Chrome Mirror Splashback
+    const backBox = new THREE.Mesh(new THREE.BoxGeometry(1.86, 1.05, 0.88), darkSteelMat);
+    backBox.position.set(0, 0.74, -0.26);
+    backBox.castShadow = true;
+    machineRoot.add(backBox);
+
+    const splashback = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.92, 0.04), chromeMat);
+    splashback.position.set(0, 0.72, 0.19);
+    machineRoot.add(splashback);
+
+    // 2. Lift-Off Top Cup-Warmer Hood & Side Livery Panels (Cutaway reveals Dual Copper Boilers!)
+    const topHoodGroup = new THREE.Group();
+    const hoodPlate = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.09, 1.38), panelMat);
+    hoodPlate.position.set(0, 1.32, -0.02);
+    hoodPlate.castShadow = true;
+    topHoodGroup.add(hoodPlate);
+
+    // Stainless Cup-Warmer Perimeter Guard Rail + 2 Stacked Porcelain Cups
+    const railBack = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.07, 0.025), chromeMat);
+    railBack.position.set(0, 1.40, -0.64);
+    topHoodGroup.add(railBack);
+    for (const cx of [-0.55, -0.28, 0.45]) {
+      const topCup = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.08, 0.14, 24), ceramicMat);
+      topCup.position.set(cx, 1.44, -0.32);
+      topCup.castShadow = true;
+      topHoodGroup.add(topCup);
+    }
+    machineRoot.add(topHoodGroup);
+
+    const sidePanels = [];
+    for (const side of [-1, 1]) {
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.12, 1.38), panelMat);
+      sp.position.set(side * 0.98, 0.74, -0.02);
+      sp.castShadow = true; sp.receiveShadow = true;
+      machineRoot.add(sp);
+      sidePanels.push({ mesh: sp, side });
+    }
+
+    // 3. Internal Dual Insulated Copper PID Boilers & Brass Pipe Manifold (visible on Cutaway!)
+    const steamBoiler = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.98, 32), copperMat);
+    steamBoiler.rotation.z = Math.PI / 2;
+    steamBoiler.position.set(-0.22, 0.94, -0.26);
+    machineRoot.add(steamBoiler);
+
+    const brewBoiler = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.62, 28), copperMat);
+    brewBoiler.rotation.z = Math.PI / 2;
+    brewBoiler.position.set(0.52, 0.92, -0.24);
+    machineRoot.add(brewBoiler);
+
+    const brassManifold = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.32, 16), brassMat);
+    brassManifold.rotation.z = Math.PI / 2;
+    brassManifold.position.set(0, 1.18, -0.04);
+    machineRoot.add(brassManifold);
+
+    // 4. Dual Saturated Chrome Group Heads, Bottomless Walnut Portafilters & Live Crema Shots!
+    const shots = [];
+    const cremaSurfaces = [];
+    const groupXs = [-0.46, 0.46];
+
+    for (const gx of groupXs) {
+      // Overhanging Group Head Bell
+      const overhang = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.46), chromeMat);
+      overhang.position.set(gx, 1.14, 0.42);
+      overhang.castShadow = true;
+      machineRoot.add(overhang);
+
+      // Walnut Brew Paddle Lever on top of Group
+      const paddle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.26), walnutMat);
+      paddle.position.set(gx, 1.31, 0.56);
+      machineRoot.add(paddle);
+
+      // Saturated Group Collar & Naked Portafilter Basket
+      const groupRing = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.135, 0.14, 32), chromeMat);
+      groupRing.position.set(gx, 0.94, 0.48);
+      machineRoot.add(groupRing);
+
+      const pfBasket = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.125, 0.11, 32), brassMat);
+      pfBasket.position.set(gx, 0.83, 0.48);
+      machineRoot.add(pfBasket);
+
+      // Turned Walnut Portafilter Handle extending cleanly forward
+      const pfHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.044, 0.44, 20), walnutMat);
+      pfHandle.rotation.x = Math.PI / 2;
+      pfHandle.position.set(gx, 0.83, 0.78);
+      pfHandle.castShadow = true;
+      machineRoot.add(pfHandle);
+
+      // Live Streaming Tiger-Stripe Espresso Shot Column
+      const shotStream = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.010, 0.44, 16), cremaMat);
+      shotStream.position.set(gx, 0.57, 0.48);
+      machineRoot.add(shotStream);
+      shots.push(shotStream);
+
+      // Pre-Warmed Porcelain Espresso Demitasse Cup on Drip Grate
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.095, 0.17, 28), ceramicMat);
+      cup.position.set(gx, 0.335, 0.48);
+      cup.castShadow = true;
+      machineRoot.add(cup);
+
+      const cremaTop = new THREE.Mesh(new THREE.CylinderGeometry(0.106, 0.106, 0.02, 24), cremaMat);
+      cremaTop.position.set(gx, 0.39, 0.48);
+      machineRoot.add(cremaTop);
+      cremaSurfaces.push(cremaTop);
+    }
+
+    // Center Dual Pressure Gauge + Articulated Chrome Steam Wand
+    const gaugeBody = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.06, 28), chromeMat);
+    gaugeBody.rotation.x = Math.PI / 2;
+    gaugeBody.position.set(0, 1.12, 0.24);
+    machineRoot.add(gaugeBody);
+
+    const gaugeFace = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.065, 24), ceramicMat);
+    gaugeFace.rotation.x = Math.PI / 2;
+    gaugeFace.position.set(0, 1.12, 0.245);
+    machineRoot.add(gaugeFace);
+
+    const needle = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.08, 0.015), new THREE.MeshBasicMaterial({ color: 0xc23824 }));
+    needle.position.set(0, 1.12, 0.285);
+    machineRoot.add(needle);
+
+    // Left Cool-Touch Articulated Steam Wand
+    const steamCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.84, 1.04, 0.30),
+      new THREE.Vector3(-0.92, 0.72, 0.42),
+      new THREE.Vector3(-0.88, 0.42, 0.56),
+    ]);
+    const steamWand = new THREE.Mesh(new THREE.TubeGeometry(steamCurve, 20, 0.02, 12, false), chromeMat);
+    machineRoot.add(steamWand);
+
+    // Interactive State
+    let cutawayOpen = true;
+    let cutProgress = 1;
+    let brewing = true;
+    let brewProgress = 1;
+
+    document.getElementById("cutBtn").addEventListener("click", () => {
+      cutawayOpen = !cutawayOpen;
+      document.getElementById("cutLabel").textContent = cutawayOpen ? "Boiler Cutaway: Open" : "Boiler Cutaway: Closed";
+    });
+
+    document.querySelectorAll(".brew-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".brew-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        brewing = btn.dataset.brew === "pull";
+        document.getElementById("brewReadout").textContent = brewing ? "9.0 Bar · Live Crema Flow" : "Standby · PID Holding 93.5°C";
+        document.getElementById("mBar").textContent = brewing ? "9.0 bar" : "0.0 bar";
+        document.getElementById("tPump").textContent = brewing ? "ACTIVE · 9.0 BAR" : "IDLE · 0.0 BAR";
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = finishes[btn.dataset.finish];
+        if (!f) return;
+        panelMat.color.setHex(f.panel);
+        panelMat.metalness = f.metal;
+        panelMat.roughness = f.rough;
+        document.getElementById("finishName").textContent = f.name;
+      });
+    });
+
+    const camPresets = {
+      barista: {
+        pos: new THREE.Vector3(isMobile ? 4.3 : 3.95, isMobile ? 2.2 : 1.92, isMobile ? 4.8 : 4.35),
+        target: new THREE.Vector3(isMobile ? 0 : 0.56, 0.85, 0),
+      },
+      shot: {
+        pos: new THREE.Vector3(0.45, 0.88, 2.75),
+        target: new THREE.Vector3(-0.22, 0.58, 0.48),
+      },
+      boilers: {
+        pos: new THREE.Vector3(2.85, 2.55, 2.65),
+        target: new THREE.Vector3(-0.15, 1.02, -0.15),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Roastery Spec Sheet Sent ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Configure Café Machine";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Smooth Dual-Boiler Cutaway (lifts cup-warmer hood & slides side panels cleanly outward!)
+      cutProgress += ((cutawayOpen ? 1 : 0) - cutProgress) * 0.08;
+      topHoodGroup.position.y = cutProgress * 0.52;
+      for (const sp of sidePanels) {
+        sp.mesh.position.x = sp.side * (0.98 + cutProgress * 0.42);
+      }
+
+      // Live 9-Bar Espresso Extraction Stream & Pressure Needle
+      brewProgress += ((brewing ? 1 : 0) - brewProgress) * 0.08;
+      needle.rotation.z = 1.6 - brewProgress * 2.4;
+      for (let i = 0; i < shots.length; i++) {
+        const s = shots[i];
+        s.visible = brewProgress > 0.08;
+        const pulse = 1 + Math.sin(t * 14 + i) * 0.08;
+        s.scale.set(pulse * brewProgress, 1, pulse * brewProgress);
+        cremaSurfaces[i].position.y = 0.34 + brewProgress * 0.065;
+      }
+
+      // Subtle Milanese café turntable drift
+      machineRoot.rotation.y = Math.sin(t * 0.24) * 0.16 - 0.18;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
