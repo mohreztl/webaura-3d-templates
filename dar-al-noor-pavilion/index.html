@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dar Al-Noor Pavilion — Kinetic Solar Architecture | Studio Qantara</title>
+  <meta name="description" content="Parametric kinetic copper mashrabiya pavilion engineered for Gulf & Mediterranean climates. Automated sun-tracking louvers cut cooling loads by 64%." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sand: #EFECE4;
+      --sand-deep: #E5DFD3;
+      --basalt: #131517;
+      --muted: #55595E;
+      --copper: #A85332;
+      --line: rgba(19, 21, 23, 0.14);
+      --line-strong: rgba(19, 21, 23, 0.28);
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--sand); color: var(--basalt); }
+    body {
+      font-family: var(--sans);
+      background: var(--sand);
+      color: var(--basalt);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.05rem clamp(1.25rem, 4vw, 3.25rem);
+      background: rgba(239, 236, 228, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: inline-flex; align-items: baseline; gap: 0.75rem; text-decoration: none; color: var(--basalt); }
+    .brand-name { font-family: var(--serif); font-size: 1.65rem; font-weight: 600; letter-spacing: 0.03em; }
+    .brand-coord { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    nav { display: flex; align-items: center; gap: 2rem; }
+    nav a { font-size: 0.82rem; font-weight: 500; color: var(--muted); text-decoration: none; transition: color 0.18s; }
+    nav a:hover { color: var(--basalt); }
+    .nav-cta {
+      padding: 0.62rem 1.2rem; border-radius: 999px;
+      background: var(--basalt); color: var(--sand) !important;
+      font-size: 0.78rem; font-weight: 600;
+    }
+    .nav-cta:hover { background: var(--copper); }
+
+    .hero {
+      padding-top: 5.1rem;
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.32fr);
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-panel {
+      padding: clamp(2rem, 5vw, 4.25rem) clamp(1.25rem, 4vw, 3.25rem);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 2rem;
+      border-right: 1px solid var(--line);
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--copper);
+    }
+    .kicker::before { content: ""; width: 22px; height: 1px; background: var(--copper); }
+    h1 {
+      margin-top: 1.1rem;
+      font-family: var(--serif); font-weight: 400;
+      font-size: clamp(2.9rem, 5.1vw, 4.9rem);
+      line-height: 1.01; letter-spacing: -0.015em;
+    }
+    h1 em { font-style: italic; color: var(--copper); }
+    .lede {
+      margin-top: 1.25rem; max-width: 44ch; font-size: 0.98rem; color: var(--muted); line-height: 1.65;
+    }
+
+    /* Live Solar Azimuth & Kinetic Louver Console */
+    .solar-console {
+      border: 1px solid var(--line-strong);
+      background: #F8F6F0;
+      border-radius: 14px;
+      padding: 1.2rem 1.35rem;
+    }
+    .console-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding-bottom: 0.85rem; border-bottom: 1px solid var(--line);
+    }
+    .console-title { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .solar-badge {
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 500;
+      padding: 0.25rem 0.65rem; border-radius: 999px;
+      background: var(--basalt); color: var(--sand);
+    }
+    .slider-wrap { margin-top: 0.95rem; display: flex; align-items: center; gap: 1rem; }
+    .time-readout { font-family: var(--serif); font-size: 2.05rem; font-weight: 600; min-width: 5.5rem; line-height: 1; }
+    input[type="range"] {
+      flex: 1; appearance: none; height: 4px; border-radius: 99px;
+      background: var(--line-strong); outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--copper); border: 2px solid #F8F6F0;
+      box-shadow: 0 2px 8px rgba(168, 83, 50, 0.35);
+    }
+    .solar-metrics {
+      margin-top: 0.95rem; padding-top: 0.9rem; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem;
+    }
+    .solar-metrics dt { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .solar-metrics dd { margin-top: 0.22rem; font-family: var(--mono); font-size: 0.9rem; font-weight: 500; color: var(--basalt); }
+
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.85rem; }
+    .btn-dark {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      padding: 0.9rem 1.5rem; border-radius: 999px;
+      background: var(--basalt); color: var(--sand);
+      font-size: 0.86rem; font-weight: 600; text-decoration: none;
+      transition: background 0.18s;
+    }
+    .btn-dark:hover { background: var(--copper); }
+    .btn-line {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.9rem 1.35rem; border-radius: 999px;
+      border: 1px solid var(--line-strong); color: var(--basalt);
+      font-size: 0.86rem; font-weight: 500; text-decoration: none;
+    }
+    .btn-line:hover { border-color: var(--basalt); }
+
+    /* Interactive 3D Pavilion Viewport */
+    .viewport {
+      position: relative; min-height: 540px;
+      background: linear-gradient(180deg, #D9CEBE 0%, #E7DFD2 58%, #CFC3B0 100%);
+      overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    #pavilion-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+    #pavilion-canvas:active { cursor: grabbing; }
+    .hud-top, .hud-bottom {
+      position: relative; z-index: 5; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 1.25rem 1.5rem;
+    }
+    .hud-top { pointer-events: none; }
+    .pill {
+      font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em;
+      color: var(--basalt); background: rgba(239, 236, 228, 0.82);
+      backdrop-filter: blur(8px); padding: 0.36rem 0.72rem;
+      border-radius: 999px; border: 1px solid var(--line);
+    }
+    .cam-group {
+      display: inline-flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.28rem;
+      border-radius: 999px; background: rgba(239, 236, 228, 0.86);
+      backdrop-filter: blur(10px); border: 1px solid var(--line-strong);
+    }
+    .cam-btn {
+      border: none; background: transparent; cursor: pointer;
+      padding: 0.44rem 0.88rem; border-radius: 999px;
+      font-family: var(--mono); font-size: 0.68rem; color: var(--muted);
+      transition: background 0.18s, color 0.18s;
+    }
+    .cam-btn.active { background: var(--basalt); color: var(--sand); }
+
+    .container { max-width: 1220px; margin: 0 auto; padding: clamp(4rem, 7vw, 6.5rem) clamp(1.25rem, 4vw, 2.5rem); }
+    .band-sand { background: var(--sand-deep); border-block: 1px solid var(--line); }
+    .sec-head {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem;
+      padding-bottom: 2rem; border-bottom: 1px solid var(--line);
+    }
+    h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 3.8vw, 3.45rem); line-height: 1.06; }
+    .sec-note { max-width: 44ch; font-size: 0.94rem; color: var(--muted); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+    .col-item { padding: 2.2rem 2rem 2.2rem 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.85rem; }
+    .col-item:not(:first-child) { padding-left: 2rem; }
+    .col-item:last-child { border-right: none; padding-right: 0; }
+    .col-code { font-family: var(--mono); font-size: 0.7rem; color: var(--copper); }
+    .col-item h3 { font-family: var(--serif); font-size: 1.75rem; font-weight: 400; }
+    .col-item p { font-size: 0.92rem; color: var(--muted); }
+    .col-foot { margin-top: auto; padding-top: 1.1rem; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 0.78rem; }
+
+    .dossier-grid { margin-top: 2.25rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3.5rem; }
+    .dossier-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.95rem 0; border-bottom: 1px solid var(--line); }
+    .dossier-row span:first-child { font-size: 0.88rem; color: var(--muted); }
+    .dossier-row span:last-child { font-family: var(--mono); font-size: 0.84rem; text-align: right; }
+
+    .commission-box {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 3rem; align-items: center;
+      background: var(--basalt); color: var(--sand); border-radius: 18px;
+      padding: clamp(2rem, 4.5vw, 3.5rem);
+    }
+    .commission-box h2 { color: var(--sand); }
+    .commission-box p { color: rgba(239, 236, 228, 0.72); margin-top: 1rem; max-width: 46ch; }
+    .comm-form { display: flex; flex-direction: column; gap: 0.85rem; }
+    .comm-form input {
+      width: 100%; padding: 0.9rem 1.05rem; border-radius: 10px;
+      border: 1px solid rgba(239, 236, 228, 0.22);
+      background: rgba(255, 255, 255, 0.06); color: var(--sand); font-size: 0.9rem;
+    }
+    .comm-form button {
+      padding: 0.95rem 1.4rem; border-radius: 999px; border: none; cursor: pointer;
+      background: #D48C6A; color: #131517; font-weight: 700; font-size: 0.88rem;
+    }
+    .comm-status { font-family: var(--mono); font-size: 0.74rem; color: #D48C6A; min-height: 1.2rem; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2.1rem clamp(1.25rem, 4vw, 3.25rem);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-size: 0.8rem; color: var(--muted);
+    }
+    footer a { color: var(--basalt); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+
+    @media (max-width: 980px) {
+      nav a:not(.nav-cta) { display: none; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-panel { border-right: none; border-bottom: 1px solid var(--line); }
+      .viewport { min-height: 430px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .col-item { border-right: none; border-bottom: 1px solid var(--line); padding: 1.75rem 0 !important; }
+      .col-item:last-child { border-bottom: none; }
+      .dossier-grid, .commission-box { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#">
+      <span class="brand-name">Studio Qantara</span>
+      <span class="brand-coord">Dubai · Riyadh · Zurich</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="#envelope">Kinetic Envelope</a>
+      <a href="#dossier">Technical Dossier</a>
+      <a href="#commission" class="nav-cta">Commission Study</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-panel">
+        <div>
+          <span class="kicker">Monograph 09 · Adaptive Desert Architecture</span>
+          <h1>Architecture that<br /><em>breathes with the sun.</em></h1>
+          <p class="lede">
+            Dar Al-Noor wraps monolithic Roman travertine galleries inside 48 motorized perforated-copper louvers that track solar azimuth continuously—eliminating harsh desert glare while cutting peak cooling load by 64%.
+          </p>
+        </div>
+
+        <div class="solar-console" aria-label="Interactive Solar Envelope Simulator">
+          <div class="console-top">
+            <span class="console-title">Live Solar Azimuth &amp; Louver Control</span>
+            <span id="solar-badge" class="solar-badge">ZENITH SHIELD · -64% HEAT</span>
+          </div>
+          <div class="slider-wrap">
+            <div class="time-readout" id="time-readout">13:30</div>
+            <input id="solar-slider" type="range" min="6" max="19" step="0.25" value="13.5" aria-label="Time of day solar position" />
+          </div>
+          <dl class="solar-metrics">
+            <div><dt>Louver Pitch</dt><dd id="m-angle">64°</dd></div>
+            <div><dt>Solar Cut</dt><dd id="m-cut">-64%</dd></div>
+            <div><dt>Gallery Lux</dt><dd id="m-lux">410 lx</dd></div>
+          </dl>
+        </div>
+
+        <div class="cta-row">
+          <a href="#commission" class="btn-dark">Request Architectural Brief →</a>
+          <a href="#dossier" class="btn-line">Envelope Specifications</a>
+        </div>
+      </div>
+
+      <div class="viewport">
+        <canvas id="pavilion-canvas" aria-label="Interactive 3D kinetic solar pavilion"></canvas>
+        <div class="hud-top">
+          <span class="pill">DAR AL-NOOR · PARAMETRIC WEBGL</span>
+          <span id="hud-azimuth" class="pill">AZIMUTH 204° · 48 FINS ACTIVE</span>
+        </div>
+        <div class="hud-bottom">
+          <div class="cam-group" role="tablist" aria-label="3D pavilion views">
+            <button type="button" class="cam-btn active" data-view="elevation">01 Elevation</button>
+            <button type="button" class="cam-btn" data-view="louvers">02 Copper Fins</button>
+            <button type="button" class="cam-btn" data-view="courtyard">03 Courtyard Basin</button>
+          </div>
+          <span class="pill">Drag to orbit · Slide sun time</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="envelope" class="container">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">Environmental Engineering</span>
+          <h2>Passive mass meets<br />kinetic copper shading.</h2>
+        </div>
+        <p class="sec-note">
+          Designed for 48°C Gulf summers without relying on sealed dark curtain walls. Each louver assembly draws less than 12 watts on a brushed DC harmonic actuator.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <article class="col-item">
+          <span class="col-code">01 / KINETIC MASHRABIYA</span>
+          <h3>48 Articulated Copper Fins</h3>
+          <p>Anodized marine-grade bronze-copper fins rotate smoothly from 8° at dawn to 76° at solar zenith, bouncing indirect daylight deep across travertine ceilings.</p>
+          <span class="col-foot">Actuator duty rating: 30-year desert sand seal</span>
+        </article>
+        <article class="col-item">
+          <span class="col-code">02 / THERMAL MASS</span>
+          <h3>Cantilevered Travertine Plinth</h3>
+          <p>Post-tensioned limestone slabs create a 4.2-meter deep shadowed loggia that drops ambient microclimate temperature by 6°C before visitors cross the glass threshold.</p>
+          <span class="col-foot">Peak HVAC load reduction: -64% verified</span>
+        </article>
+        <article class="col-item">
+          <span class="col-code">03 / EVAPORATIVE COOLING</span>
+          <h3>Basalt Reflecting Basin</h3>
+          <p>A shallow black-basalt courtyard pool channels prevailing north-west breeze across cool water straight into the main exhibition atrium.</p>
+          <span class="col-foot">Zero-glare acoustic &amp; daylight calibration</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="dossier" class="band-sand">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="kicker">Structural &amp; Energy Data</span>
+            <h2>Dar Al-Noor Technical Dossier</h2>
+          </div>
+          <p class="sec-note">Engineered to Estidama 4-Pearl &amp; LEED Platinum envelope performance targets across Abu Dhabi, Riyadh, and Doha.</p>
+        </div>
+
+        <div class="dossier-grid">
+          <div class="dossier-row"><span>Gross Floor Area</span><span>3,450 m² / Single Cantilever</span></div>
+          <div class="dossier-row"><span>Kinetic Facade Elements</span><span>48 Motorized Copper Fins</span></div>
+          <div class="dossier-row"><span>Solar Heat Gain Reduction</span><span>-64% vs. Standard Curtain Wall</span></div>
+          <div class="dossier-row"><span>Interior Daylight Target</span><span>380–460 lx Uniform Diffused</span></div>
+          <div class="dossier-row"><span>Primary Cladding</span><span>Honed Roman Travertine · 60mm</span></div>
+          <div class="dossier-row"><span>Glazing Assembly</span><span>Triple Low-E Acoustic (U = 0.68)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="commission" class="container">
+      <div class="commission-box">
+        <div>
+          <span class="kicker" style="color:#D48C6A;">Private Commissions &amp; Cultural Pavilions</span>
+          <h2>Begin a parametric feasibility study.</h2>
+          <p>Share your site coordinates and climate profile to receive a 14-day solar envelope simulation and architectural massing model.</p>
+        </div>
+        <form id="comm-form" class="comm-form">
+          <input id="c-name" type="text" required placeholder="Principal architect or development group" aria-label="Name" />
+          <input id="c-site" type="text" required placeholder="Project location (e.g., Saadiyat Island, Diriyah)" aria-label="Site location" />
+          <button type="submit">Request Feasibility Dossier</button>
+          <p id="comm-status" class="comm-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 Studio Qantara Architecture</span>
+    <span>Interactive 3D WebGL Template by <a href="https://webaura.site/en/work#templates" target="_blank" rel="noopener">WebAura 3D Lab</a></span>
+  </footer>
+
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+
+    const canvas = document.getElementById("pavilion-canvas");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance"
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0xdcd3c3, 18, 48);
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 120);
+
+    // Dynamic Desert Sky + Directional Sun with Real Shadows
+    const hemi = new THREE.HemisphereLight(0xfff7ea, 0x8e7c64, 1.05);
+    scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xffebd2, 2.8);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 40;
+    sun.shadow.camera.left = -9;
+    sun.shadow.camera.right = 9;
+    sun.shadow.camera.top = 9;
+    sun.shadow.camera.bottom = -9;
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight(0xa3c2d4, 0.65);
+    fill.position.set(-8, 6, -7);
+    scene.add(fill);
+
+    // Materials: Roman Travertine, Dark Basalt, Burnished Copper, Warm Gallery Interior
+    const travertineMat = new THREE.MeshStandardMaterial({ color: 0xe6ddd0, roughness: 0.72, metalness: 0.04 });
+    const plinthMat = new THREE.MeshStandardMaterial({ color: 0xd5cbbd, roughness: 0.78, metalness: 0.03 });
+    const basaltMat = new THREE.MeshStandardMaterial({ color: 0x1c2024, roughness: 0.35, metalness: 0.25 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0xb8623d, roughness: 0.32, metalness: 0.82 });
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x26343c, roughness: 0.08, metalness: 0.15, transmission: 0.45, transparent: true, opacity: 0.76
+    });
+    const waterMat = new THREE.MeshPhysicalMaterial({
+      color: 0x213c46, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.88
+    });
+    const glowMat = new THREE.MeshStandardMaterial({
+      color: 0xffe6ba, emissive: 0xffc675, emissiveIntensity: 0.55, roughness: 0.6
+    });
+
+    // Desert Travertine Ground Plane
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), plinthMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.02;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const pavilion = new THREE.Group();
+    scene.add(pavilion);
+
+    // Stepped Monolithic Plinth
+    const basePlinth = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.28, 6.2), travertineMat);
+    basePlinth.position.y = 0.14;
+    basePlinth.castShadow = true; basePlinth.receiveShadow = true;
+    pavilion.add(basePlinth);
+
+    // Black Basalt Courtyard Reflecting Basin
+    const basinRim = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.18, 2.0), basaltMat);
+    basinRim.position.set(0.3, 0.22, 2.05);
+    basinRim.receiveShadow = true;
+    pavilion.add(basinRim);
+
+    const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.9, 1.75), waterMat);
+    waterMesh.rotation.x = -Math.PI / 2;
+    waterMesh.position.set(0.3, 0.32, 2.05);
+    pavilion.add(waterMesh);
+
+    // Inner Glass Gallery Core + Warm Illuminated Back Wall
+    const coreGlass = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.15, 3.0), glassMat);
+    coreGlass.position.set(0, 1.38, -0.55);
+    pavilion.add(coreGlass);
+
+    const warmWall = new THREE.Mesh(new THREE.BoxGeometry(6.2, 1.85, 0.22), glowMat);
+    warmWall.position.set(0, 1.32, -1.75);
+    pavilion.add(warmWall);
+
+    // Dramatic Cantilevered Travertine Roof Canopy
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.36, 5.2), travertineMat);
+    roof.position.set(0, 2.66, -0.15);
+    roof.castShadow = true; roof.receiveShadow = true;
+    pavilion.add(roof);
+
+    // Sculpted Architectural Columns
+    [-3.7, 3.7].forEach((x) => {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.3, 0.45), travertineMat);
+      col.position.set(x, 1.42, 1.65);
+      col.castShadow = true; col.receiveShadow = true;
+      pavilion.add(col);
+    });
+
+    // 48 Motorized Parametric Copper Kinetic Louver Fins (Front + East + West Envelopes)
+    const fins = [];
+    const finGeo = new THREE.BoxGeometry(0.055, 2.18, 0.26);
+
+    // 28 Front South-Facing Kinetic Louvers
+    for (let i = 0; i < 28; i++) {
+      const fin = new THREE.Mesh(finGeo, copperMat);
+      fin.position.set(-3.38 + i * 0.25, 1.39, 1.15);
+      fin.castShadow = true;
+      pavilion.add(fin);
+      fins.push({ mesh: fin, baseRot: 0, phase: i * 0.05 });
+    }
+    // 10 West + 10 East Side Louvers
+    for (let i = 0; i < 10; i++) {
+      const finW = new THREE.Mesh(finGeo, copperMat);
+      finW.position.set(-3.52, 1.39, -1.75 + i * 0.31);
+      finW.castShadow = true;
+      pavilion.add(finW);
+      fins.push({ mesh: finW, baseRot: Math.PI / 2, phase: i * 0.07 });
+
+      const finE = new THREE.Mesh(finGeo, copperMat);
+      finE.position.set(3.52, 1.39, -1.75 + i * 0.31);
+      finE.castShadow = true;
+      pavilion.add(finE);
+      fins.push({ mesh: finE, baseRot: Math.PI / 2, phase: i * 0.07 });
+    }
+
+    // Interactive State
+    let solarHour = 13.5;
+    let targetYaw = 0.62, targetPitch = 0.26, targetDist = 11.8;
+    let curYaw = targetYaw, curPitch = targetPitch, curDist = targetDist;
+
+    const views = {
+      elevation: { yaw: 0.62, pitch: 0.26, dist: 11.8 },
+      louvers:   { yaw: 0.28, pitch: 0.14, dist: 7.4 },
+      courtyard: { yaw: -0.78, pitch: 0.42, dist: 10.6 },
+    };
+
+    let dragging = false, lx = 0, ly = 0;
+    canvas.addEventListener("pointerdown", (e) => { dragging = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      targetYaw -= (e.clientX - lx) * 0.006;
+      targetPitch = Math.max(0.08, Math.min(0.95, targetPitch + (e.clientY - ly) * 0.005));
+      lx = e.clientX; ly = e.clientY;
+    });
+
+    document.querySelectorAll(".cam-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        const v = views[b.dataset.view];
+        if (v) { targetYaw = v.yaw; targetPitch = v.pitch; targetDist = v.dist; }
+      });
+    });
+
+    const slider = document.getElementById("solar-slider");
+    const timeEl = document.getElementById("time-readout");
+    const badgeEl = document.getElementById("solar-badge");
+    const azEl = document.getElementById("hud-azimuth");
+    const mAngle = document.getElementById("m-angle");
+    const mCut = document.getElementById("m-cut");
+    const mLux = document.getElementById("m-lux");
+
+    function updateSolar(hr) {
+      solarHour = hr;
+      const h = Math.floor(hr);
+      const m = Math.round((hr - h) * 60);
+      timeEl.textContent = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+
+      const norm = (hr - 6) / 13; // 0 (dawn) -> 0.5 (noon) -> 1 (dusk)
+      const elevation = Math.sin(norm * Math.PI);
+      const azDeg = Math.round(78 + norm * 204);
+      const pitchDeg = Math.round(12 + elevation * 64);
+      const heatCut = Math.round(28 + elevation * 38);
+      const lux = Math.round(375 + Math.sin(norm * Math.PI) * 75);
+
+      mAngle.textContent = `${pitchDeg}°`;
+      mCut.textContent = `-${heatCut}%`;
+      mLux.textContent = `${lux} lx`;
+      azEl.textContent = `AZIMUTH ${azDeg}° · 48 FINS ACTIVE`;
+      badgeEl.textContent =
+        elevation > 0.72
+          ? `ZENITH SHIELD · -${heatCut}% HEAT`
+          : hr < 10
+            ? "DAWN APERTURE · OPEN"
+            : "GOLDEN HOUR · DIFFUSED";
+
+      const angle = (norm - 0.5) * Math.PI * 0.9;
+      sun.position.set(Math.sin(angle) * 16, 3.2 + elevation * 13, 6 + Math.cos(angle) * 7);
+      const warmth = 1 - elevation;
+      sun.color.setRGB(1.0, 0.92 - warmth * 0.22, 0.84 - warmth * 0.36);
+      sun.intensity = 1.6 + elevation * 1.5;
+      glowMat.emissiveIntensity = 0.25 + warmth * 1.1;
+    }
+    slider.addEventListener("input", (e) => updateSolar(Number(e.target.value)));
+    updateSolar(13.5);
+
+    document.getElementById("comm-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const site = document.getElementById("c-site").value.trim();
+      document.getElementById("comm-status").textContent =
+        `Feasibility study queued for ${site} — solar envelope report ready within 48h.`;
+    });
+
+    function resize() {
+      const r = canvas.parentElement.getBoundingClientRect();
+      renderer.setSize(Math.max(1, Math.round(r.width)), Math.max(1, Math.round(r.height)), false);
+      camera.aspect = Math.max(1, r.width) / Math.max(1, r.height);
+      camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(canvas.parentElement);
+    resize();
+
+    let frames = 0;
+    const clock = new THREE.Clock();
+    function tick() {
+      requestAnimationFrame(tick);
+      const t = clock.getElapsedTime();
+      if (!dragging) targetYaw += 0.0014;
+      curYaw += (targetYaw - curYaw) * 0.06;
+      curPitch += (targetPitch - curPitch) * 0.06;
+      curDist += (targetDist - curDist) * 0.06;
+
+      const norm = (solarHour - 6) / 13;
+      const targetFinAngle = 0.18 + Math.sin(norm * Math.PI) * 1.08;
+      for (const f of fins) {
+        const wave = Math.sin(t * 0.8 + f.phase) * 0.035;
+        f.mesh.rotation.y += (f.baseRot + targetFinAngle + wave - f.mesh.rotation.y) * 0.08;
+      }
+
+      camera.position.set(
+        Math.cos(curYaw) * Math.cos(curPitch) * curDist,
+        1.15 + Math.sin(curPitch) * curDist,
+        Math.sin(curYaw) * Math.cos(curPitch) * curDist
+      );
+      camera.lookAt(0, 1.15, 0);
+      renderer.render(scene, camera);
+      frames += 1;
+      if (frames === 4) window.__WEBAURA_3D_READY = true;
+    }
+    tick();
+  </script>
+</body>
+</html>
