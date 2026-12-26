@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KRONOS K-06 COBOT — 6-Axis Industrial Digital Twin · WebGL 60FPS</title>
+  <meta name="description" content="Interactive 3D 6-axis industrial robotic arm digital twin with live pick-and-place kinematics, laser seam-weld mode, manual joint control, and live OEE telemetry." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 38% 42%, #f8fafc 0%, #eaedf2 56%, #dce2ea 100%);
+      --surface: rgba(255, 255, 255, 0.86);
+      --ink: #141920;
+      --muted: #586270;
+      --hairline: rgba(20, 25, 32, 0.12);
+      --accent: #e0531f;
+      --teal: #0e8a96;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .status-pill {
+      border: 1px solid var(--teal); background: var(--ink); color: #fff;
+      font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600;
+      padding: 9px 15px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #19d48d; box-shadow: 0 0 8px rgba(25, 212, 141, 0.9); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 350px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 18px 46px -22px rgba(20, 25, 32, 0.16);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Space Grotesk", sans-serif; font-weight: 700;
+      font-size: 30px; line-height: 1.05; color: var(--ink); letter-spacing: -0.025em;
+    }
+    h1 span { color: var(--accent); }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.62);
+      color: var(--muted); border-radius: 9px; padding: 8px 4px;
+      font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 600;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .mode-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .joint-slider { width: 100%; accent-color: var(--teal); cursor: pointer; height: 6px; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.62);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--accent); background: #fff; box-shadow: 0 4px 12px -4px rgba(224, 83, 31, 0.25); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #262e39; transform: translateY(-1px); }
+    .cta-tag { font-family: "JetBrains Mono", monospace; font-size: 11px; color: #7ae5d3; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Kronos K-06 6-Axis Industrial Cobot Digital Twin"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">KRONOS · K-06</span>
+      <span class="brand-sub">6-AXIS INDUSTRIAL COBOT · OPC-UA DIGITAL TWIN</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="cell">Work Cell</button>
+        <button class="cam-btn" data-cam="tool">End Effector</button>
+        <button class="cam-btn" data-cam="base">Servo Base</button>
+      </div>
+      <div class="status-pill">
+        <span class="dot"></span>
+        <span id="cellState">OEE 94.2% · LIVE</span>
+      </div>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">Smart Factory Digital Twin · 60FPS</div>
+      <h1>Sub-millimeter <span>6-axis</span> kinematics.</h1>
+      <p class="lede">
+        Real-time WebGL industrial robotics twin bridging live MQTT/OPC-UA joint angles, pick-and-place automation routines, and laser seam-inspection telemetry.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Kinematic Program</span>
+        <span class="sec-val" id="modeLabel">Laser Seam Scan</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-mode="laser" type="button">Laser Scan</button>
+        <button class="mode-btn" data-mode="pick" type="button">Pick & Place</button>
+        <button class="mode-btn" data-mode="manual" type="button">Manual J1</button>
+      </div>
+
+      <div class="sec-head">
+        <span>J1 Base Axis Override</span>
+        <span class="sec-val" id="j1Readout">0.0° · 1.42s Cycle</span>
+      </div>
+      <input class="joint-slider" id="j1Slider" type="range" min="-120" max="120" step="1" value="0" aria-label="Joint 1 rotation angle" />
+
+      <div class="sec-head">
+        <span>Industrial Coating</span>
+        <span class="sec-val" id="coatName">Safety Signal Orange</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-coat="orange" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #f06730, #b83b0e);"></div>
+          <span>Signal</span>
+        </button>
+        <button class="swatch" data-coat="ceramic" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #ffffff, #cfd6e0);"></div>
+          <span>Ceramic</span>
+        </button>
+        <button class="swatch" data-coat="graphite" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #434b56, #1d2128);"></div>
+          <span>Graphite</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Repeatability</span>
+          <span class="metric-v">±0.02 mm</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Payload</span>
+          <span class="metric-v">12.0 kg</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Reach</span>
+          <span class="metric-v">1,300 mm</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Request Factory Digital Twin Demo</span>
+        <span class="cta-tag">MQTT · ERP</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>J1 <strong id="tJ1">+00°</strong> · J2 <strong id="tJ2">-28°</strong> · J3 <strong id="tJ3">+64°</strong></span>
+    <span class="sep"></span>
+    <span>PROTOCOL <strong>OPC-UA / MQTT</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    const isMobile = window.innerWidth < 860;
+
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(isMobile ? 4.4 : 4.2, isMobile ? 3.2 : 2.95, isMobile ? 5.8 : 4.85);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.0;
+    controls.maxDistance = 10.5;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMobile ? 0 : 0.65, 1.25, 0);
+    controls.update();
+
+    // Clean Swiss Factory Lighting
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcad3df, 1.15));
+    const key = new THREE.DirectionalLight(0xfffaf2, 2.25);
+    key.position.set(5.2, 7.5, 5.5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+    key.shadow.camera.top = 4.5; key.shadow.camera.bottom = -1.5;
+    key.shadow.bias = -0.0005;
+    scene.add(key);
+
+    const rim = new THREE.DirectionalLight(0xd9ecff, 1.2);
+    rim.position.set(-4.5, 4.0, -4.0);
+    scene.add(rim);
+
+    // Calibrated Optical Work-Cell Grid Floor
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(6.5, 64), new THREE.ShadowMaterial({ opacity: 0.2 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const gridHelper = new THREE.GridHelper(6.0, 24, 0x9aa6b5, 0xc9d2dd);
+    gridHelper.position.set(-0.3, 0.005, 0);
+    scene.add(gridHelper);
+
+    // Materials
+    const coatings = {
+      orange: { name: "Safety Signal Orange", color: 0xe0531f, rough: 0.28, metal: 0.24 },
+      ceramic: { name: "Laboratory Ceramic White", color: 0xebeef2, rough: 0.22, metal: 0.14 },
+      graphite: { name: "Anodized Carbon Graphite", color: 0x2a3038, rough: 0.34, metal: 0.55 },
+    };
+
+    const shellMat = new THREE.MeshStandardMaterial({ color: coatings.orange.color, roughness: coatings.orange.rough, metalness: coatings.orange.metal });
+    const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x1e232a, roughness: 0.35, metalness: 0.78 });
+    const alloyMat = new THREE.MeshStandardMaterial({ color: 0xc5cdd8, roughness: 0.24, metalness: 0.85 });
+    const tealRingMat = new THREE.MeshStandardMaterial({ color: 0x129ca8, emissive: 0x09484f, emissiveIntensity: 0.4, roughness: 0.25, metalness: 0.5 });
+
+    // Work Cell Group
+    const cell = new THREE.Group();
+    cell.position.set(isMobile ? 0 : -0.45, 0, 0);
+    scene.add(cell);
+
+    // 1. Machined Cast-Iron Robot Pedestal Base
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.64, 0.36, 40), darkMetalMat);
+    pedestal.position.set(-0.45, 0.18, 0);
+    pedestal.castShadow = true; pedestal.receiveShadow = true;
+    cell.add(pedestal);
+
+    const baseCollar = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.025, 14, 48), tealRingMat);
+    baseCollar.rotation.x = Math.PI / 2;
+    baseCollar.position.set(-0.45, 0.36, 0);
+    cell.add(baseCollar);
+
+    // 2. Articulated 6-Axis Cobot Kinematic Chain (J1 -> J2 -> J3 -> J4/Wrist -> Tool)
+    const j1Pivot = new THREE.Group();
+    j1Pivot.position.set(-0.45, 0.36, 0);
+    cell.add(j1Pivot);
+
+    const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.42, 32), shellMat);
+    turret.position.y = 0.21;
+    turret.castShadow = true;
+    j1Pivot.add(turret);
+
+    // Shoulder Joint J2
+    const j2Pivot = new THREE.Group();
+    j2Pivot.position.set(0, 0.44, 0);
+    j1Pivot.add(j2Pivot);
+
+    const shoulderDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.52, 32), darkMetalMat);
+    shoulderDrum.rotation.x = Math.PI / 2;
+    shoulderDrum.castShadow = true;
+    j2Pivot.add(shoulderDrum);
+    for (const s of [-1, 1]) {
+      const cap = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.018, 12, 32), tealRingMat);
+      cap.position.z = s * 0.265;
+      j2Pivot.add(cap);
+    }
+
+    // Upper Arm Boom (1.28m)
+    const upperArm = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.24, 0.26), shellMat);
+    upperArm.position.set(0, 0.62, 0);
+    upperArm.castShadow = true;
+    j2Pivot.add(upperArm);
+
+    const armFlute = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.96, 0.28), alloyMat);
+    armFlute.position.set(0.08, 0.62, 0);
+    j2Pivot.add(armFlute);
+
+    // Elbow Joint J3
+    const j3Pivot = new THREE.Group();
+    j3Pivot.position.set(0, 1.24, 0);
+    j2Pivot.add(j3Pivot);
+
+    const elbowDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.42, 32), darkMetalMat);
+    elbowDrum.rotation.x = Math.PI / 2;
+    elbowDrum.castShadow = true;
+    j3Pivot.add(elbowDrum);
+    const elbowRing = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.015, 12, 32), tealRingMat);
+    elbowRing.position.z = 0.215;
+    j3Pivot.add(elbowRing);
+
+    // Forearm Link (1.12m)
+    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.145, 1.10, 24), shellMat);
+    forearm.rotation.z = -Math.PI / 2;
+    forearm.position.set(0.55, 0, 0);
+    forearm.castShadow = true;
+    j3Pivot.add(forearm);
+
+    // Wrist J4/J5 + End-Effector Assembly
+    const wristPivot = new THREE.Group();
+    wristPivot.position.set(1.12, 0, 0);
+    j3Pivot.add(wristPivot);
+
+    const wristHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.24, 24), darkMetalMat);
+    wristHousing.rotation.x = Math.PI / 2;
+    wristPivot.add(wristHousing);
+
+    const toolHead = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.055, 0.26, 20), alloyMat);
+    toolHead.position.set(0, -0.18, 0);
+    wristPivot.add(toolHead);
+
+    // Twin Parallel Pneumatic Gripper Fingers
+    for (const fz of [-0.055, 0.055]) {
+      const finger = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.022), darkMetalMat);
+      finger.position.set(0, -0.35, fz);
+      wristPivot.add(finger);
+    }
+
+    // Optical Laser Inspection Beam Cone (active in laser mode!)
+    const laserMat = new THREE.MeshBasicMaterial({
+      color: 0x12d6e6,
+      transparent: true,
+      opacity: 0.48,
+      side: THREE.DoubleSide,
+    });
+    const laserBeam = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.68, 24, 1, true), laserMat);
+    laserBeam.position.set(0, -0.62, 0);
+    wristPivot.add(laserBeam);
+
+    // 3. Precision CNC Aluminum Inspection Workbench + Machined Billet Workpiece
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.72, 1.48), darkMetalMat);
+    bench.position.set(1.02, 0.36, 0);
+    bench.castShadow = true; bench.receiveShadow = true;
+    cell.add(bench);
+
+    const benchTop = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.06, 1.54), alloyMat);
+    benchTop.position.set(1.02, 0.75, 0);
+    benchTop.receiveShadow = true;
+    cell.add(benchTop);
+
+    // Machined Aero Aluminum Manifold Part on Workbench
+    const billet = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.16, 0.84), alloyMat);
+    billet.position.set(1.02, 0.86, 0);
+    billet.castShadow = true;
+    cell.add(billet);
+
+    const seamGlow = new THREE.Mesh(
+      new THREE.BoxGeometry(0.04, 0.02, 0.74),
+      new THREE.MeshBasicMaterial({ color: 0x16d9e8 }),
+    );
+    seamGlow.position.set(1.02, 0.945, 0);
+    cell.add(seamGlow);
+
+    // Interactive State
+    let mode = "laser";
+    let manualJ1Deg = 0;
+
+    const modeLabels = { laser: "Laser Seam Scan", pick: "Pick & Place Cycle", manual: "Manual J1 Control" };
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        document.getElementById("modeLabel").textContent = modeLabels[mode];
+        laserBeam.visible = mode === "laser";
+        seamGlow.visible = mode === "laser";
+      });
+    });
+
+    document.getElementById("j1Slider").addEventListener("input", (e) => {
+      manualJ1Deg = Number(e.target.value);
+      mode = "manual";
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === "manual"));
+      document.getElementById("modeLabel").textContent = modeLabels.manual;
+      laserBeam.visible = false;
+      seamGlow.visible = false;
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const c = coatings[btn.dataset.coat];
+        if (!c) return;
+        shellMat.color.setHex(c.color);
+        shellMat.roughness = c.rough;
+        shellMat.metalness = c.metal;
+        document.getElementById("coatName").textContent = c.name;
+      });
+    });
+
+    const camPresets = {
+      cell: {
+        pos: new THREE.Vector3(isMobile ? 4.4 : 4.2, isMobile ? 3.2 : 2.95, isMobile ? 5.8 : 4.85),
+        target: new THREE.Vector3(isMobile ? 0 : 0.65, 1.25, 0),
+      },
+      tool: {
+        pos: new THREE.Vector3(2.2, 1.95, 1.85),
+        target: new THREE.Vector3(0.55, 1.25, 0),
+      },
+      base: {
+        pos: new THREE.Vector3(-2.4, 1.55, 2.95),
+        target: new THREE.Vector3(-0.35, 0.85, 0),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Digital Twin Spec Prepared ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Request Factory Digital Twin Demo";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      let j1 = 0, j2 = -0.35, j3 = 0.25, j4 = 0.1;
+      if (mode === "laser") {
+        j1 = Math.sin(t * 1.1) * 0.24;
+        j2 = -0.26 + Math.cos(t * 1.1) * 0.08;
+        j3 = -0.18 - Math.cos(t * 1.1) * 0.1;
+        j4 = -(j2 + j3);
+        laserMat.opacity = 0.35 + Math.sin(t * 9) * 0.18;
+      } else if (mode === "pick") {
+        j1 = Math.sin(t * 1.4) * 0.72;
+        j2 = -0.34 - Math.abs(Math.cos(t * 1.4)) * 0.22;
+        j3 = -0.28 + Math.abs(Math.cos(t * 1.4)) * 0.32;
+        j4 = -(j2 + j3);
+      } else {
+        j1 = THREE.MathUtils.degToRad(manualJ1Deg);
+        j2 = -0.3;
+        j3 = -0.16;
+        j4 = -(j2 + j3);
+      }
+
+      j1Pivot.rotation.y += (j1 - j1Pivot.rotation.y) * 0.12;
+      j2Pivot.rotation.z += (j2 - j2Pivot.rotation.z) * 0.12;
+      j3Pivot.rotation.z += (j3 - j3Pivot.rotation.z) * 0.12;
+      wristPivot.rotation.z += (j4 - wristPivot.rotation.z) * 0.12;
+
+      if (frames % 6 === 0) {
+        const d1 = Math.round(THREE.MathUtils.radToDeg(j1Pivot.rotation.y));
+        const d2 = Math.round(THREE.MathUtils.radToDeg(j2Pivot.rotation.z));
+        const d3 = Math.round(THREE.MathUtils.radToDeg(j3Pivot.rotation.z));
+        document.getElementById("tJ1").textContent = `${d1 >= 0 ? "+" : ""}${d1}°`;
+        document.getElementById("tJ2").textContent = `${d2 >= 0 ? "+" : ""}${d2}°`;
+        document.getElementById("tJ3").textContent = `${d3 >= 0 ? "+" : ""}${d3}°`;
+        document.getElementById("j1Readout").textContent = `${d1}.0° · 1.42s Cycle`;
+      }
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
