@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELA E68 — Electric Hydrofoil Solar Catamaran · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D electric hydrofoil yacht configurator with live 28-knot foil-flight hull lift, fold-down teak beach-club terraces, solar flybridge, and marine hull finishes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: linear-gradient(180deg, #f4f8fc 0%, #e4eff7 52%, #cfe3f0 100%);
+      --surface: rgba(255, 255, 255, 0.86);
+      --ink: #0f1b28;
+      --muted: #4f6275;
+      --hairline: rgba(15, 27, 40, 0.11);
+      --sea: #0b6f84;
+      --teak: #a66c3e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-weight: 700; font-size: 14px; letter-spacing: 0.24em; text-transform: uppercase; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .terrace-pill {
+      border: 1px solid var(--sea); background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .terrace-pill:hover { transform: translateY(-1px); background: #1a2d40; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #38d6e0; box-shadow: 0 0 8px rgba(56, 214, 224, 0.85); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 352px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 18px 46px -22px rgba(15, 27, 40, 0.18);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--sea);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600;
+      font-size: 38px; line-height: 1.0; color: var(--ink); letter-spacing: -0.01em;
+    }
+    h1 em { font-style: italic; color: var(--sea); font-weight: 500; }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.65);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { background: var(--sea); border-color: var(--sea); color: #fff; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.65);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--sea); background: #fff; box-shadow: 0 4px 12px -4px rgba(11, 111, 132, 0.28); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #1b2f44; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #79e5ee; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Vela E68 Electric Hydrofoil Catamaran Yacht Configurator"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">VELA · E68</span>
+      <span class="brand-sub">SOLAR HYDROFOIL CATAMARAN · RIVIERA YACHT ATELIER</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="foil">Foil Flight</button>
+        <button class="cam-btn" data-cam="beach">Beach Club</button>
+        <button class="cam-btn" data-cam="solar">Solar Roof</button>
+      </div>
+      <button class="terrace-pill" id="terraceBtn" type="button">
+        <span class="dot"></span>
+        <span id="terraceLabel">Beach Wings: Open</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">Carbon T-Foil Hull · WebGL 60FPS</div>
+      <h1>Silent flight <em>above</em> the swell.</h1>
+      <p class="lede">
+        68-foot zero-emission solar catamaran lifting cleanly onto active carbon hydrofoils at 28 knots, paired with fold-down Burma teak beach-club terraces and 14.4 kWp solar roof.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Hydrofoil Propulsion</span>
+        <span class="sec-val" id="modeReadout">Foil Flight · -62% Hull Drag</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn" data-mode="harbor" type="button">Harbor Anchor (0 kn)</button>
+        <button class="mode-btn active" data-mode="foil" type="button">Foil Flight (28 kn)</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Bespoke Hull Gelcoat</span>
+        <span class="sec-val" id="hullName">Riviera Pearl White</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-hull="pearl" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #ffffff, #d9e1ea);"></div>
+          <span>Pearl</span>
+        </button>
+        <button class="swatch" data-hull="navy" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #1d466d, #0c1f36);"></div>
+          <span>Navy</span>
+        </button>
+        <button class="swatch" data-hull="graphite" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #4b5563, #1f242c);"></div>
+          <span>Graphite</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Cruise Speed</span>
+          <span class="metric-v" id="mSpeed">28 kn</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Zero-Em Range</span>
+          <span class="metric-v" id="mRange">110 nm</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Solar Array</span>
+          <span class="metric-v">14.4 kWp</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Request Private Sea Trial</span>
+        <span class="cta-price">Dubai · Monaco</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>FOIL CLEARANCE <strong id="tClearance">+0.62 m ACTIVE</strong></span>
+    <span class="sep"></span>
+    <span>BEAM <strong>8.8 m CATAMARAN</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.14;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(29, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(isMobile ? 7.6 : 7.35, isMobile ? 3.2 : 2.65, isMobile ? 7.8 : 6.75);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 4.2;
+    controls.maxDistance = 16.5;
+    controls.maxPolarAngle = Math.PI * 0.485;
+    controls.target.set(isMobile ? 0 : 0.95, 0.85, 0);
+    controls.update();
+
+    // Sunlit Mediterranean Studio Lighting
+    scene.add(new THREE.HemisphereLight(0xf6fbff, 0x89c2d6, 1.2));
+    const sun = new THREE.DirectionalLight(0xfff7e6, 2.45);
+    sun.position.set(8, 12, 7);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -6.5; sun.shadow.camera.right = 6.5;
+    sun.shadow.camera.top = 6.5; sun.shadow.camera.bottom = -4.5;
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight(0xbce8f7, 1.0);
+    fill.position.set(-7, 4, -6);
+    scene.add(fill);
+
+    // Animated Translucent Mediterranean Turquoise Sea Surface
+    const seaGeo = new THREE.PlaneGeometry(24, 24, 56, 56);
+    seaGeo.rotateX(-Math.PI / 2);
+    const seaBaseY = new Float32Array(seaGeo.attributes.position.count);
+    for (let i = 0; i < seaGeo.attributes.position.count; i++) {
+      seaBaseY[i] = seaGeo.attributes.position.getY(i);
+    }
+    const seaMat = new THREE.MeshPhysicalMaterial({
+      color: 0x198ca3,
+      roughness: 0.16,
+      metalness: 0.08,
+      transmission: 0.18,
+      transparent: true,
+      opacity: 0.84,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.12,
+    });
+    const seaMesh = new THREE.Mesh(seaGeo, seaMat);
+    seaMesh.position.y = 0;
+    seaMesh.receiveShadow = true;
+    scene.add(seaMesh);
+
+    // Subtle Seafloor Depth Disc beneath water for crisp turquoise refraction
+    const seaBed = new THREE.Mesh(
+      new THREE.CircleGeometry(12, 64),
+      new THREE.MeshBasicMaterial({ color: 0x0f5d70 }),
+    );
+    seaBed.rotation.x = -Math.PI / 2;
+    seaBed.position.y = -0.75;
+    scene.add(seaBed);
+
+    // Bespoke Marine Materials
+    const hulls = {
+      pearl: { name: "Riviera Pearl White", color: 0xf4f7fa, metal: 0.12, rough: 0.14 },
+      navy: { name: "Mediterranean Navy", color: 0x163859, metal: 0.42, rough: 0.15 },
+      graphite: { name: "Brushed Graphite Carbon", color: 0x363e49, metal: 0.62, rough: 0.22 },
+    };
+
+    const hullMat = new THREE.MeshPhysicalMaterial({
+      color: hulls.pearl.color,
+      metalness: hulls.pearl.metal,
+      roughness: hulls.pearl.rough,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+    });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x181e26, roughness: 0.32, metalness: 0.45 });
+    const teakMat = new THREE.MeshStandardMaterial({ color: 0xb78252, roughness: 0.64, metalness: 0.04 });
+    const teakSeamMat = new THREE.MeshStandardMaterial({ color: 0x704c2c, roughness: 0.72 });
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x132638, transparent: true, opacity: 0.66, roughness: 0.05, metalness: 0.25, clearcoat: 1.0,
+    });
+    const solarMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0f2547, metalness: 0.72, roughness: 0.14, clearcoat: 1.0,
+    });
+    const creamCushionMat = new THREE.MeshStandardMaterial({ color: 0xf5efe6, roughness: 0.78 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xdce4ee, roughness: 0.16, metalness: 0.94 });
+    const wakeMat = new THREE.MeshBasicMaterial({ color: 0xd8f8ff, transparent: true, opacity: 0.65 });
+    const foilGlowMat = new THREE.MeshBasicMaterial({ color: 0x3be4f0, transparent: true, opacity: 0.85 });
+
+    // Catamaran Yacht Root (offsets left of desktop config panel)
+    const yachtRoot = new THREE.Group();
+    yachtRoot.position.set(isMobile ? 0 : -0.42, 0.56, 0);
+    scene.add(yachtRoot);
+
+    // 1. Twin Sculpted Wave-Piercing Catamaran Hulls (Port & Starboard)
+    const hullProfile = new THREE.Shape();
+    hullProfile.moveTo(-2.95, 0.12);
+    hullProfile.lineTo(2.45, 0.10);
+    hullProfile.quadraticCurveTo(3.15, 0.20, 3.25, 0.68);
+    hullProfile.lineTo(2.65, 0.76);
+    hullProfile.lineTo(-2.90, 0.72);
+    hullProfile.quadraticCurveTo(-3.08, 0.42, -2.95, 0.12);
+
+    const singleHullGeo = new THREE.ExtrudeGeometry(hullProfile, {
+      depth: 0.52,
+      bevelEnabled: true,
+      bevelThickness: 0.12,
+      bevelSize: 0.08,
+      bevelSegments: 5,
+    });
+    singleHullGeo.translate(0, 0, -0.26);
+
+    for (const side of [-1, 1]) {
+      const hMesh = new THREE.Mesh(singleHullGeo, hullMat);
+      hMesh.position.set(0, 0, side * 1.12);
+      hMesh.castShadow = true; hMesh.receiveShadow = true;
+      yachtRoot.add(hMesh);
+
+      // Panoramic Hull Stateroom Window Strip
+      const hullWin = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.17, 0.06), glassMat);
+      hullWin.position.set(0.15, 0.48, side * 1.48);
+      yachtRoot.add(hullWin);
+
+      // Stainless Steel Bow Guard Rail
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.9, 10), chromeMat);
+      rail.rotation.z = Math.PI / 2;
+      rail.position.set(1.95, 0.96, side * 1.32);
+      yachtRoot.add(rail);
+    }
+
+    // 2. Main Cross-Beam Bridge Deck & Warm Burma Teak Fore/Aft Decks
+    const bridgeDeck = new THREE.Mesh(new THREE.BoxGeometry(5.15, 0.18, 2.55), hullMat);
+    bridgeDeck.position.set(-0.28, 0.70, 0);
+    bridgeDeck.castShadow = true; bridgeDeck.receiveShadow = true;
+    yachtRoot.add(bridgeDeck);
+
+    const teakMain = new THREE.Mesh(new THREE.BoxGeometry(5.32, 0.04, 2.46), teakMat);
+    teakMain.position.set(-0.22, 0.81, 0);
+    teakMain.receiveShadow = true;
+    yachtRoot.add(teakMain);
+
+    // Subtle Teak Deck Plank Lines
+    for (let p = -1.05; p <= 1.05; p += 0.21) {
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(5.28, 0.044, 0.014), teakSeamMat);
+      seam.position.set(-0.22, 0.81, p);
+      yachtRoot.add(seam);
+    }
+
+    // Foredeck Sunken Lounge Cushions (cream marine linen)
+    const foreSofa = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.16, 1.56), creamCushionMat);
+    foreSofa.position.set(1.75, 0.91, 0);
+    foreSofa.castShadow = true;
+    yachtRoot.add(foreSofa);
+
+    // Aft Sunbed Lounger + Stainless Safety Railings
+    const aftLounge = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.22, 1.52), creamCushionMat);
+    aftLounge.position.set(-2.08, 0.94, 0);
+    aftLounge.castShadow = true;
+    yachtRoot.add(aftLounge);
+
+    // 3. Fold-Down Aft Teak Beach-Club Terrace Wings (Articulated Port & Starboard!)
+    const beachWings = [];
+    for (const side of [-1, 1]) {
+      const hinge = new THREE.Group();
+      hinge.position.set(-2.02, 0.78, side * 1.24);
+
+      const wingBase = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.08, 0.76), hullMat);
+      wingBase.position.set(0, 0, side * 0.38);
+      wingBase.castShadow = true;
+      hinge.add(wingBase);
+
+      const wingTeak = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.04, 0.68), teakMat);
+      wingTeak.position.set(0, 0.04, side * 0.38);
+      hinge.add(wingTeak);
+
+      yachtRoot.add(hinge);
+      beachWings.push({ hinge, side });
+    }
+
+    // 4. Panoramic Wrap-Around Glass Salon + Interior Lounge + Carbon Pillars
+    const salonGlass = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.72, 1.98), glassMat);
+    salonGlass.position.set(-0.10, 1.18, 0);
+    yachtRoot.add(salonGlass);
+
+    // Interior Salon Cream L-Sofa & Teak Coffee Table (visible through glass!)
+    const salonSofa = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.24, 1.28), creamCushionMat);
+    salonSofa.position.set(-0.25, 0.96, 0);
+    yachtRoot.add(salonSofa);
+
+    // Sculpted Forward-Swept Carbon A-Pillars & Aft Structural Arch
+    for (const side of [-1, 1]) {
+      const aPillar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.82, 0.10), carbonMat);
+      aPillar.position.set(1.12, 1.19, side * 0.96);
+      aPillar.rotation.z = 0.28;
+      yachtRoot.add(aPillar);
+
+      const aftArch = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.82, 0.14), hullMat);
+      aftArch.position.set(-1.32, 1.19, side * 1.02);
+      aftArch.rotation.z = -0.22;
+      aftArch.castShadow = true;
+      yachtRoot.add(aftArch);
+    }
+
+    // 5. Cantilevered Carbon Hardtop & 14.4 kWp Monocrystalline Solar Panel Array
+    const roofCanopy = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.12, 2.24), hullMat);
+    roofCanopy.position.set(-0.26, 1.59, 0);
+    roofCanopy.castShadow = true; roofCanopy.receiveShadow = true;
+    yachtRoot.add(roofCanopy);
+
+    // 6 Individual Solar Photovoltaic Cell Modules inlaid on Roof
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 2; c++) {
+        const pv = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.04, 0.86), solarMat);
+        pv.position.set(-1.12 + r * 0.94, 1.66, c === 0 ? -0.49 : 0.49);
+        yachtRoot.add(pv);
+      }
+    }
+
+    // Navigation Mast & Radar Dome
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.42, 12), chromeMat);
+    mast.position.set(-0.55, 1.85, 0);
+    yachtRoot.add(mast);
+    const radar = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.11, 24), hullMat);
+    radar.position.set(-0.55, 2.02, 0);
+    yachtRoot.add(radar);
+
+    // 6. Submerged Articulated Carbon T-Foil Hydrofoils (Front Main + Rear Stabilizer)
+    const foilGroup = new THREE.Group();
+    yachtRoot.add(foilGroup);
+
+    // Main Forward Carbon T-Foil Spanning Both Hulls
+    for (const side of [-1, 1]) {
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.98, 0.07), carbonMat);
+      strut.position.set(0.45, -0.36, side * 1.12);
+      strut.rotation.z = 0.08;
+      foilGroup.add(strut);
+
+      const rearStrut = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.92, 0.06), carbonMat);
+      rearStrut.position.set(-2.38, -0.34, side * 1.12);
+      foilGroup.add(rearStrut);
+
+      // Electric Pod Drive Propeller Torpedo
+      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.62, 16), carbonMat);
+      pod.rotation.z = Math.PI / 2;
+      pod.position.set(-2.45, -0.78, side * 1.12);
+      foilGroup.add(pod);
+    }
+
+    const mainFoilWing = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.055, 3.05), carbonMat);
+    mainFoilWing.position.set(0.42, -0.82, 0);
+    foilGroup.add(mainFoilWing);
+
+    const rearFoilWing = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.045, 2.65), carbonMat);
+    rearFoilWing.position.set(-2.38, -0.78, 0);
+    foilGroup.add(rearFoilWing);
+
+    // Cyan Laminar-Flow Hydrofoil Leading-Edge Telemetry Strips (glow in Foil Flight!)
+    const foilFlowBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 3.06), foilGlowMat);
+    foilFlowBar.position.set(0.64, -0.82, 0);
+    foilGroup.add(foilFlowBar);
+
+    // Twin Waterline Foil Wake Foam Ribbons on the Sea Surface
+    const wakeStrips = [];
+    for (const side of [-1, 1]) {
+      const wake = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.24), wakeMat);
+      wake.rotation.x = -Math.PI / 2;
+      wake.position.set(isMobile ? -2.3 : -2.72, 0.035, side * 1.12);
+      scene.add(wake);
+      wakeStrips.push(wake);
+    }
+
+    // Interactive State
+    let foilFlight = true;
+    let foilProgress = 1;
+    let terraceOpen = true;
+    let terraceProgress = 1;
+
+    document.getElementById("terraceBtn").addEventListener("click", () => {
+      terraceOpen = !terraceOpen;
+      document.getElementById("terraceLabel").textContent = terraceOpen ? "Beach Wings: Open" : "Beach Wings: Stowed";
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        foilFlight = btn.dataset.mode === "foil";
+        document.getElementById("modeReadout").textContent = foilFlight ? "Foil Flight · -62% Hull Drag" : "Harbor Displacement · Silent Solar";
+        document.getElementById("mSpeed").textContent = foilFlight ? "28 kn" : "0 kn";
+        document.getElementById("mRange").textContent = foilFlight ? "110 nm" : "Solar +14 kW";
+        document.getElementById("tClearance").textContent = foilFlight ? "+0.62 m ACTIVE" : "0.00 m MOORED";
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const h = hulls[btn.dataset.hull];
+        if (!h) return;
+        hullMat.color.setHex(h.color);
+        hullMat.metalness = h.metal;
+        hullMat.roughness = h.rough;
+        document.getElementById("hullName").textContent = h.name;
+      });
+    });
+
+    const camPresets = {
+      foil: {
+        pos: new THREE.Vector3(isMobile ? 7.6 : 7.35, isMobile ? 3.2 : 2.65, isMobile ? 7.8 : 6.75),
+        target: new THREE.Vector3(isMobile ? 0 : 0.95, 0.85, 0),
+      },
+      beach: {
+        pos: new THREE.Vector3(-6.2, 2.75, 4.9),
+        target: new THREE.Vector3(-1.4, 0.82, 0),
+      },
+      solar: {
+        pos: new THREE.Vector3(2.8, 5.8, 5.2),
+        target: new THREE.Vector3(-0.2, 1.35, 0),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Private Charter Dossier Sent ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Request Private Sea Trial";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Gentle Animated Mediterranean Sea Ripples
+      const posAttr = seaGeo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i);
+        const vz = posAttr.getZ(i);
+        const wave = Math.sin(vx * 0.85 + t * 2.1) * 0.032 + Math.cos(vz * 0.72 + t * 1.6) * 0.024;
+        posAttr.setY(i, seaBaseY[i] + wave);
+      }
+      posAttr.needsUpdate = true;
+
+      // Hydrofoil Hull Lift & Pitch Trim
+      foilProgress += ((foilFlight ? 1 : 0) - foilProgress) * 0.06;
+      const baseHeight = -0.08 + foilProgress * 0.64;
+      const heave = Math.sin(t * 1.4) * (0.045 - foilProgress * 0.025);
+      yachtRoot.position.y = baseHeight + heave;
+      yachtRoot.rotation.z = foilProgress * 0.028 + Math.sin(t * 1.1) * 0.008;
+      yachtRoot.rotation.x = Math.cos(t * 0.9) * 0.012;
+      yachtRoot.rotation.y = Math.sin(t * 0.20) * 0.14 - 0.24;
+
+      // Foil Glow & Wake Opacity respond to speed
+      foilGlowMat.opacity = 0.25 + foilProgress * 0.7;
+      wakeMat.opacity = foilProgress * (0.48 + Math.sin(t * 5) * 0.08);
+      for (const w of wakeStrips) {
+        w.scale.x = 0.25 + foilProgress * 0.85;
+      }
+
+      // Fold-Down Aft Beach-Club Terraces (0 = flat over sea, 1.48 rad = vertical stowed!)
+      terraceProgress += ((terraceOpen ? 1 : 0) - terraceProgress) * 0.08;
+      for (const bw of beachWings) {
+        bw.hinge.rotation.x = bw.side * -(1 - terraceProgress) * 1.46;
+      }
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
