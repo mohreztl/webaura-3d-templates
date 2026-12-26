@@ -367,7 +367,7 @@
     }
     drawTelemetryScreen(0);
     const oledMat = new THREE.MeshStandardMaterial({
-      map: screenTex, emissiveMap: screenTex, emissive: 0xffffff, emissiveIntensity: 0.95, roughness: 0.10, metalness: 0.15,
+      map: screenTex, emissiveMap: screenTex, emissive: 0xffffff, emissiveIntensity: 1.25, roughness: 0.08, metalness: 0.12, side: THREE.DoubleSide,
     });
 
     const rigRoot = new THREE.Group();
@@ -483,33 +483,44 @@
       motionDeck.add(damper);
     }
 
-    // 3. CURVED TRIPLE-OLED 49" PANORAMIC DISPLAY WRAP + EXTRUSION GANTRY
+    // 3. CURVED TRIPLE-OLED 49" PANORAMIC DISPLAY WRAP + BILLET EXTRUSION GANTRY
     const monitorStand = new THREE.Group();
-    for (const gz of [-0.58, 0.58]) {
-      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.075, 1.38, 0.075), carbonMat);
-      pillar.position.set(0.86, 0.72, gz);
+    for (const gz of [-0.62, 0.62]) {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.068, 1.32, 0.068), billetMat);
+      pillar.position.set(0.86, 0.68, gz);
       monitorStand.add(pillar);
     }
-    const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.075, 1.24), carbonMat);
-    crossBeam.position.set(0.86, 1.05, 0);
+    const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.068, 1.32), billetMat);
+    crossBeam.position.set(0.86, 1.04, 0);
     monitorStand.add(crossBeam);
 
-    // Curved Panoramic OLED Screen Arc
+    // Curved Panoramic OLED Screen Arc (curves around the driver cockpit, visible from 3/4 view!)
     const oledArc = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.12, 1.12, 0.56, 48, 1, true, Math.PI * 0.16, Math.PI * 0.68),
+      new THREE.CylinderGeometry(1.06, 1.06, 0.56, 48, 1, true, Math.PI * 0.14, Math.PI * 0.72),
       oledMat,
     );
-    oledArc.rotation.y = Math.PI / 2;
-    oledArc.position.set(-0.24, 1.08, 0);
+    oledArc.rotation.y = 0;
+    oledArc.position.set(-0.22, 1.10, 0);
     monitorStand.add(oledArc);
-    // Carbon Monitor Outer Housing Backing
+    // Carbon Monitor Outer Housing Backing (slightly larger radius outside OLED)
     const oledBack = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.145, 1.145, 0.59, 48, 1, true, Math.PI * 0.155, Math.PI * 0.69),
+      new THREE.CylinderGeometry(1.088, 1.088, 0.60, 48, 1, true, Math.PI * 0.135, Math.PI * 0.73),
       carbonMat,
     );
-    oledBack.rotation.y = Math.PI / 2;
-    oledBack.position.set(-0.24, 1.08, 0);
+    oledBack.rotation.y = 0;
+    oledBack.position.set(-0.22, 1.10, 0);
     monitorStand.add(oledBack);
+    // Top & Bottom Glowing Cyan Rim Bezel on OLED Arc
+    for (const by of [0.81, 1.39]) {
+      const bezel = new THREE.Mesh(
+        new THREE.TorusGeometry(1.072, 0.012, 8, 48, Math.PI * 0.72),
+        cyanGlowMat,
+      );
+      bezel.rotation.x = Math.PI / 2;
+      bezel.rotation.z = -Math.PI * 0.36;
+      bezel.position.set(-0.22, by, 0);
+      monitorStand.add(bezel);
+    }
     motionDeck.add(monitorStand);
 
     // 4. EXPLODING SCULPTED CARBON SIDEPOD COWLS (Glide cleanly outward on Cutaway!)
