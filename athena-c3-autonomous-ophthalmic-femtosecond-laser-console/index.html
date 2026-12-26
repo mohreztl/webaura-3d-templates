@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Athena C3 — Ophthalmic Femtosecond Laser Console | WebAura 3D Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050d16; --panel: rgba(9, 19, 34, 0.85); --border: rgba(56, 189, 248, 0.36); --text: #f8fafc; --muted: #94a3b8; --accent: #10b981; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 33% 35%, #112a40 0%, #071422 56%, #03080f 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: var(--text); }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn.active { background: rgba(16, 185, 129, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.62); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(372px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); color: var(--text); font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(16, 185, 129, 0.22); color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.65); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(16, 185, 129, 0.22); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #10b981 0%, #38bdf8 100%); color: #05070e; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand"><span class="brand-dot"></span><span class="brand-name">ATHENA C3</span><span class="brand-tag" data-i18n="brandTag">FEMTOSECOND OCT · 1,000 HZ TRACK</span></div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup"><button class="btn active" data-cam="hero" data-i18n="camHero">Suite 3/4</button><button class="btn" data-cam="optics" data-i18n="camOptics">Laser Head</button><button class="btn" data-cam="bed" data-i18n="camBed">Patient Bed</button><button class="btn" data-cam="top" data-i18n="camTop">OR Plan</button></div>
+      <div class="pill-group" id="langGroup"><button class="btn active" data-lang="en">EN</button><button class="btn" data-lang="fa">فا</button><button class="btn" data-lang="ar">عر</button></div>
+    </div>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">PRECISION MEDTECH · OPHTHALMIC ROBOTICS</div>
+    <h1 data-i18n="headline">Femtosecond <em>Ophthalmic</em> Laser Robot</h1>
+    <p class="lede" data-i18n="lede">Sub-micron bladeless corneal surgery console combining 1,000 Hz eye-tracking OCT optics and zero-vibration articulated laser delivery.</p>
+    <div class="section-label"><span data-i18n="secOps">Laser & OCT Mode</span><span>2 MICRON · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btn1" data-i18n="btn1">OCT Beam: LOCKED</button>
+      <button class="action-btn" id="btn2" data-i18n="btn2">Arm Dock: READY</button>
+    </div>
+    <div class="section-label"><span data-i18n="secEd">Clinical Trim</span><span id="edName">Ceramic White</span></div>
+    <div class="swatches" id="swatches"><button class="swatch active" data-ed="white"><span class="swatch-dot" style="background:#e2e8f0"></span><span data-i18n="ed1">Ceramic White</span></button><button class="swatch" data-ed="cobalt"><span class="swatch-dot" style="background:#2563eb"></span><span data-i18n="ed2">Medical Cobalt</span></button><button class="swatch" data-ed="slate"><span class="swatch-dot" style="background:#94a3b8"></span><span data-i18n="ed3">Titanium Silver</span></button></div>
+    <div class="metrics"><div><div class="metric-k" data-i18n="m1k">Pulse Rate</div><div class="metric-v">2.0 MHz</div></div><div><div class="metric-k" data-i18n="m2k">Eye Track</div><div class="metric-v">1,000 Hz</div></div><div><div class="metric-k" data-i18n="m3k">Accuracy</div><div class="metric-v">2.0 μm</div></div></div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission MedTech 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle emerald OCT alignment beam & arm docking</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const i18n = {
+  "en": {
+    "dir": "ltr",
+    "brandTag": "FEMTOSECOND OCT · 1,000 HZ TRACK",
+    "camHero": "Suite 3/4",
+    "camOptics": "Laser Head",
+    "camBed": "Patient Bed",
+    "camTop": "OR Plan",
+    "eyebrow": "PRECISION MEDTECH · OPHTHALMIC ROBOTICS",
+    "headline": "Femtosecond <em>Ophthalmic</em> Laser Robot",
+    "lede": "Sub-micron bladeless corneal surgery console combining 1,000 Hz eye-tracking OCT optics and zero-vibration articulated laser delivery.",
+    "secOps": "Laser & OCT Mode",
+    "btn1On": "OCT Beam: LOCKED",
+    "btn1Off": "OCT Beam: STANDBY",
+    "btn2On": "Arm Dock: ACTIVE",
+    "btn2Off": "Arm Dock: READY",
+    "secEd": "Clinical Trim",
+    "ed1": "Ceramic White",
+    "ed2": "Medical Cobalt",
+    "ed3": "Titanium Silver",
+    "m1k": "Pulse Rate",
+    "m2k": "Eye Track",
+    "m3k": "Accuracy",
+    "cta": "Commission MedTech 3D Twin →",
+    "hint": "Drag to orbit · Scroll to zoom · Toggle emerald OCT alignment beam & arm docking",
+    "ctaHref": "https://webaura.site/en/book?scope=3d-web"
+  },
+  "fa": {
+    "dir": "rtl",
+    "brandTag": "لیزر فمتوثانیه OCT · ۱۰۰۰ هرتز",
+    "camHero": "نمای اتاق عمل",
+    "camOptics": "هد لیزر",
+    "camBed": "تخت جراحی",
+    "camTop": "نمای بالا",
+    "eyebrow": "فناوری پزشکی · رباتیک چشم‌پزشکی",
+    "headline": "ربات لیزر <em>فمتوثانیه</em> چشم‌پزشکی",
+    "lede": "کنسول جراحی قرنیه بدون تیغ با ردیابی ۱۰۰۰ هرتزی چشم، اپتیک OCT و دقت ۲ میکرونی برای کلینیک‌های تخصصی.",
+    "secOps": "لیزر و بازو",
+    "btn1On": "پرتو OCT: قفل‌شده",
+    "btn1Off": "پرتو OCT: آماده",
+    "btn2On": "بازو: موقعیت عمل",
+    "btn2Off": "بازو: آماده",
+    "secEd": "بدنه کلینیکی",
+    "ed1": "سرامیک سفید",
+    "ed2": "کبالت پزشکی",
+    "ed3": "تیتانیوم نقره‌ای",
+    "m1k": "نرخ پالس",
+    "m2k": "ردیابی چشم",
+    "m3k": "دقت برش",
+    "cta": "سفارش دوقلوی ۳D تجهیزات پزشکی ←",
+    "hint": "برای چرخش بکشید · اسکرول برای زوم · پرتو OCT و حرکت بازوی لیزر را آزمایش کنید",
+    "ctaHref": "https://webaura.site/fa/book?scope=3d-web"
+  },
+  "ar": {
+    "dir": "rtl",
+    "brandTag": "ليزر فيمتوثانية OCT · 1000 هرتز",
+    "camHero": "منظور الغرفة",
+    "camOptics": "رأس الليزر",
+    "camBed": "سرير المريض",
+    "camTop": "منظور علوي",
+    "eyebrow": "تقنية طبية · روبوتات طب العيون",
+    "headline": "روبوت ليزر <em>الفيمتوثانية</em> للعيون",
+    "lede": "منصة جراحة القرنية بدون شفرة مع تتبع عين بتردد 1000 هرتز وبصريات OCT بدقة 2 ميكرون للمراكز الطبية المتقدمة.",
+    "secOps": "الليزر والذراع",
+    "btn1On": "شعاع OCT: مقفل",
+    "btn1Off": "شعاع OCT: استعداد",
+    "btn2On": "الذراع: وضع الجراحة",
+    "btn2Off": "الذراع: جاهز",
+    "secEd": "لون الهيكل",
+    "ed1": "سيراميك أبيض",
+    "ed2": "كوبالت طبي",
+    "ed3": "تيتانيوم فضي",
+    "m1k": "التردد",
+    "m2k": "تتبع العين",
+    "m3k": "الدقة",
+    "cta": "اطلب توأم 3D للأجهزة الطبية ←",
+    "hint": "اسحب للدوران · مرر للتكبير · اختبر شعاع محاذاة OCT وحركة الذراع البصرية",
+    "ctaHref": "https://webaura.site/ar/book?scope=3d-web"
+  }
+};
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(9.4, 4.4, 10.2);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 4.6; controls.maxDistance = 22;
+    controls.target.set(1.5, 0.3, 0);
+
+    scene.add(new THREE.AmbientLight(0xe0f2fe, 0.65));
+    const key = new THREE.DirectionalLight(0xffffff, 2.5); key.position.set(10, 14, 10); scene.add(key);
+    const octLight = new THREE.PointLight(0x10b981, 5.5, 14); octLight.position.set(-0.2, 1.3, 0.5); scene.add(octLight);
+
+    const grid = new THREE.GridHelper(30, 30, 0x38bdf8, 0x0f2438);
+    grid.position.y = -1.45; grid.material.opacity = 0.32; grid.material.transparent = true;
+    scene.add(grid);
+
+    const rig = new THREE.Group();
+    rig.position.set(-1.1, 0, 0);
+    scene.add(rig);
+
+    const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, metalness: 0.22, roughness: 0.2, clearcoat: 0.85 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.28 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9 });
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
+
+    // Main Femtosecond Laser Tower Console
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(1.75, 2.7, 1.85), bodyMat);
+    tower.position.set(-1.75, -0.05, 0);
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.72, 1.15), accentMat);
+    screen.position.set(-0.84, 0.62, 0);
+    // Articulated Optical Delivery Arm + Laser Lens Cone
+    const armPivot = new THREE.Group();
+    armPivot.position.set(-1.15, 1.18, 0);
+    const armBeam = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.32, 0.42), bodyMat);
+    armBeam.position.set(1.15, 0.22, 0);
+    const lensCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.2, 0.72, 24), darkMat);
+    lensCyl.position.set(2.15, -0.18, 0);
+    const octCone = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.15, 28, 1, true), beamMat);
+    octCone.position.set(2.15, -1.08, 0);
+    const reticle = new THREE.Mesh(new THREE.RingGeometry(0.26, 0.34, 32), beamMat);
+    reticle.rotation.x = -Math.PI / 2; reticle.position.set(2.15, -1.62, 0);
+    armPivot.add(armBeam, lensCyl, octCone, reticle);
+
+    // Ergonomic Surgical Bed + Pedestal
+    const bedPed = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.78, 1.1, 24), bodyMat);
+    bedPed.position.set(1.65, -0.88, 0);
+    const bedDeck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.24, 1.22), darkMat);
+    bedDeck.position.set(1.95, -0.25, 0);
+    const headrest = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.2, 24), bodyMat);
+    headrest.position.set(0.95, -0.08, 0);
+    rig.add(tower, screen, armPivot, bedPed, bedDeck, headrest);
+
+    function applyEdition(ed) { bodyMat.color.setHex(ed.col); }
+
+    const camPresets = {"hero":{"pos":[9.4,4.4,10.2],"look":[1.5,0.3,0]},"optics":{"pos":[3.2,2.2,4.4],"look":[0.2,0.5,0]},"bed":{"pos":[4.8,1.8,5.4],"look":[0.5,-0.1,0]},"top":{"pos":[0.4,11.2,2.6],"look":[1,0.2,0]}};
+    const editions = {"white":{"col":14870768},"cobalt":{"col":2450411},"slate":{"col":9741240}};
+    let activeLang = 'en', activeEd = Object.keys(editions)[0], mode1 = true, mode2 = false;
+    let targetPos = null, targetLook = null;
+
+    function applyLang(lang) {
+      activeLang = lang;
+      const d = i18n[lang] || i18n.en;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (k === 'btn1') el.textContent = mode1 ? d.btn1On : d.btn1Off;
+        else if (k === 'btn2') el.textContent = mode2 ? d.btn2On : d.btn2Off;
+        else if (k === 'headline') el.innerHTML = d.headline;
+        else if (d[k]) el.textContent = d[k];
+      });
+      const ctaEl = document.querySelector('.cta');
+      if (ctaEl && d.ctaHref) ctaEl.setAttribute('href', d.ctaHref);
+      const edIdx = Object.keys(editions).indexOf(activeEd);
+      const edKey = 'ed' + (edIdx + 1);
+      if (d[edKey]) document.getElementById('edName').textContent = d[edKey];
+    }
+
+    document.querySelectorAll('#langGroup .btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#langGroup .btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); applyLang(b.dataset.lang);
+    }));
+    document.querySelectorAll('#camGroup .btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#camGroup .btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      const p = camPresets[b.dataset.cam];
+      if (p) { targetPos = new THREE.Vector3(...p.pos); targetLook = new THREE.Vector3(...p.look); }
+    }));
+    document.getElementById('btn1').addEventListener('click', (e) => {
+      mode1 = !mode1; e.currentTarget.classList.toggle('active', mode1); applyLang(activeLang);
+    });
+    document.getElementById('btn2').addEventListener('click', (e) => {
+      mode2 = !mode2; e.currentTarget.classList.toggle('active', mode2); applyLang(activeLang);
+    });
+    document.querySelectorAll('#swatches .swatch').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#swatches .swatch').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); activeEd = b.dataset.ed;
+      const ed = editions[activeEd];
+      if (ed && typeof applyEdition === 'function') applyEdition(ed);
+      applyLang(activeLang);
+    }));
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (targetPos && targetLook) {
+        camera.position.lerp(targetPos, 0.08);
+        controls.target.lerp(targetLook, 0.08);
+        if (camera.position.distanceTo(targetPos) < 0.05) { targetPos = null; targetLook = null; }
+      }
+
+      const wantY = mode2 ? 0.92 : 1.18;
+      armPivot.position.y += (wantY - armPivot.position.y) * 0.08;
+      octCone.visible = mode1;
+      reticle.visible = mode1;
+      reticle.rotation.z += dt * 1.4;
+      beamMat.opacity = mode1 ? 0.42 + Math.sin(t * 4.5) * 0.14 : 0;
+  
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+
+  </script>
+</body>
+</html>
