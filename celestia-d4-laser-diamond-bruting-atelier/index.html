@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CELESTIA D4 — Precision Laser Diamond Atelier · WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #05070f; --panel: rgba(10, 13, 24, 0.87); --border: rgba(125, 211, 252, 0.36); --text: #f8fafc; --muted: #cbd5e1; --accent: #7dd3fc; --cyan: #fbbf24; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 36% 36%, #18233f 0%, #090e1c 56%, #03050b 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: var(--text); }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn.active { background: rgba(125, 211, 252, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.58); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(372px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); color: var(--text); font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(125, 211, 252, 0.22); color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.65); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(125, 211, 252, 0.22); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #7dd3fc 0%, #fbbf24 100%); color: #05070e; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand"><span class="brand-dot"></span><span class="brand-name">CELESTIA D4</span><span class="brand-tag" data-i18n="brandTag">GIA D-FLAWLESS · 0.2µm LASER CUT</span></div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup"><button class="btn active" data-cam="hero" data-i18n="camHero">Atelier 3/4</button><button class="btn" data-cam="crown" data-i18n="camCrown">Table Facet</button><button class="btn" data-cam="lasers" data-i18n="camLaser">Laser Optics</button><button class="btn" data-cam="pavilion" data-i18n="camPav">Pavilion</button></div>
+      <div class="pill-group" id="langGroup"><button class="btn active" data-lang="en">EN</button><button class="btn" data-lang="fa">فا</button><button class="btn" data-lang="ar">عر</button></div>
+    </div>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">HAUTE JOAILLERIE · LASER METROLOGY</div>
+    <h1 data-i18n="headline">Laser <em>Diamond</em> Atelier</h1>
+    <p class="lede" data-i18n="lede">Precision optical bruting gimbal mapping 58 brilliant-cut facets at 0.2-micron accuracy so collectors inspect fire, symmetry, and carat geometry live in-browser.</p>
+    <div class="section-label"><span data-i18n="secOps">Optical Bruting</span><span>58 FACETS · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btn1" data-i18n="btn1">Laser Scan: ON</button>
+      <button class="action-btn" id="btn2" data-i18n="btn2">Gimbal Orbit: ON</button>
+    </div>
+    <div class="section-label"><span data-i18n="secEd">Gemstone Grade</span><span id="edName">D-Flawless Ice</span></div>
+    <div class="swatches" id="swatches"><button class="swatch active" data-ed="ice"><span class="swatch-dot" style="background:#e0f2fe"></span><span data-i18n="ed1">D-Flawless</span></button><button class="swatch" data-ed="canary"><span class="swatch-dot" style="background:#fbbf24"></span><span data-i18n="ed2">Canary Gold</span></button><button class="swatch" data-ed="sapphire"><span class="swatch-dot" style="background:#3b82f6"></span><span data-i18n="ed3">Sapphire</span></button></div>
+    <div class="metrics"><div><div class="metric-k" data-i18n="m1k">Carat</div><div class="metric-v">5.24 ct</div></div><div><div class="metric-k" data-i18n="m2k">Symmetry</div><div class="metric-v">3× EX</div></div><div><div class="metric-k" data-i18n="m3k">Tolerance</div><div class="metric-v">0.2 µm</div></div></div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Haute-Jewelry 3D Configurator →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Switch rare gemstone grades & optical laser scan</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const i18n = {
+  "en": {
+    "dir": "ltr",
+    "brandTag": "GIA D-FLAWLESS · 0.2µm LASER CUT",
+    "camHero": "Atelier 3/4",
+    "camCrown": "Table Facet",
+    "camLaser": "Laser Optics",
+    "camPav": "Pavilion",
+    "eyebrow": "HAUTE JOAILLERIE · LASER METROLOGY",
+    "headline": "Laser <em>Diamond</em> Atelier",
+    "lede": "Precision optical bruting gimbal mapping 58 brilliant-cut facets at 0.2-micron accuracy so collectors inspect fire, symmetry, and carat geometry live in-browser.",
+    "secOps": "Optical Bruting",
+    "btn1On": "Laser Scan: ON",
+    "btn1Off": "Laser Scan: OFF",
+    "btn2On": "Gimbal Orbit: ON",
+    "btn2Off": "Gimbal Orbit: HOLD",
+    "secEd": "Gemstone Grade",
+    "ed1": "D-Flawless",
+    "ed2": "Canary Gold",
+    "ed3": "Sapphire",
+    "m1k": "Carat",
+    "m2k": "Symmetry",
+    "m3k": "Tolerance",
+    "cta": "Commission Haute-Jewelry 3D Configurator →",
+    "hint": "Drag to orbit · Scroll to zoom · Switch rare gemstone grades & optical laser scan",
+    "ctaHref": "https://webaura.site/en/book?scope=3d-web"
+  },
+  "fa": {
+    "dir": "rtl",
+    "brandTag": "الماس GIA D-Flawless · تراش ۰.۲ میکرون",
+    "camHero": "نمای آتلیه",
+    "camCrown": "تاج الماس",
+    "camLaser": "اپتیک لیزر",
+    "camPav": "زاویه پاویلیون",
+    "eyebrow": "جواهرسازی فاخر · مترولوژی لیزری",
+    "headline": "آتلیه <em>تراش لیزری</em> الماس",
+    "lede": "گیمبال نوری اندازه‌گیری ۵۸ وجه تراش برلیان با دقت ۰.۲ میکرون برای بررسی زنده تقارن و درخشش گوهر در مرورگر.",
+    "secOps": "تراش اپتیکال",
+    "btn1On": "اسکن لیزر: فعال",
+    "btn1Off": "اسکن لیزر: خاموش",
+    "btn2On": "چرخش گیمبال: فعال",
+    "btn2Off": "چرخش گیمبال: توقف",
+    "secEd": "نوع گوهر",
+    "ed1": "الماس یخی",
+    "ed2": "زرد قناری",
+    "ed3": "یاقوت کبود",
+    "m1k": "وزن قیراط",
+    "m2k": "تقارن",
+    "m3k": "دقت تراش",
+    "cta": "سفارش نمایشگاه ۳D جواهرسازی ←",
+    "hint": "برای چرخش بکشید · اسکرول برای زوم · نوع گوهر و پرتو اسکن لیزری را تست کنید",
+    "ctaHref": "https://webaura.site/fa/book?scope=3d-web"
+  },
+  "ar": {
+    "dir": "rtl",
+    "brandTag": "ألماس GIA نقي · قطع 0.2 ميكرون",
+    "camHero": "الأتيليه",
+    "camCrown": "تاج الألماسة",
+    "camLaser": "الليزر البصري",
+    "camPav": "القاعدة",
+    "eyebrow": "مجوهرات راقية · معايرة بالليزر",
+    "headline": "أتيليه <em>قطع الألماس</em> بالليزر",
+    "lede": "محور بصري دقيق يقيس 58 وجهاً لقطع البرليانت بدقة 0.2 ميكرون ليتأمل المقتنون التماثل والبريق حياً في المتصفح.",
+    "secOps": "القطع البصري",
+    "btn1On": "مسح الليزر: نشط",
+    "btn1Off": "مسح الليزر: مطفأ",
+    "btn2On": "دوران المحور: ON",
+    "btn2Off": "دوران المحور: OFF",
+    "secEd": "درجة الحجر",
+    "ed1": "ألماس نقي",
+    "ed2": "ذهب كناري",
+    "ed3": "ياقوت ملكي",
+    "m1k": "القيراط",
+    "m2k": "التماثل",
+    "m3k": "الدقة",
+    "cta": "اطلب مكوّن 3D للمجوهرات الراقية ←",
+    "hint": "اسحب للدوران · مرر للتكبير · بدّل درجات الأحجار الكريمة وأشعة الليزر",
+    "ctaHref": "https://webaura.site/ar/book?scope=3d-web"
+  }
+};
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(7.6, 3.2, 9.2);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.3;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 4.5; controls.maxDistance = 20;
+    controls.target.set(1.1, 0.2, 0);
+
+    scene.add(new THREE.AmbientLight(0xe0f2fe, 0.65));
+    const key = new THREE.DirectionalLight(0xffffff, 3.0); key.position.set(6, 10, 8); scene.add(key);
+    const cyanSpark = new THREE.PointLight(0x7dd3fc, 6.2, 16); cyanSpark.position.set(-4, 2, 4); scene.add(cyanSpark);
+    const goldSpark = new THREE.PointLight(0xfbbf24, 4.8, 14); goldSpark.position.set(4, -2, -4); scene.add(goldSpark);
+
+    const rig = new THREE.Group(); rig.position.set(-0.5, 0.2, 0); scene.add(rig);
+
+    const gemMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe0f2fe, emissive: 0x0284c7, emissiveIntensity: 0.22,
+      metalness: 0.18, roughness: 0.04, clearcoat: 1.0, flatShading: true, transparent: true, opacity: 0.92
+    });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.18 });
+    const tiMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.22 });
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.78 });
+
+    // Brilliant-Cut Diamond (Faceted Crown Frustum + Tapered Pavilion Cone)
+    const diamond = new THREE.Group();
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.85, 0.68, 16), gemMat);
+    crown.position.y = 0.34;
+    const pavilion = new THREE.Mesh(new THREE.ConeGeometry(1.85, 1.95, 16), gemMat);
+    pavilion.rotation.x = Math.PI; pavilion.position.y = -0.975;
+    const girdle = new THREE.Mesh(new THREE.TorusGeometry(1.86, 0.025, 8, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 }));
+    girdle.rotation.x = Math.PI / 2;
+    diamond.add(crown, pavilion, girdle);
+    rig.add(diamond);
+
+    // Concentric Titanium & 24k Gold Laser Metrology Gimbal Rings
+    const outerRing = new THREE.Mesh(new THREE.TorusGeometry(2.85, 0.075, 14, 64), tiMat);
+    const innerRing = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.045, 12, 56), goldMat);
+    innerRing.rotation.y = Math.PI / 2;
+    rig.add(outerRing, innerRing);
+
+    // Twin Optical Metrology Laser Emitters & Beams
+    const lasers = new THREE.Group();
+    for (const side of [-1, 1]) {
+      const emitter = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.42, 16), tiMat);
+      emitter.rotation.z = Math.PI / 2; emitter.position.set(side * 2.85, 0, 0);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.25, 10), beamMat);
+      beam.rotation.z = Math.PI / 2; beam.position.set(side * 2.15, 0, 0);
+      lasers.add(emitter, beam);
+    }
+    rig.add(lasers);
+
+    // Sparkling Diamond Fire Dust
+    const dustGeo = new THREE.BufferGeometry();
+    const dPos = new Float32Array(120 * 3);
+    for (let i = 0; i < 120; i++) {
+      const r = 2.6 + Math.random() * 4.5, a = Math.random() * Math.PI * 2;
+      dPos[i*3] = Math.cos(a) * r; dPos[i*3+1] = (Math.random() - 0.5) * 5; dPos[i*3+2] = Math.sin(a) * r;
+    }
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+    scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xe0f2fe, size: 0.065, transparent: true, opacity: 0.65 })));
+
+    let laserOn = true, orbitOn = true, curLang = 'en';
+    const camPresets = {
+      hero:     { pos: new THREE.Vector3(7.6, 3.2, 9.2),  target: new THREE.Vector3(1.1, 0.2, 0) },
+      crown:    { pos: new THREE.Vector3(2.2, 6.2, 4.6),  target: new THREE.Vector3(-0.3, 0.4, 0) },
+      lasers:   { pos: new THREE.Vector3(5.6, 0.8, 5.4),  target: new THREE.Vector3(-0.4, 0, 0) },
+      pavilion: { pos: new THREE.Vector3(5.2, -2.6, 6.2), target: new THREE.Vector3(-0.4, -0.5, 0) },
+    };
+    let camTargetPos = camPresets.hero.pos.clone(), camLookAt = camPresets.hero.target.clone(), transitioning = false;
+    const editions = {
+      ice:      { color: 0xe0f2fe, emissive: 0x0284c7, label: 'D-Flawless Ice' },
+      canary:   { color: 0xfef08a, emissive: 0xd97706, label: 'Fancy Canary Gold' },
+      sapphire: { color: 0x60a5fa, emissive: 0x1d4ed8, label: 'Royal Sapphire' },
+    };
+
+    function applyLang(lang) {
+      curLang = lang; const t = i18n[lang];
+      document.documentElement.lang = lang; document.documentElement.dir = t.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.dataset.i18n;
+        if (k === 'headline') el.innerHTML = t.headline;
+        else if (k === 'btn1') el.textContent = laserOn ? t.btn1On : t.btn1Off;
+        else if (k === 'btn2') el.textContent = orbitOn ? t.btn2On : t.btn2Off;
+        else if (t[k]) el.textContent = t[k];
+      });
+      document.querySelector('.cta').href = t.ctaHref;
+    }
+    document.getElementById('langGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-lang]'); if (!b) return;
+      document.querySelectorAll('#langGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); applyLang(b.dataset.lang);
+    });
+    document.getElementById('camGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cam]'); if (!b) return;
+      document.querySelectorAll('#camGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); camTargetPos = camPresets[b.dataset.cam].pos.clone(); camLookAt = camPresets[b.dataset.cam].target.clone(); transitioning = true;
+    });
+    document.getElementById('btn1').addEventListener('click', (e) => {
+      laserOn = !laserOn; e.currentTarget.classList.toggle('active', laserOn); lasers.visible = laserOn; applyLang(curLang);
+    });
+    document.getElementById('btn2').addEventListener('click', (e) => {
+      orbitOn = !orbitOn; e.currentTarget.classList.toggle('active', orbitOn); applyLang(curLang);
+    });
+    document.getElementById('swatches').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-ed]'); if (!b) return;
+      document.querySelectorAll('#swatches .swatch').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); const ed = editions[b.dataset.ed];
+      gemMat.color.setHex(ed.color); gemMat.emissive.setHex(ed.emissive); cyanSpark.color.setHex(ed.color);
+      document.getElementById('edName').textContent = ed.label;
+    });
+    controls.addEventListener('start', () => { transitioning = false; });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    const clock = new THREE.Clock(); let frames = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta(); const t = clock.getElapsedTime();
+      diamond.rotation.y += dt * 0.6;
+      if (orbitOn) {
+        outerRing.rotation.x = Math.sin(t * 0.5) * 0.35;
+        innerRing.rotation.y += dt * 0.45;
+      }
+      if (laserOn) lasers.position.y = Math.sin(t * 1.8) * 0.55;
+      if (transitioning) {
+        camera.position.lerp(camTargetPos, 0.06); controls.target.lerp(camLookAt, 0.06);
+        if (camera.position.distanceTo(camTargetPos) < 0.04) transitioning = false;
+      }
+      controls.update(); renderer.render(scene, camera);
+      if (++frames === 2) window.__WEBAURA_3D_READY = true;
+    }
+    animate();
+      
+  </script>
+</body>
+</html>
