@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHRONOS ORBITAL — Mechanical Swiss Celestial Orrery · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D haute-horlogerie mechanical solar-system orrery table clock with lifting crystal dome, exposed brass gear train, live Keplerian planetary orbits, and 3 collector editions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 38% 44%, #151b2c 0%, #0b101d 55%, #050811 100%);
+      --surface: rgba(13, 18, 32, 0.86);
+      --ink: #f6f1e6;
+      --muted: #98a2b8;
+      --hairline: rgba(214, 173, 88, 0.20);
+      --gold: #dfb254;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 20px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; letter-spacing: 0.08em; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--gold); color: #0c0f18; font-weight: 600; }
+    .cut-pill {
+      border: 1px solid var(--gold); background: rgba(223, 178, 84, 0.14); color: var(--ink);
+      font-size: 11.5px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: rgba(223, 178, 84, 0.26); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 356px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.65);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600;
+      font-size: 35px; line-height: 1.04; color: var(--ink); letter-spacing: -0.015em;
+    }
+    h1 em { font-style: italic; color: var(--gold); }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.04);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { background: var(--gold); border-color: var(--gold); color: #0c0f18; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.04);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--gold); background: rgba(223, 178, 84, 0.12); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--gold); color: #0b0f19;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .cta-btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11px; color: #362506; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--gold); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 27px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Chronos Orbital Swiss Mechanical Celestial Orrery"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">CHRONOS · ORBITAL</span>
+      <span class="brand-sub">HAUTE HORLOGERIE ORRERY · VALLEE DE JOUX</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="orrery">Orrery 3/4</button>
+        <button class="cam-btn" data-cam="gears">Gear Train</button>
+        <button class="cam-btn" data-cam="zenith">Zenith Map</button>
+      </div>
+      <button class="cut-pill" id="cutBtn" type="button">
+        <span class="dot"></span>
+        <span id="cutLabel">Crystal Cloche: Open</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">Calibre 365.25 · 6-Planet Perpetual Complication</div>
+      <h1>Time measured in <em>celestial brass</em>.</h1>
+      <p class="lede">
+        Hand-assembled Swiss mechanical planetary orrery featuring a lifting blown-crystal dome, exposed 18k gold gear train, sculpted gemstone planets, and continuous Keplerian orbital drive.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Escapement Drive</span>
+        <span class="sec-val" id="modeReadout">Keplerian Harmonic · Live</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-mode="live" type="button">Live Orbits</button>
+        <button class="mode-btn" data-mode="pause" type="button">Inspect Static</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Collector Edition</span>
+        <span class="sec-val" id="finishName">Obsidian &amp; 18k Yellow Gold</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="obsidian" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #dfb254, #141722);"></div>
+          <span>Obsidian</span>
+        </button>
+        <button class="swatch" data-finish="lapis" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #e09e7e, #1d3a8a);"></div>
+          <span>Lapis Rose</span>
+        </button>
+        <button class="swatch" data-finish="platinum" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #f1f5f9, #64748b);"></div>
+          <span>Platinum</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Components</span>
+          <span class="metric-v">418 Parts</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Power Res.</span>
+          <span class="metric-v">30 Days</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Edition</span>
+          <span class="metric-v">12 Pieces</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Inquire Collector Vault</span>
+        <span class="cta-price">CHF 340,000</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>CALIBRE <strong id="tCal">2.5 HZ · PERPETUAL</strong></span>
+    <span class="sep"></span>
+    <span>ORRERY <strong>6 PLANETS + LUNA</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(27, window.innerWidth / window.innerHeight, 0.1, 70);
+    camera.position.set(isMobile ? 6.8 : 6.15, isMobile ? 3.55 : 3.25, isMobile ? 6.8 : 6.15);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.8;
+    controls.maxDistance = 13.5;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMobile ? 0 : 0.72, 1.05, 0);
+    controls.update();
+
+    scene.add(new THREE.HemisphereLight(0xfef3c7, 0x111827, 0.95));
+    const key = new THREE.DirectionalLight(0xfff7e0, 2.35);
+    key.position.set(5.5, 10, 6);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    scene.add(key);
+
+    const sunLight = new THREE.PointLight(0xffcf6b, 3.8, 9, 1.4);
+    sunLight.position.set(isMobile ? 0 : -0.42, 1.55, 0);
+    scene.add(sunLight);
+
+    const editions = {
+      obsidian: { name: "Obsidian & 18k Yellow Gold", base: 0x12151f, metal: 0xd9a845 },
+      lapis: { name: "Lapis Lazuli & Rose Gold", base: 0x182b62, metal: 0xd98a6c },
+      platinum: { name: "Alabaster & Brushed Platinum", base: 0x262c38, metal: 0xd6dee8 },
+    };
+
+    const plinthMat = new THREE.MeshPhysicalMaterial({
+      color: editions.obsidian.base, roughness: 0.18, metalness: 0.24, clearcoat: 1.0, clearcoatRoughness: 0.06,
+    });
+    const brassMat = new THREE.MeshStandardMaterial({ color: editions.obsidian.metal, roughness: 0.18, metalness: 0.95 });
+    const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x2a3140, roughness: 0.28, metalness: 0.92 });
+    const sunMat = new THREE.MeshStandardMaterial({
+      color: 0xffd56b, emissive: 0xf59e0b, emissiveIntensity: 2.0, roughness: 0.12, metalness: 0.6,
+    });
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xdbeafe, roughness: 0.04, metalness: 0.04, transmission: 0.72, transparent: true, opacity: 0.34, clearcoat: 1.0, side: THREE.DoubleSide,
+    });
+
+    const orreryRoot = new THREE.Group();
+    orreryRoot.position.set(isMobile ? 0 : -0.42, 0.05, 0);
+    scene.add(orreryRoot);
+
+    // 1. STEPPED OBSIDIAN HOROLOGY PLINTH + ENGRAVED CALENDAR RING
+    const baseLower = new THREE.Mesh(new THREE.CylinderGeometry(2.12, 2.25, 0.24, 64), plinthMat);
+    baseLower.position.y = 0.12;
+    baseLower.receiveShadow = true;
+    orreryRoot.add(baseLower);
+
+    const baseUpper = new THREE.Mesh(new THREE.CylinderGeometry(1.88, 1.98, 0.22, 64), plinthMat);
+    baseUpper.position.y = 0.35;
+    baseUpper.castShadow = true;
+    orreryRoot.add(baseUpper);
+
+    // Etched Zodiac / Degree Dial Ring around Plinth Rim
+    const dialCanvas = document.createElement("canvas");
+    dialCanvas.width = 1024; dialCanvas.height = 1024;
+    const dctx = dialCanvas.getContext("2d");
+    dctx.fillStyle = "#101420";
+    dctx.fillRect(0, 0, 1024, 1024);
+    dctx.strokeStyle = "#dfb254";
+    dctx.lineWidth = 6;
+    dctx.beginPath(); dctx.arc(512, 512, 470, 0, Math.PI * 2); dctx.stroke();
+    dctx.beginPath(); dctx.arc(512, 512, 390, 0, Math.PI * 2); dctx.stroke();
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      const r1 = i % 6 === 0 ? 395 : 435;
+      dctx.lineWidth = i % 6 === 0 ? 5 : 2;
+      dctx.beginPath();
+      dctx.moveTo(512 + Math.cos(a) * r1, 512 + Math.sin(a) * r1);
+      dctx.lineTo(512 + Math.cos(a) * 468, 512 + Math.sin(a) * 468);
+      dctx.stroke();
+    }
+    const dialTex = new THREE.CanvasTexture(dialCanvas);
+    const dialPlate = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.82, 1.82, 0.02, 64),
+      new THREE.MeshStandardMaterial({ map: dialTex, roughness: 0.25, metalness: 0.72 }),
+    );
+    dialPlate.position.y = 0.47;
+    orreryRoot.add(dialPlate);
+
+    // 4 Brass Claw Feet & Ecliptic Ring Pillars
+    for (let p = 0; p < 4; p++) {
+      const a = (p / 4) * Math.PI * 2 + Math.PI / 4;
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, 0.85, 16), brassMat);
+      pillar.position.set(Math.cos(a) * 1.62, 0.90, Math.sin(a) * 1.62);
+      orreryRoot.add(pillar);
+    }
+    const eclipticRing = new THREE.Mesh(new THREE.TorusGeometry(1.62, 0.036, 16, 72), brassMat);
+    eclipticRing.rotation.x = Math.PI / 2;
+    eclipticRing.position.y = 1.32;
+    orreryRoot.add(eclipticRing);
+
+    // 2. EXPOSED SWISS MECHANICAL BRASS GEAR TRAIN (Spins harmoniously!)
+    function makeGear(radius, teeth, thickness, mat) {
+      const gg = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, thickness, 28), mat);
+      gg.add(body);
+      for (let t = 0; t < teeth; t++) {
+        const a = (t / teeth) * Math.PI * 2;
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.04, thickness, 0.055), mat);
+        tooth.position.set(Math.cos(a) * (radius + 0.02), 0, Math.sin(a) * (radius + 0.02));
+        tooth.rotation.y = -a;
+        gg.add(tooth);
+      }
+      return gg;
+    }
+
+    const gears = [];
+    const gearSpecs = [
+      { r: 0.42, t: 24, y: 0.62, x: 0, z: 0, speed: 0.55, mat: brassMat },
+      { r: 0.28, t: 18, y: 0.62, x: 0.74, z: 0, speed: -0.82, mat: darkSteelMat },
+      { r: 0.24, t: 16, y: 0.62, x: -0.68, z: 0.22, speed: -0.94, mat: brassMat },
+      { r: 0.34, t: 20, y: 0.78, x: 0, z: 0, speed: -0.35, mat: brassMat },
+    ];
+    for (const gs of gearSpecs) {
+      const g = makeGear(gs.r, gs.t, 0.048, gs.mat);
+      g.position.set(gs.x, gs.y, gs.z);
+      orreryRoot.add(g);
+      gears.push({ mesh: g, speed: gs.speed });
+    }
+
+    // 3. CENTRAL BLAZING GOLDEN SUN + FLUTED AXLE + 6 ORBITING GEMSTONE PLANETS
+    const sunSpindle = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.085, 1.05, 24), brassMat);
+    sunSpindle.position.y = 0.98;
+    orreryRoot.add(sunSpindle);
+
+    const sunOrb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 36, 36), sunMat);
+    sunOrb.position.y = 1.54;
+    orreryRoot.add(sunOrb);
+
+    const planetDefs = [
+      { r: 0.46, size: 0.055, yOff: 0.94, speed: 1.55, color: 0xb87333, phase: 0.4 }, // Mercury
+      { r: 0.68, size: 0.082, yOff: 1.02, speed: 1.15, color: 0xe6c88a, phase: 1.9 }, // Venus
+      { r: 0.92, size: 0.095, yOff: 1.10, speed: 0.85, color: 0x2563eb, phase: 3.4, moon: true }, // Earth + Moon
+      { r: 1.14, size: 0.075, yOff: 1.18, speed: 0.62, color: 0xc2410c, phase: 5.1 }, // Mars
+      { r: 1.38, size: 0.145, yOff: 1.24, speed: 0.40, color: 0xd99b52, phase: 0.9 }, // Jupiter
+      { r: 1.62, size: 0.122, yOff: 1.30, speed: 0.28, color: 0xead296, phase: 2.6, ring: true }, // Saturn
+    ];
+
+    const orbits = [];
+    for (const pd of planetDefs) {
+      const pivot = new THREE.Group();
+      pivot.rotation.y = pd.phase;
+      // Brass horizontal orbital arm + vertical stalk
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, pd.r, 12), brassMat);
+      arm.rotation.z = Math.PI / 2;
+      arm.position.set(pd.r / 2, pd.yOff, 0);
+      pivot.add(arm);
+
+      const stalkLen = 1.54 - pd.yOff;
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, stalkLen, 10), brassMat);
+      stalk.position.set(pd.r, pd.yOff + stalkLen / 2, 0);
+      pivot.add(stalk);
+
+      const pMat = new THREE.MeshPhysicalMaterial({
+        color: pd.color, roughness: 0.22, metalness: 0.18, clearcoat: 0.9,
+      });
+      const planet = new THREE.Mesh(new THREE.SphereGeometry(pd.size, 28, 28), pMat);
+      planet.position.set(pd.r, 1.54, 0);
+      planet.castShadow = true;
+      pivot.add(planet);
+
+      let moonPivot = null;
+      if (pd.moon) {
+        moonPivot = new THREE.Group();
+        moonPivot.position.set(pd.r, 1.54, 0);
+        const mArm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.008, 0.008), brassMat);
+        mArm.position.x = 0.09;
+        moonPivot.add(mArm);
+        const moon = new THREE.Mesh(new THREE.SphereGeometry(0.032, 16, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.4 }));
+        moon.position.x = 0.18;
+        moonPivot.add(moon);
+        pivot.add(moonPivot);
+      }
+
+      if (pd.ring) {
+        const satRing = new THREE.Mesh(
+          new THREE.RingGeometry(pd.size * 1.38, pd.size * 2.15, 40),
+          new THREE.MeshStandardMaterial({ color: 0xdcb464, roughness: 0.28, metalness: 0.78, side: THREE.DoubleSide }),
+        );
+        satRing.position.set(pd.r, 1.54, 0);
+        satRing.rotation.x = Math.PI / 2 - 0.38;
+        pivot.add(satRing);
+      }
+
+      // Delicate concentric brass orbital guide track
+      const guide = new THREE.Mesh(new THREE.TorusGeometry(pd.r, 0.005, 8, 64), brassMat);
+      guide.rotation.x = Math.PI / 2;
+      guide.position.y = pd.yOff;
+      orreryRoot.add(guide);
+
+      orreryRoot.add(pivot);
+      orbits.push({ pivot, speed: pd.speed, moonPivot });
+    }
+
+    // 4. LIFTING HAND-BLOWN CRYSTAL BELL-JAR DOME + BRASS FINIAL
+    const clocheGroup = new THREE.Group();
+    const clocheWall = new THREE.Mesh(new THREE.CylinderGeometry(1.76, 1.76, 1.15, 56, 1, true), glassMat);
+    clocheWall.position.y = 1.05;
+    clocheGroup.add(clocheWall);
+    const clocheCap = new THREE.Mesh(new THREE.SphereGeometry(1.76, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.46), glassMat);
+    clocheCap.scale.y = 0.38;
+    clocheCap.position.y = 1.60;
+    clocheGroup.add(clocheCap);
+    const clocheRim = new THREE.Mesh(new THREE.TorusGeometry(1.76, 0.022, 12, 64), brassMat);
+    clocheRim.rotation.x = Math.PI / 2;
+    clocheRim.position.y = 0.48;
+    clocheGroup.add(clocheRim);
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.065, 20, 20), brassMat);
+    finial.position.y = 2.28;
+    clocheGroup.add(finial);
+    orreryRoot.add(clocheGroup);
+
+    // Interactive Controls
+    let domeOpen = true;
+    let domeProgress = 1;
+    let liveDrive = true;
+
+    document.getElementById("cutBtn").addEventListener("click", () => {
+      domeOpen = !domeOpen;
+      document.getElementById("cutLabel").textContent = domeOpen ? "Crystal Cloche: Open" : "Crystal Cloche: Sealed";
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        liveDrive = btn.dataset.mode === "live";
+        document.getElementById("modeReadout").textContent = liveDrive ? "Keplerian Harmonic · Live" : "Horology Inspection Pause";
+        document.getElementById("tCal").textContent = liveDrive ? "2.5 HZ · PERPETUAL" : "PAUSED · INSPECTION";
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const e = editions[btn.dataset.finish];
+        if (!e) return;
+        plinthMat.color.setHex(e.base);
+        brassMat.color.setHex(e.metal);
+        document.getElementById("finishName").textContent = e.name;
+      });
+    });
+
+    const camPresets = {
+      orrery: {
+        pos: new THREE.Vector3(isMobile ? 6.8 : 6.15, isMobile ? 3.55 : 3.25, isMobile ? 6.8 : 6.15),
+        target: new THREE.Vector3(isMobile ? 0 : 0.72, 1.05, 0),
+      },
+      gears: {
+        pos: new THREE.Vector3(2.85, 1.35, 3.15),
+        target: new THREE.Vector3(-0.32, 0.72, 0),
+      },
+      zenith: {
+        pos: new THREE.Vector3(0.15, 6.25, 2.35),
+        target: new THREE.Vector3(0.32, 1.25, 0),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Geneva Vault Inquiry Sent ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Inquire Collector Vault";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+
+      // Smooth Crystal Cloche Lift (fades gently out of top bar when open!)
+      domeProgress += ((domeOpen ? 1 : 0) - domeProgress) * 0.08;
+      clocheGroup.position.y = domeProgress * 0.65;
+      glassMat.opacity = 0.42 - domeProgress * 0.34;
+      clocheGroup.visible = domeProgress < 0.96;
+
+      if (liveDrive) {
+        for (const o of orbits) {
+          o.pivot.rotation.y += dt * o.speed * 0.55;
+          if (o.moonPivot) o.moonPivot.rotation.y += dt * 2.2;
+        }
+        for (const g of gears) g.mesh.rotation.y += dt * g.speed;
+      }
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
