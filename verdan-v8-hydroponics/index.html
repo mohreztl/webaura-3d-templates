@@ -263,15 +263,15 @@
 
     const isMobile = window.innerWidth < 860;
     const camera = new THREE.PerspectiveCamera(27, window.innerWidth / window.innerHeight, 0.1, 60);
-    camera.position.set(isMobile ? 5.8 : 5.45, isMobile ? 3.2 : 2.95, isMobile ? 6.8 : 6.25);
+    camera.position.set(isMobile ? 6.4 : 6.15, isMobile ? 3.45 : 3.25, isMobile ? 7.5 : 7.05);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.minDistance = 2.8;
-    controls.maxDistance = 13;
+    controls.maxDistance = 14;
     controls.maxPolarAngle = Math.PI * 0.49;
-    controls.target.set(isMobile ? 0 : 0.65, 1.85, 0);
+    controls.target.set(isMobile ? 0 : 0.72, 1.72, 0);
     controls.update();
 
     // Clean Botanical Lab Daylight Rig
@@ -520,8 +520,8 @@
 
     const camPresets = {
       tower: {
-        pos: new THREE.Vector3(isMobile ? 5.8 : 5.45, isMobile ? 3.2 : 2.95, isMobile ? 6.8 : 6.25),
-        target: new THREE.Vector3(isMobile ? 0 : 0.65, 1.85, 0),
+        pos: new THREE.Vector3(isMobile ? 6.4 : 6.15, isMobile ? 3.45 : 3.25, isMobile ? 7.5 : 7.05),
+        target: new THREE.Vector3(isMobile ? 0 : 0.72, 1.72, 0),
       },
       core: {
         pos: new THREE.Vector3(2.85, 2.05, 3.15),
@@ -563,10 +563,11 @@
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      // Smooth Split-Column Root Chamber Cutaway (slides front botanical half cleanly out so pressurized misting core shines!)
+      // Smooth Split-Column Root Chamber Cutaway (slides front botanical half cleanly aside so misting core & copper pipe shine unobstructed!)
       cutProgress += ((cutawayOpen ? 1 : 0) - cutProgress) * 0.08;
-      frontHalfShell.position.x = cutProgress * 0.42;
-      frontHalfShell.position.z = cutProgress * 0.48;
+      frontHalfShell.position.x = -cutProgress * 0.78;
+      frontHalfShell.position.z = cutProgress * 0.56;
+      frontHalfShell.rotation.y = -cutProgress * 0.35;
 
       // Rising Aeroponic Nutrient Mist Droplets
       for (const d of mistDroplets) {
