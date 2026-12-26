@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURION G7 — Ultra-Long-Range Private Jet Cabin · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D private jet executive cabin cutaway with lifting fuselage roof, 4 bespoke leather club seats, walnut conference suite, golden-hour & starlight night modes, and 3 aviation completions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 38% 42%, #f7f4ee 0%, #eae4d8 52%, #d5ccb9 100%);
+      --surface: rgba(255, 253, 249, 0.90);
+      --ink: #1b1814;
+      --muted: #655d52;
+      --hairline: rgba(27, 24, 20, 0.12);
+      --gold: #9a7432;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.55s ease;
+    }
+    body.night {
+      background: radial-gradient(circle at 38% 42%, #182235 0%, #0e1524 58%, #070b14 100%);
+    }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 19px; letter-spacing: 0.24em; text-transform: uppercase; transition: color 0.4s ease; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; letter-spacing: 0.08em; transition: color 0.4s ease; }
+    body.night .brand-mark { color: #f6efe2; }
+    body.night .brand-sub { color: #9ea8bb; border-left-color: rgba(255,255,255,0.18); }
+
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .cut-pill {
+      border: 1px solid var(--gold); background: var(--ink); color: #fff;
+      font-size: 11.5px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: #2d271f; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #e2b866; box-shadow: 0 0 8px rgba(226, 184, 102, 0.9); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 358px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 20px 50px -24px rgba(27, 24, 20, 0.22);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600;
+      font-size: 35px; line-height: 1.04; color: var(--ink); letter-spacing: -0.015em;
+    }
+    h1 em { font-style: italic; color: var(--gold); }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.75);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.75);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--ink); background: #fff; box-shadow: 0 4px 12px -4px rgba(27, 24, 20, 0.2); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #312a21; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11px; color: #e9c983; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 27px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Aurion G7 Ultra-Long-Range Private Jet Cabin Cutaway"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">AURION · G7</span>
+      <span class="brand-sub">BESPOKE AVIATION COMPLETION · GENEVA &amp; DUBAI</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="cabin">Cabin 3/4</button>
+        <button class="cam-btn" data-cam="suite">Club Suite</button>
+        <button class="cam-btn" data-cam="profile">Fuselage Cut</button>
+      </div>
+      <button class="cut-pill" id="cutBtn" type="button">
+        <span class="dot"></span>
+        <span id="cutLabel">Fuselage Roof: Open</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">8,000 NM Range · FL510 Whisper Cabin</div>
+      <h1>A sanctuary at <em>Mach 0.925</em>.</h1>
+      <p class="lede">
+        Full-scale interactive business-jet cabin cutaway featuring hand-stitched full-grain leather club suites, book-matched walnut credenzas, panoramic oval windows, and starlight fiber-optic acoustics.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Cabin Atmosphere</span>
+        <span class="sec-val" id="modeReadout">Golden Cruise · FL450</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-mode="day" type="button">Golden Cruise</button>
+        <button class="mode-btn" data-mode="night" type="button">Starlight Night</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Interior Completion</span>
+        <span class="sec-val" id="finishName">Ivory &amp; Burled Walnut</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="ivory" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #f5efe3, #c9b595);"></div>
+          <span>Ivory</span>
+        </button>
+        <button class="swatch" data-finish="cognac" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #b86c3b, #693617);"></div>
+          <span>Cognac</span>
+        </button>
+        <button class="swatch" data-finish="sandstone" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #dfd6c7, #9c8f7a);"></div>
+          <span>Sandstone</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Range</span>
+          <span class="metric-v">8,000 nm</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Cabin Alt</span>
+          <span class="metric-v">2,900 ft</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Seats / Berths</span>
+          <span class="metric-v">14 / 6</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Commission Cabin Spec</span>
+        <span class="cta-price">Geneva · DXB</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>CABIN NOISE <strong>46 dB · WHISPER</strong></span>
+    <span class="sep"></span>
+    <span>LIGHTING <strong id="tLight">CIRCADIAN DAYLIGHT</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.14;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(27, window.innerWidth / window.innerHeight, 0.1, 70);
+    camera.position.set(isMobile ? 6.6 : 5.95, isMobile ? 3.2 : 2.92, isMobile ? 6.8 : 6.15);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.8;
+    controls.maxDistance = 13;
+    controls.maxPolarAngle = Math.PI * 0.48;
+    controls.target.set(isMobile ? 0 : 0.72, 0.78, 0);
+    controls.update();
+
+    const hemiLight = new THREE.HemisphereLight(0xfffaf0, 0xcabfa9, 1.35);
+    scene.add(hemiLight);
+    const keyLight = new THREE.DirectionalLight(0xfff6e5, 2.35);
+    keyLight.position.set(6, 10, 6);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.left = -5; keyLight.shadow.camera.right = 5;
+    keyLight.shadow.camera.top = 5; keyLight.shadow.camera.bottom = -3;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const cabinWarmLight = new THREE.PointLight(0xffcf87, 1.4, 8, 1.5);
+    cabinWarmLight.position.set(isMobile ? 0 : -0.42, 1.45, 0);
+    scene.add(cabinWarmLight);
+
+    const floorShadow = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.ShadowMaterial({ opacity: 0.22 }));
+    floorShadow.rotation.x = -Math.PI / 2;
+    floorShadow.receiveShadow = true;
+    scene.add(floorShadow);
+
+    const palettes = {
+      ivory: { name: "Ivory & Burled Walnut", leather: 0xf2e9da, wood: 0x5c361e, carpet: 0xd9cfbe },
+      cognac: { name: "Cognac Saddle & Ebony", leather: 0xa4562a, wood: 0x26211e, carpet: 0xc8beb0 },
+      sandstone: { name: "Sandstone & Champagne", leather: 0xd9cebc, wood: 0x826342, carpet: 0xe6dfd3 },
+    };
+
+    const fuselageExtMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf5f6f8, roughness: 0.18, metalness: 0.26, clearcoat: 1.0, clearcoatRoughness: 0.08, side: THREE.DoubleSide,
+    });
+    const fuselageRoofMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf4f5f7, roughness: 0.16, metalness: 0.30, clearcoat: 1.0,
+      transparent: true, opacity: 0.32, side: THREE.DoubleSide,
+    });
+    const cabinLinerMat = new THREE.MeshStandardMaterial({ color: 0xede6d8, roughness: 0.68, metalness: 0.04, side: THREE.DoubleSide });
+    const leatherMat = new THREE.MeshStandardMaterial({ color: palettes.ivory.leather, roughness: 0.46, metalness: 0.04 });
+    const woodMat = new THREE.MeshPhysicalMaterial({
+      color: palettes.ivory.wood, roughness: 0.16, metalness: 0.08, clearcoat: 0.9, clearcoatRoughness: 0.12,
+    });
+    const carpetMat = new THREE.MeshStandardMaterial({ color: palettes.ivory.carpet, roughness: 0.92, metalness: 0.0 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xc9a354, roughness: 0.22, metalness: 0.92 });
+    const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x22262e, roughness: 0.32, metalness: 0.85 });
+    const skyWindowMat = new THREE.MeshStandardMaterial({
+      color: 0xbae6fd, emissive: 0x7dd3fc, emissiveIntensity: 1.35, roughness: 0.08, metalness: 0.1,
+    });
+    const coveLightMat = new THREE.MeshStandardMaterial({
+      color: 0xfff3d1, emissive: 0xf5b95b, emissiveIntensity: 1.8,
+    });
+    const crystalMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff, roughness: 0.04, metalness: 0.05, transmission: 0.82, ior: 1.5,
+    });
+
+    const jetRoot = new THREE.Group();
+    jetRoot.position.set(isMobile ? 0 : -0.42, 0.08, 0);
+    scene.add(jetRoot);
+
+    // Sculpted Aviation Cradle Pedestals holding the fuselage section cleanly off the plinth
+    for (const px of [-1.45, 1.45]) {
+      const cradle = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.32, 1.35), darkMetalMat);
+      cradle.position.set(px, 0.16, 0);
+      cradle.castShadow = true;
+      jetRoot.add(cradle);
+      const brassTrim = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.03, 1.38), brassMat);
+      brassTrim.position.set(px, 0.02, 0);
+      jetRoot.add(brassTrim);
+    }
+
+    const CABIN_LEN = 4.15;
+    const FUSE_R = 1.08;
+
+    // 1. LOWER & REAR-WALL CYLINDRICAL FUSELAGE SHELL (Open Front Cutaway so interior is 100% visible!)
+    const lowerShell = new THREE.Mesh(
+      new THREE.CylinderGeometry(FUSE_R, FUSE_R, CABIN_LEN, 48, 1, true, Math.PI * 0.45, Math.PI * 1.18),
+      fuselageExtMat,
+    );
+    lowerShell.rotation.z = Math.PI / 2;
+    lowerShell.position.set(0, 1.06, 0);
+    lowerShell.castShadow = true;
+    lowerShell.receiveShadow = true;
+    jetRoot.add(lowerShell);
+
+    // Gold Signature Fuselage Pinstripe along outer belly
+    const stripe = new THREE.Mesh(
+      new THREE.CylinderGeometry(FUSE_R + 0.01, FUSE_R + 0.01, CABIN_LEN, 40, 1, true, Math.PI * 0.62, 0.06),
+      brassMat,
+    );
+    stripe.rotation.z = Math.PI / 2;
+    stripe.position.set(0, 1.06, 0);
+    jetRoot.add(stripe);
+
+    // Interior Acoustic Shell Liner (Back wall + lower cradle)
+    const innerLiner = new THREE.Mesh(
+      new THREE.CylinderGeometry(FUSE_R - 0.06, FUSE_R - 0.06, CABIN_LEN - 0.04, 44, 1, true, Math.PI * 0.55, Math.PI * 1.02),
+      cabinLinerMat,
+    );
+    innerLiner.rotation.z = Math.PI / 2;
+    innerLiner.position.set(0, 1.06, 0);
+    jetRoot.add(innerLiner);
+
+    // Forward & Aft Circular Pressure Bulkhead Rings + Book-Matched Walnut Partition Wall
+    for (const bx of [-CABIN_LEN / 2, CABIN_LEN / 2]) {
+      const bulkheadRing = new THREE.Mesh(new THREE.TorusGeometry(FUSE_R - 0.03, 0.048, 16, 48), brassMat);
+      bulkheadRing.rotation.y = Math.PI / 2;
+      bulkheadRing.position.set(bx, 1.06, 0);
+      jetRoot.add(bulkheadRing);
+    }
+
+    // Forward Walnut Bulkhead Partition + Smoked Glass Divider
+    const fwdWall = new THREE.Mesh(new THREE.CircleGeometry(FUSE_R - 0.06, 42), woodMat);
+    fwdWall.rotation.y = Math.PI / 2;
+    fwdWall.position.set(-CABIN_LEN / 2 + 0.02, 1.06, 0);
+    jetRoot.add(fwdWall);
+
+    // Cabin Display Monitor mounted on Forward Bulkhead
+    const bulkheadScreen = new THREE.Mesh(
+      new THREE.BoxGeometry(0.03, 0.36, 0.68),
+      new THREE.MeshStandardMaterial({ color: 0x0b1220, emissive: 0x1e3a5f, emissiveIntensity: 0.7, roughness: 0.1 }),
+    );
+    bulkheadScreen.position.set(-CABIN_LEN / 2 + 0.05, 1.28, -0.18);
+    jetRoot.add(bulkheadScreen);
+
+    // 2. CABIN DECK FLOOR + HERRINGBONE CARPET + RECESSED GOLDEN COVE STRIPS
+    const deckFloor = new THREE.Mesh(new THREE.BoxGeometry(CABIN_LEN - 0.08, 0.08, 1.72), woodMat);
+    deckFloor.position.set(0, 0.42, 0);
+    deckFloor.receiveShadow = true;
+    jetRoot.add(deckFloor);
+
+    const carpet = new THREE.Mesh(new THREE.BoxGeometry(CABIN_LEN - 0.16, 0.02, 1.44), carpetMat);
+    carpet.position.set(0, 0.47, 0);
+    carpet.receiveShadow = true;
+    jetRoot.add(carpet);
+
+    // Recessed Brass Aisle Accent Strips
+    for (const az of [-0.30, 0.30]) {
+      const aisleStrip = new THREE.Mesh(new THREE.BoxGeometry(CABIN_LEN - 0.22, 0.012, 0.018), coveLightMat);
+      aisleStrip.position.set(0, 0.482, az);
+      jetRoot.add(aisleStrip);
+    }
+
+    // 3. SIX PANORAMIC ROUNDED OVAL WINDOWS ON REAR FUSELAGE WALL + WALNUT SIDE LEDGE
+    const sideLedge = new THREE.Mesh(new THREE.BoxGeometry(CABIN_LEN - 0.14, 0.14, 0.22), woodMat);
+    sideLedge.position.set(0, 0.86, -0.84);
+    jetRoot.add(sideLedge);
+
+    const coveStrip = new THREE.Mesh(new THREE.BoxGeometry(CABIN_LEN - 0.20, 0.024, 0.04), coveLightMat);
+    coveStrip.position.set(0, 1.56, -0.82);
+    jetRoot.add(coveStrip);
+
+    for (let w = 0; w < 5; w++) {
+      const wx = -1.44 + w * 0.72;
+      const winFrame = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.024, 12, 32), brassMat);
+      winFrame.scale.set(1.22, 0.92, 1);
+      winFrame.position.set(wx, 1.22, -0.94);
+      jetRoot.add(winFrame);
+
+      const winPane = new THREE.Mesh(new THREE.CircleGeometry(0.18, 28), skyWindowMat);
+      winPane.scale.set(1.20, 0.90, 1);
+      winPane.position.set(wx, 1.22, -0.95);
+      jetRoot.add(winPane);
+    }
+
+    // 4. FOUR BESPOKE FULL-GRAIN LEATHER EXECUTIVE CLUB SEATS (4-Place Forward Club Suite)
+    function makeClubSeat(xPos, zPos, faceDir) {
+      const sg = new THREE.Group();
+      sg.position.set(xPos, 0.48, zPos);
+      sg.rotation.y = faceDir; // +PI/2 faces +X, -PI/2 faces -X
+
+      // Polished Brass Swivel Pedestal Base
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.16, 20), brassMat);
+      ped.position.y = 0.08;
+      sg.add(ped);
+
+      // Sculpted Seat Cushion
+      const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.13, 0.44), leatherMat);
+      cushion.position.set(0, 0.22, 0);
+      cushion.castShadow = true;
+      sg.add(cushion);
+
+      // Ergonomic Angled Backrest + Lumbar Bolster + Winged Headrest
+      const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.56, 0.12), leatherMat);
+      backrest.position.set(0, 0.52, -0.18);
+      backrest.rotation.x = -0.18;
+      backrest.castShadow = true;
+      sg.add(backrest);
+
+      const headrest = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.16, 0.11), leatherMat);
+      headrest.position.set(0, 0.84, -0.24);
+      headrest.rotation.x = -0.08;
+      sg.add(headrest);
+
+      // Padded Leather Armrests with Brushed Brass Inlay
+      for (const armX of [-0.22, 0.22]) {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.22, 0.42), leatherMat);
+        arm.position.set(armX, 0.36, -0.02);
+        arm.castShadow = true;
+        sg.add(arm);
+        const inlay = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.018, 0.38), brassMat);
+        inlay.position.set(armX, 0.47, -0.02);
+        sg.add(inlay);
+      }
+
+      jetRoot.add(sg);
+    }
+
+    // Forward Club Pair (facing aft) + Facing Club Pair (facing forward)
+    makeClubSeat(-1.38, -0.46, Math.PI / 2);
+    makeClubSeat(-1.38, 0.46, Math.PI / 2);
+    makeClubSeat(-0.18, -0.46, -Math.PI / 2);
+    makeClubSeat(-0.18, 0.46, -Math.PI / 2);
+
+    // Book-Matched Walnut Executive Conference Tables between Club Chairs + Crystal Glassware
+    for (const tz of [-0.52, 0.52]) {
+      const tableTop = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.036, 0.40), woodMat);
+      tableTop.position.set(-0.78, 0.82, tz);
+      tableTop.castShadow = true;
+      jetRoot.add(tableTop);
+      const tableRim = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.016, 0.42), brassMat);
+      tableRim.position.set(-0.78, 0.80, tz);
+      jetRoot.add(tableRim);
+      const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.04, 0.34, 16), brassMat);
+      tableLeg.position.set(-0.78, 0.64, tz);
+      jetRoot.add(tableLeg);
+
+      // Crystal Glass + Espresso Cup on Table
+      const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.026, 0.09, 16), crystalMat);
+      glass.position.set(-0.72, 0.88, tz * 0.92);
+      jetRoot.add(glass);
+    }
+
+    // 5. AFT 3-SEAT EXECUTIVE DIVAN SOFA + CREDENZA BAR CONSOLE
+    const divanBase = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.24, 0.54), woodMat);
+    divanBase.position.set(1.12, 0.60, -0.52);
+    divanBase.castShadow = true;
+    jetRoot.add(divanBase);
+
+    for (let c = 0; c < 3; c++) {
+      const seatPad = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.13, 0.50), leatherMat);
+      seatPad.position.set(0.68 + c * 0.44, 0.78, -0.50);
+      seatPad.castShadow = true;
+      jetRoot.add(seatPad);
+
+      const backPad = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.14), leatherMat);
+      backPad.position.set(0.68 + c * 0.44, 1.02, -0.72);
+      backPad.rotation.x = 0.16;
+      backPad.castShadow = true;
+      jetRoot.add(backPad);
+    }
+
+    // Facing Aft Walnut Credenza & Champagne Bar Console
+    const credenza = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.44, 0.34), woodMat);
+    credenza.position.set(1.12, 0.70, 0.56);
+    credenza.castShadow = true;
+    jetRoot.add(credenza);
+    const credTop = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.024, 0.36), brassMat);
+    credTop.position.set(1.12, 0.93, 0.56);
+    jetRoot.add(credTop);
+    const decanter = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.06, 0.18, 18), crystalMat);
+    decanter.position.set(1.04, 1.03, 0.56);
+    jetRoot.add(decanter);
+
+    // 6. LIFTING UPPER FUSELAGE ROOF SHELL + FIBER-OPTIC STARLIGHT HEADLINER (Glides smoothly up on Cutaway!)
+    const roofGroup = new THREE.Group();
+    const upperShell = new THREE.Mesh(
+      new THREE.CylinderGeometry(FUSE_R, FUSE_R, CABIN_LEN, 48, 1, true, -Math.PI * 0.38, Math.PI * 0.85),
+      fuselageRoofMat,
+    );
+    upperShell.rotation.z = Math.PI / 2;
+    upperShell.position.set(0, 1.06, 0);
+    roofGroup.add(upperShell);
+
+    // Structural Aluminum Fuselage Rib Hoops visible inside lifted canopy
+    for (let r = 0; r < 5; r++) {
+      const rx = -1.6 + r * 0.8;
+      const rib = new THREE.Mesh(
+        new THREE.TorusGeometry(FUSE_R - 0.03, 0.018, 10, 32, Math.PI * 0.76),
+        brassMat,
+      );
+      rib.rotation.y = Math.PI / 2;
+      rib.rotation.z = Math.PI * 0.12;
+      rib.position.set(rx, 1.06, 0);
+      roofGroup.add(rib);
+    }
+
+    // Starlight Fiber-Optic Points embedded under roof headliner
+    const starPositions = [];
+    for (let i = 0; i < 65; i++) {
+      const sx = (Math.random() - 0.5) * (CABIN_LEN - 0.4);
+      const ang = (Math.random() - 0.5) * 1.1;
+      const sr = FUSE_R - 0.08;
+      starPositions.push(sx, 1.06 + Math.cos(ang) * sr, Math.sin(ang) * sr);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xfff7d6, size: 0.045, transparent: true, opacity: 0.35 });
+    const starPoints = new THREE.Points(starGeo, starMat);
+    roofGroup.add(starPoints);
+
+    jetRoot.add(roofGroup);
+
+    // Interactive State
+    let roofOpen = true;
+    let roofProgress = 1;
+    let isNight = false;
+
+    document.getElementById("cutBtn").addEventListener("click", () => {
+      roofOpen = !roofOpen;
+      document.getElementById("cutLabel").textContent = roofOpen ? "Fuselage Roof: Open" : "Fuselage Roof: Sealed";
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        isNight = btn.dataset.mode === "night";
+        document.body.classList.toggle("night", isNight);
+        document.getElementById("modeReadout").textContent = isNight ? "Starlight Night · FL510" : "Golden Cruise · FL450";
+        document.getElementById("tLight").textContent = isNight ? "STARLIGHT FIBER · 2700K" : "CIRCADIAN DAYLIGHT";
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = palettes[btn.dataset.finish];
+        if (!p) return;
+        leatherMat.color.setHex(p.leather);
+        woodMat.color.setHex(p.wood);
+        carpetMat.color.setHex(p.carpet);
+        document.getElementById("finishName").textContent = p.name;
+      });
+    });
+
+    const camPresets = {
+      cabin: {
+        pos: new THREE.Vector3(isMobile ? 6.6 : 5.95, isMobile ? 3.2 : 2.92, isMobile ? 6.8 : 6.15),
+        target: new THREE.Vector3(isMobile ? 0 : 0.72, 0.78, 0),
+      },
+      suite: {
+        pos: new THREE.Vector3(-0.45, 2.05, 3.65),
+        target: new THREE.Vector3(-0.78, 0.88, -0.05),
+      },
+      profile: {
+        pos: new THREE.Vector3(0.45, 1.55, 6.45),
+        target: new THREE.Vector3(0.25, 0.92, 0),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Completion Dossier Requested ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Commission Cabin Spec";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Smooth Roof Cutaway Lift
+      roofProgress += ((roofOpen ? 1 : 0) - roofProgress) * 0.08;
+      roofGroup.position.y = roofProgress * 0.92;
+      fuselageRoofMat.opacity = 0.92 - roofProgress * 0.64;
+
+      // Smooth Circadian Day <-> Starlight Night lighting interpolation
+      const targetKey = isNight ? 0.55 : 2.35;
+      const targetHemi = isNight ? 0.42 : 1.35;
+      const targetWarm = isNight ? 3.2 : 1.35;
+      keyLight.intensity += (targetKey - keyLight.intensity) * 0.07;
+      hemiLight.intensity += (targetHemi - hemiLight.intensity) * 0.07;
+      cabinWarmLight.intensity += (targetWarm - cabinWarmLight.intensity) * 0.07;
+      skyWindowMat.color.lerp(new THREE.Color(isNight ? 0x0f1d38 : 0xbae6fd), 0.07);
+      skyWindowMat.emissive.lerp(new THREE.Color(isNight ? 0x1d3560 : 0x7dd3fc), 0.07);
+      coveLightMat.emissiveIntensity += ((isNight ? 3.2 : 1.4) - coveLightMat.emissiveIntensity) * 0.07;
+      starMat.opacity += ((isNight ? 0.95 : 0.20) - starMat.opacity) * 0.07;
+
+      // Gentle Showroom Float
+      jetRoot.rotation.y = Math.sin(t * 0.20) * 0.16 - 0.15;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
