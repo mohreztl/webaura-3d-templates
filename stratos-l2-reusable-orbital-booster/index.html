@@ -223,7 +223,7 @@
     scene.fog = new THREE.FogExp2(0x030712, 0.017);
 
     const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 160);
-    camera.position.set(10.5, 5.2, 12.2);
+    camera.position.set(12.8, 5.8, 15.2);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -237,7 +237,7 @@
     controls.dampingFactor = 0.055;
     controls.minDistance = 5.2;
     controls.maxDistance = 28;
-    controls.target.set(-0.3, 2.3, 0);
+    controls.target.set(-0.2, 2.7, 0);
 
     // Lighting — crisp blue-violet methalox plume illumination + starlit ocean key
     scene.add(new THREE.AmbientLight(0xdbeafe, 0.58));
@@ -389,7 +389,7 @@
     let xrayOn = false;
     let curLang = 'en';
     const camPresets = {
-      hero:    { pos: new THREE.Vector3(10.5, 5.2, 12.2), target: new THREE.Vector3(-0.3, 2.3, 0) },
+      hero:    { pos: new THREE.Vector3(12.8, 5.8, 15.2), target: new THREE.Vector3(-0.2, 2.7, 0) },
       engines: { pos: new THREE.Vector3(4.2, -1.6, 5.4), target: new THREE.Vector3(-0.4, -1.2, 0) },
       fins:    { pos: new THREE.Vector3(4.6, 7.6, 4.8), target: new THREE.Vector3(-0.4, 6.8, 0) },
       deck:    { pos: new THREE.Vector3(-8.5, 1.8, 9.2), target: new THREE.Vector3(-0.4, -1.2, 0) }
