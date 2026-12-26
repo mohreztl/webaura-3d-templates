@@ -280,15 +280,15 @@
     renderer.toneMappingExposure = 1.24;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 200);
-    camera.position.set(6.4, 3.2, 7.6);
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(7.6, 3.8, 9.4);
 
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 4.2;
-    controls.maxDistance = 17;
-    controls.target.set(0.7, 0.25, 0);
+    controls.minDistance = 4.6;
+    controls.maxDistance = 19;
+    controls.target.set(-0.2, 0.28, 0);
 
     // Procedural Studio + Orbital Environment Map
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -380,9 +380,9 @@
     });
     const nozzleMetalMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.9, roughness: 0.24 });
 
-    // Spaceplane Root (shifted slightly left so right HUD panel sits cleanly beside it)
+    // Spaceplane Root (framed squarely in the open left 68% viewport)
     const craft = new THREE.Group();
-    craft.position.set(-0.6, 0.2, 0);
+    craft.position.set(-1.35, 0.18, 0);
     scene.add(craft);
 
     // 1. Sculpted Delta Lifting-Body Wing Planform (ExtrudeGeometry)
@@ -445,56 +445,59 @@
       craft.add(tip);
     }
 
-    // 2. Sculpted Forward Fuselage Spine + Nosecone
-    const noseGeo = new THREE.ConeGeometry(0.68, 2.35, 32);
-    noseGeo.rotateZ(-Math.PI / 2);
-    noseGeo.scale(1, 0.68, 1.15);
-    const noseMesh = new THREE.Mesh(noseGeo, upperHullMat);
-    noseMesh.position.set(3.05, 0.16, 0);
+    // 2. Seamless Aerodynamic Sculpted Forward Fuselage Spine + Nosecone (LatheGeometry)
+    const lathePts = [
+      new THREE.Vector2(0.01, 4.18),
+      new THREE.Vector2(0.18, 3.92),
+      new THREE.Vector2(0.36, 3.45),
+      new THREE.Vector2(0.56, 2.75),
+      new THREE.Vector2(0.72, 1.95),
+      new THREE.Vector2(0.79, 1.15),
+      new THREE.Vector2(0.80, 0.68),
+      new THREE.Vector2(0.01, 0.68),
+    ];
+    const noseLatheGeo = new THREE.LatheGeometry(lathePts, 36);
+    noseLatheGeo.rotateZ(-Math.PI / 2);
+    noseLatheGeo.scale(1, 0.62, 1.04);
+    const noseMesh = new THREE.Mesh(noseLatheGeo, upperHullMat);
+    noseMesh.position.set(0, 0.14, 0);
     craft.add(noseMesh);
 
     // Reinforced Carbon Nose Cap (glows brightest at Mach 8!)
-    const noseCapGeo = new THREE.SphereGeometry(0.28, 24, 16);
-    noseCapGeo.scale(1.6, 0.68, 1.0);
+    const noseCapGeo = new THREE.SphereGeometry(0.24, 24, 16);
+    noseCapGeo.scale(1.65, 0.62, 0.96);
     const noseCap = new THREE.Mesh(noseCapGeo, leadingEdgeMat);
-    noseCap.position.set(4.02, 0.05, 0);
+    noseCap.position.set(4.02, 0.12, 0);
     craft.add(noseCap);
 
-    // Forward Cockpit Cowling & Recessed Panoramic Canopy
-    const fwdSpineGeo = new THREE.CylinderGeometry(0.64, 0.84, 1.75, 28);
-    fwdSpineGeo.rotateZ(Math.PI / 2);
-    fwdSpineGeo.scale(1, 0.78, 1.05);
-    const fwdSpine = new THREE.Mesh(fwdSpineGeo, upperHullMat);
-    fwdSpine.position.set(1.5, 0.34, 0);
-    craft.add(fwdSpine);
-
-    const canopyGeo = new THREE.SphereGeometry(0.56, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.52);
-    canopyGeo.scale(1.85, 0.68, 0.94);
+    // Sleek Flush-Mounted Panoramic Cockpit Canopy
+    const canopyGeo = new THREE.SphereGeometry(0.50, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.50);
+    canopyGeo.scale(2.15, 0.62, 0.88);
     const canopy = new THREE.Mesh(canopyGeo, cockpitGlassMat);
-    canopy.position.set(1.85, 0.44, 0);
+    canopy.position.set(1.92, 0.40, 0);
     craft.add(canopy);
 
     // Cockpit HUD Frame Struts
-    for (const zOff of [-0.26, 0, 0.26]) {
-      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.03, 0.03), darkCarbonMat);
-      strut.position.set(1.96, 0.65 - Math.abs(zOff) * 0.22, zOff);
+    for (const zOff of [-0.22, 0, 0.22]) {
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.024, 0.024), darkCarbonMat);
+      strut.position.set(2.04, 0.59 - Math.abs(zOff) * 0.2, zOff);
       strut.rotation.z = -0.18;
       craft.add(strut);
     }
 
-    // 3. Recessed Mid-Fuselage Payload Bay + Clamshell Doors
+    // 3. Recessed Mid-Fuselage Payload Bay + Sleek Hinged Clamshell Doors
     const bayWalls = new THREE.Group();
     const bayFloor = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.12, 1.38), darkCarbonMat);
     bayFloor.position.set(-0.6, 0.04, 0);
     bayWalls.add(bayFloor);
 
     for (const side of [-1, 1]) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.56, 0.16), upperHullMat);
-      wall.position.set(-0.6, 0.32, side * 0.72);
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.44, 0.16), upperHullMat);
+      wall.position.set(-0.6, 0.26, side * 0.72);
       bayWalls.add(wall);
     }
-    const aftBulkhead = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.76, 1.52), upperHullMat);
-    aftBulkhead.position.set(-2.45, 0.36, 0);
+    const aftBulkhead = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.62, 1.52), upperHullMat);
+    aftBulkhead.position.set(-2.45, 0.30, 0);
     bayWalls.add(aftBulkhead);
     craft.add(bayWalls);
 
@@ -508,29 +511,28 @@
     bayLight.position.set(-0.6, 0.65, 0);
     craft.add(bayLight);
 
-    // Hinged Twin Clamshell Payload Doors
-    const doorGeo = new THREE.CylinderGeometry(0.76, 0.76, 2.58, 20, 1, false, 0, Math.PI * 0.48);
-    doorGeo.rotateZ(Math.PI / 2);
+    // Hinged Twin Clamshell Payload Doors (clean beveled curved panels)
+    const doorPanelGeo = new THREE.BoxGeometry(2.54, 0.075, 0.74);
+    const radStripGeo = new THREE.BoxGeometry(2.38, 0.025, 0.56);
+    const radMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8, metalness: 0.85, roughness: 0.18, emissive: 0x0284c7, emissiveIntensity: 0.32
+    });
 
     const leftDoorPivot = new THREE.Group();
-    leftDoorPivot.position.set(-0.6, 0.58, -0.76);
-    const leftDoorMesh = new THREE.Mesh(doorGeo, upperHullMat);
-    leftDoorMesh.position.set(0, -0.52, 0.76);
-    leftDoorMesh.rotation.x = -Math.PI * 0.48;
-    // Radiator lining inside door
-    const leftRad = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.03, 0.58), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.85, roughness: 0.18, emissive: 0x0284c7, emissiveIntensity: 0.25 }));
-    leftRad.position.set(0, 0.12, 0.36);
-    leftRad.rotation.x = 0.45;
+    leftDoorPivot.position.set(-0.6, 0.48, -0.76);
+    const leftDoorMesh = new THREE.Mesh(doorPanelGeo, upperHullMat);
+    leftDoorMesh.position.set(0, 0.04, 0.37);
+    const leftRad = new THREE.Mesh(radStripGeo, radMat);
+    leftRad.position.set(0, 0.005, 0.37);
     leftDoorPivot.add(leftDoorMesh, leftRad);
     craft.add(leftDoorPivot);
 
     const rightDoorPivot = new THREE.Group();
-    rightDoorPivot.position.set(-0.6, 0.58, 0.76);
-    const rightDoorMesh = new THREE.Mesh(doorGeo, upperHullMat);
-    rightDoorMesh.position.set(0, -0.52, -0.76);
-    const rightRad = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.03, 0.58), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.85, roughness: 0.18, emissive: 0x0284c7, emissiveIntensity: 0.25 }));
-    rightRad.position.set(0, 0.12, -0.36);
-    rightRad.rotation.x = -0.45;
+    rightDoorPivot.position.set(-0.6, 0.48, 0.76);
+    const rightDoorMesh = new THREE.Mesh(doorPanelGeo, upperHullMat);
+    rightDoorMesh.position.set(0, 0.04, -0.37);
+    const rightRad = new THREE.Mesh(radStripGeo, radMat);
+    rightRad.position.set(0, 0.005, -0.37);
     rightDoorPivot.add(rightDoorMesh, rightRad);
     craft.add(rightDoorPivot);
 
@@ -694,15 +696,15 @@
     let bayProgress = 0.85;
     let reentryMode = false;
     let reentryLevel = 0;
-    let camTargetPos = new THREE.Vector3(6.4, 3.2, 7.6);
-    let camTargetLook = new THREE.Vector3(0.7, 0.25, 0);
+    let camTargetPos = new THREE.Vector3(7.6, 3.8, 9.4);
+    let camTargetLook = new THREE.Vector3(-0.2, 0.28, 0);
     let camLerp = 0;
 
     const CAMERAS = {
-      orbital: { pos: [6.4, 3.2, 7.6], look: [0.7, 0.25, 0] },
-      payload: { pos: [1.6, 4.3, 4.6], look: [-0.3, 0.85, 0] },
-      scramjet: { pos: [-7.2, 2.2, 5.2], look: [-1.4, 0.15, 0] },
-      thermal: { pos: [5.4, -2.8, 6.2], look: [0.6, -0.1, 0] }
+      orbital: { pos: [7.6, 3.8, 9.4], look: [-0.2, 0.28, 0] },
+      payload: { pos: [1.0, 4.4, 5.2], look: [-1.1, 0.8, 0] },
+      scramjet: { pos: [-7.8, 2.3, 5.4], look: [-1.9, 0.18, 0] },
+      thermal: { pos: [6.0, -2.9, 6.8], look: [-0.3, -0.1, 0] }
     };
 
     const FINISHES = {
