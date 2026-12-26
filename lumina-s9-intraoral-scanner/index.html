@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUMINA S9 — Swiss Optical 3D Intraoral Scanner · WebGL</title>
+  <meta name="description" content="Interactive 3D medical-device digital twin of a cordless optical intraoral scanner with live structured-light arch scan fan, exploded sapphire optics cutaway, and ceramic finishes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 36% 40%, #ffffff 0%, #eef4f9 55%, #dce7f1 100%);
+      --surface: rgba(255, 255, 255, 0.88);
+      --ink: #0e1c2a;
+      --muted: #526577;
+      --hairline: rgba(14, 28, 42, 0.11);
+      --med: #06849c;
+      --laser: #00d2b4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-weight: 700; font-size: 14px; letter-spacing: 0.24em; text-transform: uppercase; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .explode-pill {
+      border: 1px solid var(--med); background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .explode-pill:hover { transform: translateY(-1px); background: #172e44; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--laser); box-shadow: 0 0 8px rgba(0, 210, 180, 0.85); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 352px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 18px 46px -22px rgba(14, 28, 42, 0.16);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--med);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600;
+      font-size: 37px; line-height: 1.02; color: var(--ink); letter-spacing: -0.01em;
+    }
+    h1 em { font-style: italic; color: var(--med); font-weight: 500; }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .scan-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .scan-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.65);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .scan-btn.active { background: var(--med); border-color: var(--med); color: #fff; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.65);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--med); background: #fff; box-shadow: 0 4px 12px -4px rgba(6, 132, 156, 0.28); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #193148; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #7ef5e2; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Lumina S9 Swiss Optical Dental Intraoral Scanner Digital Twin"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">LUMINA · S9</span>
+      <span class="brand-sub">MEDTECH OPTICAL DIGITAL TWIN · ZURICH DENTAL LABS</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="cleanroom">Cleanroom</button>
+        <button class="cam-btn" data-cam="optics">Sapphire Tip</button>
+        <button class="cam-btn" data-cam="arch">Arch Scan</button>
+      </div>
+      <button class="explode-pill" id="explodeBtn" type="button">
+        <span class="dot"></span>
+        <span id="explodeLabel">Explode Optics: Off</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">Structured-Light 3D · 12 µm Accuracy</div>
+      <h1>Full-arch scans in <em>28</em> seconds.</h1>
+      <p class="lede">
+        Cordless medical-grade intraoral scanner with heated anti-fog sapphire prism, autoclavable titanium sleeve, magnetic induction dock, and live optical mesh capture.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Optical Capture Engine</span>
+        <span class="sec-val" id="scanReadout">Live Laser Sweep · 45 FPS</span>
+      </div>
+      <div class="scan-row">
+        <button class="scan-btn active" data-scan="active" type="button">Live Arch Scan</button>
+        <button class="scan-btn" data-scan="dock" type="button">Standby Calibration</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Autoclavable Clinical Finish</span>
+        <span class="sec-val" id="finishName">Zurich Ceramic White</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="ceramic" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #ffffff, #dce4ec);"></div>
+          <span>Ceramic</span>
+        </button>
+        <button class="swatch" data-finish="titanium" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #c7d1dc, #7e8b99);"></div>
+          <span>Titanium</span>
+        </button>
+        <button class="swatch" data-finish="obsidian" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #33404d, #151c24);"></div>
+          <span>Obsidian</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Trueness</span>
+          <span class="metric-v">12 µm</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Wand Mass</span>
+          <span class="metric-v">198 g</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Autoclave</span>
+          <span class="metric-v">150 Cycles</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Book Live Clinic Demo</span>
+        <span class="cta-price">CE · FDA 510(k)</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>OPTICS <strong id="tOptics">ASSEMBLED · STERILE SEAL</strong></span>
+    <span class="sep"></span>
+    <span>EXPORT <strong>STL / PLY / OBJ</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(28, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(isMobile ? 4.4 : 4.2, isMobile ? 2.4 : 2.15, isMobile ? 5.2 : 4.65);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.4;
+    controls.maxDistance = 10.5;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMobile ? 0 : 0.65, 0.92, 0);
+    controls.update();
+
+    // Cleanroom Clinical Lighting
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xc9dbe8, 1.15));
+    const key = new THREE.DirectionalLight(0xffffff, 2.25);
+    key.position.set(5, 9, 6);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+    key.shadow.camera.top = 4; key.shadow.camera.bottom = -2;
+    key.shadow.bias = -0.0005;
+    scene.add(key);
+
+    const rim = new THREE.DirectionalLight(0xaef2f8, 1.25);
+    rim.position.set(-5.5, 4.5, -4);
+    scene.add(rim);
+
+    // Cleanroom Floor & Glass Calibration Platform
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 64), new THREE.ShadowMaterial({ opacity: 0.2 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const baseDisc = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.25, 2.36, 0.07, 72),
+      new THREE.MeshPhysicalMaterial({ color: 0xf0f5fa, roughness: 0.35, metalness: 0.08, clearcoat: 0.8 }),
+    );
+    baseDisc.position.set(isMobile ? 0 : -0.35, 0.035, 0);
+    baseDisc.receiveShadow = true;
+    scene.add(baseDisc);
+
+    // Finishes Palette
+    const finishes = {
+      ceramic: { name: "Zurich Ceramic White", body: 0xf4f8fc, metal: 0.14, rough: 0.14 },
+      titanium: { name: "Brushed Medical Titanium", body: 0xaab7c4, metal: 0.82, rough: 0.22 },
+      obsidian: { name: "Obsidian Pro Carbon", body: 0x222c36, metal: 0.48, rough: 0.24 },
+    };
+
+    const bodyMat = new THREE.MeshPhysicalMaterial({
+      color: finishes.ceramic.body,
+      metalness: finishes.ceramic.metal,
+      roughness: finishes.ceramic.rough,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+    });
+    const titaniumMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.88 });
+    const gripMat = new THREE.MeshStandardMaterial({ color: 0x1e2b38, roughness: 0.72, metalness: 0.15 });
+    const copperCoilMat = new THREE.MeshStandardMaterial({ color: 0xd98a4b, roughness: 0.28, metalness: 0.85 });
+    const sapphireMat = new THREE.MeshPhysicalMaterial({
+      color: 0x56d8f5, transparent: true, opacity: 0.78, roughness: 0.04, metalness: 0.18, clearcoat: 1.0,
+    });
+    const toothMat = new THREE.MeshPhysicalMaterial({
+      color: 0xfbfaf5, roughness: 0.16, metalness: 0.04, clearcoat: 0.9, clearcoatRoughness: 0.08,
+    });
+    const gumMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe6979e, roughness: 0.42, metalness: 0.02, clearcoat: 0.4,
+    });
+    const cyanLedMat = new THREE.MeshBasicMaterial({ color: 0x00e5c8 });
+    const scanBeamMat = new THREE.MeshBasicMaterial({
+      color: 0x00e8cb, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false,
+    });
+
+    // Root Showcase Assembly
+    const rigRoot = new THREE.Group();
+    rigRoot.position.set(isMobile ? 0 : -0.35, 0.07, 0);
+    scene.add(rigRoot);
+
+    // 1. Anatomical 3D Dental Arch Specimen on Clinical Calibration Pedestal
+    const archGroup = new THREE.Group();
+    archGroup.position.set(0.35, 0.0, 0.0);
+    rigRoot.add(archGroup);
+
+    const archPlinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.08, 1.18, 0.16, 48),
+      new THREE.MeshStandardMaterial({ color: 0x1b2836, roughness: 0.36, metalness: 0.55 }),
+    );
+    archPlinth.position.y = 0.08;
+    archPlinth.castShadow = true; archPlinth.receiveShadow = true;
+    archGroup.add(archPlinth);
+
+    const archGlowRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.06, 0.015, 16, 64),
+      cyanLedMat,
+    );
+    archGlowRing.rotation.x = Math.PI / 2;
+    archGlowRing.position.y = 0.165;
+    archGroup.add(archGlowRing);
+
+    // Horseshoe Gingiva Arch + 14 Anatomically Proportioned Ceramic Crowns
+    const gingivaCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.62, 0.28, -0.58),
+      new THREE.Vector3(-0.68, 0.28, 0.05),
+      new THREE.Vector3(-0.42, 0.28, 0.56),
+      new THREE.Vector3(0.0, 0.28, 0.72),
+      new THREE.Vector3(0.42, 0.28, 0.56),
+      new THREE.Vector3(0.68, 0.28, 0.05),
+      new THREE.Vector3(0.62, 0.28, -0.58),
+    ]);
+    const gingivaMesh = new THREE.Mesh(new THREE.TubeGeometry(gingivaCurve, 44, 0.16, 16, false), gumMat);
+    gingivaMesh.castShadow = true; gingivaMesh.receiveShadow = true;
+    archGroup.add(gingivaMesh);
+
+    const toothCount = 14;
+    for (let i = 0; i < toothCount; i++) {
+      const u = 0.05 + (i / (toothCount - 1)) * 0.90;
+      const pt = gingivaCurve.getPoint(u);
+      const tan = gingivaCurve.getTangent(u);
+      const isMolar = i <= 2 || i >= toothCount - 3;
+      const tGeo = isMolar
+        ? new THREE.BoxGeometry(0.15, 0.21, 0.14)
+        : new THREE.CapsuleGeometry(0.062, 0.12, 8, 12);
+      const tooth = new THREE.Mesh(tGeo, toothMat);
+      tooth.position.set(pt.x, pt.y + 0.15, pt.z);
+      tooth.rotation.y = Math.atan2(tan.x, tan.z);
+      tooth.castShadow = true;
+      archGroup.add(tooth);
+    }
+
+    // 2. Sculpted Cordless Intraoral Optical Scanner Wand (Hovering Above Arch!)
+    const wandRoot = new THREE.Group();
+    wandRoot.position.set(-0.25, 1.28, 0.0);
+    wandRoot.rotation.z = -0.14;
+    rigRoot.add(wandRoot);
+
+    // Ergonomic Rear Handle (Tapered Lathe / Smooth Capsule Sculpture)
+    const handleGroup = new THREE.Group();
+    wandRoot.add(handleGroup);
+
+    const rearHandle = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 1.32, 16, 32), bodyMat);
+    rearHandle.rotation.z = Math.PI / 2;
+    rearHandle.position.x = -0.78;
+    rearHandle.castShadow = true;
+    handleGroup.add(rearHandle);
+
+    // Tactile Silicone Thumb Grip & Status LED Halo Ring
+    const thumbPad = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.26), gripMat);
+    thumbPad.position.set(-0.48, 0.16, 0);
+    handleGroup.add(thumbPad);
+
+    const scanTrigger = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 24), cyanLedMat);
+    scanTrigger.position.set(-0.34, 0.20, 0);
+    handleGroup.add(scanTrigger);
+
+    const statusHalo = new THREE.Mesh(new THREE.TorusGeometry(0.192, 0.014, 14, 36), cyanLedMat);
+    statusHalo.rotation.y = Math.PI / 2;
+    statusHalo.position.x = -0.12;
+    handleGroup.add(statusHalo);
+
+    // Explodable Internal Optical Core (CMOS Micro-Sensor + Precision Copper Induction Coil)
+    const coreGroup = new THREE.Group();
+    wandRoot.add(coreGroup);
+
+    const sensorRing = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.42, 28), titaniumMat);
+    sensorRing.rotation.z = Math.PI / 2;
+    sensorRing.position.x = 0.08;
+    coreGroup.add(sensorRing);
+
+    const copperRing = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.022, 14, 32), copperCoilMat);
+    copperRing.rotation.y = Math.PI / 2;
+    copperRing.position.x = -0.02;
+    coreGroup.add(copperRing);
+
+    const cmosLens = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.08, 24), sapphireMat);
+    cmosLens.rotation.z = Math.PI / 2;
+    cmosLens.position.x = 0.30;
+    coreGroup.add(cmosLens);
+
+    // Explodable Autoclavable Stainless Optical Sleeve + Angled Heated Sapphire Mirror Prism
+    const sleeveGroup = new THREE.Group();
+    wandRoot.add(sleeveGroup);
+
+    const sleeveTube = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.165, 1.05, 32), bodyMat);
+    sleeveTube.rotation.z = Math.PI / 2;
+    sleeveTube.position.x = 0.48;
+    sleeveTube.castShadow = true;
+    sleeveGroup.add(sleeveTube);
+
+    const tipNeck = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.135, 0.155), titaniumMat);
+    tipNeck.position.set(1.12, -0.01, 0);
+    tipNeck.castShadow = true;
+    sleeveGroup.add(tipNeck);
+
+    // Heated 45° Sapphire Optical Window Prism on Underside of Tip
+    const sapphireMirror = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.125), sapphireMat);
+    sapphireMirror.position.set(1.24, -0.08, 0);
+    sleeveGroup.add(sapphireMirror);
+
+    // 3. Sweeping Translucent Structured-Light Laser Fan (Scanning the Dental Arch!)
+    const fanGeo = new THREE.ConeGeometry(0.56, 0.92, 4, 1, true);
+    const scanFan = new THREE.Mesh(fanGeo, scanBeamMat);
+    scanFan.position.set(1.24, -0.54, 0);
+    scanFan.rotation.y = Math.PI / 4;
+    sleeveGroup.add(scanFan);
+
+    // Glowing Laser Scan Line Projected Directly on Dental Arch
+    const scanLine = new THREE.Mesh(
+      new THREE.BoxGeometry(0.035, 0.025, 0.85),
+      new THREE.MeshBasicMaterial({ color: 0x00ffd9 }),
+    );
+    scanLine.position.set(0.35, 0.49, 0.25);
+    archGroup.add(scanLine);
+
+    // Interactive Controls
+    let exploded = false;
+    let explodeProgress = 0;
+    let scanning = true;
+    let scanProgress = 1;
+
+    document.getElementById("explodeBtn").addEventListener("click", () => {
+      exploded = !exploded;
+      document.getElementById("explodeLabel").textContent = exploded ? "Explode Optics: Open" : "Explode Optics: Off";
+      document.getElementById("tOptics").textContent = exploded ? "EXPLODED · SAPPHIRE + CMOS" : "ASSEMBLED · STERILE SEAL";
+    });
+
+    document.querySelectorAll(".scan-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".scan-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        scanning = btn.dataset.scan === "active";
+        document.getElementById("scanReadout").textContent = scanning ? "Live Laser Sweep · 45 FPS" : "Standby · Heated Mirror Ready";
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = finishes[btn.dataset.finish];
+        if (!f) return;
+        bodyMat.color.setHex(f.body);
+        bodyMat.metalness = f.metal;
+        bodyMat.roughness = f.rough;
+        document.getElementById("finishName").textContent = f.name;
+      });
+    });
+
+    const camPresets = {
+      cleanroom: {
+        pos: new THREE.Vector3(isMobile ? 4.4 : 4.2, isMobile ? 2.4 : 2.15, isMobile ? 5.2 : 4.65),
+        target: new THREE.Vector3(isMobile ? 0 : 0.65, 0.92, 0),
+      },
+      optics: {
+        pos: new THREE.Vector3(2.4, 1.85, 2.7),
+        target: new THREE.Vector3(0.45, 1.15, 0),
+      },
+      arch: {
+        pos: new THREE.Vector3(0.8, 2.35, 3.05),
+        target: new THREE.Vector3(0.35, 0.45, 0.1),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Clinical Demo Scheduled ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Book Live Clinic Demo";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Axial Optical Exploded Cutaway
+      explodeProgress += ((exploded ? 1 : 0) - explodeProgress) * 0.08;
+      handleGroup.position.x = -explodeProgress * 0.45;
+      coreGroup.position.x = explodeProgress * 0.15;
+      sleeveGroup.position.x = explodeProgress * 0.65;
+
+      // Live Structured-Light Arch Scan Sweep
+      scanProgress += ((scanning ? 1 : 0) - scanProgress) * 0.08;
+      const sweep = Math.sin(t * 1.45) * 0.36 * scanProgress;
+      wandRoot.position.z = sweep;
+      wandRoot.position.y = 1.28 + Math.sin(t * 2.1) * 0.03;
+      scanBeamMat.opacity = scanProgress * (0.28 + Math.sin(t * 9) * 0.08);
+      scanLine.visible = scanProgress > 0.12;
+      scanLine.position.z = 0.20 + sweep * 0.9;
+      scanLine.position.x = Math.cos(t * 1.45) * 0.18;
+
+      // Subtle showroom orbit drift
+      rigRoot.rotation.y = Math.sin(t * 0.24) * 0.16 - 0.18;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
