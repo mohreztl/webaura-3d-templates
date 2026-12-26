@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Solvik S-32 — Electric Hydrofoil Day Cruiser | Gothenburg</title>
+  <meta name="description" content="Hand-built carbon and Nordic teak electric hydrofoil day cruiser engineered in Gothenburg. 78% lower drag, silent flight above 14 knots, 65 nautical mile range." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F4F1EA;
+      --paper-alt: #EBE6DC;
+      --ink: #0E1B24;
+      --ink-muted: #4A5A66;
+      --slate: #1A2D3B;
+      --brass: #9C753B;
+      --brass-soft: rgba(156, 117, 59, 0.14);
+      --line: rgba(14, 27, 36, 0.13);
+      --line-strong: rgba(14, 27, 36, 0.28);
+      --fjord: #143642;
+      --serif: "Instrument Serif", Georgia, serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--paper); color: var(--ink); }
+    body {
+      font-family: var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Architectural Top Masthead */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.05rem clamp(1.25rem, 4vw, 3.25rem);
+      background: rgba(244, 241, 234, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: inline-flex; align-items: baseline; gap: 0.7rem;
+      text-decoration: none; color: var(--ink);
+    }
+    .brand-mark {
+      font-family: var(--serif); font-size: 1.55rem; letter-spacing: 0.04em;
+    }
+    .brand-loc {
+      font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--ink-muted);
+    }
+    nav { display: flex; align-items: center; gap: 2rem; }
+    nav a {
+      font-size: 0.82rem; font-weight: 500; color: var(--ink-muted);
+      text-decoration: none; letter-spacing: 0.02em; transition: color 0.18s;
+    }
+    nav a:hover { color: var(--ink); }
+    .nav-cta {
+      padding: 0.62rem 1.15rem; border: 1px solid var(--ink);
+      background: var(--ink); color: var(--paper) !important;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      transition: background 0.18s, color 0.18s;
+    }
+    .nav-cta:hover { background: var(--fjord); }
+
+    /* Hero: Asymmetric Architectural Split with Real-Time 3D Hydrofoil Stage */
+    .hero {
+      padding-top: 5.2rem;
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.28fr);
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-copy {
+      padding: clamp(2rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 3.25rem);
+      display: flex; flex-direction: column; justify-content: space-between;
+      gap: 2.2rem;
+      border-right: 1px solid var(--line);
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--brass);
+    }
+    .eyebrow::before {
+      content: ""; width: 22px; height: 1px; background: var(--brass);
+    }
+    h1 {
+      margin-top: 1.15rem;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.85rem, 5.2vw, 4.85rem);
+      line-height: 1.03;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    h1 em { font-style: italic; color: var(--fjord); }
+    .lede {
+      margin-top: 1.35rem;
+      max-width: 44ch;
+      font-size: 1rem;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+
+    /* Interactive Hydrofoil Speed & Lift Console */
+    .flight-console {
+      border: 1px solid var(--line-strong);
+      background: #FAF8F3;
+      border-radius: 14px;
+      padding: 1.25rem 1.35rem;
+    }
+    .console-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding-bottom: 0.85rem; border-bottom: 1px solid var(--line);
+    }
+    .console-label {
+      font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--ink-muted);
+    }
+    .flight-pill {
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 500;
+      padding: 0.25rem 0.65rem; border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--paper); color: var(--ink);
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+    }
+    .flight-pill.foiling {
+      background: var(--fjord); color: #F4F1EA; border-color: var(--fjord);
+    }
+    .slider-row {
+      margin-top: 1rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .knots-val {
+      font-family: var(--serif); font-size: 2.1rem; line-height: 1; color: var(--ink);
+      min-width: 5.5rem;
+    }
+    .knots-val small { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-muted); }
+    input[type="range"] {
+      flex: 1; appearance: none; height: 4px; border-radius: 99px;
+      background: var(--line-strong); outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--ink); border: 2px solid var(--paper);
+      box-shadow: 0 2px 6px rgba(14,27,36,0.28);
+    }
+    .telemetry-grid {
+      margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem;
+    }
+    .tele-item dt {
+      font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--ink-muted);
+    }
+    .tele-item dd {
+      margin-top: 0.22rem; font-family: var(--mono); font-size: 0.92rem;
+      font-weight: 500; color: var(--ink);
+    }
+
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 0.65rem;
+      padding: 0.9rem 1.55rem; border-radius: 999px;
+      background: var(--ink); color: var(--paper);
+      font-size: 0.86rem; font-weight: 600; text-decoration: none;
+      transition: transform 0.18s, background 0.18s;
+    }
+    .btn-primary:hover { background: var(--fjord); transform: translateY(-1px); }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.9rem 1.35rem; border-radius: 999px;
+      border: 1px solid var(--line-strong); color: var(--ink);
+      font-size: 0.86rem; font-weight: 500; text-decoration: none;
+      transition: border-color 0.18s, background 0.18s;
+    }
+    .btn-ghost:hover { border-color: var(--ink); background: rgba(14,27,36,0.04); }
+
+    /* Interactive 3D Viewport Column */
+    .stage-wrap {
+      position: relative;
+      min-height: 540px;
+      background: radial-gradient(circle at 52% 40%, #E7E2D6 0%, #D9D3C4 62%, #CBC4B3 100%);
+      overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    #yacht-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+      cursor: grab;
+    }
+    #yacht-canvas:active { cursor: grabbing; }
+    .stage-hud-top {
+      position: relative; z-index: 5; pointer-events: none;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 1.25rem 1.5rem;
+    }
+    .coord-tag {
+      font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em;
+      color: var(--ink); background: rgba(244, 241, 234, 0.78);
+      backdrop-filter: blur(8px); padding: 0.35rem 0.7rem; border-radius: 999px;
+      border: 1px solid var(--line);
+    }
+    .stage-hud-bottom {
+      position: relative; z-index: 5;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 1.25rem 1.5rem;
+    }
+    .mode-bar {
+      display: inline-flex; flex-wrap: wrap; gap: 0.4rem;
+      padding: 0.3rem; border-radius: 999px;
+      background: rgba(244, 241, 234, 0.84); backdrop-filter: blur(10px);
+      border: 1px solid var(--line-strong);
+    }
+    .mode-btn {
+      border: none; background: transparent; cursor: pointer;
+      padding: 0.45rem 0.9rem; border-radius: 999px;
+      font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.04em;
+      color: var(--ink-muted); transition: background 0.18s, color 0.18s;
+    }
+    .mode-btn.active { background: var(--ink); color: var(--paper); }
+    .drag-hint {
+      font-family: var(--mono); font-size: 0.68rem; color: var(--ink-muted);
+      background: rgba(244, 241, 234, 0.78); padding: 0.35rem 0.7rem;
+      border-radius: 999px; border: 1px solid var(--line);
+    }
+
+    /* Editorial Sections */
+    .container { max-width: 1220px; margin: 0 auto; padding: clamp(4rem, 7vw, 6.5rem) clamp(1.25rem, 4vw, 2.5rem); }
+    .band-alt { background: var(--paper-alt); border-block: 1px solid var(--line); }
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem;
+      padding-bottom: 2rem; border-bottom: 1px solid var(--line);
+    }
+    h2 {
+      font-family: var(--serif); font-weight: 400;
+      font-size: clamp(2.1rem, 3.8vw, 3.35rem); line-height: 1.08;
+    }
+    .section-note { max-width: 42ch; font-size: 0.95rem; color: var(--ink-muted); }
+
+    /* Three Architectural Engineering Pillars */
+    .pillars {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line);
+    }
+    .pillar {
+      padding: 2.25rem 2rem 2.25rem 0;
+      border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 0.9rem;
+    }
+    .pillar:not(:first-child) { padding-left: 2rem; }
+    .pillar:last-child { border-right: none; padding-right: 0; }
+    .pillar-num { font-family: var(--mono); font-size: 0.72rem; color: var(--brass); }
+    .pillar h3 { font-family: var(--serif); font-size: 1.7rem; font-weight: 400; line-height: 1.15; }
+    .pillar p { font-size: 0.92rem; color: var(--ink-muted); }
+    .pillar-stat {
+      margin-top: auto; padding-top: 1.2rem; border-top: 1px solid var(--line);
+      font-family: var(--mono); font-size: 0.8rem; color: var(--ink);
+    }
+
+    /* Technical Dossier Table */
+    .spec-grid {
+      margin-top: 2.5rem;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3.5rem;
+    }
+    .spec-row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+      padding: 1rem 0; border-bottom: 1px solid var(--line);
+    }
+    .spec-row span:first-child { font-size: 0.88rem; color: var(--ink-muted); }
+    .spec-row span:last-child { font-family: var(--mono); font-size: 0.86rem; font-weight: 500; color: var(--ink); text-align: right; }
+
+    /* Sea Trial Reservation Strip */
+    .trial-box {
+      display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 3rem; align-items: center;
+      background: var(--ink); color: var(--paper); border-radius: 18px;
+      padding: clamp(2rem, 4.5vw, 3.5rem);
+    }
+    .trial-box h2 { color: var(--paper); }
+    .trial-box p { color: rgba(244, 241, 234, 0.74); margin-top: 1rem; max-width: 46ch; }
+    .harbors { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+    .harbor-chip {
+      border: 1px solid rgba(244, 241, 234, 0.24); background: transparent;
+      color: var(--paper); padding: 0.5rem 0.95rem; border-radius: 999px;
+      font-family: var(--mono); font-size: 0.74rem; cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+    .harbor-chip.active, .harbor-chip:hover { background: var(--paper); color: var(--ink); }
+    .trial-form { display: flex; flex-direction: column; gap: 0.85rem; }
+    .trial-form input {
+      width: 100%; padding: 0.9rem 1.05rem; border-radius: 10px;
+      border: 1px solid rgba(244, 241, 234, 0.22);
+      background: rgba(255, 255, 255, 0.06); color: var(--paper);
+      font-family: var(--sans); font-size: 0.9rem;
+    }
+    .trial-form input::placeholder { color: rgba(244, 241, 234, 0.48); }
+    .trial-submit {
+      padding: 0.95rem 1.4rem; border-radius: 999px; border: none; cursor: pointer;
+      background: #D6B278; color: #0E1B24; font-weight: 700; font-size: 0.88rem;
+      transition: filter 0.18s;
+    }
+    .trial-submit:hover { filter: brightness(1.07); }
+    .trial-status { font-family: var(--mono); font-size: 0.76rem; color: #D6B278; min-height: 1.2rem; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2.2rem clamp(1.25rem, 4vw, 3.25rem);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      font-size: 0.8rem; color: var(--ink-muted);
+    }
+    footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+
+    @media (max-width: 980px) {
+      nav a:not(.nav-cta) { display: none; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-copy { border-right: none; border-bottom: 1px solid var(--line); }
+      .stage-wrap { min-height: 430px; }
+      .pillars { grid-template-columns: 1fr; }
+      .pillar { border-right: none; border-bottom: 1px solid var(--line); padding: 1.75rem 0 !important; }
+      .pillar:last-child { border-bottom: none; }
+      .spec-grid, .trial-box { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#">
+      <span class="brand-mark">Solvik Marine</span>
+      <span class="brand-loc">Gothenburg · 57.7°N</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="#hydrodynamics">Hydrodynamics</a>
+      <a href="#specifications">Specifications</a>
+      <a href="#sea-trial" class="nav-cta">Reserve Sea Trial</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div>
+          <span class="eyebrow">Hull No. 014 · All-Electric Carbon Hydrofoil</span>
+          <h1>Fly silently above<br /><em>the archipelago.</em></h1>
+          <p class="lede">
+            The Solvik S-32 lifts its hand-laid Nordic teak and pre-preg carbon hull 95 centimeters clear of coastal chop at 14 knots—cutting hydrodynamic drag by 78% with zero wake and zero exhaust.
+          </p>
+        </div>
+
+        <div class="flight-console" aria-label="Live Hydrofoil Flight Simulator">
+          <div class="console-head">
+            <span class="console-label">Live Hydrofoil Flight Control</span>
+            <span id="flight-pill" class="flight-pill foiling">FOIL-BORNE · 95 CM LIFT</span>
+          </div>
+          <div class="slider-row">
+            <div class="knots-val"><span id="knots-num">24</span> <small>KN</small></div>
+            <input id="knots-slider" type="range" min="0" max="38" step="1" value="24" aria-label="Vessel speed in knots" />
+          </div>
+          <dl class="telemetry-grid">
+            <div class="tele-item"><dt>Hull Clearance</dt><dd id="tele-lift">0.84 m</dd></div>
+            <div class="tele-item"><dt>Power Draw</dt><dd id="tele-power">48 kW</dd></div>
+            <div class="tele-item"><dt>Est. Range</dt><dd id="tele-range">62 NM</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#sea-trial" class="btn-primary">Schedule Private Sea Trial →</a>
+          <a href="#specifications" class="btn-ghost">Technical Dossier</a>
+        </div>
+      </div>
+
+      <div class="stage-wrap">
+        <canvas id="yacht-canvas" aria-label="Interactive 3D electric hydrofoil yacht model"></canvas>
+        <div class="stage-hud-top">
+          <span class="coord-tag">SOLVIK S-32 · REAL-TIME WEBGL</span>
+          <span id="hull-state-tag" class="coord-tag">DRAG REDUCTION: -78%</span>
+        </div>
+        <div class="stage-hud-bottom">
+          <div class="mode-bar" role="tablist" aria-label="3D inspection camera">
+            <button type="button" class="mode-btn active" data-cam="profile">01 Profile</button>
+            <button type="button" class="mode-btn" data-cam="foils">02 Carbon Foils</button>
+            <button type="button" class="mode-btn" data-cam="deck">03 Teak Deck</button>
+          </div>
+          <span class="drag-hint">Drag to orbit · Slide knots to lift</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="hydrodynamics" class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Naval Architecture</span>
+          <h2>Three systems working<br />below the waterline.</h2>
+        </div>
+        <p class="section-note">
+          Conventional planing hulls spend four-fifths of their battery fighting surface friction. Active flight-control flaps balance pitch and roll 200 times per second.
+        </p>
+      </div>
+
+      <div class="pillars">
+        <article class="pillar">
+          <span class="pillar-num">01 / LIFT SYSTEM</span>
+          <h3>Retractable Carbon T-Foils</h3>
+          <p>Autoclave-cured unidirectional carbon wings retract flush into the keel trunk at a button press for 0.65m shallow harbor moorings and trailering.</p>
+          <span class="pillar-stat">Takeoff speed: 14.0 knots · Aspect ratio 9.4</span>
+        </article>
+        <article class="pillar">
+          <span class="pillar-num">02 / PROPULSION</span>
+          <h3>Direct-Drive Rim Pod</h3>
+          <p>No gearbox, no oil sump, and no stern vibration. Dual counter-rotating bronze propellers deliver 160 kW peak thrust directly at the aft foil intersection.</p>
+          <span class="pillar-stat">Acoustic floor: 56 dB(A) at 24 knots</span>
+        </article>
+        <article class="pillar">
+          <span class="pillar-num">03 / CRAFTSMANSHIP</span>
+          <h3>FSC Nordic Teak &amp; Linen</h3>
+          <p>Flush-joined plantation teak decking, marine wool upholstery, and recessed brushed-brass instrumentation designed to weather salt air for three decades.</p>
+          <span class="pillar-stat">8-guest cockpit · Heated aft sunpad</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="specifications" class="band-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Hull Specification Sheet</span>
+            <h2>Solvik S-32 Technical Dossier</h2>
+          </div>
+          <p class="section-note">Built to CE Category B offshore certification in Gothenburg, Sweden. Delivery slots open for Mediterranean &amp; Gulf autumn seasons.</p>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-row"><span>Length Overall (LOA)</span><span>9.80 m / 32 ft 2 in</span></div>
+          <div class="spec-row"><span>Beam</span><span>2.85 m / 9 ft 4 in</span></div>
+          <div class="spec-row"><span>Displacement (Lightship)</span><span>2,480 kg</span></div>
+          <div class="spec-row"><span>Battery Architecture</span><span>126 kWh · 800V Silicon-Anode</span></div>
+          <div class="spec-row"><span>Cruise / Max Speed</span><span>24 kn / 38 kn</span></div>
+          <div class="spec-row"><span>Foil-Borne Range (at 22 kn)</span><span>65 Nautical Miles</span></div>
+          <div class="spec-row"><span>DC Fast Charging (20→80%)</span><span>28 Minutes (180 kW CCS2)</span></div>
+          <div class="spec-row"><span>Draft (Foils Retracted / Deployed)</span><span>0.65 m / 1.85 m</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sea-trial" class="container">
+      <div class="trial-box">
+        <div>
+          <span class="eyebrow" style="color:#D6B278;">Private Demonstrations</span>
+          <h2>Experience silent flight in person.</h2>
+          <p>Select your nearest demonstration harbor to reserve a private 45-minute skipper-guided flight aboard Hull No. 014.</p>
+          <div class="harbors" role="group" aria-label="Demo Harbor">
+            <button type="button" class="harbor-chip active" data-harbor="Gothenburg">Gothenburg</button>
+            <button type="button" class="harbor-chip" data-harbor="Port Hercule · Monaco">Monaco</button>
+            <button type="button" class="harbor-chip" data-harbor="Dubai Harbour">Dubai Harbour</button>
+            <button type="button" class="harbor-chip" data-harbor="Marbella">Marbella</button>
+          </div>
+        </div>
+
+        <form id="trial-form" class="trial-form">
+          <input type="text" id="guest-name" required placeholder="Full name or yacht management office" aria-label="Full name" />
+          <input type="email" id="guest-email" required placeholder="Direct email address" aria-label="Email" />
+          <button type="submit" class="trial-submit">Request Private Sea Trial</button>
+          <p id="trial-status" class="trial-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 Solvik Marine AB · Gothenburg, Sweden</span>
+    <span>Interactive 3D WebGL Template by <a href="https://webaura.site/en/work#templates" target="_blank" rel="noopener">WebAura 3D Lab</a></span>
+  </footer>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+
+    const canvas = document.getElementById("yacht-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 120);
+
+    // Studio Nordic maritime lighting (soft sunlit sky + brass warm rim + fjord water bounce)
+    scene.add(new THREE.HemisphereLight(0xfaf7f0, 0x203a47, 1.45));
+    const sun = new THREE.DirectionalLight(0xfff4e2, 2.2);
+    sun.position.set(9, 12, 8);
+    scene.add(sun);
+    const rim = new THREE.DirectionalLight(0x6ec3d9, 1.05);
+    rim.position.set(-10, 4, -6);
+    scene.add(rim);
+
+    // Animated Fjord Ocean Surface Mesh
+    const waterGeo = new THREE.PlaneGeometry(34, 34, 72, 72);
+    waterGeo.rotateX(-Math.PI / 2);
+    const waterMat = new THREE.MeshPhysicalMaterial({
+      color: 0x163846,
+      roughness: 0.22,
+      metalness: 0.08,
+      transmission: 0.18,
+      transparent: true,
+      opacity: 0.86,
+      flatShading: false,
+    });
+    const water = new THREE.Mesh(waterGeo, waterMat);
+    water.position.y = -0.32;
+    scene.add(water);
+
+    // Subtle Architectural Grid Lines under water surface
+    const grid = new THREE.GridHelper(28, 28, 0x1d4b5c, 0x173c4a);
+    grid.position.y = -0.34;
+    grid.material.opacity = 0.22;
+    grid.material.transparent = true;
+    scene.add(grid);
+
+    // Build Parametric Electric Hydrofoil Yacht (Solvik S-32)
+    const yacht = new THREE.Group();
+    scene.add(yacht);
+
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0xf2eee5, roughness: 0.24, metalness: 0.12 });
+    const darkHullMat = new THREE.MeshStandardMaterial({ color: 0x132632, roughness: 0.28, metalness: 0.25 });
+    const teakMat = new THREE.MeshStandardMaterial({ color: 0x9b7042, roughness: 0.58, metalness: 0.04 });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x1b2228, roughness: 0.32, metalness: 0.65 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xc29b58, roughness: 0.26, metalness: 0.88 });
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x10222d, roughness: 0.08, metalness: 0.2, transmission: 0.55, transparent: true, opacity: 0.82
+    });
+
+    // Sleek tapered hull profile extruded + beveled
+    const hullShape = new THREE.Shape();
+    hullShape.moveTo(-3.1, 0);
+    hullShape.quadraticCurveTo(-1.2, 0.92, 1.5, 0.78);
+    hullShape.quadraticCurveTo(2.9, 0.55, 3.6, 0);
+    hullShape.quadraticCurveTo(2.9, -0.55, 1.5, -0.78);
+    hullShape.quadraticCurveTo(-1.2, -0.92, -3.1, 0);
+
+    const lowerHullGeo = new THREE.ExtrudeGeometry(hullShape, {
+      depth: 0.42, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.09, bevelSegments: 5
+    });
+    lowerHullGeo.rotateX(Math.PI / 2);
+    const lowerHull = new THREE.Mesh(lowerHullGeo, darkHullMat);
+    lowerHull.position.y = 0.34;
+    yacht.add(lowerHull);
+
+    // Upper sculpted white architectural shear band
+    const upperHull = new THREE.Mesh(lowerHullGeo, hullMat);
+    upperHull.scale.set(1.015, 0.52, 1.015);
+    upperHull.position.y = 0.44;
+    yacht.add(upperHull);
+
+    // Recessed Nordic Teak Deck inlay
+    const deckGeo = new THREE.ExtrudeGeometry(hullShape, { depth: 0.05, bevelEnabled: false });
+    deckGeo.rotateX(Math.PI / 2);
+    const teakDeck = new THREE.Mesh(deckGeo, teakMat);
+    teakDeck.scale.set(0.88, 1, 0.84);
+    teakDeck.position.y = 0.47;
+    yacht.add(teakDeck);
+
+    // Wrap-around dark tinted architectural windshield
+    const shieldGeo = new THREE.CylinderGeometry(0.68, 0.78, 0.38, 32, 1, true, -Math.PI * 0.42, Math.PI * 0.84);
+    const shield = new THREE.Mesh(shieldGeo, glassMat);
+    shield.rotation.y = Math.PI / 2;
+    shield.scale.set(1.1, 1, 1.5);
+    shield.position.set(0.65, 0.66, 0);
+    yacht.add(shield);
+
+    // Helm Console & Brushed Brass Accent Rail
+    const helm = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 0.82), darkHullMat);
+    helm.position.set(0.35, 0.60, 0);
+    yacht.add(helm);
+
+    const lounge = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.18, 1.05), hullMat);
+    lounge.position.set(-1.35, 0.54, 0);
+    yacht.add(lounge);
+
+    const rail = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.018, 10, 32, Math.PI), brassMat);
+    rail.rotation.x = Math.PI / 2;
+    rail.rotation.z = -Math.PI / 2;
+    rail.position.set(2.3, 0.50, 0);
+    yacht.add(rail);
+
+    // Retractable Carbon Fiber T-Foil Assembly (Main Wing + Aft Rudder Foil)
+    const foilGroup = new THREE.Group();
+    yacht.add(foilGroup);
+
+    const mainStrut = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.18, 0.055), carbonMat);
+    mainStrut.position.set(0.25, -0.56, 0);
+    foilGroup.add(mainStrut);
+
+    const mainWing = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.045, 3.05), carbonMat);
+    mainWing.position.set(0.25, -1.12, 0);
+    foilGroup.add(mainWing);
+
+    const wingTipL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.04), brassMat);
+    wingTipL.position.set(0.25, -1.03, 1.52);
+    foilGroup.add(wingTipL);
+    const wingTipR = wingTipL.clone();
+    wingTipR.position.z = -1.52;
+    foilGroup.add(wingTipR);
+
+    const aftStrut = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.08, 0.045), carbonMat);
+    aftStrut.position.set(-2.25, -0.52, 0);
+    foilGroup.add(aftStrut);
+
+    const aftWing = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.036, 1.38), carbonMat);
+    aftWing.position.set(-2.25, -1.04, 0);
+    foilGroup.add(aftWing);
+
+    const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.62, 18), brassMat);
+    pod.rotation.z = Math.PI / 2;
+    pod.position.set(-2.25, -1.04, 0);
+    foilGroup.add(pod);
+
+    // Interactive Controls State
+    let knots = 24;
+    let targetYaw = 0.62;
+    let targetPitch = 0.30;
+    let targetDist = 8.4;
+    let curYaw = targetYaw, curPitch = targetPitch, curDist = targetDist;
+    let curLift = 0.82;
+
+    const camPresets = {
+      profile: { yaw: 0.62, pitch: 0.28, dist: 8.4 },
+      foils:   { yaw: 0.92, pitch: -0.05, dist: 7.1 },
+      deck:    { yaw: -0.55, pitch: 0.78, dist: 7.4 },
+    };
+
+    // Orbit Drag
+    let dragging = false, lastX = 0, lastY = 0;
+    canvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      targetYaw -= (e.clientX - lastX) * 0.0065;
+      targetPitch = Math.max(-0.12, Math.min(1.05, targetPitch + (e.clientY - lastY) * 0.005));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+
+    // Camera Mode Buttons
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) { targetYaw = p.yaw; targetPitch = p.pitch; targetDist = p.dist; }
+      });
+    });
+
+    // Speed Slider & Real Hydrofoil Telemetry
+    const slider = document.getElementById("knots-slider");
+    const knotsNum = document.getElementById("knots-num");
+    const flightPill = document.getElementById("flight-pill");
+    const hullStateTag = document.getElementById("hull-state-tag");
+    const teleLift = document.getElementById("tele-lift");
+    const telePower = document.getElementById("tele-power");
+    const teleRange = document.getElementById("tele-range");
+
+    function updateTelemetry(kn) {
+      knots = kn;
+      knotsNum.textContent = String(kn);
+      const foiling = kn >= 14;
+      const liftM = foiling ? Math.min(0.95, 0.38 + ((kn - 14) / 24) * 0.57) : 0;
+      const kw = kn === 0 ? 0 : foiling ? Math.round(34 + (kn - 14) * 1.45) : Math.round(kn * 4.2);
+      const rangeNm = kn === 0 ? 65 : foiling ? Math.max(44, Math.round(67 - (kn - 18) * 0.95)) : Math.round(28 - kn * 0.6);
+
+      teleLift.textContent = `${liftM.toFixed(2)} m`;
+      telePower.textContent = `${kw} kW`;
+      teleRange.textContent = `${rangeNm} NM`;
+      flightPill.textContent = foiling ? `FOIL-BORNE · ${Math.round(liftM * 100)} CM LIFT` : "DISPLACEMENT MODE";
+      flightPill.classList.toggle("foiling", foiling);
+      hullStateTag.textContent = foiling ? "DRAG REDUCTION: -78%" : "HULL IN WATER · FOILS ARMED";
+    }
+    slider.addEventListener("input", (e) => updateTelemetry(Number(e.target.value)));
+    updateTelemetry(24);
+
+    // Harbor Chips + Sea Trial Form
+    let activeHarbor = "Gothenburg";
+    document.querySelectorAll(".harbor-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".harbor-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeHarbor = chip.dataset.harbor;
+      });
+    });
+    document.getElementById("trial-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("guest-name").value.trim();
+      document.getElementById("trial-status").textContent =
+        `Confirmed: Skipper desk in ${activeHarbor} received ${name}'s flight request.`;
+    });
+
+    // Resize Observer
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width));
+      const h = Math.max(1, Math.round(rect.height));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(canvas.parentElement);
+    resize();
+
+    // Animate 60fps Hydrofoil Physics + Sinusoidal Fjord Waves
+    const posAttr = waterGeo.attributes.position;
+    const clock = new THREE.Clock();
+    function tick() {
+      requestAnimationFrame(tick);
+      const t = clock.getElapsedTime();
+
+      if (!dragging) targetYaw += 0.0016;
+      curYaw += (targetYaw - curYaw) * 0.06;
+      curPitch += (targetPitch - curPitch) * 0.06;
+      curDist += (targetDist - curDist) * 0.06;
+
+      const desiredLift = knots >= 14 ? 0.42 + ((knots - 14) / 24) * 0.50 : -0.14;
+      curLift += (desiredLift - curLift) * 0.06;
+
+      const waveScale = knots >= 14 ? 0.025 : 0.06;
+      yacht.position.y = curLift + Math.sin(t * 2.1) * waveScale;
+      yacht.rotation.z = (knots >= 14 ? 0.028 : 0.01) + Math.sin(t * 1.4) * 0.012;
+      yacht.rotation.x = Math.cos(t * 1.2) * 0.018;
+
+      // Animate ocean swell
+      const speedWave = 1.1 + knots * 0.09;
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i);
+        const z = posAttr.getZ(i);
+        const y = Math.sin(x * 0.55 + t * speedWave) * 0.09 + Math.cos(z * 0.65 + t * 1.3) * 0.06;
+        posAttr.setY(i, y);
+      }
+      posAttr.needsUpdate = true;
+      waterGeo.computeVertexNormals();
+
+      camera.position.set(
+        Math.cos(curYaw) * Math.cos(curPitch) * curDist,
+        0.55 + Math.sin(curPitch) * curDist,
+        Math.sin(curYaw) * Math.cos(curPitch) * curDist
+      );
+      camera.lookAt(0, 0.08, 0);
+      renderer.render(scene, camera);
+    }
+    tick();
+  </script>
+</body>
+</html>
