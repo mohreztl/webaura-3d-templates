@@ -262,8 +262,8 @@
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
     const isMobile = window.innerWidth < 860;
-    const camera = new THREE.PerspectiveCamera(28, window.innerWidth / window.innerHeight, 0.1, 60);
-    camera.position.set(isMobile ? 4.3 : 3.95, isMobile ? 2.2 : 1.92, isMobile ? 4.8 : 4.35);
+    const camera = new THREE.PerspectiveCamera(27, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(isMobile ? 4.4 : 4.25, isMobile ? 2.55 : 2.38, isMobile ? 5.1 : 4.65);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -271,13 +271,13 @@
     controls.minDistance = 2.2;
     controls.maxDistance = 10;
     controls.maxPolarAngle = Math.PI * 0.49;
-    controls.target.set(isMobile ? 0 : 0.56, 0.85, 0);
+    controls.target.set(isMobile ? 0 : 0.48, 0.92, 0);
     controls.update();
 
-    // Warm Milanese Café Daylight Lighting
-    scene.add(new THREE.HemisphereLight(0xfffbf4, 0xd8cbb9, 1.15));
-    const key = new THREE.DirectionalLight(0xfff5e4, 2.35);
-    key.position.set(5, 8.5, 6);
+    // Warm Milanese Café Daylight Studio Rig (bright specular steel + warm copper gleam)
+    scene.add(new THREE.HemisphereLight(0xfffdf8, 0xe2d4c2, 1.45));
+    const key = new THREE.DirectionalLight(0xfff6e8, 2.5);
+    key.position.set(5.5, 9, 6.5);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.left = -4; key.shadow.camera.right = 4;
@@ -285,90 +285,144 @@
     key.shadow.bias = -0.0005;
     scene.add(key);
 
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 64), new THREE.ShadowMaterial({ opacity: 0.24 }));
+    const fillLight = new THREE.DirectionalLight(0xeef5ff, 1.35);
+    fillLight.position.set(-5.5, 4.5, 4.5);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffdcb8, 1.2);
+    rimLight.position.set(-2, 5.5, -5.5);
+    scene.add(rimLight);
+
+    const boilerAccent = new THREE.PointLight(0xffb46e, 1.8, 4.5);
+    boilerAccent.position.set(0, 1.65, -0.15);
+    scene.add(boilerAccent);
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 64), new THREE.ShadowMaterial({ opacity: 0.22 }));
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
 
     const counterSlab = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.15, 2.24, 0.07, 64),
-      new THREE.MeshStandardMaterial({ color: 0xe9e1d4, roughness: 0.72, metalness: 0.04 }),
+      new THREE.CylinderGeometry(2.22, 2.32, 0.07, 64),
+      new THREE.MeshStandardMaterial({ color: 0xefe8dc, roughness: 0.65, metalness: 0.03 }),
     );
-    counterSlab.position.set(isMobile ? 0 : -0.34, 0.035, 0);
+    counterSlab.position.set(isMobile ? 0 : -0.32, 0.035, 0);
     counterSlab.receiveShadow = true;
     scene.add(counterSlab);
 
     // Finishes Palette
     const finishes = {
-      steel: { name: "Milano Steel & Walnut", panel: 0xd9e0e8, metal: 0.86, rough: 0.18 },
-      panna: { name: "Panna Cream & Olive", panel: 0xf1e8d8, metal: 0.12, rough: 0.22 },
-      nocturne: { name: "Nocturne Matte & Brass", panel: 0x202328, metal: 0.44, rough: 0.28 },
+      steel: { name: "Milano Steel & Walnut", panel: 0xe6ecf2, metal: 0.76, rough: 0.20 },
+      panna: { name: "Panna Cream & Olive", panel: 0xf4ecdc, metal: 0.08, rough: 0.22 },
+      nocturne: { name: "Nocturne Matte & Brass", panel: 0x252930, metal: 0.38, rough: 0.26 },
     };
 
     const panelMat = new THREE.MeshPhysicalMaterial({
       color: finishes.steel.panel,
       metalness: finishes.steel.metal,
       roughness: finishes.steel.rough,
-      clearcoat: 0.8,
-      clearcoatRoughness: 0.12,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.10,
+      transparent: true,
+      opacity: 1.0,
     });
-    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe6ecf2, roughness: 0.14, metalness: 0.96 });
-    const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x1b1e23, roughness: 0.42, metalness: 0.72 });
-    const copperMat = new THREE.MeshStandardMaterial({ color: 0xc9703b, roughness: 0.24, metalness: 0.92 });
-    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd5ab5e, roughness: 0.24, metalness: 0.90 });
-    const walnutMat = new THREE.MeshStandardMaterial({ color: 0x5c3720, roughness: 0.48, metalness: 0.05 });
-    const ceramicMat = new THREE.MeshPhysicalMaterial({ color: 0xfbf8f2, roughness: 0.14, clearcoat: 1.0 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf0f4f8, roughness: 0.14, metalness: 0.90 });
+    const brushedSteelMat = new THREE.MeshStandardMaterial({ color: 0xc9d2dc, roughness: 0.28, metalness: 0.78 });
+    const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x22262c, roughness: 0.42, metalness: 0.65 });
+    const copperMat = new THREE.MeshPhysicalMaterial({
+      color: 0xd8783e, roughness: 0.20, metalness: 0.92, clearcoat: 0.45, emissive: 0x240b02, emissiveIntensity: 0.35,
+    });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xe2b661, roughness: 0.20, metalness: 0.92 });
+    const walnutMat = new THREE.MeshStandardMaterial({ color: 0x6b3f22, roughness: 0.42, metalness: 0.04 });
+    const ceramicMat = new THREE.MeshPhysicalMaterial({ color: 0xfcf9f4, roughness: 0.12, clearcoat: 1.0 });
     const cremaMat = new THREE.MeshPhysicalMaterial({
-      color: 0x9b4d1e, roughness: 0.16, metalness: 0.12, clearcoat: 0.9,
+      color: 0xa4501c, roughness: 0.14, metalness: 0.10, clearcoat: 0.95,
+    });
+    const ledAmberMat = new THREE.MeshStandardMaterial({
+      color: 0xffb347, emissive: 0xff8c1a, emissiveIntensity: 1.8, roughness: 0.2,
     });
 
     // Machine Root
     const machineRoot = new THREE.Group();
-    machineRoot.position.set(isMobile ? 0 : -0.34, 0.07, 0);
+    machineRoot.position.set(isMobile ? 0 : -0.32, 0.07, 0);
     scene.add(machineRoot);
 
-    // 1. Stainless Steel Drip Tray, Rubber Feet & Rear Chassis Frame
-    for (const [fx, fz] of [[-0.85, -0.58], [0.85, -0.58], [-0.85, 0.56], [0.85, 0.56]]) {
-      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.08, 20), darkSteelMat);
-      foot.position.set(fx, 0.04, fz);
+    // 1. Machined Feet, Lower Base Deck & Slotted Stainless Drip Grate
+    for (const [fx, fz] of [[-0.86, -0.58], [0.86, -0.58], [-0.86, 0.56], [0.86, 0.56]]) {
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.095, 0.09, 24), brushedSteelMat);
+      foot.position.set(fx, 0.045, fz);
       machineRoot.add(foot);
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.098, 0.025, 24), darkSteelMat);
+      pad.position.set(fx, 0.012, fz);
+      machineRoot.add(pad);
     }
 
-    const baseDeck = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.14, 1.46), darkSteelMat);
-    baseDeck.position.set(0, 0.15, 0.02);
+    const baseDeck = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.13, 1.48), darkSteelMat);
+    baseDeck.position.set(0, 0.155, 0.02);
     baseDeck.castShadow = true; baseDeck.receiveShadow = true;
     machineRoot.add(baseDeck);
 
-    // Slotted Stainless Drip Grate
-    const dripTray = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.04, 0.54), chromeMat);
-    dripTray.position.set(0, 0.23, 0.48);
-    dripTray.receiveShadow = true;
-    machineRoot.add(dripTray);
+    // Chrome Front Bumper Rail + Slotted Barista Drip Grate
+    const frontTrim = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.055, 0.045), chromeMat);
+    frontTrim.position.set(0, 0.21, 0.76);
+    machineRoot.add(frontTrim);
 
-    // Rear Machine Body Shell + Front Chrome Mirror Splashback
-    const backBox = new THREE.Mesh(new THREE.BoxGeometry(1.86, 1.05, 0.88), darkSteelMat);
-    backBox.position.set(0, 0.74, -0.26);
-    backBox.castShadow = true;
-    machineRoot.add(backBox);
+    const dripBasin = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.03, 0.52), darkSteelMat);
+    dripBasin.position.set(0, 0.225, 0.48);
+    machineRoot.add(dripBasin);
 
-    const splashback = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.92, 0.04), chromeMat);
-    splashback.position.set(0, 0.72, 0.19);
+    for (let i = 0; i < 11; i++) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(1.80, 0.014, 0.022), chromeMat);
+      bar.position.set(0, 0.244, 0.26 + i * 0.044);
+      bar.receiveShadow = true;
+      machineRoot.add(bar);
+    }
+
+    // Open Machined Steel Structural Cage (Zero solid black box — twin copper boilers fully exposed in cutaway!)
+    for (const [px, pz] of [[-0.90, -0.62], [0.90, -0.62], [-0.90, 0.18], [0.90, 0.18]]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.055, 1.06, 0.055), brushedSteelMat);
+      post.position.set(px, 0.75, pz);
+      post.castShadow = true;
+      machineRoot.add(post);
+    }
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(1.86, 1.04, 0.04), brushedSteelMat);
+    backWall.position.set(0, 0.74, -0.65);
+    backWall.castShadow = true;
+    machineRoot.add(backWall);
+
+    // Lower Front Mirror Chrome Splashback (stops cleanly below boiler sightline!)
+    const splashback = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.62, 0.035), chromeMat);
+    splashback.position.set(0, 0.54, 0.20);
     machineRoot.add(splashback);
 
-    // 2. Lift-Off Top Cup-Warmer Hood & Side Livery Panels (Cutaway reveals Dual Copper Boilers!)
+    // Upper Recessed Glass/Open Fascia Beam with Glowing Amber PID Readout
+    const fasciaBeam = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.12, 0.08), darkSteelMat);
+    fasciaBeam.position.set(0, 1.24, 0.20);
+    machineRoot.add(fasciaBeam);
+
+    const pidScreen = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.065, 0.02), ledAmberMat);
+    pidScreen.position.set(0, 1.24, 0.242);
+    machineRoot.add(pidScreen);
+
+    // 2. Lift-Off Top Cup-Warmer Hood & Side Livery Panels (Cutaway glides panels away cleanly with zero occlusion!)
     const topHoodGroup = new THREE.Group();
-    const hoodPlate = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.09, 1.38), panelMat);
-    hoodPlate.position.set(0, 1.32, -0.02);
+    const hoodPlate = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.075, 1.38), brushedSteelMat);
+    hoodPlate.position.set(0, 1.33, -0.02);
     hoodPlate.castShadow = true;
     topHoodGroup.add(hoodPlate);
 
-    // Stainless Cup-Warmer Perimeter Guard Rail + 2 Stacked Porcelain Cups
-    const railBack = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.07, 0.025), chromeMat);
-    railBack.position.set(0, 1.40, -0.64);
+    // Stainless Cup-Warmer Perimeter Guard Rail + 3 Porcelain Espresso Cups on Saucers
+    const railBack = new THREE.Mesh(new THREE.BoxGeometry(1.90, 0.06, 0.022), chromeMat);
+    railBack.position.set(0, 1.40, -0.65);
     topHoodGroup.add(railBack);
-    for (const cx of [-0.55, -0.28, 0.45]) {
-      const topCup = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.08, 0.14, 24), ceramicMat);
-      topCup.position.set(cx, 1.44, -0.32);
+    for (const sx of [-0.94, 0.94]) {
+      const railSide = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.06, 0.96), chromeMat);
+      railSide.position.set(sx, 1.40, -0.18);
+      topHoodGroup.add(railSide);
+    }
+    for (const cx of [-0.54, -0.24, 0.48]) {
+      const topCup = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.075, 0.13, 24), ceramicMat);
+      topCup.position.set(cx, 1.435, -0.32);
       topCup.castShadow = true;
       topHoodGroup.add(topCup);
     }
@@ -376,28 +430,88 @@
 
     const sidePanels = [];
     for (const side of [-1, 1]) {
-      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.12, 1.38), panelMat);
-      sp.position.set(side * 0.98, 0.74, -0.02);
+      const spGroup = new THREE.Group();
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.075, 1.08, 1.38), panelMat);
       sp.castShadow = true; sp.receiveShadow = true;
-      machineRoot.add(sp);
-      sidePanels.push({ mesh: sp, side });
+      spGroup.add(sp);
+      // Walnut Side Inlay Accent Stripe
+      const inlay = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.22, 1.12), walnutMat);
+      inlay.position.set(0, -0.18, 0);
+      spGroup.add(inlay);
+      spGroup.position.set(side * 0.98, 0.76, -0.02);
+      machineRoot.add(spGroup);
+      sidePanels.push({ group: spGroup, side });
     }
 
-    // 3. Internal Dual Insulated Copper PID Boilers & Brass Pipe Manifold (visible on Cutaway!)
-    const steamBoiler = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.98, 32), copperMat);
+    // 3. HERO INTERNAL HARDWARE: Twin Gleaming Hand-Built Copper PID Boilers, Brass Flanges & Thermosyphon Pipes!
+    const boilerGroup = new THREE.Group();
+    machineRoot.add(boilerGroup);
+
+    // Left 4.5L Horizontal Copper Steam Boiler with Brass End-Caps & Mounting Cradles
+    const steamBoiler = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.92, 36), copperMat);
     steamBoiler.rotation.z = Math.PI / 2;
-    steamBoiler.position.set(-0.22, 0.94, -0.26);
-    machineRoot.add(steamBoiler);
+    steamBoiler.position.set(-0.34, 0.90, -0.22);
+    steamBoiler.castShadow = true;
+    boilerGroup.add(steamBoiler);
 
-    const brewBoiler = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.62, 28), copperMat);
+    for (const bx of [-0.80, 0.12]) {
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.30, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.5), copperMat);
+      cap.rotation.z = bx < -0.3 ? Math.PI / 2 : -Math.PI / 2;
+      cap.scale.set(1, 0.42, 1);
+      cap.position.set(bx, 0.90, -0.22);
+      boilerGroup.add(cap);
+      const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.325, 0.325, 0.045, 32), brassMat);
+      flange.rotation.z = Math.PI / 2;
+      flange.position.set(bx, 0.90, -0.22);
+      boilerGroup.add(flange);
+    }
+
+    // Brass Pressure Relief Valve & Vacuum Breaker on top of Steam Boiler
+    for (const vx of [-0.56, -0.18]) {
+      const valve = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.048, 0.15, 16), brassMat);
+      valve.position.set(vx, 1.24, -0.22);
+      boilerGroup.add(valve);
+    }
+
+    // Right 1.8L Dedicated Copper Brew Boiler with Brass Flange & Heating Element Boss
+    const brewBoiler = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.56, 32), copperMat);
     brewBoiler.rotation.z = Math.PI / 2;
-    brewBoiler.position.set(0.52, 0.92, -0.24);
-    machineRoot.add(brewBoiler);
+    brewBoiler.position.set(0.54, 0.92, -0.22);
+    brewBoiler.castShadow = true;
+    boilerGroup.add(brewBoiler);
 
-    const brassManifold = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.32, 16), brassMat);
-    brassManifold.rotation.z = Math.PI / 2;
-    brassManifold.position.set(0, 1.18, -0.04);
-    machineRoot.add(brassManifold);
+    for (const bx of [0.26, 0.82]) {
+      const bFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.242, 0.242, 0.042, 28), brassMat);
+      bFlange.rotation.z = Math.PI / 2;
+      bFlange.position.set(bx, 0.92, -0.22);
+      boilerGroup.add(bFlange);
+    }
+
+    // Brass Rotary Vane Pump Motor & Copper Sight-Tube below Boilers
+    const rotaryPump = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.46, 24), darkSteelMat);
+    rotaryPump.rotation.z = Math.PI / 2;
+    rotaryPump.position.set(-0.35, 0.42, -0.28);
+    boilerGroup.add(rotaryPump);
+    const pumpHead = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.16, 20), brassMat);
+    pumpHead.rotation.z = Math.PI / 2;
+    pumpHead.position.set(-0.04, 0.42, -0.28);
+    boilerGroup.add(pumpHead);
+
+    // Sweeping Curved Copper Thermosyphon Conduits feeding both Saturated Groupheads!
+    const conduitSpecs = [
+      [new THREE.Vector3(-0.34, 1.18, -0.22), new THREE.Vector3(-0.46, 1.28, 0.08), new THREE.Vector3(-0.46, 1.14, 0.36)],
+      [new THREE.Vector3(0.54, 1.14, -0.22), new THREE.Vector3(0.46, 1.26, 0.08), new THREE.Vector3(0.46, 1.14, 0.36)],
+      [new THREE.Vector3(0.14, 0.92, -0.22), new THREE.Vector3(0.20, 0.92, -0.22), new THREE.Vector3(0.26, 0.92, -0.22)],
+      [new THREE.Vector3(-0.76, 1.05, -0.22), new THREE.Vector3(-0.82, 1.16, 0.06), new THREE.Vector3(-0.84, 1.04, 0.30)],
+      [new THREE.Vector3(0.76, 1.05, -0.22), new THREE.Vector3(0.82, 1.16, 0.06), new THREE.Vector3(0.84, 1.04, 0.30)],
+    ];
+    for (const pts of conduitSpecs) {
+      const tube = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.026, 14, false),
+        copperMat,
+      );
+      boilerGroup.add(tube);
+    }
 
     // 4. Dual Saturated Chrome Group Heads, Bottomless Walnut Portafilters & Live Crema Shots!
     const shots = [];
@@ -405,74 +519,95 @@
     const groupXs = [-0.46, 0.46];
 
     for (const gx of groupXs) {
-      // Overhanging Group Head Bell
-      const overhang = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.46), chromeMat);
-      overhang.position.set(gx, 1.14, 0.42);
+      // Sculpted Overhanging Saturated Group Head Bell
+      const overhang = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.25, 0.44), chromeMat);
+      overhang.position.set(gx, 1.12, 0.42);
       overhang.castShadow = true;
       machineRoot.add(overhang);
 
-      // Walnut Brew Paddle Lever on top of Group
-      const paddle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.26), walnutMat);
-      paddle.position.set(gx, 1.31, 0.56);
+      // Amber Shot-Timer OLED Strip on front of each Group Head
+      const shotLed = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.036, 0.015), ledAmberMat);
+      shotLed.position.set(gx, 1.14, 0.642);
+      machineRoot.add(shotLed);
+
+      // Brass Pivot + Turned Walnut Pressure-Profiling Paddle Lever
+      const pivot = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.06, 20), brassMat);
+      pivot.position.set(gx, 1.26, 0.46);
+      machineRoot.add(pivot);
+      const paddle = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.038, 0.28), walnutMat);
+      paddle.position.set(gx, 1.30, 0.56);
       machineRoot.add(paddle);
 
-      // Saturated Group Collar & Naked Portafilter Basket
-      const groupRing = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.135, 0.14, 32), chromeMat);
+      // Saturated Group Collar & Brass Naked Portafilter Basket
+      const groupRing = new THREE.Mesh(new THREE.CylinderGeometry(0.142, 0.132, 0.13, 32), chromeMat);
       groupRing.position.set(gx, 0.94, 0.48);
       machineRoot.add(groupRing);
 
-      const pfBasket = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.125, 0.11, 32), brassMat);
-      pfBasket.position.set(gx, 0.83, 0.48);
+      const pfBasket = new THREE.Mesh(new THREE.CylinderGeometry(0.134, 0.122, 0.10, 32), brassMat);
+      pfBasket.position.set(gx, 0.835, 0.48);
       machineRoot.add(pfBasket);
 
-      // Turned Walnut Portafilter Handle extending cleanly forward
-      const pfHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.044, 0.44, 20), walnutMat);
+      // Tapered Turned Walnut Portafilter Handle extending forward with Brass Ferrule
+      const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.06, 20), chromeMat);
+      ferrule.rotation.x = Math.PI / 2;
+      ferrule.position.set(gx, 0.835, 0.61);
+      machineRoot.add(ferrule);
+      const pfHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.044, 0.42, 24), walnutMat);
       pfHandle.rotation.x = Math.PI / 2;
-      pfHandle.position.set(gx, 0.83, 0.78);
+      pfHandle.position.set(gx, 0.835, 0.83);
       pfHandle.castShadow = true;
       machineRoot.add(pfHandle);
 
       // Live Streaming Tiger-Stripe Espresso Shot Column
-      const shotStream = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.010, 0.44, 16), cremaMat);
-      shotStream.position.set(gx, 0.57, 0.48);
+      const shotStream = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.010, 0.44, 16), cremaMat);
+      shotStream.position.set(gx, 0.575, 0.48);
       machineRoot.add(shotStream);
       shots.push(shotStream);
 
-      // Pre-Warmed Porcelain Espresso Demitasse Cup on Drip Grate
-      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.095, 0.17, 28), ceramicMat);
-      cup.position.set(gx, 0.335, 0.48);
+      // Pre-Warmed Porcelain Espresso Demitasse Cup + Saucer on Drip Grate
+      const saucer = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.135, 0.022, 32), ceramicMat);
+      saucer.position.set(gx, 0.262, 0.48);
+      machineRoot.add(saucer);
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.092, 0.165, 32), ceramicMat);
+      cup.position.set(gx, 0.352, 0.48);
       cup.castShadow = true;
       machineRoot.add(cup);
 
-      const cremaTop = new THREE.Mesh(new THREE.CylinderGeometry(0.106, 0.106, 0.02, 24), cremaMat);
-      cremaTop.position.set(gx, 0.39, 0.48);
+      const cremaTop = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.108, 0.02, 24), cremaMat);
+      cremaTop.position.set(gx, 0.405, 0.48);
       machineRoot.add(cremaTop);
       cremaSurfaces.push(cremaTop);
     }
 
-    // Center Dual Pressure Gauge + Articulated Chrome Steam Wand
-    const gaugeBody = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.06, 28), chromeMat);
+    // Center Dual-Scale Brass/Chrome Pressure Gauge + Twin Articulated Steam Wands + Walnut Knobs
+    const gaugeBody = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.07, 32), brassMat);
     gaugeBody.rotation.x = Math.PI / 2;
-    gaugeBody.position.set(0, 1.12, 0.24);
+    gaugeBody.position.set(0, 1.04, 0.25);
     machineRoot.add(gaugeBody);
 
-    const gaugeFace = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.065, 24), ceramicMat);
+    const gaugeFace = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.108, 0.075, 28), ceramicMat);
     gaugeFace.rotation.x = Math.PI / 2;
-    gaugeFace.position.set(0, 1.12, 0.245);
+    gaugeFace.position.set(0, 1.04, 0.255);
     machineRoot.add(gaugeFace);
 
-    const needle = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.08, 0.015), new THREE.MeshBasicMaterial({ color: 0xc23824 }));
-    needle.position.set(0, 1.12, 0.285);
+    const needle = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.085, 0.015), new THREE.MeshBasicMaterial({ color: 0xc23824 }));
+    needle.position.set(0, 1.04, 0.298);
     machineRoot.add(needle);
 
-    // Left Cool-Touch Articulated Steam Wand
-    const steamCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.84, 1.04, 0.30),
-      new THREE.Vector3(-0.92, 0.72, 0.42),
-      new THREE.Vector3(-0.88, 0.42, 0.56),
-    ]);
-    const steamWand = new THREE.Mesh(new THREE.TubeGeometry(steamCurve, 20, 0.02, 12, false), chromeMat);
-    machineRoot.add(steamWand);
+    // Twin Left & Right Cool-Touch Articulated Steam Wands + Fluted Walnut Steam Knobs
+    for (const side of [-1, 1]) {
+      const steamKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.09, 24), walnutMat);
+      steamKnob.rotation.x = Math.PI / 2;
+      steamKnob.position.set(side * 0.84, 1.15, 0.32);
+      machineRoot.add(steamKnob);
+      const steamCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.84, 1.04, 0.30),
+        new THREE.Vector3(side * 0.90, 0.72, 0.42),
+        new THREE.Vector3(side * 0.84, 0.42, 0.56),
+      ]);
+      const steamWand = new THREE.Mesh(new THREE.TubeGeometry(steamCurve, 20, 0.02, 14, false), chromeMat);
+      machineRoot.add(steamWand);
+    }
 
     // Interactive State
     let cutawayOpen = true;
@@ -511,16 +646,16 @@
 
     const camPresets = {
       barista: {
-        pos: new THREE.Vector3(isMobile ? 4.3 : 3.95, isMobile ? 2.2 : 1.92, isMobile ? 4.8 : 4.35),
-        target: new THREE.Vector3(isMobile ? 0 : 0.56, 0.85, 0),
+        pos: new THREE.Vector3(isMobile ? 4.4 : 4.25, isMobile ? 2.55 : 2.38, isMobile ? 5.1 : 4.65),
+        target: new THREE.Vector3(isMobile ? 0 : 0.48, 0.92, 0),
       },
       shot: {
         pos: new THREE.Vector3(0.45, 0.88, 2.75),
         target: new THREE.Vector3(-0.22, 0.58, 0.48),
       },
       boilers: {
-        pos: new THREE.Vector3(2.85, 2.55, 2.65),
-        target: new THREE.Vector3(-0.15, 1.02, -0.15),
+        pos: new THREE.Vector3(2.45, 2.72, 2.45),
+        target: new THREE.Vector3(-0.12, 0.98, -0.18),
       },
     };
     let camLerp = null;
@@ -554,11 +689,15 @@
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      // Smooth Dual-Boiler Cutaway (lifts cup-warmer hood & slides side panels cleanly outward!)
+      // Smooth Dual-Boiler Cutaway: lifts cup-warmer hood & glides side panels back + fades softly so boilers shine unobstructed!
       cutProgress += ((cutawayOpen ? 1 : 0) - cutProgress) * 0.08;
-      topHoodGroup.position.y = cutProgress * 0.52;
+      topHoodGroup.position.y = cutProgress * 0.66;
+      topHoodGroup.position.z = -cutProgress * 0.28;
+      panelMat.opacity = 1 - cutProgress * 0.72;
       for (const sp of sidePanels) {
-        sp.mesh.position.x = sp.side * (0.98 + cutProgress * 0.42);
+        sp.group.position.x = sp.side * (0.98 + cutProgress * 0.62);
+        sp.group.position.z = -0.02 - cutProgress * 0.52;
+        sp.group.rotation.y = -sp.side * cutProgress * 0.42;
       }
 
       // Live 9-Bar Espresso Extraction Stream & Pressure Needle
@@ -569,11 +708,11 @@
         s.visible = brewProgress > 0.08;
         const pulse = 1 + Math.sin(t * 14 + i) * 0.08;
         s.scale.set(pulse * brewProgress, 1, pulse * brewProgress);
-        cremaSurfaces[i].position.y = 0.34 + brewProgress * 0.065;
+        cremaSurfaces[i].position.y = 0.35 + brewProgress * 0.068;
       }
 
       // Subtle Milanese café turntable drift
-      machineRoot.rotation.y = Math.sin(t * 0.24) * 0.16 - 0.18;
+      machineRoot.rotation.y = Math.sin(t * 0.24) * 0.14 - 0.14;
 
       if (camLerp) {
         camLerp.t = Math.min(1, camLerp.t + 0.045);
