@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KINETIK C80 — Modular 8K Full-Frame Digital Cinema Rig · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D modular 8K VistaVision digital cinema camera configurator with anamorphic T1.4 prime cutaway, glowing CMOS sensor reveal, carbon matte box, and wireless follow-focus telemetry." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 36% 42%, #f4f6f9 0%, #e4e9f0 54%, #cfd8e3 100%);
+      --surface: rgba(255, 255, 255, 0.88);
+      --ink: #0f141c;
+      --muted: #505b6b;
+      --hairline: rgba(15, 20, 28, 0.11);
+      --accent: #d92d3a;
+      --cyan: #0b84a5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.22em; text-transform: uppercase; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .cut-pill {
+      border: 1px solid var(--accent); background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: #212936; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #ff4757; box-shadow: 0 0 8px rgba(255, 71, 87, 0.9); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 356px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 18px 46px -22px rgba(15, 20, 28, 0.16);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Space Grotesk", sans-serif; font-weight: 700;
+      font-size: 32px; line-height: 1.06; color: var(--ink); letter-spacing: -0.025em;
+    }
+    h1 em { font-style: normal; color: var(--cyan); }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.72);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.72);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--ink); background: #fff; box-shadow: 0 4px 12px -4px rgba(15, 20, 28, 0.22); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #1f2836; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #7ae5f5; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Kinetik C80 Modular 8K Digital Cinema Camera Rig"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">KINETIK · C80</span>
+      <span class="brand-sub">8K VISTAVISION CINEMA RIG · ANAMORPHIC T1.4 LAB</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera presets">
+        <button class="cam-btn active" data-cam="hero">Rig 3/4</button>
+        <button class="cam-btn" data-cam="glass">Anamorphic Glass</button>
+        <button class="cam-btn" data-cam="sensor">8K Sensor</button>
+      </div>
+      <button class="cut-pill" id="cutBtn" type="button">
+        <span class="dot"></span>
+        <span id="cutLabel">Optical Cutaway: Open</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">17-Stop Dynamic Range · 16-Bit RAW</div>
+      <h1>Full-frame <em>8K</em> cinema precision.</h1>
+      <p class="lede">
+        CNC-milled modular cinema body engineered around a 40.96mm VistaVision CMOS wafer, 50mm T1.4 anamorphic prime, wireless follow-focus motor, and carbon 2-stage matte box.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Capture Telemetry</span>
+        <span class="sec-val" id="recReadout">REC ● 8K 60FPS RAW</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-mode="rec" type="button">REC · 8K 60fps</button>
+        <button class="mode-btn" data-mode="rack" type="button">Rack Focus Pull</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Chassis Anodizing</span>
+        <span class="sec-val" id="finishName">Obsidian Titanium</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="obsidian" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #3c434f, #181c22);"></div>
+          <span>Obsidian</span>
+        </button>
+        <button class="swatch" data-finish="alpine" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #f5f7fa, #cfd6df);"></div>
+          <span>Alpine</span>
+        </button>
+        <button class="swatch" data-finish="brass" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #d8b56c, #8c6a2b);"></div>
+          <span>Cine Brass</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Sensor</span>
+          <span class="metric-v">40.96mm FF</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Aperture</span>
+          <span class="metric-v">T1.4 2x</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Bitrate</span>
+          <span class="metric-v" id="mRate">4.2 Gbps</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Reserve Production Package</span>
+        <span class="cta-price">$28,900</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>MOUNT <strong>LPL · POSITIVE LOCK</strong></span>
+    <span class="sep"></span>
+    <span>FOCUS MOTOR <strong id="tFocus">TRACKING · 2.4M</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(27, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(isMobile ? 4.8 : 4.45, isMobile ? 2.3 : 2.05, isMobile ? 5.2 : 4.85);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.4;
+    controls.maxDistance = 11;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMobile ? 0 : 0.55, 0.92, 0.05);
+    controls.update();
+
+    // Clean German Optical Lab Lighting
+    scene.add(new THREE.HemisphereLight(0xf8fbff, 0xcbd4e0, 1.4));
+    const key = new THREE.DirectionalLight(0xffffff, 2.4);
+    key.position.set(5.5, 9, 6.5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+    key.shadow.camera.top = 4; key.shadow.camera.bottom = -2;
+    key.shadow.bias = -0.0005;
+    scene.add(key);
+
+    const fill = new THREE.DirectionalLight(0xd9efff, 1.3);
+    fill.position.set(-5.5, 4.5, 4);
+    scene.add(fill);
+
+    const sensorLight = new THREE.PointLight(0x28d7ff, 1.8, 3.2);
+    sensorLight.position.set(0, 1.0, 0.35);
+    scene.add(sensorLight);
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 64), new THREE.ShadowMaterial({ opacity: 0.22 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const studioDisk = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.3, 2.38, 0.06, 64),
+      new THREE.MeshStandardMaterial({ color: 0xe8edf3, roughness: 0.72, metalness: 0.05 }),
+    );
+    studioDisk.position.set(isMobile ? 0 : -0.35, 0.03, 0);
+    studioDisk.receiveShadow = true;
+    scene.add(studioDisk);
+
+    // Finishes
+    const finishes = {
+      obsidian: { name: "Obsidian Titanium", body: 0x262b33, metal: 0.72, rough: 0.30 },
+      alpine: { name: "Alpine Ceramic White", body: 0xeef2f6, metal: 0.20, rough: 0.24 },
+      brass: { name: "Anodized Cine Brass", body: 0xb9944c, metal: 0.86, rough: 0.24 },
+    };
+
+    const bodyMat = new THREE.MeshPhysicalMaterial({
+      color: finishes.obsidian.body, metalness: finishes.obsidian.metal, roughness: finishes.obsidian.rough,
+      clearcoat: 0.45, clearcoatRoughness: 0.22,
+    });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x16191e, roughness: 0.36, metalness: 0.42 });
+    const brushedMetalMat = new THREE.MeshStandardMaterial({ color: 0xc8d2dc, roughness: 0.22, metalness: 0.90 });
+    const brassGearMat = new THREE.MeshStandardMaterial({ color: 0xd9a84e, roughness: 0.24, metalness: 0.90 });
+    const copperPipeMat = new THREE.MeshStandardMaterial({ color: 0xd4713a, roughness: 0.22, metalness: 0.92 });
+    const redAccentMat = new THREE.MeshStandardMaterial({ color: 0xd92d3a, roughness: 0.25, metalness: 0.35 });
+    const tallyMat = new THREE.MeshStandardMaterial({ color: 0xff2e3d, emissive: 0xff1f30, emissiveIntensity: 2.4 });
+    const oledCyanMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 1.5 });
+    const sensorMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0e6b7c, emissive: 0x0ea5e9, emissiveIntensity: 0.85,
+      metalness: 0.92, roughness: 0.08, iridescence: 1.0, clearcoat: 1.0,
+    });
+    const lensGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x7ce6e2, roughness: 0.04, metalness: 0.1, transmission: 0.78, thickness: 0.35, ior: 1.52, clearcoat: 1.0,
+    });
+
+    const rigRoot = new THREE.Group();
+    rigRoot.position.set(isMobile ? 0 : -0.35, 0.06, 0);
+    scene.add(rigRoot);
+
+    // 1. Studio Bridgeplate, Fluid-Head Riser & Dual 15mm Carbon Rails
+    const riserBase = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.26, 0.96), carbonMat);
+    riserBase.position.set(0, 0.13, -0.05);
+    riserBase.castShadow = true;
+    rigRoot.add(riserBase);
+
+    const bridgePlate = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 1.08), brushedMetalMat);
+    bridgePlate.position.set(0, 0.33, 0.04);
+    bridgePlate.castShadow = true;
+    rigRoot.add(bridgePlate);
+
+    for (const rx of [-0.21, 0.21]) {
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 2.75, 20), carbonMat);
+      rod.rotation.x = Math.PI / 2;
+      rod.position.set(rx, 0.36, 0.48);
+      rod.castShadow = true;
+      rigRoot.add(rod);
+    }
+
+    // 2. Main CNC Cinema Camera Body + Rear V-Mount Battery + Top Cheese Handle + Side OLED
+    const bodyCore = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.84, 0.94), bodyMat);
+    bodyCore.position.set(0, 0.86, -0.36);
+    bodyCore.castShadow = true; bodyCore.receiveShadow = true;
+    rigRoot.add(bodyCore);
+
+    // Machined Heat-Sink Fins along top of body
+    for (let i = 0; i < 6; i++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.045, 0.045), carbonMat);
+      fin.position.set(0, 1.30, -0.68 + i * 0.12);
+      rigRoot.add(fin);
+    }
+
+    // Top Tubular Cinema Handle + Glowing Red REC Tally Beacon
+    for (const hz of [-0.66, -0.04]) {
+      const riser = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.12), brushedMetalMat);
+      riser.position.set(0, 1.40, hz);
+      rigRoot.add(riser);
+    }
+    const topGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.96, 20), carbonMat);
+    topGrip.rotation.x = Math.PI / 2;
+    topGrip.position.set(0, 1.54, -0.26);
+    topGrip.castShadow = true;
+    rigRoot.add(topGrip);
+
+    const tallyBeacon = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.08), tallyMat);
+    tallyBeacon.position.set(0, 1.60, 0.18);
+    rigRoot.add(tallyBeacon);
+
+    // Side Assistant OLED Screen + Red REC Button (right-side facing camera!)
+    const sideOledFrame = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 0.56), carbonMat);
+    sideOledFrame.position.set(0.43, 0.88, -0.34);
+    rigRoot.add(sideOledFrame);
+    const sideOledScreen = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.34, 0.48), oledCyanMat);
+    sideOledScreen.position.set(0.458, 0.88, -0.34);
+    rigRoot.add(sideOledScreen);
+
+    const recButton = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.04, 24), redAccentMat);
+    recButton.rotation.z = Math.PI / 2;
+    recButton.position.set(0.43, 0.56, -0.10);
+    rigRoot.add(recButton);
+
+    // Articulated 5-Inch Top Director Reference Monitor
+    const monArm = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.26, 16), brushedMetalMat);
+    monArm.position.set(-0.24, 1.46, 0.04);
+    monArm.rotation.z = 0.35;
+    rigRoot.add(monArm);
+    const monBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.06), carbonMat);
+    monBody.position.set(-0.32, 1.64, 0.06);
+    monBody.rotation.y = 0.28;
+    monBody.castShadow = true;
+    rigRoot.add(monBody);
+    const monScreen = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.28, 0.015), oledCyanMat);
+    monScreen.position.set(-0.31, 1.64, 0.095);
+    monScreen.rotation.y = 0.28;
+    rigRoot.add(monScreen);
+
+    // Rear 290Wh V-Mount Cinema Battery Brick with 4 Emerald Charge LEDs
+    const vBattery = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 0.34), carbonMat);
+    vBattery.position.set(0, 0.86, -1.02);
+    vBattery.castShadow = true;
+    rigRoot.add(vBattery);
+    const ledGreen = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 1.8 });
+    for (let i = 0; i < 4; i++) {
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.05, 0.05), ledGreen);
+      led.position.set(0.345, 0.72 + i * 0.09, -1.04);
+      rigRoot.add(led);
+    }
+
+    // 3. EXPOSED 8K VISTAVISION CMOS SENSOR WAFER + GOLD PCB + COPPER HEAT-PIPES (revealed when Optical Cutaway slides lens forward!)
+    const sensorChamber = new THREE.Group();
+    sensorChamber.position.set(0, 0.86, 0.14);
+    rigRoot.add(sensorChamber);
+
+    const lplFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.10, 36), brushedMetalMat);
+    lplFlange.rotation.x = Math.PI / 2;
+    sensorChamber.add(lplFlange);
+
+    const sensorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.04), brassGearMat);
+    sensorFrame.position.set(0, 0, 0.05);
+    sensorChamber.add(sensorFrame);
+
+    const cmosWafer = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.20, 0.02), sensorMat);
+    cmosWafer.position.set(0, 0, 0.072);
+    sensorChamber.add(cmosWafer);
+
+    // Internal Copper Vapor-Chamber Cooling Loops around Sensor Block
+    for (const sx of [-0.26, 0.26]) {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.42, 16), copperPipeMat);
+      pipe.position.set(sx, 0, 0.02);
+      sensorChamber.add(pipe);
+    }
+
+    // 4. EXPLODING ANAMORPHIC 50mm T1.4 CINEMA PRIME LENS + MOTORIZED FOLLOW FOCUS + CARBON MATTE BOX
+    const opticalTrain = new THREE.Group();
+    rigRoot.add(opticalTrain);
+
+    // Floating Multi-Coated Internal Anamorphic Cylindrical Element (appears cleanly between body and lens in Cutaway!)
+    const floatingElement = new THREE.Group();
+    const floatRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.026, 16, 40), brassGearMat);
+    floatingElement.add(floatRing);
+    const floatGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.045, 36), lensGlassMat);
+    floatGlass.rotation.x = Math.PI / 2;
+    floatingElement.add(floatGlass);
+    floatingElement.position.set(0, 0.86, 0.44);
+    rigRoot.add(floatingElement);
+
+    // Main Anamorphic Prime Barrel
+    const lensRear = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.26, 0.34, 36), carbonMat);
+    lensRear.rotation.x = Math.PI / 2;
+    lensRear.position.set(0, 0.86, 0.42);
+    lensRear.castShadow = true;
+    opticalTrain.add(lensRear);
+
+    const lensMid = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.29, 0.42, 36), bodyMat);
+    lensMid.rotation.x = Math.PI / 2;
+    lensMid.position.set(0, 0.86, 0.78);
+    lensMid.castShadow = true;
+    opticalTrain.add(lensMid);
+
+    // Machined Focus & Iris Gear Rings (rotating dynamically during Rack Focus Pull!)
+    const focusGear = new THREE.Group();
+    focusGear.position.set(0, 0.86, 0.72);
+    const focusRing = new THREE.Mesh(new THREE.CylinderGeometry(0.345, 0.345, 0.11, 48), brassGearMat);
+    focusRing.rotation.x = Math.PI / 2;
+    focusGear.add(focusRing);
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.024, 0.11), brushedMetalMat);
+      tooth.position.set(Math.cos(a) * 0.352, Math.sin(a) * 0.352, 0);
+      tooth.rotation.z = a;
+      focusGear.add(tooth);
+    }
+    opticalTrain.add(focusGear);
+
+    const irisRing = new THREE.Mesh(new THREE.CylinderGeometry(0.335, 0.335, 0.075, 40), redAccentMat);
+    irisRing.rotation.x = Math.PI / 2;
+    irisRing.position.set(0, 0.86, 0.90);
+    opticalTrain.add(irisRing);
+
+    // Front Anamorphic Oval Element Glow
+    const frontHood = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.32, 0.22, 36), carbonMat);
+    frontHood.rotation.x = Math.PI / 2;
+    frontHood.position.set(0, 0.86, 1.08);
+    opticalTrain.add(frontHood);
+
+    const frontGlass = new THREE.Mesh(new THREE.SphereGeometry(0.31, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.38), lensGlassMat);
+    frontGlass.rotation.x = Math.PI / 2;
+    frontGlass.scale.set(0.82, 1.0, 0.45);
+    frontGlass.position.set(0, 0.86, 1.06);
+    opticalTrain.add(frontGlass);
+
+    // Wireless Follow-Focus Servo Motor meshing cleanly with Focus Gear!
+    const ffMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.26, 24), brushedMetalMat);
+    ffMotor.rotation.x = Math.PI / 2;
+    ffMotor.position.set(0.45, 0.62, 0.70);
+    opticalTrain.add(ffMotor);
+    const ffCog = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.06, 20), brassGearMat);
+    ffCog.rotation.x = Math.PI / 2;
+    ffCog.position.set(0.45, 0.62, 0.72);
+    opticalTrain.add(ffCog);
+
+    // 5. Carbon Fiber 2-Stage Cinema Matte Box + Top French Flag + Dual Side Barn-Doors
+    const matteBox = new THREE.Group();
+    matteBox.position.set(0, 0.86, 1.38);
+    const mbTop = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.04, 0.32), carbonMat);
+    mbTop.position.set(0, 0.40, 0);
+    const mbBot = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.04, 0.32), carbonMat);
+    mbBot.position.set(0, -0.40, 0);
+    const mbL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.82, 0.32), carbonMat);
+    mbL.position.set(-0.51, 0, 0);
+    const mbR = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.82, 0.32), carbonMat);
+    mbR.position.set(0.51, 0, 0);
+    matteBox.add(mbTop, mbBot, mbL, mbR);
+
+    // Tilted Top Carbon Eyebrow French Flag
+    const eyebrow = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.025, 0.42), carbonMat);
+    eyebrow.position.set(0, 0.49, 0.30);
+    eyebrow.rotation.x = 0.44;
+    eyebrow.castShadow = true;
+    matteBox.add(eyebrow);
+    opticalTrain.add(matteBox);
+
+    // Interactive State
+    let cutawayOpen = true;
+    let cutProgress = 1;
+    let mode = "rec";
+
+    document.getElementById("cutBtn").addEventListener("click", () => {
+      cutawayOpen = !cutawayOpen;
+      document.getElementById("cutLabel").textContent = cutawayOpen ? "Optical Cutaway: Open" : "Optical Cutaway: Locked";
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        document.getElementById("recReadout").textContent = mode === "rec" ? "REC ● 8K 60FPS RAW" : "SERVO RACK · 1.2M → ∞";
+        document.getElementById("mRate").textContent = mode === "rec" ? "4.2 Gbps" : "3.8 Gbps";
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = finishes[btn.dataset.finish];
+        if (!f) return;
+        bodyMat.color.setHex(f.body);
+        bodyMat.metalness = f.metal;
+        bodyMat.roughness = f.rough;
+        document.getElementById("finishName").textContent = f.name;
+      });
+    });
+
+    const camPresets = {
+      hero: {
+        pos: new THREE.Vector3(isMobile ? 4.8 : 4.45, isMobile ? 2.3 : 2.05, isMobile ? 5.2 : 4.85),
+        target: new THREE.Vector3(isMobile ? 0 : 0.55, 0.92, 0.05),
+      },
+      glass: {
+        pos: new THREE.Vector3(2.2, 1.25, 3.85),
+        target: new THREE.Vector3(0.0, 0.88, 1.05),
+      },
+      sensor: {
+        pos: new THREE.Vector3(2.35, 1.38, 1.85),
+        target: new THREE.Vector3(0.0, 0.88, 0.25),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Rental House Build Sent ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Reserve Production Package";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Axial Optical Cutaway: slides anamorphic lens & matte box cleanly forward revealing glowing 8K VistaVision CMOS sensor!
+      cutProgress += ((cutawayOpen ? 1 : 0) - cutProgress) * 0.08;
+      opticalTrain.position.z = cutProgress * 0.72;
+      matteBox.position.z = 1.38 + cutProgress * 0.26;
+      floatingElement.position.z = 0.44 + cutProgress * 0.16;
+      floatingElement.visible = cutProgress > 0.08;
+
+      // Live Tally REC Pulse & Servo Focus Rack Rotation
+      const tallyPulse = mode === "rec" ? 1.4 + Math.sin(t * 5.2) * 1.1 : 0.7;
+      tallyMat.emissiveIntensity = tallyPulse;
+      const focusAngle = mode === "rack" ? Math.sin(t * 2.2) * 1.25 : Math.sin(t * 0.65) * 0.35;
+      focusGear.rotation.z = focusAngle;
+      ffCog.rotation.z = -focusAngle * 2.4;
+
+      if (frames % 15 === 0) {
+        const dist = (2.4 + Math.sin(t * (mode === "rack" ? 2.2 : 0.65)) * 1.1).toFixed(1);
+        document.getElementById("tFocus").textContent = `TRACKING · ${dist}M`;
+      }
+
+      // Subtle Studio Turntable Orbit
+      rigRoot.rotation.y = Math.sin(t * 0.22) * 0.16 - 0.18;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
