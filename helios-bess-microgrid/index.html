@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HELIOS M20 — Autonomous Solar Microgrid & 350kW EV Hub · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D clean-tech digital twin combining a cantilevered solar photovoltaic canopy, liquid-cooled BESS battery rack enclosure, 350kW OCPP EV fast chargers, and live power-flow pulses." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 38% 38%, #f9fcfe 0%, #eaf2f7 56%, #d5e3ed 100%);
+      --surface: rgba(255, 255, 255, 0.88);
+      --ink: #0f1b24;
+      --muted: #516472;
+      --hairline: rgba(15, 27, 36, 0.11);
+      --green: #0a7b58;
+      --cyan: #087a96;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-weight: 700; font-size: 14px; letter-spacing: 0.24em; text-transform: uppercase; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .bay-pill {
+      border: 1px solid var(--green); background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .bay-pill:hover { transform: translateY(-1px); background: #1a2d3b; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #22e3a1; box-shadow: 0 0 8px rgba(34, 227, 161, 0.85); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 352px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 18px 46px -22px rgba(15, 27, 36, 0.16);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--green);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600;
+      font-size: 37px; line-height: 1.02; color: var(--ink); letter-spacing: -0.01em;
+    }
+    h1 em { font-style: italic; color: var(--green); font-weight: 500; }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.65);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { background: var(--green); border-color: var(--green); color: #fff; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.65);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--green); background: #fff; box-shadow: 0 4px 12px -4px rgba(10, 123, 88, 0.26); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #1b2f3d; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #7af2c9; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Helios M20 Autonomous Solar Microgrid and 350kW EV Hub Digital Twin"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">HELIOS · M20</span>
+      <span class="brand-sub">SOLAR BESS MICROGRID · OCPP 2.0.1 EV DIGITAL TWIN</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="overview">Microgrid</button>
+        <button class="cam-btn" data-cam="bess">BESS Racks</button>
+        <button class="cam-btn" data-cam="ev">350kW EV</button>
+      </div>
+      <button class="bay-pill" id="bayBtn" type="button">
+        <span class="dot"></span>
+        <span id="bayLabel">BESS Doors: Open</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">OCPP 2.0.1 · 2.1 MWh Solid-State BESS</div>
+      <h1>Peak-free <em>solar</em> ultra-fast charging.</h1>
+      <p class="lede">
+        Commercial microgrid digital twin uniting cantilevered photovoltaic canopy arrays, liquid-cooled LFP battery cabinets, and dual 350 kW EV DC stalls with dynamic load balancing.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>EMS Dispatch Profile</span>
+        <span class="sec-val" id="modeReadout">Solar Peak · +185 kW Harvest</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-mode="solar" type="button">Solar Harvest (Day)</button>
+        <button class="mode-btn" data-mode="bess" type="button">BESS Peak Shave</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Enclosure Architectural Finish</span>
+        <span class="sec-val" id="finishName">Alpine Clean White</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="alpine" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #ffffff, #d5dee6);"></div>
+          <span>Alpine</span>
+        </button>
+        <button class="swatch" data-finish="titanium" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #b8c4cf, #788694);"></div>
+          <span>Titanium</span>
+        </button>
+        <button class="swatch" data-finish="graphite" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #3b4652, #1b222a);"></div>
+          <span>Graphite</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Grid Export</span>
+          <span class="metric-v" id="mPower">+185 kW</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">BESS SOC</span>
+          <span class="metric-v" id="mSoc">88% LFP</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">DC Stalls</span>
+          <span class="metric-v">2 × 350 kW</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Request Site EMS Telemetry Plan</span>
+        <span class="cta-price">Zero Demand Fee</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>BUSBAR FLOW <strong id="tFlow">PV → BESS + EV STALLS</strong></span>
+    <span class="sep"></span>
+    <span>PROTOCOL <strong>OCPP 2.0.1 · MQTT</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js";
+    import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(29, window.innerWidth / window.innerHeight, 0.1, 80);
+    camera.position.set(isMobile ? 7.8 : 7.4, isMobile ? 4.0 : 3.45, isMobile ? 8.2 : 6.9);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 3.8;
+    controls.maxDistance = 16;
+    controls.maxPolarAngle = Math.PI * 0.485;
+    controls.target.set(isMobile ? 0 : 0.95, 1.05, 0);
+    controls.update();
+
+    // Clean Alpine Daylight Lighting
+    const hemi = new THREE.HemisphereLight(0xf6fbff, 0xc9d7e3, 1.15);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfff9ee, 2.35);
+    sun.position.set(7.5, 11, 7);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -6.5; sun.shadow.camera.right = 6.5;
+    sun.shadow.camera.top = 6.5; sun.shadow.camera.bottom = -4.5;
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(10, 64), new THREE.ShadowMaterial({ opacity: 0.22 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Finishes Palette
+    const finishes = {
+      alpine: { name: "Alpine Clean White", color: 0xf1f5f9, metal: 0.18, rough: 0.24 },
+      titanium: { name: "Anodized Titanium Gray", color: 0x9aa9b8, metal: 0.72, rough: 0.26 },
+      graphite: { name: "Graphite Industrial Steel", color: 0x2b343e, metal: 0.56, rough: 0.30 },
+    };
+
+    const shellMat = new THREE.MeshPhysicalMaterial({
+      color: finishes.alpine.color,
+      metalness: finishes.alpine.metal,
+      roughness: finishes.alpine.rough,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.18,
+    });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x1f2832, roughness: 0.38, metalness: 0.72 });
+    const concreteMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ea, roughness: 0.82, metalness: 0.04 });
+    const solarMat = new THREE.MeshPhysicalMaterial({ color: 0x0d2752, metalness: 0.75, roughness: 0.14, clearcoat: 1.0 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97a38, roughness: 0.26, metalness: 0.90 });
+    const rackMat = new THREE.MeshStandardMaterial({ color: 0x263240, roughness: 0.44, metalness: 0.55 });
+    const emeraldGlowMat = new THREE.MeshBasicMaterial({ color: 0x10e5a0 });
+    const cyanGlowMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+    const amberGlowMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+
+    // Microgrid Platform Root
+    const hubRoot = new THREE.Group();
+    hubRoot.position.set(isMobile ? 0 : -0.42, 0, 0);
+    scene.add(hubRoot);
+
+    // 1. Concrete Equipment Pad & Illuminated Subterranean Busbar Conduits
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.14, 3.6), concreteMat);
+    pad.position.set(0, 0.07, 0);
+    pad.receiveShadow = true; pad.castShadow = true;
+    hubRoot.add(pad);
+
+    // Two EV Charging Parking Bay Strip Markings
+    for (const bx of [0.65, 1.95]) {
+      const bayMark = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.012, 1.85), new THREE.MeshBasicMaterial({ color: 0xc5d2de }));
+      bayMark.position.set(bx, 0.146, 0.45);
+      hubRoot.add(bayMark);
+    }
+
+    // Glowing Energy Conduit Rails connecting BESS Cabinet -> Dual 350kW EV Stalls
+    const conduitMain = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.02, 0.08), new THREE.MeshBasicMaterial({ color: 0x193142 }));
+    conduitMain.position.set(0.35, 0.15, -0.55);
+    hubRoot.add(conduitMain);
+
+    const pulsePackets = [];
+    for (let i = 0; i < 6; i++) {
+      const pkt = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.085), emeraldGlowMat);
+      pkt.position.set(-1.2 + i * 0.56, 0.165, -0.55);
+      hubRoot.add(pkt);
+      pulsePackets.push({ mesh: pkt, offset: i / 6 });
+    }
+
+    // 2. Cantilevered Architectural Solar PV Canopy (Steel Columns + 12 Tilted Solar Panels!)
+    for (const px of [-1.85, 0.15, 2.15]) {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.65, 0.22), steelMat);
+      col.position.set(px, 1.45, -1.25);
+      col.castShadow = true;
+      hubRoot.add(col);
+    }
+
+    const solarCanopy = new THREE.Group();
+    solarCanopy.position.set(0.15, 2.75, -0.25);
+    solarCanopy.rotation.x = 0.18;
+
+    const canopyFrame = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.09, 2.65), steelMat);
+    canopyFrame.castShadow = true;
+    solarCanopy.add(canopyFrame);
+
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 4; c++) {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.05, 1.18), solarMat);
+        panel.position.set(-1.82 + c * 1.21, 0.06, r === 0 ? -0.64 : 0.64);
+        solarCanopy.add(panel);
+      }
+    }
+    hubRoot.add(solarCanopy);
+
+    // 3. Liquid-Cooled 2.1 MWh Solid-State BESS Battery Cabinet + Articulated Service Doors!
+    const bessGroup = new THREE.Group();
+    bessGroup.position.set(-1.55, 0.14, 0.18);
+    hubRoot.add(bessGroup);
+
+    const BW = 1.65, BH = 1.92, BD = 1.15;
+    const bessShellBack = new THREE.Mesh(new THREE.BoxGeometry(BW, BH, 0.12), shellMat);
+    bessShellBack.position.set(0, BH / 2, -BD / 2 + 0.06);
+    bessShellBack.castShadow = true;
+    bessGroup.add(bessShellBack);
+
+    const bessTop = new THREE.Mesh(new THREE.BoxGeometry(BW, 0.12, BD), shellMat);
+    bessTop.position.set(0, BH - 0.06, 0);
+    bessTop.castShadow = true;
+    bessGroup.add(bessTop);
+
+    const bessBot = new THREE.Mesh(new THREE.BoxGeometry(BW, 0.12, BD), steelMat);
+    bessBot.position.set(0, 0.06, 0);
+    bessGroup.add(bessBot);
+
+    for (const sx of [-BW / 2 + 0.06, BW / 2 - 0.06]) {
+      const side = new THREE.Mesh(new THREE.BoxGeometry(0.12, BH - 0.18, BD), shellMat);
+      side.position.set(sx, BH / 2, 0);
+      side.castShadow = true;
+      bessGroup.add(side);
+    }
+
+    // 8 Internal Stacked LFP Battery Rack Modules + Glowing Emerald SOC Bars + Copper Busbars
+    const socBars = [];
+    for (let col = 0; col < 2; col++) {
+      for (let row = 0; row < 4; row++) {
+        const rack = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.30, 0.78), rackMat);
+        rack.position.set(col === 0 ? -0.36 : 0.36, 0.36 + row * 0.38, -0.02);
+        bessGroup.add(rack);
+
+        const soc = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.045, 0.04), emeraldGlowMat);
+        soc.position.set(col === 0 ? -0.36 : 0.36, 0.36 + row * 0.38, 0.39);
+        bessGroup.add(soc);
+        socBars.push(soc);
+      }
+      const busbar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.48, 0.04), copperMat);
+      busbar.position.set(col === 0 ? -0.70 : 0.70, 0.96, 0.36);
+      bessGroup.add(busbar);
+    }
+
+    // Roof Liquid-Cooling Dual Radiator Fans
+    const coolingFans = [];
+    for (const fx of [-0.42, 0.42]) {
+      const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.10, 24), steelMat);
+      housing.position.set(fx, BH + 0.05, 0);
+      bessGroup.add(housing);
+      const fan = new THREE.Group();
+      fan.position.set(fx, BH + 0.08, 0);
+      for (let b = 0; b < 4; b++) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.015, 0.06), copperMat);
+        blade.rotation.y = (b / 4) * Math.PI * 2;
+        fan.add(blade);
+      }
+      bessGroup.add(fan);
+      coolingFans.push(fan);
+    }
+
+    // Twin Articulated BESS Service Doors (Swing open cleanly left & right!)
+    const bessDoors = [];
+    for (const side of [-1, 1]) {
+      const hinge = new THREE.Group();
+      hinge.position.set(side * (BW / 2 - 0.06), BH / 2, BD / 2);
+      const dw = BW / 2 - 0.08;
+      const dMesh = new THREE.Mesh(new THREE.BoxGeometry(dw, BH - 0.24, 0.06), shellMat);
+      dMesh.position.set(-side * (dw / 2), 0, 0);
+      dMesh.castShadow = true;
+      hinge.add(dMesh);
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.28, 0.09), steelMat);
+      handle.position.set(-side * (dw - 0.09), 0, 0.03);
+      hinge.add(handle);
+      bessGroup.add(hinge);
+      bessDoors.push({ hinge, side });
+    }
+
+    // 4. Twin 350kW OCPP 2.0.1 Ultra-Fast EV DC Charging Pedestals
+    for (const ex of [0.65, 1.95]) {
+      const charger = new THREE.Group();
+      charger.position.set(ex, 0.14, -0.52);
+
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.85, 0.42), shellMat);
+      tower.position.y = 0.925;
+      tower.castShadow = true; tower.receiveShadow = true;
+      charger.add(tower);
+
+      const screen = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.48, 0.03), new THREE.MeshBasicMaterial({ color: 0x0f1f2e }));
+      screen.position.set(0, 1.24, 0.215);
+      charger.add(screen);
+
+      const screenUi = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.04), cyanGlowMat);
+      screenUi.position.set(0, 1.32, 0.22);
+      charger.add(screenUi);
+
+      const halo = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.065, 0.44), emeraldGlowMat);
+      halo.position.y = 1.84;
+      charger.add(halo);
+
+      // Liquid-Cooled CCS2 Charging Cable Loop
+      const cableCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.28, 1.55, 0.05),
+        new THREE.Vector3(0.46, 1.10, 0.18),
+        new THREE.Vector3(0.36, 0.65, 0.12),
+        new THREE.Vector3(0.29, 0.92, 0.04),
+      ]);
+      const cable = new THREE.Mesh(new THREE.TubeGeometry(cableCurve, 24, 0.026, 10, false), steelMat);
+      charger.add(cable);
+
+      hubRoot.add(charger);
+    }
+
+    // Interactive State
+    let bayOpen = true;
+    let bayProgress = 1;
+    let solarMode = true;
+
+    document.getElementById("bayBtn").addEventListener("click", () => {
+      bayOpen = !bayOpen;
+      document.getElementById("bayLabel").textContent = bayOpen ? "BESS Doors: Open" : "BESS Doors: Sealed";
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        solarMode = btn.dataset.mode === "solar";
+        document.getElementById("modeReadout").textContent = solarMode ? "Solar Peak · +185 kW Harvest" : "Peak Shaving · -240 kW BESS Boost";
+        document.getElementById("mPower").textContent = solarMode ? "+185 kW" : "-240 kW";
+        document.getElementById("mSoc").textContent = solarMode ? "88% CHG" : "74% DIS";
+        document.getElementById("tFlow").textContent = solarMode ? "PV → BESS + EV STALLS" : "BESS → 350kW EV STALLS";
+        sun.intensity = solarMode ? 2.35 : 1.35;
+        sun.color.setHex(solarMode ? 0xfff9ee : 0xbad7ff);
+        for (const p of pulsePackets) {
+          p.mesh.material = solarMode ? emeraldGlowMat : amberGlowMat;
+        }
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = finishes[btn.dataset.finish];
+        if (!f) return;
+        shellMat.color.setHex(f.color);
+        shellMat.metalness = f.metal;
+        shellMat.roughness = f.rough;
+        document.getElementById("finishName").textContent = f.name;
+      });
+    });
+
+    const camPresets = {
+      overview: {
+        pos: new THREE.Vector3(isMobile ? 7.8 : 7.4, isMobile ? 4.0 : 3.45, isMobile ? 8.2 : 6.9),
+        target: new THREE.Vector3(isMobile ? 0 : 0.95, 1.05, 0),
+      },
+      bess: {
+        pos: new THREE.Vector3(-1.85, 1.85, 3.85),
+        target: new THREE.Vector3(-1.55, 1.05, 0.15),
+      },
+      ev: {
+        pos: new THREE.Vector3(2.85, 2.05, 3.55),
+        target: new THREE.Vector3(1.2, 1.0, -0.35),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "EMS Load Study Queued ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Request Site EMS Telemetry Plan";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // BESS Service Doors smooth articulation
+      bayProgress += ((bayOpen ? 1 : 0) - bayProgress) * 0.08;
+      for (const d of bessDoors) {
+        d.hinge.rotation.y = d.side * bayProgress * 1.65;
+      }
+
+      // Liquid-Cooling Radiator Fan Rotors
+      for (const f of coolingFans) {
+        f.rotation.y = t * (solarMode ? 2.5 : 4.5);
+      }
+
+      // Animated Power-Flow Packets along Subterranean Busbar Rail
+      for (const p of pulsePackets) {
+        const u = (p.offset + t * (solarMode ? 0.35 : 0.65)) % 1;
+        p.mesh.position.x = -1.35 + u * 3.4;
+      }
+
+      // Solar Canopy subtle solar-tracking inclination
+      solarCanopy.rotation.x += ((solarMode ? 0.18 : 0.05) - solarCanopy.rotation.x) * 0.05;
+
+      // Subtle architectural microgrid orbit drift
+      hubRoot.rotation.y = Math.sin(t * 0.20) * 0.14 - 0.16;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
