@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATELIER 280 — Viennese Concert Grand Piano · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D hand-built concert grand piano with articulating gloss lid, cast-iron golden acoustic harp, cross-strung copper bass strings, animated 88-key recital performance, and 3 hand-rubbed lacquer finishes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 38% 44%, #f8f5ef 0%, #ebe5d8 54%, #d6ccb8 100%);
+      --surface: rgba(255, 253, 249, 0.90);
+      --ink: #171411;
+      --muted: #625a4f;
+      --hairline: rgba(23, 20, 17, 0.12);
+      --gold: #9a742b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 20px; letter-spacing: 0.22em; text-transform: uppercase; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; letter-spacing: 0.08em; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .cut-pill {
+      border: 1px solid var(--gold); background: var(--ink); color: #fff;
+      font-size: 11.5px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: #2c261e; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #e2b85c; box-shadow: 0 0 8px rgba(226, 184, 92, 0.9); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 356px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 20px 50px -24px rgba(23, 20, 17, 0.22);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600;
+      font-size: 35px; line-height: 1.04; color: var(--ink); letter-spacing: -0.015em;
+    }
+    h1 em { font-style: italic; color: var(--gold); }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.75);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.75);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--ink); background: #fff; box-shadow: 0 4px 12px -4px rgba(23, 20, 17, 0.22); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #312a21; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11px; color: #e8c77f; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 27px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Atelier 280 Viennese Concert Grand Piano"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">ATELIER · 280</span>
+      <span class="brand-sub">CONCERT GRAND PIANO · VIENNA ACOUSTIC HOUSE</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="stage">Stage 3/4</button>
+        <button class="cam-btn" data-cam="harp">Golden Harp</button>
+        <button class="cam-btn" data-cam="keys">88 Keys</button>
+      </div>
+      <button class="cut-pill" id="cutBtn" type="button">
+        <span class="dot"></span>
+        <span id="cutLabel">Concert Lid: Open 42°</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">280 cm Alpine Spruce · 20-Ton Cast-Iron Harp</div>
+      <h1>Resonance sculpted in <em>ebony &amp; gold</em>.</h1>
+      <p class="lede">
+        Hand-built Viennese concert grand featuring an articulating gloss lacquer lid, gilded cast-iron acoustic frame, cross-strung copper bass strings, and live concert key articulation.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Acoustic Action</span>
+        <span class="sec-val" id="modeReadout">Nocturne Recital · Live Keys</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-mode="recital" type="button">Live Key Recital</button>
+        <button class="mode-btn" data-mode="display" type="button">Gallery Still</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Cabinet Lacquer</span>
+        <span class="sec-val" id="finishName">Mirror Concert Ebony</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="ebony" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #2d313a, #0a0b0e);"></div>
+          <span>Ebony</span>
+        </button>
+        <button class="swatch" data-finish="walnut" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #8a512a, #42220d);"></div>
+          <span>Walnut</span>
+        </button>
+        <button class="swatch" data-finish="ivory" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #ffffff, #dcd4c4);"></div>
+          <span>Alabaster</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Length</span>
+          <span class="metric-v">280 cm</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Strings</span>
+          <span class="metric-v">243 Steel</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Build Time</span>
+          <span class="metric-v">14 Months</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Reserve Private Audition</span>
+        <span class="cta-price">€195,000</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>ACTION <strong id="tAct">NOCTURNE · 442 HZ</strong></span>
+    <span class="sep"></span>
+    <span>SOUNDBOARD <strong>ALPINE SPRUCE</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(27, window.innerWidth / window.innerHeight, 0.1, 70);
+    camera.position.set(isMobile ? 6.6 : 5.95, isMobile ? 3.35 : 2.95, isMobile ? 6.5 : 5.95);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.6;
+    controls.maxDistance = 13.5;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMobile ? 0 : 0.72, 0.92, 0);
+    controls.update();
+
+    scene.add(new THREE.HemisphereLight(0xfffaf0, 0xc9beaa, 1.38));
+    const key = new THREE.DirectionalLight(0xfff7ea, 2.45);
+    key.position.set(6, 10, 6.5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -4.5; key.shadow.camera.right = 4.5;
+    key.shadow.camera.top = 4.5; key.shadow.camera.bottom = -2.5;
+    key.shadow.bias = -0.0005;
+    scene.add(key);
+
+    const floorShadow = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.ShadowMaterial({ opacity: 0.24 }));
+    floorShadow.rotation.x = -Math.PI / 2;
+    floorShadow.receiveShadow = true;
+    scene.add(floorShadow);
+
+    // Concert Stage Warm Oak Plinth
+    const stagePlinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.65, 2.75, 0.06, 72),
+      new THREE.MeshStandardMaterial({ color: 0xe6dfd1, roughness: 0.72, metalness: 0.04 }),
+    );
+    stagePlinth.position.set(isMobile ? 0 : -0.40, 0.03, 0);
+    stagePlinth.receiveShadow = true;
+    scene.add(stagePlinth);
+
+    const finishes = {
+      ebony: { name: "Mirror Concert Ebony", color: 0x111317, metal: 0.18, rough: 0.07 },
+      walnut: { name: "Viennese Burled Walnut", color: 0x563018, metal: 0.12, rough: 0.12 },
+      ivory: { name: "Alabaster Pearl Gloss", color: 0xf4efe6, metal: 0.14, rough: 0.09 },
+    };
+
+    const rimMat = new THREE.MeshPhysicalMaterial({
+      color: finishes.ebony.color, metalness: finishes.ebony.metal, roughness: finishes.ebony.rough,
+      clearcoat: 1.0, clearcoatRoughness: 0.04,
+    });
+    const spruceMat = new THREE.MeshStandardMaterial({ color: 0xd9a76a, roughness: 0.42, metalness: 0.06 });
+    const harpGoldMat = new THREE.MeshStandardMaterial({ color: 0xd6a642, roughness: 0.24, metalness: 0.92 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xdfb24c, roughness: 0.18, metalness: 0.95 });
+    const copperStringMat = new THREE.MeshStandardMaterial({ color: 0xc9733b, roughness: 0.24, metalness: 0.92 });
+    const steelStringMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ed, roughness: 0.18, metalness: 0.94 });
+    const redFeltMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.92, metalness: 0.02 });
+    const whiteKeyMat = new THREE.MeshPhysicalMaterial({ color: 0xfaf7f0, roughness: 0.12, clearcoat: 0.8 });
+    const blackKeyMat = new THREE.MeshStandardMaterial({ color: 0x141518, roughness: 0.28, metalness: 0.1 });
+    const velvetMat = new THREE.MeshStandardMaterial({ color: 0x1b1a1e, roughness: 0.94, metalness: 0.02 });
+
+    const pianoRoot = new THREE.Group();
+    pianoRoot.position.set(isMobile ? 0 : -0.40, 0.06, 0);
+    scene.add(pianoRoot);
+
+    // Classic Concert Grand S-Curve Rim Shape (XZ plane, extruded vertically)
+    function makeGrandShape(inset = 0) {
+      const s = new THREE.Shape();
+      // Keyboard front along x = -0.95..+0.95 at y(z) = +1.05; long straight bass side at x = -0.95; S-curve treble on right
+      const L = -0.90 + inset;
+      const R = 0.90 - inset;
+      const F = 0.96 - inset;
+      const B = -1.65 + inset;
+      s.moveTo(L, F);
+      s.lineTo(R, F);
+      s.lineTo(R, 0.42);
+      s.bezierCurveTo(R, 0.02, 0.36 - inset * 0.5, -0.05, 0.24 - inset * 0.4, -0.68);
+      s.bezierCurveTo(0.18 - inset * 0.4, -1.25, -0.02, B, -0.44, B);
+      s.bezierCurveTo(-0.82, B, L, -1.32, L, -0.82);
+      s.closePath();
+      return s;
+    }
+
+    // 1. SCULPTED CONCERT GRAND RIM BODY (Hollow interior recessed for Spruce Soundboard + Golden Harp!)
+    const outerShape = makeGrandShape(0);
+    const innerHole = makeGrandShape(0.085);
+    outerShape.holes.push(innerHole);
+
+    const rimWalls = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(outerShape, { depth: 0.36, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 4 }),
+      rimMat,
+    );
+    rimWalls.rotation.x = Math.PI / 2;
+    rimWalls.position.y = 1.12;
+    rimWalls.castShadow = true;
+    rimWalls.receiveShadow = true;
+    pianoRoot.add(rimWalls);
+
+    // Lower Rim Floor + Warm Alpine Spruce Soundboard Deck
+    const soundboard = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(makeGrandShape(0.06), { depth: 0.06, bevelEnabled: false }),
+      spruceMat,
+    );
+    soundboard.rotation.x = Math.PI / 2;
+    soundboard.position.y = 0.92;
+    soundboard.receiveShadow = true;
+    pianoRoot.add(soundboard);
+
+    // 2. GILDED CAST-IRON ACOUSTIC HARP FRAME + CROSS-STRUNG COPPER & STEEL STRINGS + CRIMSON FELT
+    const harpPlate = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(makeGrandShape(0.16), { depth: 0.032, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 }),
+      harpGoldMat,
+    );
+    harpPlate.rotation.x = Math.PI / 2;
+    harpPlate.position.y = 0.98;
+    pianoRoot.add(harpPlate);
+
+    // Sculpted Cast-Iron Golden Acoustic Braces spanning the Harp + Sound Holes
+    const braceDefs = [
+      [[-0.70, 0.72], [-0.66, -1.35]],
+      [[-0.36, 0.72], [-0.42, -1.42]],
+      [[0.02, 0.72], [-0.08, -1.10]],
+      [[0.40, 0.72], [0.22, -0.35]],
+    ];
+    for (const [[x1, z1], [x2, z2]] of braceDefs) {
+      const dx = x2 - x1, dz = z2 - z1;
+      const len = Math.hypot(dx, dz);
+      const brace = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.042, len), harpGoldMat);
+      brace.position.set((x1 + x2) / 2, 1.005, (z1 + z2) / 2);
+      brace.rotation.y = Math.atan2(dx, dz);
+      pianoRoot.add(brace);
+    }
+
+    // Crimson Acoustic Felt Dampers Bar
+    const feltStrip = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.028, 0.055), redFeltMat);
+    feltStrip.position.set(0, 1.025, 0.64);
+    pianoRoot.add(feltStrip);
+
+    // 24 Treble Steel Strings + 12 Overstrung Copper Bass Strings
+    for (let s = 0; s < 22; s++) {
+      const sx = -0.68 + s * 0.068;
+      const tailZ = sx < -0.1 ? -1.36 : sx < 0.25 ? -0.95 : -0.25;
+      const len = 0.68 - tailZ;
+      const str = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, len, 6), steelStringMat);
+      str.rotation.x = Math.PI / 2;
+      str.position.set(sx, 1.015, (0.68 + tailZ) / 2);
+      pianoRoot.add(str);
+    }
+    for (let b = 0; b < 10; b++) {
+      const x1 = -0.74 + b * 0.045, z1 = 0.64;
+      const x2 = -0.18 + b * 0.036, z2 = -1.32 + b * 0.05;
+      const len = Math.hypot(x2 - x1, z2 - z1);
+      const bassStr = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, len, 6), copperStringMat);
+      bassStr.rotation.x = Math.PI / 2;
+      bassStr.rotation.z = -Math.atan2(x2 - x1, z2 - z1);
+      bassStr.position.set((x1 + x2) / 2, 1.032, (z1 + z2) / 2);
+      pianoRoot.add(bassStr);
+    }
+
+    // 3. KEYBED, 88 ARTICULATED IVORY & EBONY KEYS + MUSIC DESK
+    const keybed = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.14, 0.44), rimMat);
+    keybed.position.set(0, 0.80, 1.12);
+    keybed.castShadow = true;
+    pianoRoot.add(keybed);
+
+    for (const side of [-1, 1]) {
+      const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.20, 0.44), rimMat);
+      cheek.position.set(side * 0.89, 0.90, 1.12);
+      pianoRoot.add(cheek);
+    }
+
+    const whiteKeys = [];
+    const totalWhite = 36;
+    const keySpan = 1.66;
+    const kw = keySpan / totalWhite;
+    for (let k = 0; k < totalWhite; k++) {
+      const kx = -keySpan / 2 + kw * (k + 0.5);
+      const wk = new THREE.Mesh(new THREE.BoxGeometry(kw * 0.88, 0.04, 0.26), whiteKeyMat);
+      wk.position.set(kx, 0.89, 1.19);
+      pianoRoot.add(wk);
+      whiteKeys.push(wk);
+      // Black sharps in 2-3 octave grouping
+      const note = k % 7;
+      if (note !== 2 && note !== 6 && k < totalWhite - 1) {
+        const bk = new THREE.Mesh(new THREE.BoxGeometry(kw * 0.56, 0.048, 0.16), blackKeyMat);
+        bk.position.set(kx + kw * 0.5, 0.916, 1.13);
+        pianoRoot.add(bk);
+      }
+    }
+
+    // Slanted Concert Music Desk
+    const musicDesk = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.28, 0.022), rimMat);
+    musicDesk.position.set(0, 1.24, 0.78);
+    musicDesk.rotation.x = -0.26;
+    pianoRoot.add(musicDesk);
+
+    // 4. THREE TAPERED CONCERT LEGS WITH BRASS CASTERS + 3-PEDAL LYRE + CONCERT BENCH
+    const legCoords = [[-0.76, 0.82], [0.76, 0.82], [-0.36, -1.40]];
+    for (const [lx, lz] of legCoords) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.036, 0.72, 16), rimMat);
+      leg.position.set(lx, 0.42, lz);
+      leg.castShadow = true;
+      pianoRoot.add(leg);
+      const caster = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.065, 16), brassMat);
+      caster.position.set(lx, 0.04, lz);
+      pianoRoot.add(caster);
+    }
+
+    // 3-Pedal Brass Lyre
+    for (const px of [-0.14, 0.14]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.66, 12), rimMat);
+      post.position.set(px, 0.44, 0.66);
+      pianoRoot.add(post);
+    }
+    const pedalBox = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 0.12), rimMat);
+    pedalBox.position.set(0, 0.12, 0.66);
+    pianoRoot.add(pedalBox);
+    for (const pedX of [-0.09, 0, 0.09]) {
+      const pedal = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.016, 0.14), brassMat);
+      pedal.position.set(pedX, 0.11, 0.76);
+      pianoRoot.add(pedal);
+    }
+
+    // Tufted Velvet Concert Piano Bench
+    const benchSeat = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.09, 0.38), velvetMat);
+    benchSeat.position.set(0, 0.56, 1.72);
+    benchSeat.castShadow = true;
+    pianoRoot.add(benchSeat);
+    for (const [bx, bz] of [[-0.38, 1.56], [0.38, 1.56], [-0.38, 1.88], [0.38, 1.88]]) {
+      const bleg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.016, 0.52, 12), rimMat);
+      bleg.position.set(bx, 0.26, bz);
+      bleg.castShadow = true;
+      pianoRoot.add(bleg);
+    }
+
+    // 5. ARTICULATING GLOSS CONCERT LID HINGED ON BASS SIDE (-X) + SOLID BRASS PROP STICK
+    const lidPivot = new THREE.Group();
+    lidPivot.position.set(-0.90, 1.13, 0);
+    const lidGeo = new THREE.ExtrudeGeometry(makeGrandShape(0), { depth: 0.032, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 3 });
+    lidGeo.translate(0.90, 0, 0);
+    const lidMesh = new THREE.Mesh(lidGeo, rimMat);
+    lidMesh.rotation.x = Math.PI / 2;
+    lidMesh.castShadow = true;
+    lidPivot.add(lidMesh);
+    pianoRoot.add(lidPivot);
+
+    // Solid Brass Lid Prop Stick (Tilts cleanly to support open lid!)
+    const propStick = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.94, 14), brassMat);
+    propStick.position.set(0.32, 1.46, 0.34);
+    propStick.rotation.z = -0.32;
+    pianoRoot.add(propStick);
+
+    // Interactive Controls
+    let lidOpen = true;
+    let lidProgress = 1;
+    let mode = "recital";
+
+    document.getElementById("cutBtn").addEventListener("click", () => {
+      lidOpen = !lidOpen;
+      document.getElementById("cutLabel").textContent = lidOpen ? "Concert Lid: Open 42°" : "Concert Lid: Closed";
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        document.getElementById("modeReadout").textContent = mode === "recital" ? "Nocturne Recital · Live Keys" : "Gallery Still Display";
+        document.getElementById("tAct").textContent = mode === "recital" ? "NOCTURNE · 442 HZ" : "SILENT GALLERY";
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = finishes[btn.dataset.finish];
+        if (!f) return;
+        rimMat.color.setHex(f.color);
+        rimMat.metalness = f.metal;
+        rimMat.roughness = f.rough;
+        document.getElementById("finishName").textContent = f.name;
+      });
+    });
+
+    const camPresets = {
+      stage: {
+        pos: new THREE.Vector3(isMobile ? 6.6 : 5.95, isMobile ? 3.35 : 2.95, isMobile ? 6.5 : 5.95),
+        target: new THREE.Vector3(isMobile ? 0 : 0.72, 0.92, 0),
+      },
+      harp: {
+        pos: new THREE.Vector3(2.85, 2.75, 0.45),
+        target: new THREE.Vector3(-0.25, 1.05, -0.35),
+      },
+      keys: {
+        pos: new THREE.Vector3(1.85, 1.85, 3.65),
+        target: new THREE.Vector3(-0.15, 0.92, 1.05),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Vienna Audition Reserved ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Reserve Private Audition";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Smooth Concert Lid Articulation (0° closed -> 42° full concert projection!)
+      lidProgress += ((lidOpen ? 1 : 0) - lidProgress) * 0.08;
+      lidPivot.rotation.z = lidProgress * 0.68;
+      propStick.visible = lidProgress > 0.12;
+      propStick.scale.y = Math.max(0.1, lidProgress);
+
+      // Gentle Rippling Chopin Nocturne Key Articulation!
+      for (let i = 0; i < whiteKeys.length; i++) {
+        if (mode === "recital") {
+          const wave = Math.sin(t * 4.2 - i * 0.65) * Math.sin(t * 1.7 + i * 0.3);
+          const press = wave > 0.65 ? (wave - 0.65) * 0.065 : 0;
+          whiteKeys[i].position.y = 0.89 - press;
+        } else {
+          whiteKeys[i].position.y = 0.89;
+        }
+      }
+
+      pianoRoot.rotation.y = Math.sin(t * 0.18) * 0.16 - 0.32;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
