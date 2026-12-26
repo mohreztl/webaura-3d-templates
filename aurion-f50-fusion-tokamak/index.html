@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURION F50 — 150M°C Magnetic Fusion Tokamak Cutaway · 3D WebGL</title>
+  <meta name="description" content="50th Milestone WebAura 3D WebGL Showcase: Interactive 120° cutaway magnetic confinement nuclear fusion tokamak reactor with glowing 150M°C swirling plasma torus, 18 superconducting D-coils, and 3 finishes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 35% 42%, #1e1233 0%, #0d081a 55%, #040309 100%);
+      --surface: rgba(13, 9, 25, 0.86);
+      --ink: #f6f2ff;
+      --muted: #a295be;
+      --hairline: rgba(192, 132, 252, 0.24);
+      --plasma: #d946ef;
+      --cyan: #38e8ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-family: "JetBrains Mono", monospace; font-weight: 600; font-size: 16px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--plasma); }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; letter-spacing: 0.08em; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--plasma); color: #0b0614; font-weight: 600; }
+    .cut-pill {
+      border: 1px solid var(--plasma); background: rgba(217, 70, 239, 0.14); color: var(--ink);
+      font-size: 11.5px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: rgba(217, 70, 239, 0.26); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--plasma); box-shadow: 0 0 12px var(--plasma); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 356px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.72);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--plasma);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Instrument Serif", Georgia, serif; font-weight: 400;
+      font-size: 36px; line-height: 1.02; color: var(--ink); letter-spacing: -0.015em;
+    }
+    h1 em { font-style: italic; color: var(--plasma); }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.04);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { border-color: var(--plasma); background: rgba(217, 70, 239, 0.16); color: #f0abfc; }
+
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.03);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--plasma); background: rgba(217, 70, 239, 0.14); }
+    .swatch-dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); }
+    .swatch span { font-size: 10.5px; color: var(--ink); font-weight: 500; }
+
+    .telemetry {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 12px; border-top: 1px solid var(--hairline);
+    }
+    .t-box { display: flex; flex-direction: column; gap: 3px; }
+    .t-lbl { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .t-val { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .t-val.pl { color: #f0abfc; }
+
+    .cta {
+      width: 100%; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #e879f9, #a855f7); color: #0b0614;
+      font-size: 12.5px; font-weight: 700; padding: 12px 16px; cursor: pointer;
+      letter-spacing: 0.02em; transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 10px 28px -8px rgba(217,70,239,0.55); }
+
+    .hud-bottom {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 14px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 9px 18px; font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted);
+    }
+    .hud-bottom strong { color: var(--ink); }
+    .hud-sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 900px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub { display: none; }
+      .panel {
+        top: auto; right: 12px; left: 12px; bottom: 12px; width: auto;
+        flex-direction: column; gap: 8px;
+      }
+      .card { padding: 14px 16px; border-radius: 14px; }
+      h1 { font-size: 26px; }
+      .lede { display: none; }
+      .hud-bottom { display: none; }
+      .cam-group { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">AURION F50</div>
+      <div class="brand-sub">MILESTONE #50 · COMPACT FUSION TOKAMAK · 150M °C</div>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="tablist" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="hero">Tokamak 3/4</button>
+        <button class="cam-btn" data-cam="plasma">Plasma Core</button>
+        <button class="cam-btn" data-cam="top">Solenoid Zenith</button>
+      </div>
+      <button class="cut-pill" id="btnCut" type="button">
+        <span class="dot"></span>
+        <span id="cutLabel">Close 360° Coils</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">CLEAN FUSION ENERGY · WEBAURA 50TH 3D LAB MILESTONE</div>
+      <h1>A star held in <em>12 Tesla magnets.</em></h1>
+      <p class="lede">
+        High-temperature REBCO superconducting D-coils suspend a 150-million-degree deuterium-tritium plasma torus inside a tungsten cutaway chamber. Toggle Q=12 ignition plasma and 3 reactor finishes at 60 FPS.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>REACTOR CONFINEMENT</span>
+        <span class="sec-val" id="modeLabel">Q=12.4 IGNITION</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-mode="ignite">D-T Ignition</button>
+        <button class="mode-btn" data-mode="field">12T Magnet Test</button>
+      </div>
+
+      <div class="sec-head" style="margin-top:4px;">
+        <span>COIL & CRYO FINISH</span>
+        <span class="sec-val" id="finishLabel">Copper & Tungsten</span>
+      </div>
+      <div class="swatches">
+        <button class="swatch active" data-finish="copper">
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#e5935c,#8f441f)"></div>
+          <span>Copper REBCO</span>
+        </button>
+        <button class="swatch" data-finish="gold">
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#f5cd6a,#a87518)"></div>
+          <span>24k Gold</span>
+        </button>
+        <button class="swatch" data-finish="titanium">
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#cbd5e1,#475569)"></div>
+          <span>Cryo Steel</span>
+        </button>
+      </div>
+
+      <div class="telemetry">
+        <div class="t-box">
+          <span class="t-lbl">PLASMA CORE</span>
+          <span class="t-val pl" id="tTemp">150M °C</span>
+        </div>
+        <div class="t-box">
+          <span class="t-lbl">MAGNETIC B0</span>
+          <span class="t-val">12.2 T</span>
+        </div>
+        <div class="t-box">
+          <span class="t-lbl">NET FUSION</span>
+          <span class="t-val" id="tOut">500 MW</span>
+        </div>
+      </div>
+
+      <button class="cta" id="btnSpec" type="button">Scope Custom 3D Digital Twin →</button>
+    </div>
+  </aside>
+
+  <div class="hud-bottom">
+    <span>COILS <strong>18 SUPERCONDUCTING D-MAGNETS · HELICAL FIELD</strong></span>
+    <span class="hud-sep"></span>
+    <span>INTERACTIVE <strong>DRAG ORBIT · SCROLL ZOOM</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.26;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMob = window.innerWidth < 900;
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(isMob ? 4.8 : 4.2, isMob ? 2.5 : 2.3, isMob ? 7.4 : 6.4);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 2.8;
+    controls.maxDistance = 12.5;
+    controls.maxPolarAngle = Math.PI * 0.50;
+    controls.target.set(isMob ? 0 : 0.85, 0.45, 0);
+
+    // Dramatic Reactor Hall Lighting
+    const key = new THREE.DirectionalLight(0xf6eeff, 2.5);
+    key.position.set(6, 8, 5);
+    scene.add(key);
+
+    const rimCyan = new THREE.DirectionalLight(0x38e8ff, 1.8);
+    rimCyan.position.set(-6, 3, -5);
+    scene.add(rimCyan);
+
+    const plasmaLight = new THREE.PointLight(0xe879f9, 7.5, 9.0);
+    plasmaLight.position.set(0, 0.55, 0);
+    scene.add(plasmaLight);
+
+    // Reactor Floor Pedestal
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.2, 3.4, 0.16, 72),
+      new THREE.MeshStandardMaterial({ color: 0x0c0916, metalness: 0.78, roughness: 0.30 })
+    );
+    floor.position.y = -1.35;
+    scene.add(floor);
+
+    const floorRing = new THREE.Mesh(
+      new THREE.TorusGeometry(3.12, 0.016, 12, 96),
+      new THREE.MeshStandardMaterial({ color: 0xd946ef, emissive: 0xd946ef, emissiveIntensity: 1.8 })
+    );
+    floorRing.rotation.x = Math.PI / 2;
+    floorRing.position.y = -1.26;
+    scene.add(floorRing);
+
+    // Materials
+    const coilMat = new THREE.MeshStandardMaterial({ color: 0xd98048, metalness: 0.94, roughness: 0.20 });
+    const tungstenMat = new THREE.MeshStandardMaterial({ color: 0x222836, metalness: 0.86, roughness: 0.30 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xb8c4d8, metalness: 0.92, roughness: 0.18 });
+    const plasmaCoreMat = new THREE.MeshStandardMaterial({
+      color: 0xf5d0fe,
+      emissive: 0xd946ef,
+      emissiveIntensity: 3.4,
+      transparent: true,
+      opacity: 0.88,
+      roughness: 0.05,
+    });
+    const plasmaHaloMat = new THREE.MeshBasicMaterial({
+      color: 0x38e8ff,
+      transparent: true,
+      opacity: 0.35,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+
+    const tokamak = new THREE.Group();
+    tokamak.position.y = 0.35;
+    scene.add(tokamak);
+
+    // Central Superconducting Solenoid Spine
+    const solenoid = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 2.85, 36), steelMat);
+    tokamak.add(solenoid);
+
+    for (let s = -4; s <= 4; s++) {
+      const sRing = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.032, 12, 36), coilMat);
+      sRing.rotation.x = Math.PI / 2;
+      sRing.position.y = s * 0.28;
+      tokamak.add(sRing);
+    }
+
+    // 240° Tungsten Cutaway Vacuum Vessel Wall (leaves 120° front window wide open to plasma!)
+    const vesselOuter = new THREE.Mesh(
+      new THREE.TorusGeometry(1.42, 0.64, 24, 56, Math.PI * 1.42),
+      new THREE.MeshStandardMaterial({ color: 0x1d2332, metalness: 0.82, roughness: 0.34, side: THREE.DoubleSide })
+    );
+    vesselOuter.rotation.x = Math.PI / 2;
+    vesselOuter.rotation.z = 0.82;
+    tokamak.add(vesselOuter);
+
+    // Blazing 150-Million-Degree Swirling Deuterium-Tritium Plasma Torus!
+    const plasmaTorus = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.34, 32, 96), plasmaCoreMat);
+    plasmaTorus.rotation.x = Math.PI / 2;
+    tokamak.add(plasmaTorus);
+
+    // Helical Magnetic Confinement Field Ribbons twisting around the plasma torus!
+    const plasmaHelixGroup = new THREE.Group();
+    tokamak.add(plasmaHelixGroup);
+
+    for (let strand = 0; strand < 6; strand++) {
+      const pts = [];
+      const phase = (strand / 6) * Math.PI * 2;
+      for (let i = 0; i <= 180; i++) {
+        const u = (i / 180) * Math.PI * 2;
+        const v = u * 5.0 + phase; // helical twist around torus
+        const R = 1.42;
+        const r = 0.42;
+        const x = (R + r * Math.cos(v)) * Math.cos(u);
+        const y = r * Math.sin(v);
+        const z = (R + r * Math.cos(v)) * Math.sin(u);
+        pts.push(new THREE.Vector3(x, y, z));
+      }
+      const curve = new THREE.CatmullRomCurve3(pts, true);
+      const ribbon = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 200, 0.016, 6, true),
+        strand % 2 === 0 ? plasmaHaloMat : new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      plasmaHelixGroup.add(ribbon);
+    }
+
+    // 18 Superconducting D-Shaped Toroidal Field Coils (front 5 toggle open for cutaway!)
+    const dShape = new THREE.Shape();
+    dShape.moveTo(0.55, -1.18);
+    dShape.lineTo(1.82, -1.08);
+    dShape.quadraticCurveTo(2.42, 0, 1.82, 1.08);
+    dShape.lineTo(0.55, 1.18);
+    dShape.closePath();
+
+    const holePath = new THREE.Path();
+    holePath.moveTo(0.76, -0.96);
+    holePath.lineTo(1.66, -0.88);
+    holePath.quadraticCurveTo(2.14, 0, 1.66, 0.88);
+    holePath.lineTo(0.76, 0.96);
+    holePath.closePath();
+    dShape.holes.push(holePath);
+
+    const dCoilGeo = new THREE.ExtrudeGeometry(dShape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.02, bevelSegments: 3 });
+    dCoilGeo.translate(0, 0, -0.07);
+
+    const frontCoils = [];
+    for (let c = 0; c < 18; c++) {
+      const ang = (c / 18) * Math.PI * 2;
+      const coil = new THREE.Mesh(dCoilGeo, coilMat);
+      coil.rotation.y = ang;
+      tokamak.add(coil);
+      // Coils facing camera front-right quadrant (indices 0,1,2,16,17) belong to cutaway toggle!
+      if (c <= 2 || c >= 15) {
+        frontCoils.push(coil);
+      }
+    }
+
+    // 4 Massive Poloidal Field Outer Rings (top & bottom cryostat stabilization rings)
+    [-1.25, -0.85, 0.85, 1.25].forEach((py, idx) => {
+      const rad = idx === 1 || idx === 2 ? 2.54 : 2.18;
+      const pfRing = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.075, 14, 72), idx % 2 === 0 ? steelMat : coilMat);
+      pfRing.rotation.x = Math.PI / 2;
+      pfRing.position.y = py;
+      tokamak.add(pfRing);
+    });
+
+    // Interactive State (Start OPEN Cutaway so the 150M°C plasma torus glows unobstructed!)
+    let cutawayOpen = true;
+    let ignitionActive = true;
+
+    frontCoils.forEach((c) => { c.visible = false; });
+
+    const finishes = {
+      copper: { label: "Copper & Tungsten", hex: 0xd98048 },
+      gold: { label: "24k Gold Solenoid", hex: 0xebb74e },
+      titanium: { label: "Cryo Titanium Steel", hex: 0xa4b4c8 },
+    };
+
+    const camPresets = {
+      hero: { pos: new THREE.Vector3(isMob ? 4.8 : 4.2, isMob ? 2.5 : 2.3, isMob ? 7.4 : 6.4), tgt: new THREE.Vector3(isMob ? 0 : 0.85, 0.45, 0) },
+      plasma: { pos: new THREE.Vector3(2.8, 0.8, 3.0), tgt: new THREE.Vector3(0.45, 0.35, 0.4) },
+      top: { pos: new THREE.Vector3(0.6, 6.2, 2.6), tgt: new THREE.Vector3(0.65, 0.35, 0) },
+    };
+    let targetCamPos = null;
+    let targetCamTgt = null;
+
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        targetCamPos = p.pos.clone();
+        targetCamTgt = p.tgt.clone();
+      });
+    });
+
+    document.getElementById("btnCut").addEventListener("click", () => {
+      cutawayOpen = !cutawayOpen;
+      frontCoils.forEach((c) => { c.visible = !cutawayOpen; });
+      document.getElementById("cutLabel").textContent = cutawayOpen ? "Close 360° Coils" : "Open 120° Cutaway";
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ignitionActive = btn.dataset.mode === "ignite";
+        document.getElementById("modeLabel").textContent = ignitionActive ? "Q=12.4 IGNITION" : "12T MAGNET TEST";
+        document.getElementById("tTemp").textContent = ignitionActive ? "150M °C" : "4.2 K CRYO";
+        document.getElementById("tOut").textContent = ignitionActive ? "500 MW" : "STANDBY";
+        const hex = ignitionActive ? 0xd946ef : 0x38e8ff;
+        plasmaCoreMat.emissive.setHex(hex);
+        plasmaLight.color.setHex(hex);
+        floorRing.material.color.setHex(hex);
+        floorRing.material.emissive.setHex(hex);
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((sw) => {
+      sw.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((s) => s.classList.remove("active"));
+        sw.classList.add("active");
+        const f = finishes[sw.dataset.finish];
+        document.getElementById("finishLabel").textContent = f.label;
+        coilMat.color.setHex(f.hex);
+      });
+    });
+
+    document.getElementById("btnSpec").addEventListener("click", () => {
+      window.open("https://webaura.site/en/book?scope=aurion-f50-fusion-tokamak", "_blank", "noopener");
+    });
+
+    controls.addEventListener("start", () => { targetCamPos = null; targetCamTgt = null; });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.getElapsedTime();
+
+      plasmaHelixGroup.rotation.y += dt * (ignitionActive ? 1.85 : 0.45);
+      plasmaLight.intensity = (ignitionActive ? 7.2 : 3.2) + Math.sin(t * 5.2) * 1.4;
+      plasmaCoreMat.emissiveIntensity = (ignitionActive ? 3.2 : 1.4) + Math.sin(t * 5.2) * 0.55;
+
+      if (targetCamPos && targetCamTgt) {
+        camera.position.lerp(targetCamPos, Math.min(1, dt * 4.5));
+        controls.target.lerp(targetCamTgt, Math.min(1, dt * 4.5));
+        if (camera.position.distanceTo(targetCamPos) < 0.04) {
+          targetCamPos = null;
+          targetCamTgt = null;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
