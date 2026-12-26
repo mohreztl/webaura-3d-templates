@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KYOTO K95 — Hinoki Cedar Pavilion & Zen Pond · WebAura 3D Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0a090d;
+      --panel: rgba(18, 15, 22, 0.86);
+      --border: rgba(251, 191, 36, 0.34);
+      --text: #fefce8;
+      --muted: #e7d8c9;
+      --accent: #fbbf24;
+      --sakura: #f9a8d4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 38% 36%, #241b2e 0%, #120e17 55%, #07060a 100%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top {
+      position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none;
+    }
+    .brand {
+      pointer-events: auto; display: flex; align-items: center; gap: 12px;
+      padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px);
+    }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: #fefce8; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group {
+      display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px);
+    }
+    .btn {
+      border: 0; background: transparent; color: var(--muted);
+      font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px;
+      cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+    }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.07); }
+    .btn.active { background: rgba(251, 191, 36, 0.22); color: #fef3c7; box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.54); }
+
+    .panel {
+      position: fixed; right: 24px; top: 50%; transform: translateY(-50%);
+      width: min(374px, calc(100vw - 32px)); z-index: 10;
+      padding: 22px 22px 20px; border-radius: 20px;
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sakura); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; color: #fefce8; margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: var(--muted); margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(34, 26, 36, 0.8); color: #fef3c7;
+      font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease;
+    }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--accent); background: rgba(251, 191, 36, 0.22); color: #fffbeb; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(231,216,201,0.22);
+      background: rgba(34, 26, 36, 0.72); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s;
+    }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(251, 191, 36, 0.2); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(251, 191, 36, 0.24); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: #fefce8; margin-top: 3px; }
+    .cta {
+      display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px;
+      background: linear-gradient(135deg, #fbbf24 0%, #f9a8d4 100%);
+      color: #0a090d; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(251, 191, 36, 0.35); }
+    .hint {
+      position: fixed; left: 24px; bottom: 20px; z-index: 10;
+      padding: 8px 14px; border-radius: 999px; background: var(--panel);
+      border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px);
+    }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) {
+      .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; }
+      .hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">KYOTO K95</span>
+      <span class="brand-tag" data-i18n="brandTag">HINOKI TIMBER PAVILION · ZEN POND</span>
+    </div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup">
+        <button class="btn active" data-cam="hero" data-i18n="camHero">Pavilion 3/4</button>
+        <button class="btn" data-cam="tatami" data-i18n="camTatami">Tea Lounge</button>
+        <button class="btn" data-cam="pond" data-i18n="camPond">Zen Pond</button>
+        <button class="btn" data-cam="eaves" data-i18n="camEaves">Roof Joinery</button>
+      </div>
+      <div class="pill-group" id="langGroup">
+        <button class="btn active" data-lang="en">EN</button>
+        <button class="btn" data-lang="fa">فا</button>
+        <button class="btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">ARCHITECTURE · CONTEMPORARY RYOKAN</div>
+    <h1 data-i18n="headline">Hinoki <em>Tea Pavilion</em></h1>
+    <p class="lede" data-i18n="lede">Cantilevered Japanese cedar sanctuary suspended over a dark mirror koi pond, uniting sliding shoji lattice screens, warm paper lantern acoustics, and drifting spring sakura.</p>
+
+    <div class="section-label"><span data-i18n="secOps">Pavilion Controls</span><span>ZEN · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btnShoji" data-i18n="btnShoji">Shoji Screens: OPEN</button>
+      <button class="action-btn active" id="btnSakura" data-i18n="btnSakura">Sakura Drift: ON</button>
+    </div>
+
+    <div class="section-label"><span data-i18n="secMood">Lighting Mood</span><span id="moodName">Moonlit Lantern</span></div>
+    <div class="swatches" id="swatches">
+      <button class="swatch active" data-mood="night"><span class="swatch-dot" style="background:#f59e0b"></span><span data-i18n="m1">Lantern</span></button>
+      <button class="swatch" data-mood="dusk"><span class="swatch-dot" style="background:#fb7185"></span><span data-i18n="m2">Sakura Dusk</span></button>
+      <button class="swatch" data-mood="dawn"><span class="swatch-dot" style="background:#38bdf8"></span><span data-i18n="m3">Misty Dawn</span></button>
+    </div>
+
+    <div class="metrics">
+      <div><div class="metric-k" data-i18n="k1">Footprint</div><div class="metric-v">148 m²</div></div>
+      <div><div class="metric-k" data-i18n="k2">Timber</div><div class="metric-v">Hinoki</div></div>
+      <div><div class="metric-k" data-i18n="k3">Cantilever</div><div class="metric-v">3.4 m</div></div>
+    </div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Architectural 3D Twin →</a>
+  </aside>
+
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Slide shoji lattice screens & shift lighting moods</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const i18n = {
+      en: {
+        dir: 'ltr', brandTag: 'HINOKI TIMBER PAVILION · ZEN POND',
+        camHero: 'Pavilion 3/4', camTatami: 'Tea Lounge', camPond: 'Zen Pond', camEaves: 'Roof Joinery',
+        eyebrow: 'ARCHITECTURE · CONTEMPORARY RYOKAN',
+        headline: 'Hinoki <em>Tea Pavilion</em>',
+        lede: 'Cantilevered Japanese cedar sanctuary suspended over a dark mirror koi pond, uniting sliding shoji lattice screens, warm paper lantern acoustics, and drifting spring sakura.',
+        secOps: 'Pavilion Controls', btnShojiOn: 'Shoji Screens: OPEN', btnShojiOff: 'Shoji Screens: SHUT',
+        btnSakuraOn: 'Sakura Drift: ON', btnSakuraOff: 'Sakura Drift: OFF',
+        secMood: 'Lighting Mood', m1: 'Lantern', m2: 'Sakura Dusk', m3: 'Misty Dawn',
+        k1: 'Footprint', k2: 'Timber', k3: 'Cantilever',
+        cta: 'Commission Architectural 3D Twin →',
+        hint: 'Drag to orbit · Scroll to zoom · Slide shoji lattice screens & shift lighting moods',
+        ctaHref: 'https://webaura.site/en/book?scope=3d-web'
+      },
+      fa: {
+        dir: 'rtl', brandTag: 'پاویون چوب هینوکی · برکه آینه‌ای ذن',
+        camHero: 'نمای کل', camTatami: 'سالن چای', camPond: 'برکه ذن', camEaves: 'اتصالات سقف',
+        eyebrow: 'معماری معاصر · اقامتگاه لوکس ژاپنی',
+        headline: 'پاویون چوبی <em>هینوکی کیوتو</em>',
+        lede: 'خلوتگاه معماری سدر هینوکی معلق بر فراز برکه آینه‌ای شبانه با درب‌های کشویی شوجی، نور گرم فانوس کاغذی و رقص گلبرگ‌های شکوفه گیلاس ساکورا.',
+        secOps: 'کنترل‌های پاویون', btnShojiOn: 'شوجی: باز', btnShojiOff: 'شوجی: بسته',
+        btnSakuraOn: 'شکوفه ساکورا: روشن', btnSakuraOff: 'شکوفه ساکورا: خاموش',
+        secMood: 'اتمسفر نوری', m1: 'شب فانوس', m2: 'غروب ساکورا', m3: 'سپیده‌دم',
+        k1: 'زیربنا', k2: 'چوب سازه', k3: 'کنسول',
+        cta: 'سفارش نمایشگاه سه‌بعدی معماری ←',
+        hint: 'برای چرخش بکشید · اسکرول برای زوم · درب‌های شوجی و نور شب و روز را تغییر دهید',
+        ctaHref: 'https://webaura.site/fa/book?scope=3d-web'
+      },
+      ar: {
+        dir: 'rtl', brandTag: 'جناح خشب الهينوكي · بركة زن المضيئة',
+        camHero: 'نظرة عامة', camTatami: 'صالة الشاي', camPond: 'البركة', camEaves: 'السقف الخشبي',
+        eyebrow: 'العمارة المعاصرة · ضيافة فاخرة',
+        headline: 'جناح <em>الهينوكي الياباني</em>',
+        lede: 'ملاذ معماري معلق من أرز الهينوكي فوق بركة عاكسة هادئة يجمع أبواب شوجي المنزلقة ودفء الفوانيس الورقية وبتلات أزهار الساكورا.',
+        secOps: 'تحكم الجناح', btnShojiOn: 'أبواب شوجي: مفتوحة', btnShojiOff: 'أبواب شوجي: مغلقة',
+        btnSakuraOn: 'الساكورا: مفعل', btnSakuraOff: 'الساكورا: متوقف',
+        secMood: 'أجواء الإضاءة', m1: 'فانوس الليل', m2: 'غروب وردي', m3: 'فجر هادئ',
+        k1: 'المساحة', k2: 'الخشب', k3: 'الكابولي',
+        cta: 'اطلب توأماً معمارياً ثلاثي الأبعاد ←',
+        hint: 'اسحب للدوران · مرر للتكبير · افتح أبواب شوجي وجرّب الإضاءة المعمارية',
+        ctaHref: 'https://webaura.site/ar/book?scope=3d-web'
+      }
+    };
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x0b0910, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(8.2, 4.2, 9.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 4.5;
+    controls.maxDistance = 22;
+    controls.target.set(-0.3, 1.1, 0);
+
+    // Lighting
+    const ambient = new THREE.AmbientLight(0xfef3c7, 0.45);
+    scene.add(ambient);
+    const moonLight = new THREE.DirectionalLight(0x93c5fd, 1.45);
+    moonLight.position.set(-8, 12, -8);
+    scene.add(moonLight);
+    const hearthLight = new THREE.PointLight(0xfbbf24, 6.2, 16);
+    hearthLight.position.set(-0.4, 1.65, 0);
+    scene.add(hearthLight);
+    const lanternLight = new THREE.PointLight(0xf59e0b, 3.2, 9);
+    lanternLight.position.set(3.2, 0.85, 2.75);
+    scene.add(lanternLight);
+
+    // Dark Mirror Zen Reflection Pond
+    const pondMat = new THREE.MeshStandardMaterial({ color: 0x09131e, metalness: 0.92, roughness: 0.08 });
+    const pond = new THREE.Mesh(new THREE.CircleGeometry(14, 64), pondMat);
+    pond.rotation.x = -Math.PI / 2;
+    pond.position.y = -0.02;
+    scene.add(pond);
+
+    // Subtle concentric water ripples around stepping stones
+    const rippleRing = new THREE.Mesh(
+      new THREE.RingGeometry(4.8, 4.92, 64),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
+    );
+    rippleRing.rotation.x = -Math.PI / 2;
+    rippleRing.position.y = 0.01;
+    scene.add(rippleRing);
+
+    // Materials
+    const hinokiMat = new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.56, metalness: 0.05 });
+    const darkCedar = new THREE.MeshStandardMaterial({ color: 0x2c221e, roughness: 0.52, metalness: 0.12 });
+    const basaltMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.78, metalness: 0.1 });
+    const tatamiMat = new THREE.MeshStandardMaterial({ color: 0xc2b280, roughness: 0.85 });
+    const shojiPaper = new THREE.MeshStandardMaterial({
+      color: 0xfffbeb, emissive: 0xf59e0b, emissiveIntensity: 0.55, transparent: true, opacity: 0.86, roughness: 0.4
+    });
+    const lanternGlow = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+
+    const pav = new THREE.Group();
+    pav.position.set(-0.4, 0, 0);
+    scene.add(pav);
+
+    // Basalt Foundation Plinth + Cantilevered Hinoki Engawa Veranda Deck
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.36, 4.4), basaltMat);
+    plinth.position.y = 0.16;
+    const engawaDeck = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.2, 5.6), hinokiMat);
+    engawaDeck.position.y = 0.44;
+    const tatamiFloor = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.06, 3.8), tatamiMat);
+    tatamiFloor.position.y = 0.56;
+    pav.add(plinth, engawaDeck, tatamiFloor);
+
+    // Low Hinoki Tea Table + Glowing Chabudai Hearth Centerpiece
+    const teaTable = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.1, 1.1), darkCedar);
+    teaTable.position.set(0, 0.96, 0);
+    const lanternOrb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 20), lanternGlow);
+    lanternOrb.position.set(0, 2.35, 0);
+    const lanternCord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.65, 8), darkCedar);
+    lanternCord.position.set(0, 2.8, 0);
+    pav.add(teaTable, lanternOrb, lanternCord);
+
+    // 6 Precision Timber Columns
+    [[-2.65, -1.95], [0, -1.95], [2.65, -1.95], [-2.65, 1.95], [2.65, 1.95]].forEach(([x, z]) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.45, 0.16), darkCedar);
+      post.position.set(x, 1.75, z);
+      pav.add(post);
+    });
+
+    // Back Backlit Shoji Wall + Side Screens
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(5.15, 2.32, 0.08), shojiPaper);
+    backWall.position.set(0, 1.72, -1.95);
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.32, 3.8), shojiPaper);
+    leftWall.position.set(-2.65, 1.72, 0);
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.32, 3.8), shojiPaper);
+    rightWall.position.set(2.65, 1.72, 0);
+    pav.add(backWall, leftWall, rightWall);
+
+    // Animated Front Sliding Shoji Lattice Doors
+    const shojiL = new THREE.Group();
+    const shojiR = new THREE.Group();
+    [shojiL, shojiR].forEach((grp) => {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(2.55, 2.3, 0.07), shojiPaper);
+      const topBar = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 0.1), darkCedar); topBar.position.y = 1.12;
+      const botBar = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 0.1), darkCedar); botBar.position.y = -1.12;
+      grp.add(panel, topBar, botBar);
+      for (let m = -2; m <= 2; m++) {
+        const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.24, 0.09), darkCedar);
+        mullion.position.x = m * 0.56;
+        grp.add(mullion);
+      }
+      grp.position.set(0, 1.72, 1.95);
+      pav.add(grp);
+    });
+    shojiL.position.x = -2.25;
+    shojiR.position.x = 2.25;
+
+    // Sweeping Deep Cantilevered Japanese Timber Roof + Exposed Rafters
+    const roofLower = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.18, 6.8), darkCedar);
+    roofLower.position.y = 3.04;
+    const roofCrown = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.24, 5.5), darkCedar);
+    roofCrown.position.y = 3.24;
+    const soffit = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.06, 6.5), hinokiMat);
+    soffit.position.y = 2.93;
+    pav.add(roofLower, roofCrown, soffit);
+
+    // Floating Basalt Stepping Stones + Stone Garden Lantern (Toro)
+    [[0.4, 3.55], [1.4, 4.35], [2.5, 4.95]].forEach(([sx, sz]) => {
+      const stone = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.62, 0.18, 8), basaltMat);
+      stone.position.set(sx, 0.06, sz);
+      pav.add(stone);
+    });
+    const toroBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 0.8, 6), basaltMat);
+    toroBase.position.set(3.6, 0.4, 2.75);
+    const toroBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.32), lanternGlow);
+    toroBox.position.set(3.6, 0.96, 2.75);
+    const toroCap = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.28, 6), basaltMat);
+    toroCap.position.set(3.6, 1.26, 2.75);
+    pav.add(toroBase, toroBox, toroCap);
+
+    // Stylized Sculpted Sakura Tree Silhouette on Back-Left Pond Edge
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 3.6, 10), darkCedar);
+    trunk.position.set(-4.6, 1.75, -2.2);
+    trunk.rotation.z = -0.22;
+    pav.add(trunk);
+    const canopyMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, emissive: 0x9d174d, emissiveIntensity: 0.28, roughness: 0.7 });
+    [[-3.9, 3.6, -2.0, 1.15], [-4.8, 3.2, -1.4, 0.95], [-3.2, 3.2, -2.6, 0.85]].forEach(([x, y, z, r]) => {
+      const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), canopyMat);
+      puff.position.set(x, y, z);
+      pav.add(puff);
+    });
+
+    // Drifting Sakura Blossom Petals
+    const PETALS = 160;
+    const pGeo = new THREE.BufferGeometry();
+    const pArr = new Float32Array(PETALS * 3);
+    for (let i = 0; i < PETALS; i++) {
+      pArr[i * 3] = (Math.random() - 0.5) * 16;
+      pArr[i * 3 + 1] = Math.random() * 6.5;
+      pArr[i * 3 + 2] = (Math.random() - 0.5) * 14;
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+    const sakuraPts = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xfbcfe8, size: 0.13, transparent: true, opacity: 0.85 }));
+    scene.add(sakuraPts);
+
+    // State
+    let shojiOpen = true;
+    let sakuraOn = true;
+    let curLang = 'en';
+    const camPresets = {
+      hero:   { pos: new THREE.Vector3(8.2, 4.2, 9.6), target: new THREE.Vector3(-0.3, 1.1, 0) },
+      tatami: { pos: new THREE.Vector3(0.4, 1.55, 5.2), target: new THREE.Vector3(-0.4, 1.15, 0) },
+      pond:   { pos: new THREE.Vector3(6.8, 1.4, 6.8), target: new THREE.Vector3(0.6, 0.6, 1.2) },
+      eaves:  { pos: new THREE.Vector3(-6.4, 5.4, 6.4), target: new THREE.Vector3(-0.4, 2.6, 0) }
+    };
+    let camTargetPos = camPresets.hero.pos.clone();
+    let camLookAt = camPresets.hero.target.clone();
+    let transitioning = false;
+
+    const moods = {
+      night: { fog: 0x0b0910, moon: 0x93c5fd, moonI: 1.45, hearth: 6.2, label: 'Moonlit Lantern' },
+      dusk:  { fog: 0x22101a, moon: 0xfb7185, moonI: 2.1, hearth: 5.2, label: 'Sakura Dusk' },
+      dawn:  { fog: 0x0c1b2a, moon: 0xbae6fd, moonI: 2.4, hearth: 3.4, label: 'Misty Dawn' }
+    };
+
+    function applyLang(lang) {
+      curLang = lang;
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (key === 'headline') el.innerHTML = t.headline;
+        else if (key === 'btnShoji') el.textContent = shojiOpen ? t.btnShojiOn : t.btnShojiOff;
+        else if (key === 'btnSakura') el.textContent = sakuraOn ? t.btnSakuraOn : t.btnSakuraOff;
+        else if (t[key]) el.textContent = t[key];
+      });
+      document.querySelector('.cta').setAttribute('href', t.ctaHref);
+    }
+
+    document.querySelectorAll('#langGroup .btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#langGroup .btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyLang(btn.dataset.lang);
+      });
+    });
+
+    document.querySelectorAll('#camGroup .btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#camGroup .btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = camPresets[btn.dataset.cam];
+        camTargetPos.copy(p.pos);
+        camLookAt.copy(p.target);
+        transitioning = true;
+      });
+    });
+
+    document.getElementById('btnShoji').addEventListener('click', (e) => {
+      shojiOpen = !shojiOpen;
+      e.currentTarget.classList.toggle('active', shojiOpen);
+      applyLang(curLang);
+    });
+
+    document.getElementById('btnSakura').addEventListener('click', (e) => {
+      sakuraOn = !sakuraOn;
+      e.currentTarget.classList.toggle('active', sakuraOn);
+      sakuraPts.visible = sakuraOn;
+      applyLang(curLang);
+    });
+
+    document.querySelectorAll('#swatches .swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('#swatches .swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        const m = moods[sw.dataset.mood];
+        scene.fog.color.setHex(m.fog);
+        moonLight.color.setHex(m.moon);
+        moonLight.intensity = m.moonI;
+        hearthLight.intensity = m.hearth;
+        document.getElementById('moodName').textContent = m.label;
+      });
+    });
+
+    controls.addEventListener('start', () => { transitioning = false; });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.getElapsedTime();
+
+      // Smooth sliding shoji lattice screens
+      const targetX = shojiOpen ? 2.25 : 1.28;
+      shojiL.position.x += (-targetX - shojiL.position.x) * 0.07;
+      shojiR.position.x += (targetX - shojiR.position.x) * 0.07;
+
+      // Subtle warm lantern candle breathe
+      lanternLight.intensity = 3.0 + Math.sin(t * 3.2) * 0.35;
+
+      // Drifting sakura petals
+      if (sakuraOn) {
+        const arr = pGeo.attributes.position.array;
+        for (let i = 0; i < PETALS; i++) {
+          arr[i * 3] += dt * (0.45 + Math.sin(t + i) * 0.18);
+          arr[i * 3 + 1] -= dt * 0.42;
+          if (arr[i * 3] > 8) arr[i * 3] = -8;
+          if (arr[i * 3 + 1] < 0.05) arr[i * 3 + 1] = 6.4;
+        }
+        pGeo.attributes.position.needsUpdate = true;
+      }
+
+      if (transitioning) {
+        camera.position.lerp(camTargetPos, 0.07);
+        controls.target.lerp(camLookAt, 0.07);
+        if (camera.position.distanceTo(camTargetPos) < 0.06) transitioning = false;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
