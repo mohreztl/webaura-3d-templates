@@ -329,6 +329,9 @@
     screenCanvas.height = 320;
     const sctx = screenCanvas.getContext("2d");
     const screenTex = new THREE.CanvasTexture(screenCanvas);
+    screenTex.wrapS = THREE.RepeatWrapping;
+    screenTex.repeat.x = -1;
+    screenTex.offset.x = 1;
     function drawTelemetryScreen(time) {
       sctx.fillStyle = "#060b14";
       sctx.fillRect(0, 0, 1024, 320);
