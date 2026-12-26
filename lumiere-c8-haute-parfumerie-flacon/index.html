@@ -277,15 +277,15 @@
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 60);
-    camera.position.set(4.5, 2.5, 5.6);
+    camera.position.set(5.8, 3.1, 7.2);
 
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.055;
     controls.minDistance = 2.8;
-    controls.maxDistance = 12;
+    controls.maxDistance = 14;
     controls.maxPolarAngle = Math.PI * 0.52;
-    controls.target.set(0.35, 1.45, 0);
+    controls.target.set(0.5, 1.85, 0);
 
     // Haute Luxury Studio Lighting
     scene.add(new THREE.HemisphereLight(0xfffbeb, 0x1e0b1f, 0.78));
@@ -326,8 +326,8 @@
       transparent: true, opacity: 0.34, transmission: 0.72, ior: 1.65, clearcoat: 1.0
     });
     const liquidMat = new THREE.MeshPhysicalMaterial({
-      color: 0xd97706, emissive: 0xb45309, emissiveIntensity: 0.55,
-      metalness: 0.12, roughness: 0.12, transparent: true, opacity: 0.88
+      color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.92,
+      metalness: 0.12, roughness: 0.1, transparent: true, opacity: 0.94
     });
     const goldMat = new THREE.MeshStandardMaterial({
       color: 0xf5b942, metalness: 0.96, roughness: 0.16
@@ -433,10 +433,10 @@
     let camLerping = false;
 
     const CAM_PRESETS = {
-      hero:  { pos: [4.5, 2.5, 5.6], look: [0.35, 1.45, 0] },
-      cap:   { pos: [2.4, 3.6, 3.2], look: [0.0, 2.95, 0] },
-      core:  { pos: [2.8, 1.4, 3.3], look: [0.0, 1.15, 0] },
-      crown: { pos: [-3.4, 4.4, 3.8], look: [0.0, 1.8, 0] }
+      hero:  { pos: [5.8, 3.1, 7.2], look: [0.5, 1.85, 0] },
+      cap:   { pos: [2.8, 3.8, 3.6], look: [0.0, 3.05, 0] },
+      core:  { pos: [3.2, 1.5, 3.8], look: [0.0, 1.15, 0] },
+      crown: { pos: [-3.8, 4.8, 4.4], look: [0.0, 1.9, 0] }
     };
 
     const EDITIONS = {
