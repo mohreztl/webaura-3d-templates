@@ -494,7 +494,8 @@
     renderer.toneMappingExposure = 1.12;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 120);
+    scene.fog = new THREE.Fog(0xdad4c6, 16, 44);
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 140);
 
     // Studio Nordic maritime lighting (soft sunlit sky + brass warm rim + fjord water bounce)
     scene.add(new THREE.HemisphereLight(0xfaf7f0, 0x203a47, 1.45));
@@ -505,8 +506,8 @@
     rim.position.set(-10, 4, -6);
     scene.add(rim);
 
-    // Animated Fjord Ocean Surface Mesh
-    const waterGeo = new THREE.PlaneGeometry(34, 34, 72, 72);
+    // Animated Fjord Ocean Surface Mesh (wide horizon blended smoothly with studio fog)
+    const waterGeo = new THREE.PlaneGeometry(76, 76, 84, 84);
     waterGeo.rotateX(-Math.PI / 2);
     const waterMat = new THREE.MeshPhysicalMaterial({
       color: 0x163846,
@@ -514,7 +515,7 @@
       metalness: 0.08,
       transmission: 0.18,
       transparent: true,
-      opacity: 0.86,
+      opacity: 0.88,
       flatShading: false,
     });
     const water = new THREE.Mesh(waterGeo, waterMat);
@@ -563,12 +564,12 @@
     upperHull.position.y = 0.44;
     yacht.add(upperHull);
 
-    // Recessed Nordic Teak Deck inlay
+    // Recessed Nordic Teak Deck inlay (proud of white shear band with dark caulking ribs)
     const deckGeo = new THREE.ExtrudeGeometry(hullShape, { depth: 0.05, bevelEnabled: false });
     deckGeo.rotateX(Math.PI / 2);
     const teakDeck = new THREE.Mesh(deckGeo, teakMat);
-    teakDeck.scale.set(0.88, 1, 0.84);
-    teakDeck.position.y = 0.47;
+    teakDeck.scale.set(0.87, 1, 0.82);
+    teakDeck.position.y = 0.57;
     yacht.add(teakDeck);
 
     // Wrap-around dark tinted architectural windshield
@@ -576,22 +577,22 @@
     const shield = new THREE.Mesh(shieldGeo, glassMat);
     shield.rotation.y = Math.PI / 2;
     shield.scale.set(1.1, 1, 1.5);
-    shield.position.set(0.65, 0.66, 0);
+    shield.position.set(0.65, 0.74, 0);
     yacht.add(shield);
 
     // Helm Console & Brushed Brass Accent Rail
     const helm = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 0.82), darkHullMat);
-    helm.position.set(0.35, 0.60, 0);
+    helm.position.set(0.35, 0.68, 0);
     yacht.add(helm);
 
     const lounge = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.18, 1.05), hullMat);
-    lounge.position.set(-1.35, 0.54, 0);
+    lounge.position.set(-1.35, 0.64, 0);
     yacht.add(lounge);
 
-    const rail = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.018, 10, 32, Math.PI), brassMat);
+    const rail = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.02, 10, 32, Math.PI), brassMat);
     rail.rotation.x = Math.PI / 2;
     rail.rotation.z = -Math.PI / 2;
-    rail.position.set(2.3, 0.50, 0);
+    rail.position.set(2.3, 0.60, 0);
     yacht.add(rail);
 
     // Retractable Carbon Fiber T-Foil Assembly (Main Wing + Aft Rudder Foil)
@@ -628,16 +629,16 @@
 
     // Interactive Controls State
     let knots = 24;
-    let targetYaw = 0.62;
-    let targetPitch = 0.30;
-    let targetDist = 8.4;
+    let targetYaw = 0.78;
+    let targetPitch = 0.28;
+    let targetDist = 10.6;
     let curYaw = targetYaw, curPitch = targetPitch, curDist = targetDist;
     let curLift = 0.82;
 
     const camPresets = {
-      profile: { yaw: 0.62, pitch: 0.28, dist: 8.4 },
-      foils:   { yaw: 0.92, pitch: -0.05, dist: 7.1 },
-      deck:    { yaw: -0.55, pitch: 0.78, dist: 7.4 },
+      profile: { yaw: 0.78, pitch: 0.28, dist: 10.6 },
+      foils:   { yaw: 1.02, pitch: -0.04, dist: 8.6 },
+      deck:    { yaw: -0.58, pitch: 0.76, dist: 9.2 },
     };
 
     // Orbit Drag
