@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>STRATOS L2 — Reusable Methane Orbital Booster · WebAura 3D Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #030712;
+      --panel: rgba(8, 13, 28, 0.86);
+      --border: rgba(96, 165, 250, 0.38);
+      --text: #f0f9ff;
+      --muted: #93c5fd;
+      --accent: #60a5fa;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 36% 32%, #172554 0%, #091024 54%, #02050c 100%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top {
+      position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none;
+    }
+    .brand {
+      pointer-events: auto; display: flex; align-items: center; gap: 12px;
+      padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px);
+    }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: #f0f9ff; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group {
+      display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px);
+    }
+    .btn {
+      border: 0; background: transparent; color: var(--muted);
+      font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px;
+      cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+    }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.07); }
+    .btn.active { background: rgba(96, 165, 250, 0.24); color: #dbeafe; box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.56); }
+
+    .panel {
+      position: fixed; right: 24px; top: 50%; transform: translateY(-50%);
+      width: min(374px, calc(100vw - 32px)); z-index: 10;
+      padding: 22px 22px 20px; border-radius: 20px;
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 31px; line-height: 1.08; font-weight: 600; color: #f8fafc; margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--violet); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(15, 25, 52, 0.8); color: #e2e8f0;
+      font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease;
+    }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--accent); background: rgba(96, 165, 250, 0.24); color: #eff6ff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(147,197,253,0.22);
+      background: rgba(15, 25, 52, 0.72); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s;
+    }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(96, 165, 250, 0.22); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(96, 165, 250, 0.24); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: #f0f9ff; margin-top: 3px; }
+    .cta {
+      display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px;
+      background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+      color: #030712; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(96, 165, 250, 0.35); }
+    .hint {
+      position: fixed; left: 24px; bottom: 20px; z-index: 10;
+      padding: 8px 14px; border-radius: 999px; background: var(--panel);
+      border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px);
+    }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) {
+      .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; }
+      .hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">STRATOS L2</span>
+      <span class="brand-tag" data-i18n="brandTag">METHALOX BOOSTER · 9× THRUSTERS</span>
+    </div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup">
+        <button class="btn active" data-cam="hero" data-i18n="camHero">Descent View</button>
+        <button class="btn" data-cam="engines" data-i18n="camEng">9× Engines</button>
+        <button class="btn" data-cam="fins" data-i18n="camFins">Grid Fins</button>
+        <button class="btn" data-cam="deck" data-i18n="camDeck">Drone Ship</button>
+      </div>
+      <div class="pill-group" id="langGroup">
+        <button class="btn active" data-lang="en">EN</button>
+        <button class="btn" data-lang="fa">فا</button>
+        <button class="btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">NEWSPACE · REUSABLE LAUNCH VEHICLE</div>
+    <h1 data-i18n="headline">Vertical-Landing <em>Orbital</em> Stage</h1>
+    <p class="lede" data-i18n="lede">304L stainless-steel reusable first-stage booster executing a precision ocean-barge hoverslam with 9 clustered methalox engines, steerable titanium grid fins, and carbon landing legs.</p>
+
+    <div class="section-label"><span data-i18n="secOps">Recovery Controls</span><span>METHALOX · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btnLegs" data-i18n="btnLegs">Legs: DEPLOYED</button>
+      <button class="action-btn" id="btnXray" data-i18n="btnXray">X-Ray Cryo Tanks</button>
+    </div>
+
+    <div class="section-label"><span data-i18n="secEd">Thermal Skin</span><span id="edName">304L Stainless</span></div>
+    <div class="swatches" id="swatches">
+      <button class="swatch active" data-ed="steel"><span class="swatch-dot" style="background:#cbd5e1"></span><span data-i18n="ed1">Stainless</span></button>
+      <button class="swatch" data-ed="carbon"><span class="swatch-dot" style="background:#1e293b"></span><span data-i18n="ed2">Carbon</span></button>
+      <button class="swatch" data-ed="ceramic"><span class="swatch-dot" style="background:#f8fafc"></span><span data-i18n="ed3">Ceramic</span></button>
+    </div>
+
+    <div class="metrics">
+      <div><div class="metric-k" data-i18n="m1k">Thrust</div><div class="metric-v">18.4 MN</div></div>
+      <div><div class="metric-k" data-i18n="m2k">LEO Payload</div><div class="metric-v">24.5 t</div></div>
+      <div><div class="metric-k" data-i18n="m3k">Reuses</div><div class="metric-v">40+ Flt.</div></div>
+    </div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Aerospace 3D Twin →</a>
+  </aside>
+
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle carbon landing legs & X-Ray cryo domes</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const i18n = {
+      en: {
+        dir: 'ltr', brandTag: 'METHALOX BOOSTER · 9× THRUSTERS',
+        camHero: 'Descent View', camEng: '9× Engines', camFins: 'Grid Fins', camDeck: 'Drone Ship',
+        eyebrow: 'NEWSPACE · REUSABLE LAUNCH VEHICLE',
+        headline: 'Vertical-Landing <em>Orbital</em> Stage',
+        lede: '304L stainless-steel reusable first-stage booster executing a precision ocean-barge hoverslam with 9 clustered methalox engines, steerable titanium grid fins, and carbon landing legs.',
+        secOps: 'Recovery Controls', btnLegsOn: 'Legs: DEPLOYED', btnLegsOff: 'Legs: STOWED',
+        btnXrayOn: 'X-Ray: ACTIVE', btnXrayOff: 'X-Ray Cryo Tanks',
+        secEd: 'Thermal Skin', ed1: 'Stainless', ed2: 'Carbon', ed3: 'Ceramic',
+        m1k: 'Thrust', m2k: 'LEO Payload', m3k: 'Reuses',
+        cta: 'Commission Aerospace 3D Twin →',
+        hint: 'Drag to orbit · Scroll to zoom · Toggle carbon landing legs & X-Ray cryo domes',
+        ctaHref: 'https://webaura.site/en/book?scope=3d-web'
+      },
+      fa: {
+        dir: 'rtl', brandTag: 'بوستر متالوکس · ۹ موتور هم‌محور',
+        camHero: 'نمای فرود', camEng: '۹ موتور', camFins: 'باله مشبک', camDeck: 'سکوی شناور',
+        eyebrow: 'صنعت فضایی · پرتابگر مداری بازیافت‌پذیر',
+        headline: 'فرود عمودی <em>بوستر مداری</em> روی اقیانوس',
+        lede: 'بوستر استیل ضدزنگ بازیافت‌پذیر در لحظه فرود دقیق روی سکوی شناور خودران با ۹ موتور متالوکس فعال، باله‌های مشبک تیتانیومی و ۴ پایه فرود کربنی.',
+        secOps: 'کنترل‌های بازیابی', btnLegsOn: 'پایه‌ها: بازشده', btnLegsOff: 'پایه‌ها: جمع‌شده',
+        btnXrayOn: 'اشعه ایکس: فعال', btnXrayOff: 'مخازن اشعه ایکس',
+        secEd: 'پوشش حرارتی', ed1: 'استیل ۳۰۴L', ed2: 'فیبر کربن', ed3: 'سرامیک سفید',
+        m1k: 'نیروی رانش', m2k: 'محموله مدار', m3k: 'تعداد پرتاب',
+        cta: 'سفارش دوقلوی سه‌بعدی هوافضا ←',
+        hint: 'برای چرخش بکشید · اسکرول برای زوم · پایه‌های فرود و مخازن کرایو را تست کنید',
+        ctaHref: 'https://webaura.site/fa/book?scope=3d-web'
+      },
+      ar: {
+        dir: 'rtl', brandTag: 'معزز ميثالوكس · 9 محركات دفع',
+        camHero: 'الهبوط', camEng: 'المحركات 9', camFins: 'الزعانف', camDeck: 'سفينة الهبوط',
+        eyebrow: 'تقنيات الفضاء · مركبة إطلاق قابلة لإعادة الاستخدام',
+        headline: 'هبوط عمودي <em>لمعزز مداري</em> بحري',
+        lede: 'معزز فضائي من الفولاذ المقاوم للصدأ ينفذ هبوطاً دقيقاً على سفينة بحرية ذاتية القيادة بـ 9 محركات ميثالوكس وزعانف تيتانيوم وأرجل هبوط كربونية.',
+        secOps: 'أنظمة الاسترداد', btnLegsOn: 'الأرجل: مفتوحة', btnLegsOff: 'الأرجل: مطوية',
+        btnXrayOn: 'أشعة إكس: مفعل', btnXrayOff: 'خزانات أشعة إكس',
+        secEd: 'الكسوة الحرارية', ed1: 'فولاذ 304L', ed2: 'كربون داكن', ed3: 'سيراميك',
+        m1k: 'الدفع', m2k: 'الحمولة', m3k: 'إعادة الإطلاق',
+        cta: 'اطلب توأماً ثلاثي الأبعاد للطيران ←',
+        hint: 'اسحب للدوران · مرر للتكبير · جرّب أرجل الهبوط وخزانات الوقود المبردة',
+        ctaHref: 'https://webaura.site/ar/book?scope=3d-web'
+      }
+    };
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x030712, 0.017);
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(10.5, 5.2, 12.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 5.2;
+    controls.maxDistance = 28;
+    controls.target.set(-0.3, 2.3, 0);
+
+    // Lighting — crisp blue-violet methalox plume illumination + starlit ocean key
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.58));
+    const keyLight = new THREE.DirectionalLight(0xf8fafc, 2.2);
+    keyLight.position.set(10, 14, 10);
+    scene.add(keyLight);
+    const plumeLight = new THREE.PointLight(0x60a5fa, 8.5, 22);
+    plumeLight.position.set(-0.4, -0.4, 0);
+    scene.add(plumeLight);
+    const rimLight = new THREE.DirectionalLight(0xa78bfa, 1.5);
+    rimLight.position.set(-10, 6, -8);
+    scene.add(rimLight);
+
+    // Autonomous Ocean Drone Ship Landing Pad (Barge)
+    const bargeGroup = new THREE.Group();
+    bargeGroup.position.set(-0.4, -2.1, 0);
+    const deckMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.45 });
+    const bargeHull = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.72, 7.6), deckMat);
+    const bullseyeOuter = new THREE.Mesh(
+      new THREE.RingGeometry(2.6, 2.85, 48),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
+    );
+    bullseyeOuter.rotation.x = -Math.PI / 2;
+    bullseyeOuter.position.y = 0.37;
+    const bullseyeInner = new THREE.Mesh(
+      new THREE.RingGeometry(1.1, 1.28, 36),
+      new THREE.MeshBasicMaterial({ color: 0x60a5fa, side: THREE.DoubleSide })
+    );
+    bullseyeInner.rotation.x = -Math.PI / 2;
+    bullseyeInner.position.y = 0.375;
+    bargeGroup.add(bargeHull, bullseyeOuter, bullseyeInner);
+
+    // 4 Corner Station-Keeping Thruster Towers on Barge
+    [[-5.0, -3.4], [5.0, -3.4], [-5.0, 3.4], [5.0, 3.4]].forEach(([x, z]) => {
+      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 1.15, 14), deckMat);
+      pod.position.set(x, 0.5, z);
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+      beacon.position.set(x, 1.12, z);
+      bargeGroup.add(pod, beacon);
+    });
+    scene.add(bargeGroup);
+
+    // Subtle ocean wave grid beneath drone ship
+    const oceanGrid = new THREE.GridHelper(44, 44, 0x1e3a8a, 0x0b1630);
+    oceanGrid.position.y = -2.42;
+    scene.add(oceanGrid);
+
+    // Booster Materials
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.9, roughness: 0.18 });
+    const darkCarbon = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.32 });
+    const titaniumMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.82, roughness: 0.25 });
+    const loxMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65, metalness: 0.4, roughness: 0.2 });
+    const ch4Mat = new THREE.MeshStandardMaterial({ color: 0xa78bfa, emissive: 0x7c3aed, emissiveIntensity: 0.65, metalness: 0.4, roughness: 0.2 });
+
+    // Reusable Orbital First Stage Booster
+    const booster = new THREE.Group();
+    booster.position.set(-0.4, 3.25, 0);
+    scene.add(booster);
+
+    // Main Cylindrical Fuselage (height 7.8)
+    const bodyCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.86, 7.6, 36), skinMat);
+    booster.add(bodyCyl);
+
+    // Upper Carbon Interstage Collar
+    const interstage = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.35, 36), darkCarbon);
+    interstage.position.y = 4.45;
+    booster.add(interstage);
+
+    // External Raceway Cable Conduit + Aft Engine Skirt
+    const raceway = new THREE.Mesh(new THREE.BoxGeometry(0.16, 7.2, 0.14), darkCarbon);
+    raceway.position.set(0.84, 0.1, 0);
+    const engineSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.92, 0.72, 36), darkCarbon);
+    engineSkirt.position.y = -3.85;
+    booster.add(raceway, engineSkirt);
+
+    // Internal Stacked LCH4 & LOX Cryogenic Tanks (revealed in X-Ray mode)
+    const lch4Tank = new THREE.Mesh(new THREE.CapsuleGeometry(0.64, 2.2, 14, 24), ch4Mat);
+    lch4Tank.position.y = 1.65;
+    const loxTank = new THREE.Mesh(new THREE.CapsuleGeometry(0.64, 2.4, 14, 24), loxMat);
+    loxTank.position.y = -1.55;
+    booster.add(lch4Tank, loxTank);
+
+    // 4 Articulated Titanium Waffle Grid Fins near Interstage
+    const gridFins = [];
+    for (let f = 0; f < 4; f++) {
+      const ang = (f / 4) * Math.PI * 2 + Math.PI / 4;
+      const finPivot = new THREE.Group();
+      finPivot.position.set(Math.cos(ang) * 0.92, 3.72, Math.sin(ang) * 0.92);
+      finPivot.rotation.y = -ang;
+      const finFrame = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.14, 0.72), titaniumMat);
+      finFrame.position.x = 0.56;
+      const finWire = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.15, 0.68, 4, 1, 4),
+        new THREE.MeshBasicMaterial({ color: 0x93c5fd, wireframe: true })
+      );
+      finWire.position.x = 0.56;
+      finPivot.add(finFrame, finWire);
+      booster.add(finPivot);
+      gridFins.push(finPivot);
+    }
+
+    // 4 Deployable Carbon-Fiber Landing Legs
+    const legPivots = [];
+    for (let l = 0; l < 4; l++) {
+      const ang = (l / 4) * Math.PI * 2;
+      const pivot = new THREE.Group();
+      pivot.position.set(Math.cos(ang) * 0.88, -3.72, Math.sin(ang) * 0.88);
+      pivot.rotation.y = -ang;
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.45, 0.24), darkCarbon);
+      strut.position.set(0.18, 1.1, 0);
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.12, 12), titaniumMat);
+      foot.position.set(0.22, 2.34, 0);
+      pivot.add(strut, foot);
+      booster.add(pivot);
+      legPivots.push(pivot);
+    }
+
+    // 9 Clustered Methalox Engine Nozzles + Animated Blue-Violet Exhaust Plumes
+    const plumes = [];
+    const nozzleCoords = [[0, 0]];
+    for (let e = 0; e < 8; e++) {
+      const a = (e / 8) * Math.PI * 2;
+      nozzleCoords.push([Math.cos(a) * 0.54, Math.sin(a) * 0.54]);
+    }
+    const plumeMatOuter = new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false });
+    const plumeMatCore = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.85, depthWrite: false });
+
+    nozzleCoords.forEach(([nx, nz], idx) => {
+      const bell = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.44, 16, 1, true), titaniumMat);
+      bell.position.set(nx, -4.34, nz);
+      booster.add(bell);
+
+      // Center 3 engines fire intensely during hoverslam landing burn
+      const activeBurn = idx < 4;
+      if (activeBurn) {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.26, 2.8, 16, 1, true), plumeMatOuter);
+        cone.rotation.x = Math.PI;
+        cone.position.set(nx, -5.85, nz);
+        const core = new THREE.Mesh(new THREE.ConeGeometry(0.11, 1.85, 12), plumeMatCore);
+        core.rotation.x = Math.PI;
+        core.position.set(nx, -5.35, nz);
+        booster.add(cone, core);
+        plumes.push({ cone, core, seed: idx * 1.7 });
+      }
+    });
+
+    // State
+    let legsDeployed = true;
+    let xrayOn = false;
+    let curLang = 'en';
+    const camPresets = {
+      hero:    { pos: new THREE.Vector3(10.5, 5.2, 12.2), target: new THREE.Vector3(-0.3, 2.3, 0) },
+      engines: { pos: new THREE.Vector3(4.2, -1.6, 5.4), target: new THREE.Vector3(-0.4, -1.2, 0) },
+      fins:    { pos: new THREE.Vector3(4.6, 7.6, 4.8), target: new THREE.Vector3(-0.4, 6.8, 0) },
+      deck:    { pos: new THREE.Vector3(-8.5, 1.8, 9.2), target: new THREE.Vector3(-0.4, -1.2, 0) }
+    };
+    let camTargetPos = camPresets.hero.pos.clone();
+    let camLookAt = camPresets.hero.target.clone();
+    let transitioning = false;
+
+    const editions = {
+      steel:   { color: 0xdbeafe, metal: 0.9, rough: 0.18, label: '304L Stainless' },
+      carbon:  { color: 0x1e293b, metal: 0.55, rough: 0.34, label: 'Matte Carbon' },
+      ceramic: { color: 0xf8fafc, metal: 0.25, rough: 0.24, label: 'Arctic Ceramic' }
+    };
+
+    function applyLang(lang) {
+      curLang = lang;
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (key === 'headline') el.innerHTML = t.headline;
+        else if (key === 'btnLegs') el.textContent = legsDeployed ? t.btnLegsOn : t.btnLegsOff;
+        else if (key === 'btnXray') el.textContent = xrayOn ? t.btnXrayOn : t.btnXrayOff;
+        else if (t[key]) el.textContent = t[key];
+      });
+      document.querySelector('.cta').setAttribute('href', t.ctaHref);
+    }
+
+    document.querySelectorAll('#langGroup .btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#langGroup .btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyLang(btn.dataset.lang);
+      });
+    });
+
+    document.querySelectorAll('#camGroup .btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#camGroup .btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = camPresets[btn.dataset.cam];
+        camTargetPos.copy(p.pos);
+        camLookAt.copy(p.target);
+        transitioning = true;
+      });
+    });
+
+    document.getElementById('btnLegs').addEventListener('click', (e) => {
+      legsDeployed = !legsDeployed;
+      e.currentTarget.classList.toggle('active', legsDeployed);
+      applyLang(curLang);
+    });
+
+    document.getElementById('btnXray').addEventListener('click', (e) => {
+      xrayOn = !xrayOn;
+      e.currentTarget.classList.toggle('active', xrayOn);
+      bodyCyl.material.transparent = xrayOn;
+      bodyCyl.material.opacity = xrayOn ? 0.22 : 1.0;
+      applyLang(curLang);
+    });
+
+    document.querySelectorAll('#swatches .swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('#swatches .swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        const ed = editions[sw.dataset.ed];
+        skinMat.color.setHex(ed.color);
+        skinMat.metalness = ed.metal;
+        skinMat.roughness = ed.rough;
+        document.getElementById('edName').textContent = ed.label;
+      });
+    });
+
+    controls.addEventListener('start', () => { transitioning = false; });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Hovering precision descent modulation
+      booster.position.y = 3.25 + Math.sin(t * 1.55) * 0.22;
+      booster.rotation.z = Math.sin(t * 0.9) * 0.025;
+
+      // Deploy / stow 4 carbon landing legs smoothly
+      const targetLegZ = legsDeployed ? -2.28 : 0.0;
+      for (const lp of legPivots) {
+        lp.rotation.z += (targetLegZ - lp.rotation.z) * 0.08;
+      }
+
+      // Active grid-fin aerodynamic attitude trim
+      gridFins.forEach((gf, idx) => {
+        gf.rotation.x = Math.sin(t * 1.8 + idx) * 0.24;
+      });
+
+      // Methalox rocket exhaust Mach-diamond flicker
+      for (const p of plumes) {
+        const pulse = 0.88 + Math.sin(t * 28 + p.seed) * 0.16;
+        p.cone.scale.set(1, pulse, 1);
+        p.core.scale.set(1, 0.92 + Math.cos(t * 34 + p.seed) * 0.12, 1);
+      }
+      plumeLight.intensity = 7.8 + Math.sin(t * 22) * 1.4;
+
+      if (transitioning) {
+        camera.position.lerp(camTargetPos, 0.07);
+        controls.target.lerp(camLookAt, 0.07);
+        if (camera.position.distanceTo(camTargetPos) < 0.06) transitioning = false;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
