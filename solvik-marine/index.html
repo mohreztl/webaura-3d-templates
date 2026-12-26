@@ -488,7 +488,7 @@
     import * as THREE from "three";
 
     const canvas = document.getElementById("yacht-canvas");
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
@@ -720,6 +720,7 @@
     // Animate 60fps Hydrofoil Physics + Sinusoidal Fjord Waves
     const posAttr = waterGeo.attributes.position;
     const clock = new THREE.Clock();
+    let frameCount = 0;
     function tick() {
       requestAnimationFrame(tick);
       const t = clock.getElapsedTime();
@@ -755,6 +756,8 @@
       );
       camera.lookAt(0, 0.08, 0);
       renderer.render(scene, camera);
+      frameCount += 1;
+      if (frameCount === 4) window.__WEBAURA_3D_READY = true;
     }
     tick();
   </script>
