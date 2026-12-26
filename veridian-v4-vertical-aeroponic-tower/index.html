@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VERIDIAN V4 — Urban Aeroponic Vertical Farm Tower · WebAura 3D Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #040d09;
+      --panel: rgba(7, 20, 14, 0.78);
+      --border: rgba(52, 211, 153, 0.28);
+      --text: #e2f5ec;
+      --muted: #93b8a6;
+      --accent: #10b981;
+      --violet: #d946ef;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 38% 46%, #0c2c1f 0%, #040d09 72%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top {
+      position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      pointer-events: none;
+    }
+    .brand {
+      pointer-events: auto; display: flex; align-items: center; gap: 12px;
+      padding: 8px 14px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px);
+    }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: #f0fdf4; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group {
+      display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px);
+    }
+    .btn {
+      border: 0; background: transparent; color: var(--muted);
+      font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px;
+      cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+    }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+    .btn.active { background: rgba(16, 185, 129, 0.22); color: #d1fae5; box-shadow: inset 0 0 0 1px rgba(16,185,129,0.5); }
+
+    .panel {
+      position: fixed; right: 24px; top: 50%; transform: translateY(-50%);
+      width: min(374px, calc(100vw - 32px)); z-index: 10;
+      padding: 22px 22px 20px; border-radius: 20px;
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58);
+    }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow {
+      font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+    }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-size: 31px; line-height: 1.08;
+      font-weight: 600; color: #f0fdf4; margin-bottom: 10px;
+    }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: var(--muted); margin-bottom: 16px; }
+    .section-label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--muted); margin: 12px 0 8px;
+    }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(11, 29, 21, 0.76); color: #e2f5ec;
+      font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease;
+    }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn:hover { border-color: rgba(16, 185, 129, 0.65); }
+    .action-btn.active { border-color: var(--accent); background: rgba(16, 185, 129, 0.22); color: #ecfdf5; }
+    .action-btn.bloom.active { border-color: #d946ef; background: rgba(217, 70, 239, 0.22); color: #fae8ff; }
+
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(148,163,184,0.2);
+      background: rgba(11, 29, 21, 0.68); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s;
+    }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(16, 185, 129, 0.16); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(52, 211, 153, 0.2);
+    }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: #f0fdf4; margin-top: 3px; }
+    .cta {
+      display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #031910; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px;
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.3); transition: transform 0.2s ease;
+    }
+    .cta:hover { transform: translateY(-1px); }
+    .hud-bottom {
+      position: fixed; left: 22px; bottom: 18px; z-index: 10;
+      display: flex; align-items: center; gap: 12px; padding: 7px 13px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px);
+      font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted);
+    }
+    html[dir="rtl"] .hud-bottom { left: auto; right: 22px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 820px) {
+      .panel { top: auto; bottom: 14px; right: 14px; left: 14px; width: auto; transform: none; padding: 16px; }
+      .hud-bottom { display: none; }
+      .brand-tag { display: none; }
+      h1 { font-size: 23px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">VERIDIAN V4</span>
+      <span class="brand-tag" data-i18n="brandTag">AEROPONIC BIOREACTOR · 95% LESS WATER</span>
+    </div>
+
+    <div class="top-controls">
+      <div class="pill-group" role="group" aria-label="Camera views">
+        <button class="btn active" data-cam="tower" data-i18n="camTower">Tower 3/4</button>
+        <button class="btn" data-cam="canopy" data-i18n="camCanopy">Leaf Rings</button>
+        <button class="btn" data-cam="mist" data-i18n="camMist">Mist Core</button>
+        <button class="btn" data-cam="top" data-i18n="camTop">Crown View</button>
+      </div>
+      <div class="pill-group" role="group" aria-label="Language">
+        <button class="btn active" data-lang="en">EN</button>
+        <button class="btn" data-lang="fa">فا</button>
+        <button class="btn" data-lang="ar">عربي</button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">AGTECH &amp; FOOD SECURITY · WEBAURA 3D LAB</div>
+    <h1 data-i18n="title">365 harvests a year in <em>4 square meters</em>.</h1>
+    <p class="lede" data-i18n="lede">
+      Closed-loop desert aeroponic vertical farm tower featuring 6 counter-rotating cultivar carousels, full-spectrum photosynthetic grow rings, and ultrasonic root-mist automation.
+    </p>
+
+    <div class="section-label">
+      <span data-i18n="climateLabel">BIOREACTOR SPECTRUM</span>
+      <span id="climateState">VEGETATIVE · 660 NM LED</span>
+    </div>
+    <div class="toggle-grid">
+      <button id="btnSpectrum" class="action-btn bloom active" data-i18n="toggleSpectrum">Photosynthesis UV</button>
+      <button id="btnExpand" class="action-btn" data-i18n="toggleExpand">Explode 6 Tiers</button>
+    </div>
+
+    <div class="section-label">
+      <span data-i18n="frameLabel">CHASSIS &amp; CAROUSEL FINISH</span>
+      <span id="finishName">ANODIZED FOREST</span>
+    </div>
+    <div class="swatches">
+      <button class="swatch active" data-finish="forest">
+        <span class="swatch-dot" style="background:linear-gradient(135deg,#065f46,#022c22)"></span>
+        <span data-i18n="finForest">Forest Alloy</span>
+      </button>
+      <button class="swatch" data-finish="pearl">
+        <span class="swatch-dot" style="background:linear-gradient(135deg,#f8fafc,#cbd5e1)"></span>
+        <span data-i18n="finPearl">Lab White</span>
+      </button>
+      <button class="swatch" data-finish="champagne">
+        <span class="swatch-dot" style="background:linear-gradient(135deg,#e2b97e,#8a622e)"></span>
+        <span data-i18n="finGold">Champagne</span>
+      </button>
+    </div>
+
+    <div class="metrics">
+      <div>
+        <div class="metric-k" data-i18n="m1k">WATER SAVED</div>
+        <div class="metric-v">95.4%</div>
+      </div>
+      <div>
+        <div class="metric-k" data-i18n="m2k">PODS</div>
+        <div class="metric-v">108 LIVE</div>
+      </div>
+      <div>
+        <div class="metric-k" data-i18n="m3k">EC / PH</div>
+        <div class="metric-v">1.8 / 5.9</div>
+      </div>
+    </div>
+
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-agtech-iot-twin" target="_blank" rel="noopener noreferrer" data-i18n="cta">
+      Commission Smart AgTech &amp; IoT 3D Twin →
+    </a>
+  </aside>
+
+  <div class="hud-bottom" data-i18n="hint">
+    DRAG TO ORBIT · SCROLL TO ZOOM · 108 LIVE AEROPONIC CULTIVAR PODS
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const I18N = {
+      en: {
+        dir: 'ltr', brandTag: 'AEROPONIC BIOREACTOR · 95% LESS WATER',
+        camTower: 'Tower 3/4', camCanopy: 'Leaf Rings', camMist: 'Mist Core', camTop: 'Crown View',
+        eyebrow: 'AGTECH & FOOD SECURITY · WEBAURA 3D LAB',
+        title: '365 harvests a year in <em>4 square meters</em>.',
+        lede: 'Closed-loop desert aeroponic vertical farm tower featuring 6 counter-rotating cultivar carousels, full-spectrum photosynthetic grow rings, and ultrasonic root-mist automation.',
+        climateLabel: 'BIOREACTOR SPECTRUM', toggleSpectrum: 'Photosynthesis UV', toggleExpand: 'Explode 6 Tiers',
+        frameLabel: 'CHASSIS & CAROUSEL FINISH', finForest: 'Forest Alloy', finPearl: 'Lab White', finGold: 'Champagne',
+        m1k: 'WATER SAVED', m2k: 'PODS', m3k: 'EC / PH',
+        cta: 'Commission Smart AgTech & IoT 3D Twin →',
+        hint: 'DRAG TO ORBIT · SCROLL TO ZOOM · 108 LIVE AEROPONIC CULTIVAR PODS',
+        ctaHref: 'https://webaura.site/en/book?scope=3d-agtech-iot-twin'
+      },
+      fa: {
+        dir: 'rtl', brandTag: 'برج کشاورزی عمودی ایروپونیک · ۹۵٪ صرفه‌جویی آب',
+        camTower: 'نمای برج', camCanopy: 'رینگ گیاهان', camMist: 'هسته مه‌پاش', camTop: 'نمای تاج',
+        eyebrow: 'کشاورزی هوشمند و امنیت غذایی · آزمایشگاه ۳بعدی وب‌اورا',
+        title: '۳۶۵ روز برداشت ارگانیک در <em>۴ متر مربع</em>.',
+        lede: 'برج بیورآکتور عمودی ایروپونیک با ۶ طبقه گردان ۱۰۸ گیاه زنده، رینگ‌های نور رشد فتوسنتز و ستون مه‌پاش اولتراسونیک ریشه برای مناطق خشک.',
+        climateLabel: 'طیف نور رشد بیورآکتور', toggleSpectrum: 'طیف فتوسنتز UV', toggleExpand: 'باز کردن ۶ طبقه',
+        frameLabel: 'بدنه و شاسی برج', finForest: 'آلیاژ جنگلی', finPearl: 'سفید کلین‌روم', finGold: 'شامپاینی',
+        m1k: 'صرفه‌جویی آب', m2k: 'غلاف زنده', m3k: 'تنظیم EC/pH',
+        cta: 'سفارش دوقلوی سه‌بعدی کشاورزی و IoT ←',
+        hint: 'بکشید تا بچرخد · اسکرول برای بزرگ‌نمایی · ۱۰۸ گیاه ایروپونیک زنده',
+        ctaHref: 'https://webaura.site/fa/book?scope=3d-agtech-iot-twin'
+      },
+      ar: {
+        dir: 'rtl', brandTag: 'برج زراعة عمودية هوائية · وفر مياه 95%',
+        camTower: 'منظور البرج', camCanopy: 'حلقات النبات', camMist: 'نواة الضباب', camTop: 'النظرة العلوية',
+        eyebrow: 'التقنية الزراعية والأمن الغذائي · مختبر ويب أورا 3D',
+        title: '365 حصاداً سنوياً في <em>4 أمتار مربعة</em>.',
+        lede: 'برج مزرعة عمودية هوائية مغلقة الدائرة بـ 6 طوابق دوارة و108 حاضنات نباتية وحلقات إضاءة التمثيل الضوئي وتضبيب الجذور بالموجات فوق الصوتية.',
+        climateLabel: 'طيف الإضاءة الحيوية', toggleSpectrum: 'طيف التمثيل UV', toggleExpand: 'تفكيك 6 طوابق',
+        frameLabel: 'تشطيب الهيكل المعدني', finForest: 'أخضر معدني', finPearl: 'أبيض مخبري', finGold: 'شامبين ذهبي',
+        m1k: 'وفر المياه', m2k: 'حاضنات', m3k: 'توازن EC/pH',
+        cta: 'اطلب توأماً رقمياً للزراعة الذكية وIoT ←',
+        hint: 'اسحب للتدوير · مرر للتقريب · 108 حاضنات زراعة هوائية حية',
+        ctaHref: 'https://webaura.site/ar/book?scope=3d-agtech-iot-twin'
+      }
+    };
+
+    const canvas = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(4.5, 3.3, 6.8);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 3.2;
+    controls.maxDistance = 13;
+    controls.target.set(0.35, 1.9, 0);
+
+    // Greenhouse Botanical PMREM Environment
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    const ec = document.createElement('canvas');
+    ec.width = 512; ec.height = 256;
+    const ectx = ec.getContext('2d');
+    const grad = ectx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#07241a'); grad.addColorStop(0.5, '#134e3a'); grad.addColorStop(1, '#040d09');
+    ectx.fillStyle = grad; ectx.fillRect(0, 0, 512, 256);
+    ectx.fillStyle = '#ffffff'; ectx.fillRect(50, 20, 170, 24);
+    ectx.fillStyle = '#f0abfc'; ectx.fillRect(300, 65, 130, 20);
+    const envTex = new THREE.CanvasTexture(ec);
+    envTex.colorSpace = THREE.SRGBColorSpace;
+    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(20, 28, 14), new THREE.MeshBasicMaterial({ map: envTex, side: THREE.BackSide })));
+    scene.environment = pmrem.fromScene(envScene).texture;
+
+    scene.add(new THREE.AmbientLight(0xd1fae5, 0.58));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
+    keyLight.position.set(6, 10, 7);
+    scene.add(keyLight);
+    const uvLight = new THREE.PointLight(0xd946ef, 3.2, 9);
+    uvLight.position.set(-0.7, 2.2, 0.6);
+    scene.add(uvLight);
+    const emeraldRim = new THREE.DirectionalLight(0x10b981, 1.5);
+    emeraldRim.position.set(-7, 5, -5);
+    scene.add(emeraldRim);
+
+    // Materials
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x0b3b2c, metalness: 0.72, roughness: 0.26 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.92, roughness: 0.2 });
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xd1fae5, transparent: true, opacity: 0.14, roughness: 0.06, metalness: 0.08, side: THREE.DoubleSide, depthWrite: false
+    });
+    const ledRingMat = new THREE.MeshBasicMaterial({ color: 0xe879f9 });
+    const leafDarkMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.42, metalness: 0.06 });
+    const leafBrightMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.36, metalness: 0.06 });
+    const waterMat = new THREE.MeshPhysicalMaterial({
+      color: 0x06b6d4, transparent: true, opacity: 0.42, roughness: 0.1, emissive: 0x0891b2, emissiveIntensity: 0.45
+    });
+
+    // Tower Root
+    const tower = new THREE.Group();
+    tower.position.set(-0.7, 0, 0);
+    scene.add(tower);
+
+    // Nutrient Reservoir Sump Base
+    const baseOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.62, 0.42, 48), frameMat);
+    baseOuter.position.y = 0.21;
+    const baseWater = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.38, 0.12, 48), waterMat);
+    baseWater.position.y = 0.43;
+    const baseLed = new THREE.Mesh(new THREE.TorusGeometry(1.50, 0.02, 12, 64), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+    baseLed.rotation.x = Math.PI / 2;
+    baseLed.position.y = 0.44;
+    tower.add(baseOuter, baseWater, baseLed);
+
+    // Central Ultrasonic Mist Core Column
+    const mistCore = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 3.65, 28), steelMat);
+    mistCore.position.y = 2.15;
+    tower.add(mistCore);
+
+    // 4 Vertical Structural Alloy Stanchions + Partial Cutaway Glass Bioreactor Cylinder
+    for (let s = 0; s < 4; s++) {
+      const ang = (s / 4) * Math.PI * 2 + Math.PI / 4;
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 3.72, 16), frameMat);
+      col.position.set(Math.cos(ang) * 1.44, 2.22, Math.sin(ang) * 1.44);
+      tower.add(col);
+    }
+    const glassWall = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.42, 1.42, 3.55, 48, 1, true, Math.PI * 0.65, Math.PI * 1.25),
+      glassMat
+    );
+    glassWall.position.y = 2.22;
+    tower.add(glassWall);
+
+    // Architectural Crown Cap with Climate Exhaust & Solar Telemetry Dome
+    const crownCap = new THREE.Group();
+    crownCap.position.y = 4.08;
+    const crownDisc = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.54, 0.22, 48), frameMat);
+    const crownLed = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.024, 12, 64), ledRingMat);
+    crownLed.rotation.x = Math.PI / 2;
+    crownLed.position.y = -0.11;
+    crownCap.add(crownDisc, crownLed);
+    tower.add(crownCap);
+
+    // 6 Counter-Rotating Aeroponic Cultivar Carousel Tiers (18 lush leafy rosettes per tier = 108 live pods!)
+    const tiers = [];
+    const leafGeo = new THREE.ConeGeometry(0.11, 0.24, 6);
+    leafGeo.scale(1, 0.72, 0.65);
+
+    for (let tIdx = 0; tIdx < 6; tIdx++) {
+      const tier = new THREE.Group();
+      const baseY = 0.76 + tIdx * 0.56;
+      tier.position.y = baseY;
+
+      // Hydroponic ring trough
+      const trough = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.14, 16, 48), frameMat);
+      trough.rotation.x = Math.PI / 2;
+      tier.add(trough);
+
+      // Photosynthetic Full-Spectrum LED Halo hovering above leaves
+      const growRing = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.024, 10, 56), ledRingMat);
+      growRing.rotation.x = Math.PI / 2;
+      growRing.position.y = 0.22;
+      tier.add(growRing);
+
+      // 3 Radial Spokes locking carousel to Mist Core
+      for (let sp = 0; sp < 3; sp++) {
+        const sa = (sp / 3) * Math.PI * 2;
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.04, 0.06), steelMat);
+        spoke.position.set(Math.cos(sa) * 0.58, -0.02, Math.sin(sa) * 0.58);
+        spoke.rotation.y = -sa;
+        tier.add(spoke);
+      }
+
+      // 18 Sculpted Multi-Leaf Cultivar Rosettes around the Ring
+      const podsPerRing = 18;
+      for (let p = 0; p < podsPerRing; p++) {
+        const pa = (p / podsPerRing) * Math.PI * 2;
+        const rosette = new THREE.Group();
+        rosette.position.set(Math.cos(pa) * 1.02, 0.04, Math.sin(pa) * 1.02);
+        rosette.rotation.y = -pa;
+        for (let l = 0; l < 4; l++) {
+          const la = (l / 4) * Math.PI * 2 + p * 0.3;
+          const leaf = new THREE.Mesh(leafGeo, l % 2 === 0 ? leafBrightMat : leafDarkMat);
+          leaf.position.set(Math.cos(la) * 0.06, 0.06, Math.sin(la) * 0.06);
+          leaf.rotation.z = -0.55 - (l % 2) * 0.2;
+          leaf.rotation.y = la;
+          rosette.add(leaf);
+        }
+        tier.add(rosette);
+      }
+
+      tower.add(tier);
+      tiers.push({ group: tier, baseY, dir: tIdx % 2 === 0 ? 1 : -1 });
+    }
+
+    // Floating Ultrasonic Nutrient Mist Motes Rising Inside the Core
+    const mistMotes = [];
+    const mistGeo = new THREE.SphereGeometry(0.032, 8, 8);
+    const mistMat = new THREE.MeshBasicMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.6 });
+    for (let m = 0; m < 65; m++) {
+      const mote = new THREE.Mesh(mistGeo, mistMat);
+      const ang = Math.random() * Math.PI * 2;
+      const rad = 0.38 + Math.random() * 0.42;
+      mote.position.set(Math.cos(ang) * rad, 0.55 + Math.random() * 3.2, Math.sin(ang) * rad);
+      mote.scale.setScalar(0.5 + Math.random() * 0.9);
+      tower.add(mote);
+      mistMotes.push({ mesh: mote, speed: 0.3 + Math.random() * 0.45, ang, rad });
+    }
+
+    // State & Presets
+    let uvBloom = true;
+    let expanded = false;
+    let expandLevel = 0;
+    let camTargetPos = new THREE.Vector3(4.5, 3.3, 6.8);
+    let camTargetLook = new THREE.Vector3(0.35, 1.9, 0);
+    let camLerp = 0;
+
+    const CAMERAS = {
+      tower: { pos: [4.5, 3.3, 6.8], look: [0.35, 1.9, 0] },
+      canopy: { pos: [2.2, 2.35, 2.95], look: [-0.55, 2.15, 0] },
+      mist: { pos: [1.8, 1.8, 3.4], look: [-0.7, 1.75, 0] },
+      top: { pos: [0.8, 6.4, 3.2], look: [-0.35, 2.2, 0] }
+    };
+
+    const FINISHES = {
+      forest: { name: 'ANODIZED FOREST', hex: 0x0b3b2c, metal: 0.72, rough: 0.26 },
+      pearl: { name: 'CLEANROOM WHITE', hex: 0xe6edf5, metal: 0.3, rough: 0.25 },
+      champagne: { name: 'CHAMPAGNE ALLOY', hex: 0xc29b61, metal: 0.88, rough: 0.22 }
+    };
+
+    document.querySelectorAll('[data-cam]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-cam]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMERAS[btn.dataset.cam];
+        camTargetPos.set(...c.pos);
+        camTargetLook.set(...c.look);
+        camLerp = 1;
+      });
+    });
+
+    const btnSpectrum = document.getElementById('btnSpectrum');
+    const btnExpand = document.getElementById('btnExpand');
+    const climateState = document.getElementById('climateState');
+
+    btnSpectrum.addEventListener('click', () => {
+      uvBloom = !uvBloom;
+      btnSpectrum.classList.toggle('active', uvBloom);
+      ledRingMat.color.setHex(uvBloom ? 0xe879f9 : 0xfffbeb);
+      uvLight.color.setHex(uvBloom ? 0xd946ef : 0xfef3c7);
+      uvLight.intensity = uvBloom ? 3.2 : 2.1;
+      climateState.textContent = uvBloom ? 'VEGETATIVE · 660 NM LED' : 'DAYLIGHT HARVEST · 5600 K';
+    });
+
+    btnExpand.addEventListener('click', () => {
+      expanded = !expanded;
+      btnExpand.classList.toggle('active', expanded);
+    });
+
+    document.querySelectorAll('[data-finish]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-finish]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = FINISHES[btn.dataset.finish];
+        frameMat.color.setHex(f.hex);
+        frameMat.metalness = f.metal;
+        frameMat.roughness = f.rough;
+        document.getElementById('finishName').textContent = f.name;
+      });
+    });
+
+    function setLanguage(lang) {
+      const d = I18N[lang] || I18N.en;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (d[key]) el.innerHTML = d[key];
+      });
+      document.querySelector('.cta').href = d.ctaHref;
+    }
+    document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.getElapsedTime();
+
+      if (camLerp > 0.005) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        camLerp *= 0.94;
+      }
+
+      // Smooth 6-tier axial expansion & slow carousel rotation
+      expandLevel += ((expanded ? 1 : 0) - expandLevel) * 0.07;
+      for (let i = 0; i < tiers.length; i++) {
+        const ti = tiers[i];
+        ti.group.position.y = ti.baseY + i * expandLevel * 0.22;
+        ti.group.rotation.y += dt * 0.22 * ti.dir;
+      }
+      crownCap.position.y = 4.08 + expandLevel * 1.15;
+
+      // Rising nutrient mist particles
+      for (const m of mistMotes) {
+        m.mesh.position.y += dt * m.speed;
+        if (m.mesh.position.y > 3.85) m.mesh.position.y = 0.55;
+        const swirl = m.ang + t * 0.6;
+        m.mesh.position.x = Math.cos(swirl) * m.rad;
+        m.mesh.position.z = Math.sin(swirl) * m.rad;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) window.__WEBAURA_3D_READY = true;
+    }
+    animate();
+  </script>
+</body>
+</html>
