@@ -569,10 +569,10 @@
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      // BESS Service Doors smooth articulation
+      // BESS Service Doors fold cleanly back (2.28 rad) revealing all 8 LFP battery racks & copper busbars
       bayProgress += ((bayOpen ? 1 : 0) - bayProgress) * 0.08;
       for (const d of bessDoors) {
-        d.hinge.rotation.y = d.side * bayProgress * 1.65;
+        d.hinge.rotation.y = d.side * bayProgress * 2.28;
       }
 
       // Liquid-Cooling Radiator Fan Rotors
