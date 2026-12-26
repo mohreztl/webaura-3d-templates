@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZENITH C5 — Orbital Microgravity Bio-Fabrication · WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #090611; --panel: rgba(18, 11, 28, 0.86); --border: rgba(244, 63, 94, 0.36); --text: #f8fafc; --muted: #94a3b8; --accent: #fb7185; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 34% 35%, #30132a 0%, #140b20 56%, #06030a 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: var(--text); }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn.active { background: rgba(251, 113, 133, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(251, 113, 133, 0.58); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(372px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); color: var(--text); font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(251, 113, 133, 0.22); color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.65); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(251, 113, 133, 0.22); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #fb7185 0%, #38bdf8 100%); color: #05070e; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand"><span class="brand-dot"></span><span class="brand-name">ZENITH C5</span><span class="brand-tag" data-i18n="brandTag">ORBITAL BIOPRINTER · 0.001 G</span></div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup"><button class="btn active" data-cam="hero" data-i18n="camHero">Bio-Lab 3/4</button><button class="btn" data-cam="core" data-i18n="camCore">Tissue Core</button><button class="btn" data-cam="laser" data-i18n="camLaser">UV Head</button><button class="btn" data-cam="top" data-i18n="camTop">Gimbal Plan</button></div>
+      <div class="pill-group" id="langGroup"><button class="btn active" data-lang="en">EN</button><button class="btn" data-lang="fa">فا</button><button class="btn" data-lang="ar">عر</button></div>
+    </div>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">SPACE BIOTECH · REGENERATIVE MEDTECH</div>
+    <h1 data-i18n="headline">Orbital <em>Microgravity</em> Bioprinter</h1>
+    <p class="lede" data-i18n="lede">Zero-gravity photopolymerization bio-chamber printing delicate microvascular human tissue scaffolds without gravitational collapse.</p>
+    <div class="section-label"><span data-i18n="secOps">Bio-Laser & Gimbal</span><span>12 MICRON · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btn1" data-i18n="btn1">UV Laser: PRINTING</button>
+      <button class="action-btn" id="btn2" data-i18n="btn2">Centrifuge: 0.001G</button>
+    </div>
+    <div class="section-label"><span data-i18n="secEd">Bio-Ink Matrix</span><span id="edName">Vascular Rose</span></div>
+    <div class="swatches" id="swatches"><button class="swatch active" data-ed="rose"><span class="swatch-dot" style="background:#fb7185"></span><span data-i18n="ed1">Vascular Rose</span></button><button class="swatch" data-ed="cyan"><span class="swatch-dot" style="background:#38bdf8"></span><span data-i18n="ed2">Stem Cyan</span></button><button class="swatch" data-ed="gold"><span class="swatch-dot" style="background:#fbbf24"></span><span data-i18n="ed3">Collagen Gold</span></button></div>
+    <div class="metrics"><div><div class="metric-k" data-i18n="m1k">Voxel Res</div><div class="metric-v">12 μm</div></div><div><div class="metric-k" data-i18n="m2k">Gravity</div><div class="metric-v">0.001 g</div></div><div><div class="metric-k" data-i18n="m3k">Viability</div><div class="metric-v">98.4%</div></div></div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission DeepTech Med-Bio 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle UV curing laser & switch bio-ink matrices</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const i18n = {
+  "en": {
+    "dir": "ltr",
+    "brandTag": "ORBITAL BIOPRINTER · 0.001 G",
+    "camHero": "Bio-Lab 3/4",
+    "camCore": "Tissue Core",
+    "camLaser": "UV Head",
+    "camTop": "Gimbal Plan",
+    "eyebrow": "SPACE BIOTECH · REGENERATIVE MEDTECH",
+    "headline": "Orbital <em>Microgravity</em> Bioprinter",
+    "lede": "Zero-gravity photopolymerization bio-chamber printing delicate microvascular human tissue scaffolds without gravitational collapse.",
+    "secOps": "Bio-Laser & Gimbal",
+    "btn1On": "UV Laser: PRINTING",
+    "btn1Off": "UV Laser: PAUSED",
+    "btn2On": "Centrifuge: SPIN",
+    "btn2Off": "Micro-G: 0.001G",
+    "secEd": "Bio-Ink Matrix",
+    "ed1": "Vascular Rose",
+    "ed2": "Stem Cyan",
+    "ed3": "Collagen Gold",
+    "m1k": "Voxel Res",
+    "m2k": "Gravity",
+    "m3k": "Viability",
+    "cta": "Commission DeepTech Med-Bio 3D Twin →",
+    "hint": "Drag to orbit · Scroll to zoom · Toggle UV curing laser & switch bio-ink matrices",
+    "ctaHref": "https://webaura.site/en/book?scope=3d-web"
+  },
+  "fa": {
+    "dir": "rtl",
+    "brandTag": "زیست‌چاپگر مداری · ۰.۰۰۱ گرانش",
+    "camHero": "نمای آزمایشگاه",
+    "camCore": "بافت عروقی",
+    "camLaser": "هد لیزر UV",
+    "camTop": "نمای گیمبال",
+    "eyebrow": "زیست‌فناوری فضایی · پزشکی بازساختی",
+    "headline": "زیست‌چاپگر <em>مداری</em> در بی‌وزنی",
+    "lede": "محفظه چاپ لیزری بی‌وزنی برای ساخت داربست‌های ریزعروقی بافت انسانی با دقت ۱۲ میکرون بدون فروریزش گرانشی.",
+    "secOps": "لیزر و گیمبال",
+    "btn1On": "لیزر UV: در حال چاپ",
+    "btn1Off": "لیزر UV: توقف",
+    "btn2On": "سانتریفیوژ: سریع",
+    "btn2Off": "بی‌وزنی: ۰.۰۰۱G",
+    "secEd": "جوهر زیستی",
+    "ed1": "عروقی رز",
+    "ed2": "بنیادی سیان",
+    "ed3": "کلاژن طلایی",
+    "m1k": "دقت چاپ",
+    "m2k": "گرانش",
+    "m3k": "زیست‌پذیری",
+    "cta": "سفارش دوقلوی ۳D زیست‌فناوری ←",
+    "hint": "برای چرخش بکشید · اسکرول برای زوم · پرتو لیزر UV و جوهر زیستی را تغییر دهید",
+    "ctaHref": "https://webaura.site/fa/book?scope=3d-web"
+  },
+  "ar": {
+    "dir": "rtl",
+    "brandTag": "طابعة حيوية مدارية · 0.001 G",
+    "camHero": "منظور المختبر",
+    "camCore": "النسيج",
+    "camLaser": "ليزر UV",
+    "camTop": "الحلقة",
+    "eyebrow": "التقنية الحيوية الفضائية · طب تجديدي",
+    "headline": "طابعة <em>الأنسجة المدارية</em> بلا جاذبية",
+    "lede": "غرفة معالجة ليزرية في انعدام الجاذبية لطباعة السقالات الوعائية الدقيقة بدقة 12 ميكرون دون انهيار هيكلي.",
+    "secOps": "الليزر والطرد",
+    "btn1On": "ليزر UV: طباعة",
+    "btn1Off": "ليزر UV: متوقف",
+    "btn2On": "طرد مركزي: سريع",
+    "btn2Off": "انعدام جاذبية",
+    "secEd": "الحبر الحيوي",
+    "ed1": "وردي وعائي",
+    "ed2": "سماوي جذعي",
+    "ed3": "كولاجين ذهبي",
+    "m1k": "الدقة",
+    "m2k": "الجاذبية",
+    "m3k": "الحيوية",
+    "cta": "اطلب توأم 3D للتقنية الحيوية ←",
+    "hint": "اسحب للدوران · مرر للتكبير · اختبر ليزر الطباعة ومصفوفات الحبر الحيوي",
+    "ctaHref": "https://webaura.site/ar/book?scope=3d-web"
+  }
+};
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(8.8, 3.4, 10.6);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.28;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 4.5; controls.maxDistance = 22;
+    controls.target.set(1.4, 0.1, 0);
+
+    scene.add(new THREE.AmbientLight(0xfce7f3, 0.55));
+    const key = new THREE.DirectionalLight(0xffffff, 2.5); key.position.set(10, 12, 10); scene.add(key);
+    const bioGlow = new THREE.PointLight(0xfb7185, 6.5, 18); bioGlow.position.set(-0.6, 0.2, 1.4); scene.add(bioGlow);
+
+    const lab = new THREE.Group();
+    lab.position.set(-0.7, 0.1, 0);
+    scene.add(lab);
+
+    const ringDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.82, roughness: 0.22 });
+    const ringGold = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.22 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, metalness: 0.1, roughness: 0.06, transparent: true, opacity: 0.2 });
+    const tissueMat = new THREE.MeshPhysicalMaterial({ color: 0xfb7185, emissive: 0xbe123c, emissiveIntensity: 0.72, metalness: 0.15, roughness: 0.2, clearcoat: 0.9 });
+    const uvMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.88 });
+
+    // Dual Counter-Rotating Titanium Centrifuge Gimbal Rings + Containment Sphere
+    const outerGimbal = new THREE.Mesh(new THREE.TorusGeometry(3.3, 0.12, 16, 64), ringDark);
+    const innerGimbal = new THREE.Mesh(new THREE.TorusGeometry(2.75, 0.085, 16, 64), ringGold);
+    innerGimbal.rotation.y = Math.PI / 2;
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(2.25, 32, 24), glassMat);
+    lab.add(outerGimbal, innerGimbal, sphere);
+
+    // Pulsing Microvascular Organic Torus-Knot Tissue Scaffold
+    const tissue = new THREE.Mesh(new THREE.TorusKnotGeometry(1.02, 0.24, 140, 20, 3, 5), tissueMat);
+    lab.add(tissue);
+
+    // Upper Precision UV Photopolymerization Printhead + Sweeping Beam
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 0.7, 16), ringDark);
+    head.position.set(0, 2.35, 0);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.06, 2.1, 10), uvMat);
+    beam.position.set(0, 1.1, 0);
+    lab.add(head, beam);
+
+    function applyEdition(ed) {
+      tissueMat.color.setHex(ed.col);
+      tissueMat.emissive.setHex(ed.em);
+      bioGlow.color.setHex(ed.col);
+    }
+
+    const camPresets = {"hero":{"pos":[8.8,3.4,10.6],"look":[1.4,0.1,0]},"core":{"pos":[3.2,1.2,4.8],"look":[-0.4,0.1,0]},"laser":{"pos":[4.2,3.8,4.6],"look":[-0.4,1.6,0]},"top":{"pos":[0.4,11.4,3.2],"look":[1,0.1,0]}};
+    const editions = {"rose":{"col":16478597,"em":12456508},"cyan":{"col":3718648,"em":223649},"gold":{"col":16498468,"em":11817737}};
+    let activeLang = 'en', activeEd = Object.keys(editions)[0], mode1 = true, mode2 = false;
+    let targetPos = null, targetLook = null;
+
+    function applyLang(lang) {
+      activeLang = lang;
+      const d = i18n[lang] || i18n.en;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (k === 'btn1') el.textContent = mode1 ? d.btn1On : d.btn1Off;
+        else if (k === 'btn2') el.textContent = mode2 ? d.btn2On : d.btn2Off;
+        else if (k === 'headline') el.innerHTML = d.headline;
+        else if (d[k]) el.textContent = d[k];
+      });
+      const ctaEl = document.querySelector('.cta');
+      if (ctaEl && d.ctaHref) ctaEl.setAttribute('href', d.ctaHref);
+      const edIdx = Object.keys(editions).indexOf(activeEd);
+      const edKey = 'ed' + (edIdx + 1);
+      if (d[edKey]) document.getElementById('edName').textContent = d[edKey];
+    }
+
+    document.querySelectorAll('#langGroup .btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#langGroup .btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); applyLang(b.dataset.lang);
+    }));
+    document.querySelectorAll('#camGroup .btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#camGroup .btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      const p = camPresets[b.dataset.cam];
+      if (p) { targetPos = new THREE.Vector3(...p.pos); targetLook = new THREE.Vector3(...p.look); }
+    }));
+    document.getElementById('btn1').addEventListener('click', (e) => {
+      mode1 = !mode1; e.currentTarget.classList.toggle('active', mode1); applyLang(activeLang);
+    });
+    document.getElementById('btn2').addEventListener('click', (e) => {
+      mode2 = !mode2; e.currentTarget.classList.toggle('active', mode2); applyLang(activeLang);
+    });
+    document.querySelectorAll('#swatches .swatch').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#swatches .swatch').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); activeEd = b.dataset.ed;
+      const ed = editions[activeEd];
+      if (ed && typeof applyEdition === 'function') applyEdition(ed);
+      applyLang(activeLang);
+    }));
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (targetPos && targetLook) {
+        camera.position.lerp(targetPos, 0.08);
+        controls.target.lerp(targetLook, 0.08);
+        if (camera.position.distanceTo(targetPos) < 0.05) { targetPos = null; targetLook = null; }
+      }
+
+      const spin = mode2 ? 2.4 : 0.42;
+      outerGimbal.rotation.z += dt * spin * 0.6;
+      innerGimbal.rotation.x += dt * spin;
+      tissue.rotation.y += dt * 0.55;
+      const pulse = 1 + Math.sin(t * 3.2) * 0.045;
+      tissue.scale.setScalar(pulse);
+      beam.visible = mode1;
+      head.position.x = Math.sin(t * 2.2) * 0.65;
+      beam.position.x = head.position.x * 0.5;
+      beam.rotation.z = -head.position.x * 0.28;
+  
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+
+  </script>
+</body>
+</html>
