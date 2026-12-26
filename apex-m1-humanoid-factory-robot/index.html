@@ -394,52 +394,60 @@
     }
     torso.add(coreInterior);
 
-    // Hinged Split Carbon-Ceramic Chestplate Doors (slide & angle open!)
+    // Hinged Split Sculpted Chestplate Doors (angle outward clearly exposing glowing core)
     const chestDoorL = new THREE.Group();
-    chestDoorL.position.set(-0.34, 0.58, 0.18);
-    const panelL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.54, 0.07), armorMat);
+    chestDoorL.position.set(-0.36, 0.58, 0.16);
+    const panelL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.50, 0.06), armorMat);
     panelL.position.set(0.16, 0, 0);
-    const trimL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.08), ledEmeraldMat);
-    trimL.position.set(0.31, 0, 0.01);
+    const trimL = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.42, 0.07), ledEmeraldMat);
+    trimL.position.set(0.30, 0, 0.01);
     chestDoorL.add(panelL, trimL);
     torso.add(chestDoorL);
 
     const chestDoorR = new THREE.Group();
-    chestDoorR.position.set(0.34, 0.58, 0.18);
-    const panelR = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.54, 0.07), armorMat);
+    chestDoorR.position.set(0.36, 0.58, 0.16);
+    const panelR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.50, 0.06), armorMat);
     panelR.position.set(-0.16, 0, 0);
-    const trimR = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.08), ledEmeraldMat);
-    trimR.position.set(-0.31, 0, 0.01);
+    const trimR = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.42, 0.07), ledEmeraldMat);
+    trimR.position.set(-0.30, 0, 0.01);
     chestDoorR.add(panelR, trimR);
     torso.add(chestDoorR);
 
-    // Collar & Sculpted Robotic Head with Sweeping LiDAR Visor
+    // Collar & Sculpted Robotic Head with Full Front Panoramic Glass LiDAR Visor (+Z)
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 1.02, 0.02);
     torso.add(headGroup);
 
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.11, 0.22, 20), titaniumMat);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.115, 0.24, 20), titaniumMat);
     neck.position.y = -0.04;
     headGroup.add(neck);
 
-    const craniumGeo = new THREE.SphereGeometry(0.22, 32, 24);
-    craniumGeo.scale(0.92, 1.12, 1.08);
+    const craniumGeo = new THREE.SphereGeometry(0.22, 36, 24);
+    craniumGeo.scale(0.90, 1.12, 1.06);
     const cranium = new THREE.Mesh(craniumGeo, armorMat);
-    cranium.position.y = 0.16;
+    cranium.position.y = 0.17;
     headGroup.add(cranium);
 
-    const visorGeo = new THREE.SphereGeometry(0.215, 32, 20, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.28, Math.PI * 0.36);
-    visorGeo.scale(0.95, 1.12, 1.12);
+    // Glossy obsidian panoramic faceplate centered straight ahead (+Z = phi PI/2)
+    const visorGeo = new THREE.SphereGeometry(0.224, 36, 20, Math.PI * 0.12, Math.PI * 0.76, Math.PI * 0.22, Math.PI * 0.50);
+    visorGeo.scale(0.92, 1.10, 1.09);
     const visor = new THREE.Mesh(visorGeo, visorMat);
-    visor.position.set(0, 0.16, 0.02);
-    visor.rotation.y = Math.PI / 2;
+    visor.position.set(0, 0.165, 0.012);
     headGroup.add(visor);
 
-    // Glowing horizontal LiDAR scanner bar inside visor
-    const scanBar = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.012, 10, 32, Math.PI * 0.65), ledEmeraldMat);
-    scanBar.position.set(0, 0.18, 0.03);
-    scanBar.rotation.y = Math.PI * 0.175;
+    // Glowing horizontal LiDAR eye scanner arc across front +Z faceplate
+    const scanBar = new THREE.Mesh(new THREE.TorusGeometry(0.222, 0.013, 12, 36, Math.PI * 0.54), ledEmeraldMat);
+    scanBar.position.set(0, 0.19, 0.025);
+    scanBar.rotation.x = Math.PI / 2;
+    scanBar.rotation.z = Math.PI * 0.23;
     headGroup.add(scanBar);
+
+    // Twin stereo optical sensor pupils inside visor
+    for (const ex of [-0.075, 0.075]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.019, 14, 14), ledCyanMat);
+      eye.position.set(ex, 0.19, 0.238);
+      headGroup.add(eye);
+    }
 
     // Helper: Build Articulated Harmonic-Drive Arm
     function buildArm(side) {
@@ -500,8 +508,9 @@
 
       const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.088, 0.62, 22), darkCarbonMat);
       thigh.position.set(0, -0.32, 0);
-      const thighGuard = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.46, 0.22), armorMat);
-      thighGuard.position.set(0, -0.30, 0.02);
+      const thighGuard = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.105, 0.46, 20), armorMat);
+      thighGuard.scale.set(0.92, 1, 1.08);
+      thighGuard.position.set(0, -0.30, 0.015);
       hip.add(thigh, thighGuard);
 
       const knee = new THREE.Group();
@@ -515,8 +524,9 @@
 
       const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.068, 0.60, 20), darkCarbonMat);
       shin.position.set(0, -0.32, 0);
-      const shinGuard = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.46, 0.19), armorMat);
-      shinGuard.position.set(0, -0.30, 0.03);
+      const shinGuard = new THREE.Mesh(new THREE.CylinderGeometry(0.104, 0.078, 0.46, 20), armorMat);
+      shinGuard.scale.set(0.88, 1, 1.12);
+      shinGuard.position.set(0, -0.30, 0.02);
       knee.add(shin, shinGuard);
 
       const foot = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.09, 0.36), darkCarbonMat);
@@ -623,10 +633,10 @@
         camLerp *= 0.94;
       }
 
-      // Chestplate opening animation
+      // Chestplate opening animation (wide 125° swing fully revealing glowing core)
       coreProgress += ((coreOpen ? 1 : 0) - coreProgress) * 0.08;
-      chestDoorL.rotation.y = -coreProgress * 1.15;
-      chestDoorR.rotation.y = coreProgress * 1.15;
+      chestDoorL.rotation.y = -coreProgress * 2.05;
+      chestDoorR.rotation.y = coreProgress * 2.05;
       coreRing.rotation.z = t * 1.8;
       coreLight.intensity = 0.6 + coreProgress * 2.1 + Math.sin(t * 4) * 0.25;
 
