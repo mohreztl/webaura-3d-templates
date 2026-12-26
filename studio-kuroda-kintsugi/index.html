@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Studio Kuroda — Kyoto 24K Kintsugi Ceramic Monograph</title>
+    <meta
+      name="description"
+      content="Interactive 3D Japanese ceramic exhibition for Studio Kuroda Kyoto featuring procedural stoneware glazes, animated shard separation, and 24K gold kintsugi restoration."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f3efe6;
+        --paper: #fbf9f4;
+        --sumi: #1c1a17;
+        --muted: #665f56;
+        --gold: #b88c28;
+        --gold-soft: rgba(184, 140, 40, 0.14);
+        --clay: #8c5a3c;
+        --hairline: rgba(28, 26, 23, 0.13);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        background: var(--bg);
+        color: var(--sumi);
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      .header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 34px;
+        background: rgba(243, 239, 230, 0.86);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        text-decoration: none;
+        color: var(--sumi);
+      }
+
+      .brand-title {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .brand-jp {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+
+      .nav-links a {
+        font-size: 12px;
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .nav-links a:hover {
+        color: var(--sumi);
+      }
+
+      .btn-sumi {
+        appearance: none;
+        border: 1px solid var(--sumi);
+        background: var(--sumi);
+        color: var(--paper);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 10px 18px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.18s ease;
+      }
+
+      .btn-sumi:hover {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #fff;
+      }
+
+      .btn-sumi.ghost {
+        background: transparent;
+        color: var(--sumi);
+      }
+
+      .btn-sumi.ghost:hover {
+        background: var(--sumi);
+        color: var(--paper);
+        border-color: var(--sumi);
+      }
+
+      .gallery-hero {
+        min-height: 100vh;
+        padding-top: 70px;
+        display: grid;
+        grid-template-columns: minmax(350px, 445px) 1fr;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .curatorial {
+        padding: 42px 34px 34px;
+        background: var(--paper);
+        border-right: 1px solid var(--hairline);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .kicker {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 10.5px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+
+      h1 {
+        margin-top: 12px;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: clamp(42px, 4.4vw, 58px);
+        line-height: 1.02;
+        font-weight: 600;
+      }
+
+      h1 em {
+        font-style: italic;
+        font-weight: 400;
+        color: var(--gold);
+      }
+
+      .lede {
+        margin-top: 14px;
+        font-size: 14px;
+        line-height: 1.68;
+        color: var(--muted);
+      }
+
+      .ritual-box {
+        border: 1px solid var(--hairline);
+        border-radius: 16px;
+        background: var(--bg);
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .ritual-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .ritual-label {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .stage-pill {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 10.5px;
+        font-weight: 500;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--gold-soft);
+        color: var(--gold);
+      }
+
+      .slider-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+
+      .slider-title {
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .slider-val {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 17px;
+        font-weight: 500;
+        color: var(--gold);
+      }
+
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(28, 26, 23, 0.15);
+        cursor: pointer;
+        margin-top: 8px;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        background: var(--sumi);
+        border: 2.5px solid var(--paper);
+      }
+
+      .glaze-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .glaze-btn {
+        border: 1px solid var(--hairline);
+        background: var(--paper);
+        border-radius: 12px;
+        padding: 10px 8px;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.16s ease;
+      }
+
+      .glaze-btn.active {
+        border-color: var(--sumi);
+        box-shadow: 0 0 0 1px var(--sumi);
+        background: #fff;
+      }
+
+      .glaze-dot {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        margin-bottom: 5px;
+      }
+
+      .glaze-name {
+        display: block;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .glaze-note {
+        display: block;
+        font-size: 10px;
+        color: var(--muted);
+      }
+
+      .cam-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: 10px;
+        border-top: 1px solid var(--hairline);
+      }
+
+      .cam-chip {
+        appearance: none;
+        border: 1px solid var(--hairline);
+        background: var(--paper);
+        color: var(--muted);
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 10px;
+        padding: 6px 11px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+
+      .cam-chip.active,
+      .cam-chip:hover {
+        background: var(--sumi);
+        border-color: var(--sumi);
+        color: var(--paper);
+      }
+
+      .stage {
+        position: relative;
+        min-height: 620px;
+        background:
+          radial-gradient(circle at 50% 45%, #fbf9f4 0%, #efe9dc 58%, #e4dccb 100%);
+        overflow: hidden;
+      }
+
+      #vessel-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+
+      #vessel-canvas:active {
+        cursor: grabbing;
+      }
+
+      .hud-top,
+      .hud-bottom {
+        position: absolute;
+        left: 26px;
+        right: 26px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+      }
+
+      .hud-top {
+        top: 22px;
+      }
+
+      .hud-bottom {
+        bottom: 22px;
+      }
+
+      .hud-pill {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 10.5px;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: var(--muted);
+        background: rgba(251, 249, 244, 0.88);
+        border: 1px solid var(--hairline);
+        border-radius: 999px;
+        padding: 6px 13px;
+        backdrop-filter: blur(8px);
+      }
+
+      .hud-pill strong {
+        color: var(--sumi);
+      }
+
+      .exhibition-notes {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 84px 34px;
+      }
+
+      .notes-grid {
+        margin-top: 34px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .note-card {
+        background: var(--paper);
+        border: 1px solid var(--hairline);
+        border-radius: 16px;
+        padding: 26px;
+      }
+
+      .note-card h3 {
+        margin-top: 10px;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 26px;
+        font-weight: 600;
+      }
+
+      .note-card p {
+        margin-top: 8px;
+        font-size: 13.5px;
+        line-height: 1.66;
+        color: var(--muted);
+      }
+
+      footer {
+        border-top: 1px solid var(--hairline);
+        padding: 24px 34px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      footer a {
+        color: var(--sumi);
+        text-decoration: none;
+        border-bottom: 1px solid var(--gold);
+      }
+
+      @media (max-width: 960px) {
+        .header {
+          padding: 14px 18px;
+        }
+        .nav-links a {
+          display: none;
+        }
+        .gallery-hero {
+          grid-template-columns: 1fr;
+        }
+        .curatorial {
+          border-right: none;
+          border-bottom: 1px solid var(--hairline);
+          padding: 28px 20px;
+        }
+        .stage {
+          min-height: 460px;
+        }
+        .notes-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <a class="brand" href="#top">
+        <span class="brand-title">Studio Kuroda</span>
+        <span class="brand-jp">Kyoto · Wood-Fired Bizen &amp; Urushi</span>
+      </a>
+      <div class="nav-links">
+        <a href="#craft">Urushi Philosophy</a>
+        <a href="https://webaura.site/en/work" target="_blank" rel="noopener">WebAura 3D Lab ↗</a>
+        <button type="button" class="btn-sumi" id="play-ritual">Animate Kintsugi Ritual</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="gallery-hero">
+        <div class="curatorial">
+          <div>
+            <span class="kicker">Autumn Exhibition · Higashiyama, Kyoto</span>
+            <h1>Fracture honored in <em>24K liquid</em> gold.</h1>
+            <p class="lede">
+              Wheel-thrown in unglazed Bizen stoneware, fired fourteen days in red-pine ash, and mended with natural ki-urushi lacquer dusted in 24-karat Kanazawa gold leaf. Scrub the restoration timeline below to separate the vessel and illuminate its golden seams.
+            </p>
+          </div>
+
+          <div class="ritual-box">
+            <div class="ritual-head">
+              <span class="ritual-label">Interactive Kintsugi Restoration</span>
+              <span class="stage-pill" id="ritual-badge">MENDED · 24K URUSHI</span>
+            </div>
+
+            <div>
+              <div class="slider-meta">
+                <label class="slider-title" for="kintsugi-slider">Shard Separation &amp; Gold Illumination</label>
+                <span class="slider-val" id="ritual-val">72%</span>
+              </div>
+              <input id="kintsugi-slider" type="range" min="0" max="100" value="72" aria-label="Kintsugi restoration stage" />
+            </div>
+
+            <div class="glaze-grid" role="group" aria-label="Kiln glazes">
+              <button type="button" class="glaze-btn active" data-glaze="tenmoku">
+                <span class="glaze-dot" style="background:#262220"></span>
+                <span class="glaze-name">Tenmoku</span>
+                <span class="glaze-note">Iron Black</span>
+              </button>
+              <button type="button" class="glaze-btn" data-glaze="bizen">
+                <span class="glaze-dot" style="background:#8a5a3c"></span>
+                <span class="glaze-name">Bizen Clay</span>
+                <span class="glaze-note">Pine Ash</span>
+              </button>
+              <button type="button" class="glaze-btn" data-glaze="celadon">
+                <span class="glaze-dot" style="background:#6d8578"></span>
+                <span class="glaze-name">Seiji Jade</span>
+                <span class="glaze-note">Ash Celadon</span>
+              </button>
+            </div>
+
+            <div class="cam-row" role="group" aria-label="Gallery angles">
+              <button type="button" class="cam-chip active" data-cam="gallery">Gallery View</button>
+              <button type="button" class="cam-chip" data-cam="seam">Gold Vein Macro</button>
+              <button type="button" class="cam-chip" data-cam="rim">Vessel Rim</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-sumi" id="acquire-btn">Inquire · Work N° 19 (€1,450)</button>
+            <button type="button" class="btn-sumi ghost" id="viewing-btn">Private Kyoto Viewing</button>
+          </div>
+        </div>
+
+        <div class="stage">
+          <canvas id="vessel-canvas" aria-label="Interactive 3D Japanese ceramic vessel with 24K gold kintsugi seams"></canvas>
+          <div class="hud-top">
+            <span class="hud-pill"><strong>WORK N° 19</strong> · HAND-THROWN STONEWARE CHAWAN</span>
+            <span class="hud-pill">DRAG TO ORBIT · 24K KANAZAWA GOLD</span>
+          </div>
+          <div class="hud-bottom">
+            <span class="hud-pill">DIAMETER <strong>13.4 CM</strong> · HEIGHT <strong>18.2 CM</strong></span>
+            <span class="hud-pill" id="kiln-pill">ANAGAMA KILN · 1,280 °C · 14 DAYS</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="exhibition-notes" id="craft">
+        <span class="kicker">Curatorial Monograph</span>
+        <h2 style="margin-top:10px; font-family:'Cormorant Garamond',serif; font-size:clamp(34px,3.8vw,48px); font-weight:600;">
+          Nothing hidden. Every repair becomes the vessel's signature line.
+        </h2>
+        <div class="notes-grid">
+          <article class="note-card">
+            <span class="kicker">01 · ANAGAMA FIRING</span>
+            <h3>Fourteen Days of Red Pine Ash</h3>
+            <p>Stacked inside a hillside tunnel kiln, raw iron-rich clay absorbs drifting wood ash at 1,280 °C, forming organic mineral luster impossible to replicate industrially.</p>
+          </article>
+          <article class="note-card">
+            <span class="kicker">02 · KI-URUSHI SAP</span>
+            <h3>Five-Week Humidity Curing</h3>
+            <p>Each fractured edge is sealed with raw tree-sap lacquer and cured in a cedar muro cabinet at 78% humidity—building a food-safe bond stronger than the surrounding clay.</p>
+          </article>
+          <article class="note-card">
+            <span class="kicker">03 · KANAZAWA GOLD</span>
+            <h3>Hand-Burnished 24K Seams</h3>
+            <p>Fine gold powder is brushed onto wet red bengara lacquer and burnished with agate stone until the seam catches candlelight softly against matte stoneware.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>STUDIO KURODA KYOTO · 3D ART &amp; CRAFT EXHIBITION</span>
+      <span>Interactive WebGL engineered by <a href="https://webaura.site/en/work" target="_blank" rel="noopener">WebAura Studio</a></span>
+    </footer>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        }
+      }
+    </script>
+
+    <script type="module">
+      import * as THREE from "three";
+
+      const canvas = document.getElementById("vessel-canvas");
+      const wrap = canvas.parentElement;
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true,
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.14;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 80);
+
+      const cam = {
+        theta: 0.45,
+        phi: 1.24,
+        dist: 6.1,
+        target: new THREE.Vector3(0, 1.25, 0),
+        gTheta: 0.45,
+        gPhi: 1.24,
+        gDist: 6.1,
+        gTarget: new THREE.Vector3(0, 1.25, 0),
+      };
+
+      // Warm gallery skylight reflections for burnished 24K gold & ceramic glaze
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0xf2ece0);
+      for (const [pos, col, size] of [
+        [[5, 8, 5], 0xfffdf5, [10, 10]],
+        [[-6, 4, 4], 0xffe4b0, [8, 8]],
+        [[0, 4, -7], 0xd9e0e6, [12, 6]],
+      ]) {
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(size[0], size[1]),
+          new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }),
+        );
+        m.position.set(...pos);
+        m.lookAt(0, 1, 0);
+        envScene.add(m);
+      }
+      scene.environment = pmrem.fromScene(envScene, 0.03).texture;
+      pmrem.dispose();
+
+      scene.add(new THREE.HemisphereLight(0xfffaf0, 0xc7bba8, 0.95));
+      const key = new THREE.DirectionalLight(0xfff6e5, 2.3);
+      key.position.set(5, 9, 5.5);
+      key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      key.shadow.bias = -0.0004;
+      scene.add(key);
+
+      const rim = new THREE.DirectionalLight(0xffe0a3, 1.05);
+      rim.position.set(-5.5, 4, -4);
+      scene.add(rim);
+
+      // Hinoki cypress gallery pedestal & soft shadow floor
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(8, 64),
+        new THREE.ShadowMaterial({ opacity: 0.16 }),
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const pedestal = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.52, 1.56, 0.24, 64),
+        new THREE.MeshStandardMaterial({ color: 0xded3be, roughness: 0.78, metalness: 0.02 }),
+      );
+      pedestal.position.y = -0.12;
+      pedestal.receiveShadow = true;
+      scene.add(pedestal);
+
+      // Procedural wheel-thrown stoneware glaze CanvasTexture
+      function makeCeramicTexture(baseHex, speckHex, ringHex) {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(0, 0, 512, 512);
+        // Subtle horizontal wheel-throwing grooves
+        for (let y = 0; y < 512; y += 3) {
+          ctx.fillStyle = ringHex;
+          ctx.globalAlpha = 0.06 + (y % 9 === 0 ? 0.05 : 0);
+          ctx.fillRect(0, y, 512, 1.5);
+        }
+        // Mineral kiln speckles
+        for (let i = 0; i < 1600; i++) {
+          const x = (Math.sin(i * 12.9898) * 43758.5453) % 1;
+          const y = (Math.sin(i * 78.233) * 19341.23) % 1;
+          ctx.fillStyle = speckHex;
+          ctx.globalAlpha = 0.12 + (i % 4) * 0.05;
+          ctx.beginPath();
+          ctx.arc(Math.abs(x) * 512, Math.abs(y) * 512, 0.8 + (i % 3) * 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      const glazePresets = {
+        tenmoku: { map: makeCeramicTexture("#231f1d", "#5e4a38", "#12100f"), rough: 0.34, metal: 0.16 },
+        bizen: { map: makeCeramicTexture("#83543a", "#45281a", "#a87453"), rough: 0.62, metal: 0.06 },
+        celadon: { map: makeCeramicTexture("#698174", "#3b4e44", "#89a395"), rough: 0.24, metal: 0.08 },
+      };
+
+      const clayMat = new THREE.MeshPhysicalMaterial({
+        map: glazePresets.tenmoku.map,
+        roughness: glazePresets.tenmoku.rough,
+        metalness: glazePresets.tenmoku.metal,
+        clearcoat: 0.38,
+        clearcoatRoughness: 0.32,
+        side: THREE.DoubleSide,
+      });
+
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xe6bf47,
+        emissive: 0x6b4b08,
+        emissiveIntensity: 0.28,
+        metalness: 0.96,
+        roughness: 0.16,
+      });
+
+      // Vase profile helper (elegant Kyoto ceremonial jar / chawan silhouette)
+      function vaseRadius(t) {
+        // t from 0 (foot) to 1 (lip)
+        if (t < 0.08) return 0.56 + t * 0.5;
+        return 0.58 + Math.sin(t * Math.PI * 0.92) * 0.56 - Math.pow(t - 0.55, 2) * 0.25;
+      }
+
+      function buildLatheSegment(phiStart, phiLen, yStart, yEnd) {
+        const pts = [];
+        const steps = 18;
+        for (let i = 0; i <= steps; i++) {
+          const frac = yStart + (i / steps) * (yEnd - yStart);
+          pts.push(new THREE.Vector2(vaseRadius(frac), frac * 2.45));
+        }
+        return new THREE.LatheGeometry(pts, 28, phiStart, phiLen);
+      }
+
+      const vesselGroup = new THREE.Group();
+      scene.add(vesselGroup);
+
+      // 5 Sculpted Ceramic Shards that separate organically & reunite with 24K Gold Seams!
+      const shardSpecs = [
+        { phiStart: 0.0, phiLen: Math.PI * 0.72, yStart: 0.0, yEnd: 0.56, dir: new THREE.Vector3(0.55, -0.02, 0.45) },
+        { phiStart: Math.PI * 0.72, phiLen: Math.PI * 0.68, yStart: 0.0, yEnd: 0.6, dir: new THREE.Vector3(-0.6, -0.02, 0.35) },
+        { phiStart: Math.PI * 1.4, phiLen: Math.PI * 0.6, yStart: 0.0, yEnd: 0.52, dir: new THREE.Vector3(-0.1, -0.02, -0.65) },
+        { phiStart: 0.12, phiLen: Math.PI * 1.02, yStart: 0.54, yEnd: 1.0, dir: new THREE.Vector3(0.45, 0.42, 0.38) },
+        { phiStart: Math.PI * 1.14, phiLen: Math.PI * 0.98, yStart: 0.52, yEnd: 1.0, dir: new THREE.Vector3(-0.48, 0.38, -0.35) },
+      ];
+
+      const shards = shardSpecs.map((spec) => {
+        const mesh = new THREE.Mesh(
+          buildLatheSegment(spec.phiStart, spec.phiLen, spec.yStart, spec.yEnd),
+          clayMat,
+        );
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        vesselGroup.add(mesh);
+        return { mesh, spec };
+      });
+
+      // Foot base plate
+      const footDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.54, 0.08, 36), clayMat);
+      footDisc.position.y = 0.04;
+      footDisc.castShadow = true;
+      vesselGroup.add(footDisc);
+
+      // 24K Gold Kintsugi Veins tracing the exact organic fracture lines on the vessel surface!
+      const goldGroup = new THREE.Group();
+      vesselGroup.add(goldGroup);
+
+      function addGoldVein(points, radius = 0.024) {
+        const curve = new THREE.CatmullRomCurve3(points);
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 36, radius, 10, false), goldMat);
+        tube.castShadow = true;
+        goldGroup.add(tube);
+      }
+
+      // Horizontal equatorial gold fracture belt
+      const beltPts = [];
+      for (let i = 0; i <= 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        const frac = 0.54 + Math.sin(a * 3.0) * 0.045;
+        const r = vaseRadius(frac) + 0.012;
+        beltPts.push(new THREE.Vector3(Math.sin(a) * r, frac * 2.45, Math.cos(a) * r));
+      }
+      addGoldVein(beltPts, 0.026);
+
+      // Vertical & branching gold kintsugi veins
+      for (const baseAngle of [0.12, Math.PI * 0.72, Math.PI * 1.14, Math.PI * 1.4]) {
+        const pts = [];
+        for (let i = 0; i <= 14; i++) {
+          const frac = 0.05 + (i / 14) * 0.94;
+          const jitter = Math.sin(frac * 9.5 + baseAngle) * 0.07;
+          const a = baseAngle + jitter;
+          const r = vaseRadius(frac) + 0.013;
+          pts.push(new THREE.Vector3(Math.sin(a) * r, frac * 2.45, Math.cos(a) * r));
+        }
+        addGoldVein(pts, 0.022);
+      }
+
+      // Delicate gold rim lip mend
+      const rimPts = [];
+      for (let i = 0; i <= 10; i++) {
+        const a = -0.35 + (i / 10) * 1.15;
+        const r = vaseRadius(0.995) + 0.008;
+        rimPts.push(new THREE.Vector3(Math.sin(a) * r, 2.45, Math.cos(a) * r));
+      }
+      addGoldVein(rimPts, 0.028);
+
+      // Interactive Controls
+      const slider = document.getElementById("kintsugi-slider");
+      const valEl = document.getElementById("ritual-val");
+      const badgeEl = document.getElementById("ritual-badge");
+      const playBtn = document.getElementById("play-ritual");
+
+      let ritualPct = 72;
+      let autoPlay = false;
+
+      function applyRitual(pct) {
+        ritualPct = pct;
+        valEl.textContent = `${Math.round(pct)}%`;
+
+        // 0% = raw unfractured, 40-55% = dramatic suspended shard explosion, 100% = reunited with luminous 24K gold!
+        let explode = 0;
+        let goldGlow = 0;
+        if (pct < 50) {
+          explode = Math.sin((pct / 50) * Math.PI * 0.5) * 0.42;
+          goldGlow = (pct / 50) * 0.45;
+          badgeEl.textContent = pct < 12 ? "RAW STONEWARE" : "SUSPENDED SHARDS";
+        } else {
+          explode = Math.cos(((pct - 50) / 50) * Math.PI * 0.5) * 0.42;
+          goldGlow = 0.45 + ((pct - 50) / 50) * 0.55;
+          badgeEl.textContent = pct > 85 ? "24K KINTSUGI · COMPLETE" : "GOLD URUSHI JOINING";
+        }
+
+        shards.forEach(({ mesh, spec }) => {
+          mesh.position.copy(spec.dir).multiplyScalar(explode);
+          mesh.rotation.y = explode * (spec.dir.x > 0 ? 0.14 : -0.14);
+        });
+
+        goldGroup.visible = pct >= 10;
+        goldGroup.scale.setScalar(1 + explode * 0.08);
+        goldMat.emissiveIntensity = 0.12 + goldGlow * 0.55;
+      }
+
+      slider.addEventListener("input", (e) => {
+        autoPlay = false;
+        applyRitual(Number(e.target.value));
+      });
+
+      playBtn.addEventListener("click", () => {
+        autoPlay = !autoPlay;
+        playBtn.textContent = autoPlay ? "Pause Ritual" : "Animate Kintsugi Ritual";
+      });
+
+      document.querySelectorAll("[data-glaze]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-glaze]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const g = glazePresets[btn.dataset.glaze];
+          clayMat.map = g.map;
+          clayMat.roughness = g.rough;
+          clayMat.metalness = g.metal;
+          clayMat.needsUpdate = true;
+        });
+      });
+
+      const views = {
+        gallery: { theta: 0.45, phi: 1.24, dist: 6.1, target: [0, 1.25, 0] },
+        seam: { theta: 0.16, phi: 1.38, dist: 3.8, target: [0.1, 1.28, 0.3] },
+        rim: { theta: -0.55, phi: 0.78, dist: 4.4, target: [0, 1.9, 0] },
+      };
+
+      document.querySelectorAll("[data-cam]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-cam]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const v = views[btn.dataset.cam];
+          cam.gTheta = v.theta;
+          cam.gPhi = v.phi;
+          cam.gDist = v.dist;
+          cam.gTarget.set(...v.target);
+        });
+      });
+
+      document.getElementById("acquire-btn").addEventListener("click", (e) => {
+        e.target.textContent = "Curator Inquiry Logged ✓";
+      });
+
+      let dragging = false;
+      let lx = 0;
+      let ly = 0;
+      canvas.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        lx = e.clientX;
+        ly = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        cam.gTheta -= (e.clientX - lx) * 0.008;
+        cam.gPhi = Math.max(0.55, Math.min(1.52, cam.gPhi - (e.clientY - ly) * 0.006));
+        lx = e.clientX;
+        ly = e.clientY;
+      });
+      canvas.addEventListener("pointerup", () => {
+        dragging = false;
+      });
+      canvas.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          cam.gDist = Math.max(3.4, Math.min(8.5, cam.gDist + e.deltaY * 0.004));
+        },
+        { passive: false },
+      );
+
+      function resize() {
+        const w = wrap.clientWidth || 880;
+        const h = wrap.clientHeight || 620;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+      applyRitual(72);
+
+      let readyFired = false;
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+
+        if (!dragging) {
+          cam.gTheta += dt * 0.08;
+        }
+
+        if (autoPlay) {
+          ritualPct = (ritualPct + dt * 22) % 100;
+          slider.value = String(Math.round(ritualPct));
+          applyRitual(ritualPct);
+        }
+
+        cam.theta += (cam.gTheta - cam.theta) * 0.1;
+        cam.phi += (cam.gPhi - cam.phi) * 0.1;
+        cam.dist += (cam.gDist - cam.dist) * 0.1;
+        cam.target.lerp(cam.gTarget, 0.1);
+
+        const sinP = Math.sin(cam.phi);
+        camera.position.set(
+          cam.target.x + cam.dist * sinP * Math.sin(cam.theta),
+          cam.target.y + cam.dist * Math.cos(cam.phi),
+          cam.target.z + cam.dist * sinP * Math.cos(cam.theta),
+        );
+        camera.lookAt(cam.target);
+
+        renderer.render(scene, camera);
+
+        if (!readyFired) {
+          readyFired = true;
+          window.__WEBAURA_3D_READY = true;
+        }
+      }
+
+      animate();
+    </script>
+  </body>
+</html>
