@@ -581,28 +581,34 @@
     lawn.receiveShadow = true;
     villa.add(lawn);
 
-    // 2. Animated 16.5m Infinity Pool (vertex wave water mesh!)
+    // 2. Animated 16.5m Infinity Pool (clean raised stone coping rim above deck y=0.79 -> zero clipping!)
+    const poolCoping = new THREE.Mesh(new THREE.BoxGeometry(6.58, 0.16, 3.28), stoneMat);
+    poolCoping.position.set(1.8, 0.85, 2.45);
+    poolCoping.receiveShadow = true;
+    poolCoping.castShadow = true;
+    villa.add(poolCoping);
+
     const poolBasin = new THREE.Mesh(
-      new THREE.BoxGeometry(6.4, 0.42, 3.1),
-      new THREE.MeshStandardMaterial({ color: 0x115e6b, roughness: 0.4 }),
+      new THREE.BoxGeometry(6.24, 0.18, 2.94),
+      new THREE.MeshStandardMaterial({ color: 0x0d5462, roughness: 0.35 }),
     );
-    poolBasin.position.set(1.8, 0.54, 2.45);
+    poolBasin.position.set(1.8, 0.86, 2.45);
     villa.add(poolBasin);
 
-    const waterGeo = new THREE.PlaneGeometry(6.15, 2.86, 36, 18);
+    const waterGeo = new THREE.PlaneGeometry(6.18, 2.88, 36, 18);
     waterGeo.rotateX(-Math.PI / 2);
     const waterMat = new THREE.MeshPhysicalMaterial({
-      color: 0x26a6b8,
-      emissive: 0x09323a,
-      emissiveIntensity: 0.35,
-      roughness: 0.12,
-      metalness: 0.15,
+      color: 0x22afc2,
+      emissive: 0x0b3c46,
+      emissiveIntensity: 0.38,
+      roughness: 0.1,
+      metalness: 0.14,
       transparent: true,
-      opacity: 0.86,
+      opacity: 0.9,
       clearcoat: 1.0,
     });
     const waterMesh = new THREE.Mesh(waterGeo, waterMat);
-    waterMesh.position.set(1.8, 0.78, 2.45);
+    waterMesh.position.set(1.8, 0.97, 2.45);
     villa.add(waterMesh);
     const waterBaseY = Float32Array.from(waterGeo.attributes.position.array);
 
