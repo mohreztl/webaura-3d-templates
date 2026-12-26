@@ -281,15 +281,15 @@
     scene.fog = new THREE.FogExp2(0x0b0907, 0.042);
 
     const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(5.4, 3.1, 6.4);
+    camera.position.set(6.7, 3.55, 7.9);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 3.2;
-    controls.maxDistance = 14;
+    controls.minDistance = 3.6;
+    controls.maxDistance = 16;
     controls.maxPolarAngle = Math.PI * 0.49;
-    controls.target.set(0.35, 1.35, 0.1);
+    controls.target.set(0.45, 1.55, 0.1);
 
     // Dramatic Industrial Quarry Studio Lighting
     scene.add(new THREE.HemisphereLight(0xfef3c7, 0x1c140e, 1.15));
@@ -460,13 +460,13 @@
     // State & Camera Presets
     let dumpRaised = true;
     let lidarActive = true;
-    let dumpAngle = 0.52; // ~30 deg default heroic showcase angle!
-    let camTargetPos = new THREE.Vector3(5.4, 3.1, 6.4);
-    let camTargetLook = new THREE.Vector3(0.35, 1.35, 0.1);
+    let dumpAngle = 0.40; // ~23 deg default heroic showcase angle cleanly inside viewport!
+    let camTargetPos = new THREE.Vector3(6.7, 3.55, 7.9);
+    let camTargetLook = new THREE.Vector3(0.45, 1.55, 0.1);
     let camLerp = 0;
 
     const CAMERAS = {
-      hero: { pos: [5.4, 3.1, 6.4], look: [0.35, 1.35, 0.1] },
+      hero: { pos: [6.7, 3.55, 7.9], look: [0.45, 1.55, 0.1] },
       hydraulics: { pos: [3.8, 1.85, 2.2], look: [-0.65, 1.65, 0.35] },
       lidar: { pos: [2.9, 3.25, 4.3], look: [-0.4, 2.1, 1.7] },
       rear: { pos: [-4.6, 2.2, -5.2], look: [-0.6, 1.2, -0.6] }
@@ -539,8 +539,8 @@
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      // Smoothly articulate hydraulic dump bed (0° travel vs 36° dump tip)
-      const targetAngle = dumpRaised ? 0.56 + Math.sin(t * 0.7) * 0.08 : 0.0;
+      // Smoothly articulate hydraulic dump bed (0° travel vs 24° showcase dump tip)
+      const targetAngle = dumpRaised ? 0.42 + Math.sin(t * 0.7) * 0.06 : 0.0;
       dumpAngle += (targetAngle - dumpAngle) * 0.05;
       dumpPivot.rotation.x = -dumpAngle;
       statusText.textContent = dumpRaised
