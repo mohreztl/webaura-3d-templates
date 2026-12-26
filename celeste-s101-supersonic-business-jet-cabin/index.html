@@ -193,7 +193,7 @@
     const stage = document.getElementById('stage');
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 120);
-    camera.position.set(10.8, 4.4, 11.4);
+    camera.position.set(12.8, 4.8, 13.8);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -202,7 +202,7 @@
     stage.appendChild(renderer.domElement);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 5; controls.maxDistance = 24;
-    controls.target.set(1.2, 0.1, 0);
+    controls.target.set(2.3, 0.1, 0);
 
     scene.add(new THREE.AmbientLight(0xdbeafe, 0.72));
     const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(10, 14, 10); scene.add(key);
@@ -311,7 +311,7 @@
 
     let cruiseOn = true, xrayOn = false, curLang = 'en';
     const camPresets = {
-      hero:    { pos: new THREE.Vector3(10.8, 4.4, 11.4), target: new THREE.Vector3(1.2, 0.1, 0) },
+      hero:    { pos: new THREE.Vector3(12.8, 4.8, 13.8), target: new THREE.Vector3(2.3, 0.1, 0) },
       wing:    { pos: new THREE.Vector3(2.5, 9.2, 8.2),   target: new THREE.Vector3(0.4, 0, 0) },
       engines: { pos: new THREE.Vector3(-9.5, 2.2, 5.2),  target: new THREE.Vector3(-2.5, 0.2, 0) },
       cabin:   { pos: new THREE.Vector3(3.2, 2.6, 5.8),   target: new THREE.Vector3(0.4, 0.1, 0) },
