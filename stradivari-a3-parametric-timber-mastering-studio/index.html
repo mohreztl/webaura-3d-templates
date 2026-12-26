@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>STRADIVARI A3 — Parametric Timber Acoustic Studio · WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #0c0907; --panel: rgba(22, 16, 12, 0.86); --border: rgba(245, 158, 11, 0.36); --text: #fafaf9; --muted: #a8a29e; --accent: #f59e0b; --cyan: #fbbf24; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 34% 38%, #2e1f14 0%, #160f0a 56%, #090604 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: var(--text); }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn.active { background: rgba(245, 158, 11, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.58); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(372px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); color: var(--text); font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(245, 158, 11, 0.22); color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.65); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(245, 158, 11, 0.22); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #f59e0b 0%, #fde68a 100%); color: #05070e; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand"><span class="brand-dot"></span><span class="brand-name">STRADIVARI A3</span><span class="brand-tag" data-i18n="brandTag">PARAMETRIC ACOUSTICS · RT60 0.24S</span></div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup"><button class="btn active" data-cam="hero" data-i18n="camHero">Chamber 3/4</button><button class="btn" data-cam="sweet" data-i18n="camSweet">Sweet Spot</button><button class="btn" data-cam="ribs" data-i18n="camRibs">Timber Ribs</button><button class="btn" data-cam="desk" data-i18n="camDesk">Console</button></div>
+      <div class="pill-group" id="langGroup"><button class="btn active" data-lang="en">EN</button><button class="btn" data-lang="fa">فا</button><button class="btn" data-lang="ar">عر</button></div>
+    </div>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">PARAMETRIC ARCHITECTURE · BESPOKE AUDIO</div>
+    <h1 data-i18n="headline">Parametric <em>Timber</em> Mastering Room</h1>
+    <p class="lede" data-i18n="lede">Eighteen computationally sculpted CNC walnut diffuser ribs tuned for dead-flat 20 Hz–24 kHz mastering acoustics and warm architectural serenity.</p>
+    <div class="section-label"><span data-i18n="secOps">Acoustic Field</span><span>RT60 0.24S · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btn1" data-i18n="btn1">Sound Waves: LIVE</button>
+      <button class="action-btn" id="btn2" data-i18n="btn2">Rib Motion: STATIC</button>
+    </div>
+    <div class="section-label"><span data-i18n="secEd">Timber Finish</span><span id="edName">Walnut</span></div>
+    <div class="swatches" id="swatches"><button class="swatch active" data-ed="walnut"><span class="swatch-dot" style="background:#92400e"></span><span data-i18n="ed1">Walnut</span></button><button class="swatch" data-ed="birch"><span class="swatch-dot" style="background:#e7c697"></span><span data-i18n="ed2">Nordic Birch</span></button><button class="swatch" data-ed="ebony"><span class="swatch-dot" style="background:#3f3f46"></span><span data-i18n="ed3">Smoked Ebony</span></button></div>
+    <div class="metrics"><div><div class="metric-k" data-i18n="m1k">RT60</div><div class="metric-v">0.24 sec</div></div><div><div class="metric-k" data-i18n="m2k">Noise Floor</div><div class="metric-v">NC-12</div></div><div><div class="metric-k" data-i18n="m3k">CNC Ribs</div><div class="metric-v">18 Fins</div></div></div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Architectural 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle acoustic wave dispersion & luxury timber species</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const i18n = {
+  "en": {
+    "dir": "ltr",
+    "brandTag": "PARAMETRIC ACOUSTICS · RT60 0.24S",
+    "camHero": "Chamber 3/4",
+    "camSweet": "Sweet Spot",
+    "camRibs": "Timber Ribs",
+    "camDesk": "Console",
+    "eyebrow": "PARAMETRIC ARCHITECTURE · BESPOKE AUDIO",
+    "headline": "Parametric <em>Timber</em> Mastering Room",
+    "lede": "Eighteen computationally sculpted CNC walnut diffuser ribs tuned for dead-flat 20 Hz–24 kHz mastering acoustics and warm architectural serenity.",
+    "secOps": "Acoustic Field",
+    "btn1On": "Sound Waves: LIVE",
+    "btn1Off": "Sound Waves: OFF",
+    "btn2On": "Rib Wave: ACTIVE",
+    "btn2Off": "Ribs: ARCHITECT",
+    "secEd": "Timber Finish",
+    "ed1": "Walnut",
+    "ed2": "Nordic Birch",
+    "ed3": "Smoked Ebony",
+    "m1k": "RT60",
+    "m2k": "Noise Floor",
+    "m3k": "CNC Ribs",
+    "cta": "Commission Architectural 3D Twin →",
+    "hint": "Drag to orbit · Scroll to zoom · Toggle acoustic wave dispersion & luxury timber species",
+    "ctaHref": "https://webaura.site/en/book?scope=3d-web"
+  },
+  "fa": {
+    "dir": "rtl",
+    "brandTag": "آکوستیک پارامتریک · RT60 ۰.۲۴ ثانیه",
+    "camHero": "نمای سالن",
+    "camSweet": "نقطه شنود",
+    "camRibs": "قوس چوبی",
+    "camDesk": "کنسول",
+    "eyebrow": "معماری پارامتریک · صوتی استودیویی",
+    "headline": "استودیو مسترینگ <em>چوبی</em> پارامتریک",
+    "lede": "هجده قوس چوب گردوی CNC مهندسی‌شده برای پاسخ فرکانسی خطی ۲۰ هرتز تا ۲۴ کیلوهرتز و آرامش بصری معماری.",
+    "secOps": "میدان آکوستیک",
+    "btn1On": "امواج صوتی: زنده",
+    "btn1Off": "امواج صوتی: خاموش",
+    "btn2On": "پالس قوس: فعال",
+    "btn2Off": "قوس: ثابت معماری",
+    "secEd": "گونه چوب",
+    "ed1": "گردو تیره",
+    "ed2": "توس روشن",
+    "ed3": "آبنوس دودی",
+    "m1k": "واخنش",
+    "m2k": "سکوت",
+    "m3k": "قوس CNC",
+    "cta": "سفارش نمایشگاه ۳D معماری ←",
+    "hint": "برای چرخش بکشید · اسکرول برای زوم · امواج آکوستیک و رنگ چوب را تغییر دهید",
+    "ctaHref": "https://webaura.site/fa/book?scope=3d-web"
+  },
+  "ar": {
+    "dir": "rtl",
+    "brandTag": "صوتيات بارامترية · RT60 0.24ث",
+    "camHero": "منظور القاعة",
+    "camSweet": "نقطة الاستماع",
+    "camRibs": "الأقواس",
+    "camDesk": "الكونسول",
+    "eyebrow": "العمارة البارامترية · صوتيات فاخرة",
+    "headline": "استوديو ماسترينغ <em>خشبي</em> بارامتري",
+    "lede": "ثمانية عشر قوساً خشبياً منحوتاً بـ CNC مضبوطة لاستجابة صوتية مسطحة وهدوء معماري فاخر.",
+    "secOps": "المجال الصوتي",
+    "btn1On": "الموجات الصوتية: حية",
+    "btn1Off": "الموجات: متوقفة",
+    "btn2On": "نبض الأقواس: نشط",
+    "btn2Off": "الأقواس: ثابتة",
+    "secEd": "نوع الخشب",
+    "ed1": "جوز أمريكي",
+    "ed2": "بتولا نورديك",
+    "ed3": "أبنوس مدخن",
+    "m1k": "الصدى",
+    "m2k": "الهدوء",
+    "m3k": "الأقواس",
+    "cta": "اطلب توأم 3D للعمارة ←",
+    "hint": "اسحب للدوران · مرر للتكبير · اختبر انتشار الموجات الصوتية وأنواع الأخشاب الفاخرة",
+    "ctaHref": "https://webaura.site/ar/book?scope=3d-web"
+  }
+};
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(8.6, 3.6, 11.4);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 4.5; controls.maxDistance = 24;
+    controls.target.set(1.4, 0.5, 0);
+
+    scene.add(new THREE.AmbientLight(0xfef3c7, 0.55));
+    const warmKey = new THREE.DirectionalLight(0xfffbeb, 2.4); warmKey.position.set(8, 12, 10); scene.add(warmKey);
+    const amberGlow = new THREE.PointLight(0xf59e0b, 6.0, 18); amberGlow.position.set(-0.6, 1.8, 0.5); scene.add(amberGlow);
+
+    const grid = new THREE.GridHelper(26, 26, 0xf59e0b, 0x292524);
+    grid.position.y = -1.6; grid.material.opacity = 0.24; grid.material.transparent = true;
+    scene.add(grid);
+
+    const room = new THREE.Group();
+    room.position.set(-0.7, -0.2, 0);
+    scene.add(room);
+
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, metalness: 0.12, roughness: 0.48 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, metalness: 0.55, roughness: 0.35 });
+    const goldMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.8 });
+
+    // Floating Acoustic Hardwood Floor Deck
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.24, 5.6), darkMat);
+    floor.position.y = -1.25;
+    room.add(floor);
+
+    // 18 Parametric Sculpted CNC Timber Diffuser Ribs forming an acoustic shell
+    const ribs = [];
+    for (let i = 0; i < 18; i++) {
+      const u = i / 17;
+      const x = -3.4 + u * 6.8;
+      const rScale = 1.0 + Math.sin(u * Math.PI) * 0.36;
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(2.35 * rScale, 0.11, 10, 28, Math.PI), woodMat);
+      arch.rotation.y = Math.PI / 2;
+      arch.position.set(x, -1.1, 0);
+      room.add(arch);
+      ribs.push({ mesh: arch, baseScale: rScale, u });
+    }
+
+    // Analog Mastering Console + Dual Reference Monitors
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.36, 1.25), darkMat);
+    desk.position.set(0.1, -0.35, 0.65); desk.rotation.x = 0.18;
+    const vuBar = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 0.08), goldMat);
+    vuBar.position.set(0.1, -0.14, 0.2);
+    room.add(desk, vuBar);
+
+    const waves = [];
+    for (const sx of [-1.55, 1.55]) {
+      const spk = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.05, 0.65), darkMat);
+      spk.position.set(sx, 0.05, -1.25); spk.rotation.y = sx > 0 ? -0.35 : 0.35;
+      const woofer = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.04, 10, 24), goldMat);
+      woofer.position.set(sx, 0.12, -0.9); woofer.rotation.y = spk.rotation.y;
+      room.add(spk, woofer);
+      for (let w = 0; w < 3; w++) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.02, 8, 28), goldMat.clone());
+        ring.position.set(sx, 0.12, -0.85); ring.rotation.y = spk.rotation.y;
+        room.add(ring);
+        waves.push({ mesh: ring, sx, phase: w * 0.33 });
+      }
+    }
+
+    function applyEdition(ed) {
+      woodMat.color.setHex(ed.wood);
+    }
+
+    const camPresets = {"hero":{"pos":[8.6,3.6,11.4],"look":[1.4,0.5,0]},"sweet":{"pos":[-0.4,0.6,5.4],"look":[-0.4,0.2,-1.2]},"ribs":{"pos":[7.2,3.2,6.2],"look":[0,1,0]},"desk":{"pos":[2.8,1.4,4.4],"look":[-0.4,-0.2,0.4]}};
+    const editions = {"walnut":{"wood":9584654},"birch":{"wood":15189655},"ebony":{"wood":4144966}};
+    let activeLang = 'en', activeEd = Object.keys(editions)[0], mode1 = true, mode2 = false;
+    let targetPos = null, targetLook = null;
+
+    function applyLang(lang) {
+      activeLang = lang;
+      const d = i18n[lang] || i18n.en;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (k === 'btn1') el.textContent = mode1 ? d.btn1On : d.btn1Off;
+        else if (k === 'btn2') el.textContent = mode2 ? d.btn2On : d.btn2Off;
+        else if (k === 'headline') el.innerHTML = d.headline;
+        else if (d[k]) el.textContent = d[k];
+      });
+      const ctaEl = document.querySelector('.cta');
+      if (ctaEl && d.ctaHref) ctaEl.setAttribute('href', d.ctaHref);
+      const edIdx = Object.keys(editions).indexOf(activeEd);
+      const edKey = 'ed' + (edIdx + 1);
+      if (d[edKey]) document.getElementById('edName').textContent = d[edKey];
+    }
+
+    document.querySelectorAll('#langGroup .btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#langGroup .btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); applyLang(b.dataset.lang);
+    }));
+    document.querySelectorAll('#camGroup .btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#camGroup .btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      const p = camPresets[b.dataset.cam];
+      if (p) { targetPos = new THREE.Vector3(...p.pos); targetLook = new THREE.Vector3(...p.look); }
+    }));
+    document.getElementById('btn1').addEventListener('click', (e) => {
+      mode1 = !mode1; e.currentTarget.classList.toggle('active', mode1); applyLang(activeLang);
+    });
+    document.getElementById('btn2').addEventListener('click', (e) => {
+      mode2 = !mode2; e.currentTarget.classList.toggle('active', mode2); applyLang(activeLang);
+    });
+    document.querySelectorAll('#swatches .swatch').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#swatches .swatch').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); activeEd = b.dataset.ed;
+      const ed = editions[activeEd];
+      if (ed && typeof applyEdition === 'function') applyEdition(ed);
+      applyLang(activeLang);
+    }));
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (targetPos && targetLook) {
+        camera.position.lerp(targetPos, 0.08);
+        controls.target.lerp(targetLook, 0.08);
+        if (camera.position.distanceTo(targetPos) < 0.05) { targetPos = null; targetLook = null; }
+      }
+
+      waves.forEach((w) => {
+        w.mesh.visible = mode1;
+        if (mode1) {
+          const p = (t * 0.7 + w.phase) % 1;
+          const sc = 0.6 + p * 3.8;
+          w.mesh.scale.set(sc, sc, 1);
+          w.mesh.position.z = -0.85 + p * 2.2;
+          w.mesh.material.opacity = (1 - p) * 0.75;
+        }
+      });
+      if (mode2) {
+        ribs.forEach((r) => {
+          const pulse = 1 + Math.sin(t * 3.2 + r.u * 8) * 0.05;
+          r.mesh.scale.set(pulse, pulse, 1);
+        });
+      }
+  
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+
+  </script>
+</body>
+</html>
