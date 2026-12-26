@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VERONA S1 — Carbon Off-Grid Expedition Motorhome · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D carbon overland expedition motorhome cutaway with articulating solar pop-top penthouse roof, oak lounge interior reveal, Camp Night lighting, and 3 rugged liveries." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 34% 46%, #23201b 0%, #14120f 55%, #090807 100%);
+      --surface: rgba(20, 18, 15, 0.86);
+      --ink: #f6efe4;
+      --muted: #a69c8e;
+      --hairline: rgba(226, 174, 102, 0.22);
+      --amber: #e29d47;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-family: "JetBrains Mono", monospace; font-weight: 600; font-size: 16px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--amber); }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; letter-spacing: 0.08em; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--amber); color: #120f0b; font-weight: 600; }
+    .cut-pill {
+      border: 1px solid var(--amber); background: rgba(226, 157, 71, 0.14); color: var(--ink);
+      font-size: 11.5px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: rgba(226, 157, 71, 0.26); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 356px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.72);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Fraunces", Georgia, serif; font-weight: 500;
+      font-size: 32px; line-height: 1.06; color: var(--ink); letter-spacing: -0.02em;
+    }
+    h1 em { font-style: italic; color: var(--amber); }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.04);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { border-color: var(--amber); background: rgba(226, 157, 71, 0.16); color: var(--amber); }
+
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.03);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--amber); background: rgba(226, 157, 71, 0.14); }
+    .swatch-dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); }
+    .swatch span { font-size: 10.5px; color: var(--ink); font-weight: 500; }
+
+    .telemetry {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 12px; border-top: 1px solid var(--hairline);
+    }
+    .t-box { display: flex; flex-direction: column; gap: 3px; }
+    .t-lbl { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .t-val { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .t-val.amber { color: var(--amber); }
+
+    .cta {
+      width: 100%; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #f0b15d, #c67c25); color: #120f0b;
+      font-size: 12.5px; font-weight: 700; padding: 12px 16px; cursor: pointer;
+      letter-spacing: 0.02em; transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 10px 28px -8px rgba(226,157,71,0.55); }
+
+    .hud-bottom {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 14px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 9px 18px; font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted);
+    }
+    .hud-bottom strong { color: var(--ink); }
+    .hud-sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 900px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub { display: none; }
+      .panel {
+        top: auto; right: 12px; left: 12px; bottom: 12px; width: auto;
+        flex-direction: column; gap: 8px;
+      }
+      .card { padding: 14px 16px; border-radius: 14px; }
+      h1 { font-size: 24px; }
+      .lede { display: none; }
+      .hud-bottom { display: none; }
+      .cam-group { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">VERONA S1</div>
+      <div class="brand-sub">4×4 CARBON OVERLAND HABITAT · 3.6 kW SOLAR</div>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="tablist" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="hero">Overland 3/4</button>
+        <button class="cam-btn" data-cam="cabin">Oak Lounge</button>
+        <button class="cam-btn" data-cam="solar">Solar Roof</button>
+      </div>
+      <button class="cut-pill" id="btnDeploy" type="button">
+        <span class="dot"></span>
+        <span id="deployLabel">Stow Roof & Wall</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">OFF-GRID EXPEDITION ARCHITECTURE · ALPS / RUB' AL KHALI</div>
+      <h1>Fourteen days <em>beyond the grid.</em></h1>
+      <p class="lede">
+        Monocoque dry-carbon habitat over portal-axle 4×4 chassis. Deploy the tilting monocrystalline solar penthouse and side cutaway to inspect the white-oak lounge, induction galley, and 28 kWh LiFePO₄ bank.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>EXPEDITION LIGHTING</span>
+        <span class="sec-val" id="envLabel">CAMP NIGHT</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-mode="camp">Camp Night</button>
+        <button class="mode-btn" data-mode="dusk">Desert Dusk</button>
+      </div>
+
+      <div class="sec-head" style="margin-top:4px;">
+        <span>HABITAT LIVERY</span>
+        <span class="sec-val" id="liveryLabel">Sahara Sand</span>
+      </div>
+      <div class="swatches">
+        <button class="swatch active" data-livery="sand">
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#d8c5a3,#8f7a58)"></div>
+          <span>Sahara Sand</span>
+        </button>
+        <button class="swatch" data-livery="obsidian">
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#3b414c,#15181e)"></div>
+          <span>Carbon Black</span>
+        </button>
+        <button class="swatch" data-livery="sage">
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#788d76,#3f4f3e)"></div>
+          <span>Alpine Sage</span>
+        </button>
+      </div>
+
+      <div class="telemetry">
+        <div class="t-box">
+          <span class="t-lbl">BATTERY BANK</span>
+          <span class="t-val amber">28.8 kWh</span>
+        </div>
+        <div class="t-box">
+          <span class="t-lbl">SOLAR ARRAY</span>
+          <span class="t-val">3,600 W</span>
+        </div>
+        <div class="t-box">
+          <span class="t-lbl">AUTONOMY</span>
+          <span class="t-val">14 DAYS</span>
+        </div>
+      </div>
+
+      <button class="cta" id="btnBuild" type="button">Configure Expedition Build →</button>
+    </div>
+  </aside>
+
+  <div class="hud-bottom">
+    <span>CHASSIS <strong>PORTAL 4×4 · 480mm CLEARANCE</strong></span>
+    <span class="hud-sep"></span>
+    <span>INTERACTIVE <strong>DRAG ORBIT · SCROLL ZOOM</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.95;
+
+    const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+    const isMob = window.innerWidth < 900;
+    camera.position.set(isMob ? 4.8 : 4.2, isMob ? 2.5 : 2.35, isMob ? 6.4 : 5.7);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 3.2;
+    controls.maxDistance = 13.0;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMob ? 0 : 0.72, 0.85, 0);
+
+    // Lighting
+    const sunKey = new THREE.DirectionalLight(0xffe1b5, 2.3);
+    sunKey.position.set(6, 8, 5);
+    sunKey.castShadow = true;
+    sunKey.shadow.mapSize.set(2048, 2048);
+    scene.add(sunKey);
+
+    const coolSky = new THREE.DirectionalLight(0x74a9ff, 1.15);
+    coolSky.position.set(-6, 4, -5);
+    scene.add(coolSky);
+
+    const cabinWarm = new THREE.PointLight(0xffb454, 4.2, 6.5);
+    cabinWarm.position.set(-0.55, 1.72, 0.0);
+    scene.add(cabinWarm);
+
+    const awningGlow = new THREE.PointLight(0xffcf82, 2.4, 5.5);
+    awningGlow.position.set(-0.4, 2.15, 1.55);
+    scene.add(awningGlow);
+
+    // Basalt desert turntable platform
+    const plinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.8, 4.1, 0.16, 72),
+      new THREE.MeshStandardMaterial({ color: 0x171512, roughness: 0.72, metalness: 0.18 })
+    );
+    plinth.position.y = -0.08;
+    plinth.receiveShadow = true;
+    scene.add(plinth);
+
+    const plinthRing = new THREE.Mesh(
+      new THREE.TorusGeometry(3.75, 0.014, 12, 96),
+      new THREE.MeshStandardMaterial({ color: 0xe29d47, emissive: 0xe29d47, emissiveIntensity: 0.9 })
+    );
+    plinthRing.rotation.x = Math.PI / 2;
+    plinthRing.position.y = 0.01;
+    scene.add(plinthRing);
+
+    // Materials
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0xcab693, metalness: 0.25, roughness: 0.42 });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x1b1f26, metalness: 0.45, roughness: 0.34 });
+    const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x14171c, metalness: 0.78, roughness: 0.36 });
+    const amberCoilMat = new THREE.MeshStandardMaterial({ color: 0xe28d28, metalness: 0.88, roughness: 0.24 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x141e2a, roughness: 0.08, metalness: 0.12, transmission: 0.55, transparent: true, opacity: 0.75 });
+    const oakMat = new THREE.MeshStandardMaterial({ color: 0xa67442, roughness: 0.52, metalness: 0.06 });
+    const leatherMat = new THREE.MeshStandardMaterial({ color: 0x3b2c22, roughness: 0.65, metalness: 0.05 });
+    const ledWarmMat = new THREE.MeshStandardMaterial({ color: 0xffd592, emissive: 0xffbe63, emissiveIntensity: 2.6 });
+    const headLightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff0d4, emissiveIntensity: 3.4 });
+    const tailLightMat = new THREE.MeshStandardMaterial({ color: 0xff2c2c, emissive: 0xff2222, emissiveIntensity: 2.6 });
+
+    // Procedural Monocrystalline Solar Panel Texture
+    const solCanvas = document.createElement("canvas");
+    solCanvas.width = 512; solCanvas.height = 512;
+    const sctx = solCanvas.getContext("2d");
+    sctx.fillStyle = "#0b1424";
+    sctx.fillRect(0, 0, 512, 512);
+    sctx.strokeStyle = "#31538a";
+    sctx.lineWidth = 3;
+    for (let x = 0; x <= 512; x += 64) { sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, 512); sctx.stroke(); }
+    for (let y = 0; y <= 512; y += 64) { sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(512, y); sctx.stroke(); }
+    sctx.strokeStyle = "rgba(180, 215, 255, 0.28)";
+    sctx.lineWidth = 1;
+    for (let x = 16; x < 512; x += 16) { sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, 512); sctx.stroke(); }
+    const solarTex = new THREE.CanvasTexture(solCanvas);
+    solarTex.colorSpace = THREE.SRGBColorSpace;
+    const solarMat = new THREE.MeshStandardMaterial({ map: solarTex, metalness: 0.65, roughness: 0.16 });
+
+    const rv = new THREE.Group();
+    scene.add(rv);
+
+    // Heavy Ladder Chassis + Skid Plates + Portal Axles
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(4.45, 0.24, 1.32), darkSteelMat);
+    chassis.position.set(-0.05, 0.64, 0);
+    chassis.castShadow = true;
+    rv.add(chassis);
+
+    const skidFront = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.12, 1.56), new THREE.MeshStandardMaterial({ color: 0x9aa4b2, metalness: 0.85, roughness: 0.28 }));
+    skidFront.position.set(2.15, 0.62, 0);
+    skidFront.rotation.z = 0.45;
+    rv.add(skidFront);
+
+    // 4 Heavy Off-Road Wheels with Anodized Beadlock Rings & Amber Coilovers
+    const wheelPositions = [
+      [1.48, 0.52, 0.96],
+      [1.48, 0.52, -0.96],
+      [-1.28, 0.52, 0.96],
+      [-1.28, 0.52, -0.96],
+    ];
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x161719, roughness: 0.86, metalness: 0.08 });
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0x262b33, metalness: 0.82, roughness: 0.28 });
+
+    wheelPositions.forEach(([wx, wy, wz]) => {
+      const wg = new THREE.Group();
+      wg.position.set(wx, wy, wz);
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.36, 32), tireMat);
+      tire.rotation.x = Math.PI / 2;
+      tire.castShadow = true;
+      wg.add(tire);
+
+      // Tread lugs around tire
+      for (let t = 0; t < 18; t++) {
+        const a = (t / 18) * Math.PI * 2;
+        const lug = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.38), tireMat);
+        lug.position.set(Math.cos(a) * 0.52, Math.sin(a) * 0.52, 0);
+        lug.rotation.z = a;
+        wg.add(lug);
+      }
+
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.38, 24), rimMat);
+      rim.rotation.x = Math.PI / 2;
+      wg.add(rim);
+
+      const beadlock = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.022, 10, 24), amberCoilMat);
+      beadlock.position.z = wz > 0 ? 0.19 : -0.19;
+      wg.add(beadlock);
+
+      rv.add(wg);
+
+      // Anodized amber coilover shock strut
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.44, 14), amberCoilMat);
+      strut.position.set(wx, 0.86, wz * 0.68);
+      rv.add(strut);
+    });
+
+    // Forward Sculpted Cab (ExtrudeGeometry aerodynamic overland cab)
+    const cabShape = new THREE.Shape();
+    cabShape.moveTo(0.88, 0.72);
+    cabShape.lineTo(2.38, 0.72);
+    cabShape.lineTo(2.42, 1.32);
+    cabShape.lineTo(1.92, 1.46);
+    cabShape.lineTo(1.52, 2.28);
+    cabShape.lineTo(0.88, 2.28);
+    cabShape.closePath();
+
+    const cabGeo = new THREE.ExtrudeGeometry(cabShape, { depth: 1.74, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 4 });
+    cabGeo.translate(0, 0, -0.87);
+    const cabMesh = new THREE.Mesh(cabGeo, hullMat);
+    cabMesh.castShadow = true;
+    cabMesh.receiveShadow = true;
+    rv.add(cabMesh);
+
+    // Cab Carbon Lower Armor Bumper + LED Headlights + Roof Bullbar
+    const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.36, 1.92), carbonMat);
+    bumper.position.set(2.34, 0.86, 0);
+    rv.add(bumper);
+
+    [-0.64, 0.64].forEach((z) => {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.34), headLightMat);
+      hl.position.set(2.44, 1.18, z);
+      rv.add(hl);
+    });
+
+    const roofLightBar = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.08, 1.38), headLightMat);
+    roofLightBar.position.set(1.56, 2.38, 0);
+    rv.add(roofLightBar);
+
+    // Cab Windshield & Side Windows
+    const windshield = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.48), glassMat);
+    windshield.position.set(1.75, 1.88, 0);
+    windshield.rotation.y = Math.PI / 2;
+    windshield.rotation.x = 0.45;
+    windshield.rotation.order = "YXZ";
+    rv.add(windshield);
+
+    // Habitat Monocoque Shell (Floor, Back Wall, Far Side Wall, Front Bulkhead — near side wall slides open!)
+    const habFloor = new THREE.Mesh(new THREE.BoxGeometry(3.15, 0.16, 1.96), carbonMat);
+    habFloor.position.set(-0.74, 0.82, 0);
+    habFloor.castShadow = true;
+    habFloor.receiveShadow = true;
+    rv.add(habFloor);
+
+    // Rear angled overhang wall + spare wheel carrier
+    const rearWall = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.56, 1.96), hullMat);
+    rearWall.position.set(-2.25, 1.62, 0);
+    rearWall.castShadow = true;
+    rv.add(rearWall);
+
+    [-0.72, 0.72].forEach((z) => {
+      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 0.34), tailLightMat);
+      tl.position.set(-2.33, 1.05, z);
+      rv.add(tl);
+    });
+
+    // Rear-mounted full-size spare expedition tire
+    const spareTire = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.28, 28), tireMat);
+    spareTire.rotation.z = Math.PI / 2;
+    spareTire.position.set(-2.46, 1.42, 0.32);
+    rv.add(spareTire);
+
+    // Far side wall (z = -0.94) + Front bulkhead (x = 0.80)
+    const farWall = new THREE.Mesh(new THREE.BoxGeometry(3.12, 1.56, 0.12), hullMat);
+    farWall.position.set(-0.74, 1.62, -0.92);
+    farWall.castShadow = true;
+    rv.add(farWall);
+
+    const frontBulk = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.56, 1.96), hullMat);
+    frontBulk.position.set(0.78, 1.62, 0);
+    rv.add(frontBulk);
+
+    // Carbon lower armored rocker skirt
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(3.18, 0.32, 2.02), carbonMat);
+    skirt.position.set(-0.74, 0.90, 0);
+    rv.add(skirt);
+
+    // INTERIOR OAK LOUNGE & INDUCTION GALLEY (Visible when cutaway is deployed!)
+    const interior = new THREE.Group();
+    rv.add(interior);
+
+    // White-oak parquet floor
+    const oakDeck = new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.04, 1.76), oakMat);
+    oakDeck.position.set(-0.74, 0.92, 0);
+    interior.add(oakDeck);
+
+    // L-shaped Espresso Leather Dinette Sofa (Rear)
+    const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.38, 1.62), leatherMat);
+    sofaBase.position.set(-1.58, 1.12, -0.02);
+    interior.add(sofaBase);
+
+    const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.56, 1.62), leatherMat);
+    sofaBack.position.set(-2.06, 1.52, -0.02);
+    interior.add(sofaBack);
+
+    // Floating Walnut Dinette Table
+    const tableTop = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.05, 0.92), oakMat);
+    tableTop.position.set(-0.98, 1.46, -0.08);
+    interior.add(tableTop);
+
+    const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.54, 12), darkSteelMat);
+    tableLeg.position.set(-0.98, 1.19, -0.08);
+    interior.add(tableLeg);
+
+    // Induction Galley Counter & Brass Faucet (Front-Far side)
+    const galley = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.72, 0.56), oakMat);
+    galley.position.set(0.02, 1.28, -0.58);
+    interior.add(galley);
+
+    const counterTop = new THREE.Mesh(new THREE.BoxGeometry(1.40, 0.05, 0.60), carbonMat);
+    counterTop.position.set(0.02, 1.66, -0.58);
+    interior.add(counterTop);
+
+    // Warm LED Interior Cove Strip along far upper wall
+    const coveLed = new THREE.Mesh(new THREE.BoxGeometry(2.86, 0.04, 0.05), ledWarmMat);
+    coveLed.position.set(-0.74, 2.26, -0.82);
+    interior.add(coveLed);
+
+    // Translucent Cutaway Near-Side Wall (toggles open/closed cleanly)
+    const nearWallGroup = new THREE.Group();
+    rv.add(nearWallGroup);
+
+    const nearWall = new THREE.Mesh(new THREE.BoxGeometry(3.12, 1.54, 0.10), hullMat);
+    nearWall.position.set(-0.74, 1.62, 0.93);
+    nearWallGroup.add(nearWall);
+
+    const sideWindow = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.62, 0.13), glassMat);
+    sideWindow.position.set(-1.12, 1.76, 0.93);
+    nearWallGroup.add(sideWindow);
+
+    // ARTICULATING POP-TOP SOLAR PENTHOUSE ROOF
+    const roofGroup = new THREE.Group();
+    roofGroup.position.set(-0.74, 2.42, 0);
+    rv.add(roofGroup);
+
+    const roofFrame = new THREE.Mesh(new THREE.BoxGeometry(3.26, 0.14, 2.04), carbonMat);
+    roofFrame.castShadow = true;
+    roofGroup.add(roofFrame);
+
+    const solarPanel = new THREE.Mesh(new THREE.BoxGeometry(3.04, 0.05, 1.84), solarMat);
+    solarPanel.position.y = 0.08;
+    roofGroup.add(solarPanel);
+
+    // Side Awning LED Bar under roof edge
+    const awningLed = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.04, 0.05), ledWarmMat);
+    awningLed.position.set(0, -0.07, 1.00);
+    roofGroup.add(awningLed);
+
+    // 4 Hydraulic Pop-Top Struts connecting habitat corners to elevated roof
+    const struts = [];
+    [[-2.18, 0.88], [-2.18, -0.88], [0.68, 0.88], [0.68, -0.88]].forEach(([sx, sz]) => {
+      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.62, 10), amberCoilMat);
+      s.position.set(sx, 2.55, sz);
+      rv.add(s);
+      struts.push(s);
+    });
+
+    // Start DEPLOYED (Pop-Top Raised + Near Side Wall Cutaway Open so interior lounge shines!)
+    let deployed = true;
+    let deployFactor = 1.0;
+
+    const liveries = {
+      sand: { label: "Sahara Sand", hex: 0xcab693 },
+      obsidian: { label: "Carbon Black", hex: 0x2c313a },
+      sage: { label: "Alpine Sage", hex: 0x6f846d },
+    };
+
+    const camPresets = {
+      hero: { pos: new THREE.Vector3(isMob ? 4.8 : 4.2, isMob ? 2.5 : 2.35, isMob ? 6.4 : 5.7), tgt: new THREE.Vector3(isMob ? 0 : 0.72, 0.85, 0) },
+      cabin: { pos: new THREE.Vector3(-0.35, 1.85, 4.1), tgt: new THREE.Vector3(-0.55, 1.38, -0.2) },
+      solar: { pos: new THREE.Vector3(-2.6, 4.4, 3.6), tgt: new THREE.Vector3(-0.4, 2.3, 0) },
+    };
+    let targetCamPos = null;
+    let targetCamTgt = null;
+
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        targetCamPos = p.pos.clone();
+        targetCamTgt = p.tgt.clone();
+      });
+    });
+
+    document.getElementById("btnDeploy").addEventListener("click", () => {
+      deployed = !deployed;
+      document.getElementById("deployLabel").textContent = deployed ? "Stow Roof & Wall" : "Deploy Camp Cutaway";
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const isCamp = btn.dataset.mode === "camp";
+        document.getElementById("envLabel").textContent = isCamp ? "CAMP NIGHT" : "DESERT DUSK";
+        sunKey.intensity = isCamp ? 2.1 : 3.4;
+        sunKey.color.setHex(isCamp ? 0xffe1b5 : 0xffbd75);
+        cabinWarm.intensity = isCamp ? 4.6 : 2.2;
+        awningGlow.intensity = isCamp ? 2.6 : 1.0;
+        renderer.toneMappingExposure = isCamp ? 1.2 : 1.35;
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((sw) => {
+      sw.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((s) => s.classList.remove("active"));
+        sw.classList.add("active");
+        const lv = liveries[sw.dataset.livery];
+        document.getElementById("liveryLabel").textContent = lv.label;
+        hullMat.color.setHex(lv.hex);
+      });
+    });
+
+    document.getElementById("btnBuild").addEventListener("click", () => {
+      window.open("https://webaura.site/en/book?scope=verona-s1-luxury-rv-camper", "_blank", "noopener");
+    });
+
+    controls.addEventListener("start", () => { targetCamPos = null; targetCamTgt = null; });
+
+    const clock = new THREE.Clock();
+    let readyFired = false;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.getElapsedTime();
+
+      rv.rotation.y = Math.sin(t * 0.22) * 0.28 - 0.35;
+
+      const goal = deployed ? 1.0 : 0.0;
+      deployFactor += (goal - deployFactor) * Math.min(1, dt * 4.8);
+
+      // Raise solar penthouse roof smoothly
+      roofGroup.position.y = 2.42 + deployFactor * 0.56;
+      roofGroup.rotation.z = -deployFactor * 0.05;
+      struts.forEach((s) => {
+        s.scale.y = Math.max(0.05, deployFactor);
+        s.position.y = 2.40 + deployFactor * 0.28;
+        s.visible = deployFactor > 0.06;
+      });
+
+      // Near wall cutaway opens cleanly out of sight when deployed
+      nearWallGroup.visible = deployFactor < 0.85;
+      nearWallGroup.position.z = deployFactor * 1.45;
+      nearWallGroup.position.y = -deployFactor * 0.2;
+
+      if (targetCamPos && targetCamTgt) {
+        camera.position.lerp(targetCamPos, Math.min(1, dt * 4.5));
+        controls.target.lerp(targetCamTgt, Math.min(1, dt * 4.5));
+        if (camera.position.distanceTo(targetCamPos) < 0.04) {
+          targetCamPos = null;
+          targetCamTgt = null;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      if (!readyFired) {
+        readyFired = true;
+        window.__WEBAURA_3D_READY__ = true;
+      }
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
