@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ATHENA S7 — Automated Hospital Pharmacy Robot · WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050d12; --panel: rgba(9, 20, 28, 0.86); --border: rgba(45, 212, 191, 0.36); --text: #f0fdfa; --muted: #94a3b8; --accent: #2dd4bf; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 36% 36%, #11343d 0%, #071921 56%, #030b0f 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: var(--text); }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn.active { background: rgba(45, 212, 191, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.58); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(372px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); color: var(--text); font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(45, 212, 191, 0.22); color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.65); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(45, 212, 191, 0.22); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #2dd4bf 0%, #38bdf8 100%); color: #05070e; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand"><span class="brand-dot"></span><span class="brand-name">ATHENA S7</span><span class="brand-tag" data-i18n="brandTag">ROBOTIC PHARMACY · 99.998% ACCURACY</span></div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup"><button class="btn active" data-cam="hero" data-i18n="camHero">Vault 3/4</button><button class="btn" data-cam="gantry" data-i18n="camArm">Picker Arm</button><button class="btn" data-cam="racks" data-i18n="camRack">FEFO Matrix</button><button class="btn" data-cam="chute" data-i18n="camChute">Dispatch Bay</button></div>
+      <div class="pill-group" id="langGroup"><button class="btn active" data-lang="en">EN</button><button class="btn" data-lang="fa">فا</button><button class="btn" data-lang="ar">عر</button></div>
+    </div>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">MEDTECH ROBOTICS · ZERO-ERROR DISPENSING</div>
+    <h1 data-i18n="headline">Robotic <em>Pharmacy</em> Dispenser</h1>
+    <p class="lede" data-i18n="lede">High-density automated hospital medication vault uniting a dual-axis optical gripper, automated FEFO expiry sorting, and 4-second barcode-verified ward dispensing.</p>
+    <div class="section-label"><span data-i18n="secOps">Dispensing Core</span><span>1,400 PACKS/HR · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btn1" data-i18n="btn1">Picker: DISPENSING</button>
+      <button class="action-btn" id="btn2" data-i18n="btn2">Glass Door: ON</button>
+    </div>
+    <div class="section-label"><span data-i18n="secEd">Clinical Trim</span><span id="edName">Sterile Teal</span></div>
+    <div class="swatches" id="swatches"><button class="swatch active" data-ed="teal"><span class="swatch-dot" style="background:#2dd4bf"></span><span data-i18n="ed1">Sterile Teal</span></button><button class="swatch" data-ed="sky"><span class="swatch-dot" style="background:#38bdf8"></span><span data-i18n="ed2">Med Sky</span></button><button class="swatch" data-ed="pearl"><span class="swatch-dot" style="background:#f1f5f9"></span><span data-i18n="ed3">Pure White</span></button></div>
+    <div class="metrics"><div><div class="metric-k" data-i18n="m1k">Speed</div><div class="metric-v">4.0 sec</div></div><div><div class="metric-k" data-i18n="m2k">Capacity</div><div class="metric-v">18,000</div></div><div><div class="metric-k" data-i18n="m3k">Accuracy</div><div class="metric-v">99.998%</div></div></div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission MedTech 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Watch live robotic picker arm & toggle sterile glass door</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const i18n = {
+  "en": {
+    "dir": "ltr",
+    "brandTag": "ROBOTIC PHARMACY · 99.998% ACCURACY",
+    "camHero": "Vault 3/4",
+    "camArm": "Picker Arm",
+    "camRack": "FEFO Matrix",
+    "camChute": "Dispatch Bay",
+    "eyebrow": "MEDTECH ROBOTICS · ZERO-ERROR DISPENSING",
+    "headline": "Robotic <em>Pharmacy</em> Dispenser",
+    "lede": "High-density automated hospital medication vault uniting a dual-axis optical gripper, automated FEFO expiry sorting, and 4-second barcode-verified ward dispensing.",
+    "secOps": "Dispensing Core",
+    "btn1On": "Picker: DISPENSING",
+    "btn1Off": "Picker: STANDBY",
+    "btn2On": "Glass Door: ON",
+    "btn2Off": "Glass Door: OPEN",
+    "secEd": "Clinical Trim",
+    "ed1": "Sterile Teal",
+    "ed2": "Med Sky",
+    "ed3": "Pure White",
+    "m1k": "Speed",
+    "m2k": "Capacity",
+    "m3k": "Accuracy",
+    "cta": "Commission MedTech 3D Twin →",
+    "hint": "Drag to orbit · Scroll to zoom · Watch live robotic picker arm & toggle sterile glass door",
+    "ctaHref": "https://webaura.site/en/book?scope=3d-web"
+  },
+  "fa": {
+    "dir": "rtl",
+    "brandTag": "ربات داروخانه · دقت ۹۹.۹۹۸٪",
+    "camHero": "نمای دستگاه",
+    "camArm": "بازوی ربات",
+    "camRack": "قفسه FEFO",
+    "camChute": "خروجی نسخه",
+    "eyebrow": "رباتیک پزشکی · توزیع بدون خطا",
+    "headline": "ربات هوشمند <em>داروخانه بیمارستان</em>",
+    "lede": "سامانه رباتیک نگهداری و تحویل خودکار دارو با بازوی اپتیکال دو‌محوره، کنترل تاریخ انقضا و تحویل ۴ ثانیه‌ای بارکددار.",
+    "secOps": "هسته توزیع",
+    "btn1On": "بازوی ربات: فعال",
+    "btn1Off": "بازوی ربات: آماده",
+    "btn2On": "درب شیشه: بسته",
+    "btn2Off": "درب شیشه: باز",
+    "secEd": "رنگ کلینیک",
+    "ed1": "فیروزه‌ای استریل",
+    "ed2": "آبی پزشکی",
+    "ed3": "سفید خالص",
+    "m1k": "سرعت",
+    "m2k": "ظرفیت",
+    "m3k": "دقت",
+    "cta": "سفارش دوقلوی ۳D پزشکی ←",
+    "hint": "برای چرخش بکشید · اسکرول برای زوم · حرکت بازوی ربات و درب شیشه‌ای را تست کنید",
+    "ctaHref": "https://webaura.site/fa/book?scope=3d-web"
+  },
+  "ar": {
+    "dir": "rtl",
+    "brandTag": "صيدلية روبوتية · دقة 99.998%",
+    "camHero": "الخزينة",
+    "camArm": "ذراع الانتقاء",
+    "camRack": "رفوف FEFO",
+    "camChute": "منفذ الصرف",
+    "eyebrow": "روبوتات طبية · صرف بلا أخطاء",
+    "headline": "روبوت <em>صيدلية المستشفى</em> الذكي",
+    "lede": "خزينة صرف دواء آلية عالية الكثافة تجمع ذراع انتقاء بصري ثنائي المحور وفرز الصلاحية وصرف الوصفات خلال 4 ثوانٍ.",
+    "secOps": "نواة الصرف",
+    "btn1On": "الذراع: يعمل",
+    "btn1Off": "الذراع: متوقف",
+    "btn2On": "الباب الزجاجي: مغلق",
+    "btn2Off": "الباب الزجاجي: مفتوح",
+    "secEd": "الطلاء الطبي",
+    "ed1": "تركواز معقم",
+    "ed2": "أزرق طبي",
+    "ed3": "أبيض نقي",
+    "m1k": "السرعة",
+    "m2k": "السعة",
+    "m3k": "الدقة",
+    "cta": "اطلب توأم 3D للأجهزة الطبية ←",
+    "hint": "اسحب للدوران · مرر للتكبير · شاهد حركة الذراع الروبوتي وبدّل الباب الزجاجي",
+    "ctaHref": "https://webaura.site/ar/book?scope=3d-web"
+  }
+};
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(10.2, 4.0, 12.0);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 5.5; controls.maxDistance = 24;
+    controls.target.set(1.2, 2.0, 0);
+
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.72));
+    const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(9, 14, 10); scene.add(key);
+    const tealRim = new THREE.PointLight(0x2dd4bf, 5.2, 20); tealRim.position.set(-5, 3, 5); scene.add(tealRim);
+
+    const grid = new THREE.GridHelper(26, 26, 0x2dd4bf, 0x0f2b33);
+    grid.material.opacity = 0.24; grid.material.transparent = true;
+    scene.add(grid);
+
+    const vault = new THREE.Group();
+    vault.position.set(-0.6, 0, 0);
+    scene.add(vault);
+
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.25, roughness: 0.24 });
+    const darkFrame = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.78, roughness: 0.26 });
+    const accentGlow = new THREE.MeshBasicMaterial({ color: 0x2dd4bf });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x99f6e4, transparent: true, opacity: 0.18, roughness: 0.06, side: THREE.DoubleSide });
+
+    // Enclosure Shell (Back Wall, Top Crown, Base Plinth, Side Columns)
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.5, 2.6), darkFrame); plinth.position.y = 0.25;
+    const crown = new THREE.Mesh(new THREE.BoxGeometry(6.9, 0.45, 2.7), bodyMat); crown.position.y = 4.55;
+    const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(6.7, 0.08, 0.08), accentGlow); ledStrip.position.set(0, 4.3, 1.32);
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(6.6, 3.9, 0.25), darkFrame); backWall.position.set(0, 2.4, -1.1);
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.28, 4.0, 2.5), bodyMat); leftWall.position.set(-3.3, 2.4, 0);
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.28, 4.0, 2.5), bodyMat); rightWall.position.set(3.3, 2.4, 0);
+    vault.add(plinth, crown, ledStrip, backWall, leftWall, rightWall);
+
+    // 4x7 Matrix of Color-Coded Unit-Dose Medication Boxes
+    const packColors = [0x2dd4bf, 0x38bdf8, 0xf59e0b, 0xf472b6, 0x818cf8, 0x34d399];
+    for (let r = 0; r < 4; r++) {
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(6.1, 0.07, 1.15), darkFrame);
+      shelf.position.set(0, 0.95 + r * 0.82, -0.4);
+      vault.add(shelf);
+      for (let c = 0; c < 8; c++) {
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(0.56, 0.44, 0.72),
+          new THREE.MeshStandardMaterial({ color: packColors[(r * 3 + c) % packColors.length], metalness: 0.2, roughness: 0.35 })
+        );
+        box.position.set(-2.55 + c * 0.73, 1.21 + r * 0.82, -0.4);
+        vault.add(box);
+      }
+    }
+
+    // Animated Dual-Axis Robotic Picker Gantry
+    const xRail = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.12, 0.12), darkFrame); xRail.position.set(0, 4.18, 0.68);
+    const yMast = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.65, 0.16), bodyMat); yMast.position.set(0, 2.38, 0.68);
+    const gripper = new THREE.Group();
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.42, 0.56), darkFrame);
+    const scanner = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.06, 0.08), accentGlow); scanner.position.set(0, 0, 0.3);
+    const pickedPack = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.32, 0.42), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.5 }));
+    pickedPack.position.set(0, -0.1, -0.25);
+    gripper.add(head, scanner, pickedPack);
+    gripper.position.set(0, 2.2, 0.68);
+    vault.add(xRail, yMast, gripper);
+
+    // Pneumatic Ward Dispatch Chute on Left Side
+    const chute = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 2.2, 18), glassMat);
+    chute.position.set(-3.95, 1.6, 0.4);
+    const chuteRing = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.04, 10, 24), accentGlow);
+    chuteRing.rotation.x = Math.PI / 2; chuteRing.position.set(-3.95, 2.65, 0.4);
+    vault.add(chute, chuteRing);
+
+    const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(6.35, 3.85, 0.05), glassMat);
+    frontGlass.position.set(0, 2.4, 1.22);
+    vault.add(frontGlass);
+
+    let pickerOn = true, doorOn = true, curLang = 'en';
+    const camPresets = {
+      hero:   { pos: new THREE.Vector3(10.2, 4.0, 12.0), target: new THREE.Vector3(1.2, 2.0, 0) },
+      gantry: { pos: new THREE.Vector3(4.2, 2.8, 6.2),   target: new THREE.Vector3(-0.4, 2.2, 0.4) },
+      racks:  { pos: new THREE.Vector3(0.2, 2.6, 8.6),   target: new THREE.Vector3(-0.4, 2.2, -0.4) },
+      chute:  { pos: new THREE.Vector3(-7.6, 2.8, 6.4),  target: new THREE.Vector3(-3.4, 1.8, 0.2) },
+    };
+    let camTargetPos = camPresets.hero.pos.clone(), camLookAt = camPresets.hero.target.clone(), transitioning = false;
+    const editions = {
+      teal:  { hex: 0x2dd4bf, label: 'Sterile Teal' },
+      sky:   { hex: 0x38bdf8, label: 'Med Sky' },
+      pearl: { hex: 0xf1f5f9, label: 'Pure White' },
+    };
+
+    function applyLang(lang) {
+      curLang = lang; const t = i18n[lang];
+      document.documentElement.lang = lang; document.documentElement.dir = t.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.dataset.i18n;
+        if (k === 'headline') el.innerHTML = t.headline;
+        else if (k === 'btn1') el.textContent = pickerOn ? t.btn1On : t.btn1Off;
+        else if (k === 'btn2') el.textContent = doorOn ? t.btn2On : t.btn2Off;
+        else if (t[k]) el.textContent = t[k];
+      });
+      document.querySelector('.cta').href = t.ctaHref;
+    }
+    document.getElementById('langGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-lang]'); if (!b) return;
+      document.querySelectorAll('#langGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); applyLang(b.dataset.lang);
+    });
+    document.getElementById('camGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cam]'); if (!b) return;
+      document.querySelectorAll('#camGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); camTargetPos = camPresets[b.dataset.cam].pos.clone(); camLookAt = camPresets[b.dataset.cam].target.clone(); transitioning = true;
+    });
+    document.getElementById('btn1').addEventListener('click', (e) => {
+      pickerOn = !pickerOn; e.currentTarget.classList.toggle('active', pickerOn); applyLang(curLang);
+    });
+    document.getElementById('btn2').addEventListener('click', (e) => {
+      doorOn = !doorOn; e.currentTarget.classList.toggle('active', doorOn); frontGlass.visible = doorOn; applyLang(curLang);
+    });
+    document.getElementById('swatches').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-ed]'); if (!b) return;
+      document.querySelectorAll('#swatches .swatch').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); const ed = editions[b.dataset.ed];
+      accentGlow.color.setHex(ed.hex); tealRim.color.setHex(ed.hex); document.getElementById('edName').textContent = ed.label;
+    });
+    controls.addEventListener('start', () => { transitioning = false; });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    const clock = new THREE.Clock(); let frames = 0, pTime = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      if (pickerOn) {
+        pTime += dt;
+        const gx = Math.sin(pTime * 1.1) * 2.35;
+        const gy = 2.35 + Math.cos(pTime * 1.6) * 1.15;
+        yMast.position.x = gx; gripper.position.x = gx; gripper.position.y = gy;
+      }
+      if (transitioning) {
+        camera.position.lerp(camTargetPos, 0.06); controls.target.lerp(camLookAt, 0.06);
+        if (camera.position.distanceTo(camTargetPos) < 0.04) transitioning = false;
+      }
+      controls.update(); renderer.render(scene, camera);
+      if (++frames === 2) window.__WEBAURA_3D_READY = true;
+    }
+    animate();
+      
+  </script>
+</body>
+</html>
