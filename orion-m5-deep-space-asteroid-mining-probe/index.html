@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ORION M5 — Autonomous Asteroid Mining Probe · WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #05040d; --panel: rgba(13, 10, 26, 0.86); --border: rgba(167, 139, 250, 0.36); --text: #f5f3ff; --muted: #c4b5fd; --accent: #fbbf24; --cyan: #a78bfa; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 36% 36%, #1f163b 0%, #0b081b 55%, #03020a 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: var(--text); }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn.active { background: rgba(167, 139, 250, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.58); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(372px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); color: var(--text); font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(167, 139, 250, 0.22); color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.65); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(167, 139, 250, 0.22); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #fbbf24 0%, #a78bfa 100%); color: #05070e; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">ORION M5</span>
+      <span class="brand-tag" data-i18n="brandTag">M-TYPE ASTEROID HARVESTER · 140 KW</span>
+    </div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup">
+        <button class="btn active" data-cam="hero" data-i18n="camHero">Harvest 3/4</button>
+        <button class="btn" data-cam="laser" data-i18n="camLaser">Optical Drill</button>
+        <button class="btn" data-cam="probe" data-i18n="camProbe">Solar Wings</button>
+        <button class="btn" data-cam="rock" data-i18n="camRock">Ore Asteroid</button>
+      </div>
+      <div class="pill-group" id="langGroup">
+        <button class="btn active" data-lang="en">EN</button>
+        <button class="btn" data-lang="fa">فا</button>
+        <button class="btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">DEEP-SPACE ROBOTICS · OPTICAL MINING</div>
+    <h1 data-i18n="headline">Asteroid <em>Laser</em> Harvester</h1>
+    <p class="lede" data-i18n="lede">Autonomous M-type metallic asteroid prospector using 140-kW solar-pumped optical ablation lasers to sublimate platinum-group metals into zero-gravity cryo capture pods.</p>
+    <div class="section-label"><span data-i18n="secOps">Mining Telemetry</span><span>140 KW LASER · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btn1" data-i18n="btn1">Optical Laser: FIRING</button>
+      <button class="action-btn" id="btn2" data-i18n="btn2">Solar Wings: OPEN</button>
+    </div>
+    <div class="section-label"><span data-i18n="secEd">Thermal Shield</span><span id="edName">Kapton Gold</span></div>
+    <div class="swatches" id="swatches">
+      <button class="swatch active" data-ed="gold"><span class="swatch-dot" style="background:#fbbf24"></span><span data-i18n="ed1">Kapton Gold</span></button>
+      <button class="swatch" data-ed="titanium"><span class="swatch-dot" style="background:#94a3b8"></span><span data-i18n="ed2">Titanium</span></button>
+      <button class="swatch" data-ed="violet"><span class="swatch-dot" style="background:#a78bfa"></span><span data-i18n="ed3">Ion Violet</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="metric-k" data-i18n="m1k">Laser</div><div class="metric-v">140 kW</div></div>
+      <div><div class="metric-k" data-i18n="m2k">Payload</div><div class="metric-v">4.2 t</div></div>
+      <div><div class="metric-k" data-i18n="m3k">Yield</div><div class="metric-v">99.4%</div></div>
+    </div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Deep-Tech 3D Visualizer →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle 140 kW optical laser & quad solar arrays</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const i18n = {
+  "en": {
+    "dir": "ltr",
+    "brandTag": "M-TYPE ASTEROID HARVESTER · 140 KW",
+    "camHero": "Harvest 3/4",
+    "camLaser": "Optical Drill",
+    "camProbe": "Solar Wings",
+    "camRock": "Ore Asteroid",
+    "eyebrow": "DEEP-SPACE ROBOTICS · OPTICAL MINING",
+    "headline": "Asteroid <em>Laser</em> Harvester",
+    "lede": "Autonomous M-type metallic asteroid prospector using 140-kW solar-pumped optical ablation lasers to sublimate platinum-group metals into zero-gravity cryo capture pods.",
+    "secOps": "Mining Telemetry",
+    "btn1On": "Optical Laser: FIRING",
+    "btn1Off": "Optical Laser: SAFE",
+    "btn2On": "Solar Wings: OPEN",
+    "btn2Off": "Solar Wings: STOWED",
+    "secEd": "Thermal Shield",
+    "ed1": "Kapton Gold",
+    "ed2": "Titanium",
+    "ed3": "Ion Violet",
+    "m1k": "Laser",
+    "m2k": "Payload",
+    "m3k": "Yield",
+    "cta": "Commission Deep-Tech 3D Visualizer →",
+    "hint": "Drag to orbit · Scroll to zoom · Toggle 140 kW optical laser & quad solar arrays",
+    "ctaHref": "https://webaura.site/en/book?scope=3d-web"
+  },
+  "fa": {
+    "dir": "rtl",
+    "brandTag": "کاوشگر معدن فضایی · لیزر ۱۴۰ کیلووات",
+    "camHero": "نمای عملیات",
+    "camLaser": "پرتو لیزر",
+    "camProbe": "بال خورشیدی",
+    "camRock": "سیارک فلزی",
+    "eyebrow": "رباتیک اعماق فضا · معدن‌کاوی اپتیکال",
+    "headline": "کاوشگر <em>استخراج لیزری</em> سیارک",
+    "lede": "کاوشگر خودران سیارک‌های فلزی با لیزر خورشیدی ۱۴۰ کیلووات برای تصعید و ذخیره فلزات گران‌بها در کپسول‌های بی‌وزنی.",
+    "secOps": "تله‌متری استخراج",
+    "btn1On": "لیزر اپتیکال: فعال",
+    "btn1Off": "لیزر اپتیکال: ایمن",
+    "btn2On": "بال خورشیدی: باز",
+    "btn2Off": "بال خورشیدی: جمع",
+    "secEd": "عایق حرارتی",
+    "ed1": "طلای کاپتون",
+    "ed2": "تیتانیوم",
+    "ed3": "بنفش یونی",
+    "m1k": "توان لیزر",
+    "m2k": "ظرفیت بار",
+    "m3k": "خلوص",
+    "cta": "سفارش شبیه‌ساز ۳D دیپ‌تک ←",
+    "hint": "برای چرخش بکشید · اسکرول برای زوم · پرتو لیزر و بال‌های خورشیدی را کنترل کنید",
+    "ctaHref": "https://webaura.site/fa/book?scope=3d-web"
+  },
+  "ar": {
+    "dir": "rtl",
+    "brandTag": "مسبار تعدين فضائي · ليزر 140 كيلوواط",
+    "camHero": "عملية التعدين",
+    "camLaser": "شعاع الليزر",
+    "camProbe": "الأجنحة الشمسية",
+    "camRock": "الكويكب",
+    "eyebrow": "روبوتات الفضاء · التعدين البصري",
+    "headline": "مسبار <em>تعدين الكويكبات</em> بالليزر",
+    "lede": "مسبار فضائي ذاتي لاستخراج المعادن الثمينة من الكويكبات المعدنية عبر ليزر شمسي بقدرة 140 كيلوواط وكبسولات جمع مبردة.",
+    "secOps": "تحكم التعدين",
+    "btn1On": "الليزر: يعمل",
+    "btn1Off": "الليزر: آمن",
+    "btn2On": "الأجنحة: مفتوحة",
+    "btn2Off": "الأجنحة: مطوية",
+    "secEd": "الدرع الحراري",
+    "ed1": "ذهب كابتون",
+    "ed2": "تيتانيوم",
+    "ed3": "بنفسجي أيوني",
+    "m1k": "الليزر",
+    "m2k": "الحمولة",
+    "m3k": "النقاء",
+    "cta": "اطلب محاكي 3D للتقنيات العميقة ←",
+    "hint": "اسحب للدوران · مرر للتكبير · تحكم بالليزر البصري والأجنحة الشمسية",
+    "ctaHref": "https://webaura.site/ar/book?scope=3d-web"
+  }
+};
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(10.6, 3.6, 12.2);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 5.5; controls.maxDistance = 26;
+    controls.target.set(1.2, 0.3, 0);
+
+    scene.add(new THREE.AmbientLight(0xede9fe, 0.55));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 2.5); sun.position.set(10, 12, 10); scene.add(sun);
+    const laserLight = new THREE.PointLight(0xfbbf24, 6.2, 16); laserLight.position.set(-0.6, -1.0, 0); scene.add(laserLight);
+    const ionRim = new THREE.PointLight(0xa78bfa, 4.8, 20); ionRim.position.set(-5, 3, -5); scene.add(ionRim);
+
+    const rig = new THREE.Group();
+    rig.position.set(-0.6, 0.1, 0);
+    scene.add(rig);
+
+    const foilMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.86, roughness: 0.22 });
+    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.78, roughness: 0.28 });
+    const solarMat = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, metalness: 0.7, roughness: 0.18, emissive: 0x4c1d95, emissiveIntensity: 0.48 });
+    const laserMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.92 });
+    const auraMat = new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.42 });
+
+    // Hovering Autonomous Harvester Spacecraft
+    const probe = new THREE.Group();
+    probe.position.y = 2.35;
+    const bus = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.25, 1.35, 8), foilMat);
+    const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.75, 0.45, 16), darkMetal);
+    dish.position.y = -0.88;
+    const emitter = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 12, 24), laserMat);
+    emitter.rotation.x = Math.PI / 2; emitter.position.y = -1.08;
+    probe.add(bus, dish, emitter);
+
+    // 4 Folding Solar Wings
+    const wingPivots = [];
+    for (let w = 0; w < 4; w++) {
+      const ang = (w / 4) * Math.PI * 2 + Math.PI / 4;
+      const piv = new THREE.Group();
+      piv.rotation.y = ang; piv.position.y = 0.22;
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 1.2), darkMetal); arm.position.z = 1.4;
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.06, 2.8), solarMat); panel.position.z = 2.95;
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.04, 2.86), foilMat); frame.position.z = 2.95; frame.position.y = -0.02;
+      piv.add(arm, panel, frame);
+      wingPivots.push(piv);
+      probe.add(piv);
+    }
+    // 2 Rotating Ore Capture Canisters
+    const pods = new THREE.Group();
+    for (const side of [-1, 1]) {
+      const pod = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.85, 8, 16), darkMetal);
+      pod.position.set(side * 1.48, -0.15, 0);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 8, 20), auraMat);
+      ring.rotation.x = Math.PI / 2; ring.position.set(side * 1.48, -0.15, 0);
+      pods.add(pod, ring);
+    }
+    probe.add(pods);
+    rig.add(probe);
+
+    // Focused Optical Ablation Laser Beam + Impact Glow
+    const beamCore = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.14, 3.1, 16), laserMat);
+    beamCore.position.y = -0.15;
+    const beamHalo = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.42, 3.1, 16), auraMat);
+    beamHalo.position.y = -0.15;
+    const hotspot = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 16), laserMat);
+    hotspot.position.y = -1.48;
+    rig.add(beamCore, beamHalo, hotspot);
+
+    // Rotating Faceted M-Type Metallic Asteroid Below
+    const rockGeo = new THREE.IcosahedronGeometry(1.85, 1);
+    const posAttr = rockGeo.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) {
+      const vx = posAttr.getX(i), vy = posAttr.getY(i), vz = posAttr.getZ(i);
+      const n = 1 + 0.18 * Math.sin(vx * 2.4) * Math.cos(vy * 2.1) + 0.12 * Math.sin(vz * 3.1);
+      posAttr.setXYZ(i, vx * n, vy * n * 0.84, vz * n);
+    }
+    rockGeo.computeVertexNormals();
+    const asteroid = new THREE.Mesh(rockGeo, new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.68, roughness: 0.56, flatShading: true }));
+    asteroid.position.y = -2.45;
+    const vein = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.055, 8, 28), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+    vein.rotation.x = 1.1; vein.rotation.y = 0.4;
+    asteroid.add(vein);
+    rig.add(asteroid);
+
+    // Deep-Space Starfield + Rising Ionized Ore Stream
+    const starGeo = new THREE.BufferGeometry();
+    const sPos = new Float32Array(260 * 3);
+    for (let i = 0; i < 260; i++) {
+      sPos[i*3] = (Math.random() - 0.5) * 32; sPos[i*3+1] = (Math.random() - 0.5) * 20; sPos[i*3+2] = (Math.random() - 0.5) * 28;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe9d5ff, size: 0.075, transparent: true, opacity: 0.68 })));
+
+    const oreGeo = new THREE.BufferGeometry();
+    const oPos = new Float32Array(90 * 3);
+    for (let i = 0; i < 90; i++) {
+      const a = Math.random() * Math.PI * 2, r = 0.08 + Math.random() * 0.36;
+      oPos[i*3] = Math.cos(a) * r; oPos[i*3+1] = -1.4 + Math.random() * 2.8; oPos[i*3+2] = Math.sin(a) * r;
+    }
+    oreGeo.setAttribute('position', new THREE.BufferAttribute(oPos, 3));
+    const orePts = new THREE.Points(oreGeo, new THREE.PointsMaterial({ color: 0xfbbf24, size: 0.09, transparent: true, opacity: 0.9 }));
+    rig.add(orePts);
+
+    let laserOn = true, wingsOpen = true, curLang = 'en';
+    const camPresets = {
+      hero:  { pos: new THREE.Vector3(10.6, 3.6, 12.2), target: new THREE.Vector3(1.2, 0.3, 0) },
+      laser: { pos: new THREE.Vector3(5.2, 0.4, 5.8),   target: new THREE.Vector3(-0.3, -0.5, 0) },
+      probe: { pos: new THREE.Vector3(6.8, 5.4, 7.2),   target: new THREE.Vector3(-0.2, 2.2, 0) },
+      rock:  { pos: new THREE.Vector3(6.4, -1.2, 6.8),  target: new THREE.Vector3(-0.4, -2.2, 0) },
+    };
+    let camTargetPos = camPresets.hero.pos.clone(), camLookAt = camPresets.hero.target.clone(), transitioning = false;
+    const editions = {
+      gold:     { hex: 0xfbbf24, label: 'Kapton Gold' },
+      titanium: { hex: 0x94a3b8, label: 'Titanium Alloy' },
+      violet:   { hex: 0xa78bfa, label: 'Ion Violet' },
+    };
+
+    function applyLang(lang) {
+      curLang = lang; const t = i18n[lang];
+      document.documentElement.lang = lang; document.documentElement.dir = t.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.dataset.i18n;
+        if (k === 'headline') el.innerHTML = t.headline;
+        else if (k === 'btn1') el.textContent = laserOn ? t.btn1On : t.btn1Off;
+        else if (k === 'btn2') el.textContent = wingsOpen ? t.btn2On : t.btn2Off;
+        else if (t[k]) el.textContent = t[k];
+      });
+      document.querySelector('.cta').href = t.ctaHref;
+    }
+    document.getElementById('langGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-lang]'); if (!b) return;
+      document.querySelectorAll('#langGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); applyLang(b.dataset.lang);
+    });
+    document.getElementById('camGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cam]'); if (!b) return;
+      document.querySelectorAll('#camGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); camTargetPos = camPresets[b.dataset.cam].pos.clone(); camLookAt = camPresets[b.dataset.cam].target.clone(); transitioning = true;
+    });
+    document.getElementById('btn1').addEventListener('click', (e) => {
+      laserOn = !laserOn; e.currentTarget.classList.toggle('active', laserOn);
+      beamCore.visible = beamHalo.visible = hotspot.visible = orePts.visible = laserOn;
+      laserLight.intensity = laserOn ? 6.2 : 0.6; applyLang(curLang);
+    });
+    document.getElementById('btn2').addEventListener('click', (e) => {
+      wingsOpen = !wingsOpen; e.currentTarget.classList.toggle('active', wingsOpen); applyLang(curLang);
+    });
+    document.getElementById('swatches').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-ed]'); if (!b) return;
+      document.querySelectorAll('#swatches .swatch').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); const ed = editions[b.dataset.ed];
+      foilMat.color.setHex(ed.hex); document.getElementById('edName').textContent = ed.label;
+    });
+    controls.addEventListener('start', () => { transitioning = false; });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    const clock = new THREE.Clock(); let frames = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      asteroid.rotation.y = t * 0.24; asteroid.rotation.x = Math.sin(t * 0.18) * 0.14;
+      probe.position.y = 2.35 + Math.sin(t * 1.2) * 0.1;
+      pods.rotation.y = t * 0.65;
+      const targetWingTilt = wingsOpen ? 0.08 : 1.15;
+      wingPivots.forEach((p) => { p.rotation.x += (targetWingTilt - p.rotation.x) * 0.06; });
+      if (laserOn) {
+        const p = 0.86 + Math.sin(t * 24) * 0.18;
+        beamHalo.scale.set(p, 1, p);
+        hotspot.scale.setScalar(0.85 + Math.sin(t * 20) * 0.22);
+        const arr = orePts.geometry.attributes.position.array;
+        for (let i = 0; i < arr.length; i += 3) {
+          arr[i+1] += 0.045;
+          if (arr[i+1] > 1.35) arr[i+1] = -1.45;
+        }
+        orePts.geometry.attributes.position.needsUpdate = true;
+      }
+      if (transitioning) {
+        camera.position.lerp(camTargetPos, 0.06); controls.target.lerp(camLookAt, 0.06);
+        if (camera.position.distanceTo(camTargetPos) < 0.04) transitioning = false;
+      }
+      controls.update(); renderer.render(scene, camera);
+      if (++frames === 2) window.__WEBAURA_3D_READY = true;
+    }
+    animate();
+      
+  </script>
+</body>
+</html>
