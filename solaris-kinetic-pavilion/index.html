@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOLARIS K12 — Parametric Kinetic Solar-Tracking Architectural Pavilion · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D parametric solar-tracking kinetic architectural pavilion with 12 articulating bronze louver petals, turquoise reflecting pool, interior lounge cutaway, and live sun-mode switch." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 38% 38%, #faf5ec 0%, #ede2d0 55%, #dfd0b8 100%);
+      --surface: rgba(255, 252, 246, 0.88);
+      --ink: #221b15;
+      --muted: #6b5c4d;
+      --hairline: rgba(34, 27, 21, 0.11);
+      --bronze: #a16228;
+      --pool: #0d9488;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-weight: 700; font-size: 14.5px; letter-spacing: 0.24em; text-transform: uppercase; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .cut-pill {
+      border: 1px solid var(--bronze); background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: #362a20; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.9); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 354px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 18px 46px -22px rgba(34, 27, 21, 0.16);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.15em; text-transform: uppercase; color: var(--bronze);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600;
+      font-size: 38px; line-height: 0.98; color: var(--ink); letter-spacing: -0.01em;
+    }
+    h1 em { font-style: italic; color: var(--bronze); font-weight: 500; }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.72);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { background: var(--bronze); border-color: var(--bronze); color: #fff; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.72);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--bronze); background: #fff; box-shadow: 0 4px 12px -4px rgba(161, 98, 40, 0.24); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #362a20; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #f6c48a; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Solaris K12 Parametric Kinetic Architectural Pavilion"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">SOLARIS · K12</span>
+      <span class="brand-sub">PARAMETRIC KINETIC PAVILION · RESORT &amp; VILLA ARCHITECTURE</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="pavilion">Pavilion 3/4</button>
+        <button class="cam-btn" data-cam="lounge">Fire Lounge</button>
+        <button class="cam-btn" data-cam="oculus">Oculus Sky</button>
+      </div>
+      <button class="cut-pill" id="cutBtn" type="button">
+        <span class="dot"></span>
+        <span id="cutLabel">Kinetic Canopy: Open</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">12 Solar-Tracking Petals · 180 m² Span</div>
+      <h1>Architecture that <em>breathes</em> with the sun.</h1>
+      <p class="lede">
+        Bespoke desert-resort and coastal villa pavilion featuring 12 articulating bronze louver petals, travertine fire-table lounge, and emerald reflecting pool.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Solar Environment</span>
+        <span class="sec-val" id="sunReadout">Golden Hour · Hearth Active</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-sun="golden" type="button">Golden Hour</button>
+        <button class="mode-btn" data-sun="noon" type="button">Desert Noon Shade</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Stone &amp; Metal Palette</span>
+        <span class="sec-val" id="finishName">Desert Travertine &amp; Bronze</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="travertine" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #efe4d2, #c6a57a);"></div>
+          <span>Travertine</span>
+        </button>
+        <button class="swatch" data-finish="alabaster" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #ffffff, #dcd5cb);"></div>
+          <span>Alabaster</span>
+        </button>
+        <button class="swatch" data-finish="basalt" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #43474d, #1f2226);"></div>
+          <span>Basalt</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Shade Delta</span>
+          <span class="metric-v">-11.5 °C</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Louvers</span>
+          <span class="metric-v">12 Kinetic</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Wind Load</span>
+          <span class="metric-v">165 km/h</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Commission Bespoke Pavilion</span>
+        <span class="cta-price">Dubai · Riyadh</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>PETAL ANGLE <strong id="tAngle">48° · SKY OCULUS</strong></span>
+    <span class="sep"></span>
+    <span>INTEGRATED PV <strong>8.4 KWP</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(28, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(isMobile ? 7.2 : 6.45, isMobile ? 3.8 : 3.25, isMobile ? 7.4 : 6.65);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 3.0;
+    controls.maxDistance = 15;
+    controls.maxPolarAngle = Math.PI * 0.48;
+    controls.target.set(isMobile ? 0 : 0.78, 1.02, 0);
+    controls.update();
+
+    scene.add(new THREE.HemisphereLight(0xfff5e4, 0xd8c3a5, 1.25));
+    const sunKey = new THREE.DirectionalLight(0xffdfb0, 2.5);
+    sunKey.position.set(6.5, 7.5, 5.5);
+    sunKey.castShadow = true;
+    sunKey.shadow.mapSize.set(2048, 2048);
+    sunKey.shadow.camera.left = -5; sunKey.shadow.camera.right = 5;
+    sunKey.shadow.camera.top = 5; sunKey.shadow.camera.bottom = -3;
+    sunKey.shadow.bias = -0.0005;
+    scene.add(sunKey);
+
+    const hearthGlow = new THREE.PointLight(0xff8c2b, 2.6, 3.8);
+    hearthGlow.position.set(-0.38, 0.78, 0);
+    scene.add(hearthGlow);
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(8.5, 64), new THREE.ShadowMaterial({ opacity: 0.22 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const finishes = {
+      travertine: { name: "Desert Travertine & Bronze", stone: 0xe9dbc6, metal: 0xb67b42, metalRough: 0.24 },
+      alabaster: { name: "Alabaster & Champagne Gold", stone: 0xf7f4ee, metal: 0xd8b46e, metalRough: 0.20 },
+      basalt: { name: "Volcanic Basalt & Copper", stone: 0x353940, metal: 0xc9703c, metalRough: 0.22 },
+    };
+
+    const stoneMat = new THREE.MeshStandardMaterial({ color: finishes.travertine.stone, roughness: 0.68, metalness: 0.04 });
+    const metalMat = new THREE.MeshPhysicalMaterial({
+      color: finishes.travertine.metal, metalness: 0.88, roughness: finishes.travertine.metalRough, clearcoat: 0.5,
+    });
+    const boucleMat = new THREE.MeshStandardMaterial({ color: 0xfbf7f0, roughness: 0.88, metalness: 0.0 });
+    const waterMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0d9488, emissive: 0x0f766e, emissiveIntensity: 0.25, roughness: 0.06, metalness: 0.12, clearcoat: 1.0,
+    });
+    const flameMat = new THREE.MeshStandardMaterial({
+      color: 0xffb347, emissive: 0xff6b00, emissiveIntensity: 2.6, roughness: 0.2,
+    });
+
+    const pavRoot = new THREE.Group();
+    pavRoot.position.set(isMobile ? 0 : -0.38, 0.01, 0);
+    scene.add(pavRoot);
+
+    // 1. Turquoise Reflecting Infinity Pool Perimeter + Stepped Travertine Floating Podium
+    const poolRim = new THREE.Mesh(new THREE.CylinderGeometry(2.68, 2.75, 0.14, 64), stoneMat);
+    poolRim.position.y = 0.07;
+    poolRim.receiveShadow = true;
+    pavRoot.add(poolRim);
+
+    const poolWater = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.55, 0.155, 64), waterMat);
+    poolWater.position.y = 0.075;
+    pavRoot.add(poolWater);
+
+    const deckSlab = new THREE.Mesh(new THREE.CylinderGeometry(1.96, 2.02, 0.24, 48), stoneMat);
+    deckSlab.position.y = 0.20;
+    deckSlab.castShadow = true; deckSlab.receiveShadow = true;
+    pavRoot.add(deckSlab);
+
+    // 2. Sculptural Interior Fire-Table Lounge + Curved Ivory Boucle Banquettes
+    const fireTable = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.36, 0.34, 32), stoneMat);
+    fireTable.position.y = 0.49;
+    fireTable.castShadow = true;
+    pavRoot.add(fireTable);
+
+    const fireEmber = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 24), flameMat);
+    fireEmber.position.y = 0.67;
+    pavRoot.add(fireEmber);
+
+    // 3 Curved Architectural Lounge Sofas facing the Hearth
+    for (let s = 0; s < 3; s++) {
+      const a = (s / 3) * Math.PI * 2 + 0.5;
+      const sofaSeat = new THREE.Mesh(
+        new THREE.TorusGeometry(1.16, 0.20, 12, 24, Math.PI * 0.42),
+        boucleMat,
+      );
+      sofaSeat.rotation.x = Math.PI / 2;
+      sofaSeat.rotation.z = a;
+      sofaSeat.position.y = 0.46;
+      sofaSeat.castShadow = true;
+      pavRoot.add(sofaSeat);
+
+      const sofaBack = new THREE.Mesh(
+        new THREE.TorusGeometry(1.32, 0.12, 12, 24, Math.PI * 0.42),
+        boucleMat,
+      );
+      sofaBack.rotation.x = Math.PI / 2;
+      sofaBack.rotation.z = a;
+      sofaBack.position.y = 0.68;
+      pavRoot.add(sofaBack);
+    }
+
+    // 3. SIX SLENDER TAPERED BRONZE COLUMNS + UPPER STRUCTURAL OCULUS RING
+    const ringY = 2.02;
+    for (let c = 0; c < 6; c++) {
+      const a = (c / 6) * Math.PI * 2;
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.068, 1.78, 20), metalMat);
+      col.position.set(Math.cos(a) * 1.82, 1.15, Math.sin(a) * 1.82);
+      col.castShadow = true;
+      pavRoot.add(col);
+    }
+
+    const crownRing = new THREE.Mesh(new THREE.TorusGeometry(1.82, 0.065, 18, 64), metalMat);
+    crownRing.rotation.x = Math.PI / 2;
+    crownRing.position.y = ringY;
+    crownRing.castShadow = true;
+    pavRoot.add(crownRing);
+
+    // 4. HERO 12 ARTICULATING PARAMETRIC BRONZE SOLAR-TRACKING LOUVER PETALS!
+    const petals = [];
+    for (let p = 0; p < 12; p++) {
+      const a = (p / 12) * Math.PI * 2;
+      const hinge = new THREE.Group();
+      hinge.position.set(Math.cos(a) * 1.80, ringY, Math.sin(a) * 1.80);
+      hinge.rotation.y = -a;
+
+      // Sculpted Tapered Mashrabiya Architectural Petal Rib + Perforated Inner Blade
+      const petalBlade = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.045, 0.44), metalMat);
+      petalBlade.position.set(-0.76, 0.02, 0);
+      petalBlade.castShadow = true; petalBlade.receiveShadow = true;
+      hinge.add(petalBlade);
+
+      const insetStone = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.052, 0.20), stoneMat);
+      insetStone.position.set(-0.74, 0.02, 0);
+      hinge.add(insetStone);
+
+      pavRoot.add(hinge);
+      petals.push(hinge);
+    }
+
+    // Interactive State
+    let canopyOpen = true;
+    let openProgress = 1;
+    let sunMode = "golden";
+
+    document.getElementById("cutBtn").addEventListener("click", () => {
+      canopyOpen = !canopyOpen;
+      document.getElementById("cutLabel").textContent = canopyOpen ? "Kinetic Canopy: Open" : "Kinetic Canopy: Shaded";
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        sunMode = btn.dataset.sun;
+        if (sunMode === "golden") {
+          canopyOpen = true;
+          sunKey.color.setHex(0xffdfb0);
+          sunKey.position.set(6.5, 6.2, 5.5);
+          hearthGlow.intensity = 2.6;
+          document.getElementById("sunReadout").textContent = "Golden Hour · Hearth Active";
+          document.getElementById("cutLabel").textContent = "Kinetic Canopy: Open";
+        } else {
+          canopyOpen = false;
+          sunKey.color.setHex(0xffffff);
+          sunKey.position.set(1.5, 11.5, 2.5);
+          hearthGlow.intensity = 0.4;
+          document.getElementById("sunReadout").textContent = "Desert Noon · Max Shade";
+          document.getElementById("cutLabel").textContent = "Kinetic Canopy: Shaded";
+        }
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = finishes[btn.dataset.finish];
+        if (!f) return;
+        stoneMat.color.setHex(f.stone);
+        metalMat.color.setHex(f.metal);
+        metalMat.roughness = f.metalRough;
+        document.getElementById("finishName").textContent = f.name;
+      });
+    });
+
+    const camPresets = {
+      pavilion: {
+        pos: new THREE.Vector3(isMobile ? 7.2 : 6.45, isMobile ? 3.8 : 3.25, isMobile ? 7.4 : 6.65),
+        target: new THREE.Vector3(isMobile ? 0 : 0.78, 1.02, 0),
+      },
+      lounge: {
+        pos: new THREE.Vector3(3.15, 1.45, 3.35),
+        target: new THREE.Vector3(-0.35, 0.72, 0),
+      },
+      oculus: {
+        pos: new THREE.Vector3(2.2, 6.2, 3.4),
+        target: new THREE.Vector3(-0.35, 1.5, 0),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Architectural Dossier Sent ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Commission Bespoke Pavilion";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Smooth Parametric Blossom Opening / Closing of all 12 Bronze Louver Petals!
+      openProgress += ((canopyOpen ? 1 : 0) - openProgress) * 0.06;
+      const baseAngle = -0.06 - openProgress * 0.74;
+      for (let i = 0; i < petals.length; i++) {
+        petals[i].rotation.z = baseAngle + Math.sin(t * 0.8 + i * 0.5) * 0.025;
+      }
+      if (frames % 20 === 0) {
+        const deg = Math.round(6 + openProgress * 42);
+        document.getElementById("tAngle").textContent = `${deg}° · ${canopyOpen ? "SKY OCULUS" : "SHADE LOCK"}`;
+      }
+
+      // Subtle Hearth Flicker & Gallery Turntable Drift
+      flameMat.emissiveIntensity = (sunMode === "golden" ? 2.4 : 0.4) + Math.sin(t * 7.5) * 0.35;
+      pavRoot.rotation.y = Math.sin(t * 0.20) * 0.18 - 0.14;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
