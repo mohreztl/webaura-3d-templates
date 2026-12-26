@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NORDKLANG S-04 — Reference Acoustic Monolith · Copenhagen</title>
+  <meta name="description" content="Interactive 3D acoustic configurator for the Nordklang S-04 floorstanding reference speaker with live magnetic grille cutaway, cone excursion physics, and Nordic timber finishes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1ede4;
+      --surface: rgba(249, 246, 239, 0.84);
+      --ink: #17191c;
+      --muted: #5d6065;
+      --hairline: rgba(23, 25, 28, 0.12);
+      --copper: #b46934;
+      --copper-soft: rgba(180, 105, 52, 0.14);
+      --slate: #22262b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 38% 42%, #faf7f0 0%, #ede7da 58%, #e1d8c7 100%);
+      color: var(--ink);
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: grab;
+    }
+    #stage:active { cursor: grabbing; }
+
+    /* Top Nordic Studio Header */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      pointer-events: none;
+    }
+    .brand {
+      pointer-events: auto;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+    .brand-mark {
+      font-family: "DM Sans", sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .brand-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      border-left: 1px solid var(--hairline);
+      padding-left: 14px;
+    }
+    .top-actions {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cam-group {
+      display: flex;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .cam-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .cam-btn:hover { color: var(--ink); }
+    .cam-btn.active {
+      background: var(--ink);
+      color: #f9f6ef;
+    }
+    .grille-pill {
+      border: 1px solid var(--copper);
+      background: var(--ink);
+      color: #f9f6ef;
+      font-family: "DM Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grille-pill:hover { transform: translateY(-1px); background: #2c2f34; }
+    .grille-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e19352;
+      box-shadow: 0 0 8px rgba(225, 147, 82, 0.8);
+    }
+
+    /* Right Editorial Specification Column */
+    .panel {
+      position: fixed;
+      top: 84px;
+      right: 32px;
+      width: 348px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      pointer-events: auto;
+    }
+    .hero-card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 18px 46px -22px rgba(23, 25, 28, 0.16);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--copper);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      font-size: 38px;
+      line-height: 1.02;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+    h1 em {
+      font-style: italic;
+      color: var(--copper);
+      font-weight: 500;
+    }
+    .lede {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.56;
+      color: var(--muted);
+    }
+
+    .control-card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 18px 46px -22px rgba(23, 25, 28, 0.14);
+    }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .swatch {
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 11px;
+      padding: 9px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .swatch:hover { border-color: rgba(23, 25, 28, 0.35); }
+    .swatch.active {
+      border-color: var(--copper);
+      background: #ffffff;
+      box-shadow: 0 4px 12px -4px rgba(180, 105, 52, 0.25);
+    }
+    .chip {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+    }
+    .swatch span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .freq-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .freq-btn {
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 9px;
+      padding: 8px 4px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .freq-btn:hover { color: var(--ink); }
+    .freq-btn.active {
+      background: var(--copper);
+      border-color: var(--copper);
+      color: #fff;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--hairline);
+    }
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .metric-k {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .metric-v {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .cta-btn {
+      width: 100%;
+      border: none;
+      background: var(--ink);
+      color: #f9f6ef;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #2b2f35; transform: translateY(-1px); }
+    .cta-price {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      color: #e6b892;
+    }
+
+    /* Bottom-left Acoustic Telemetry Strip */
+    .telemetry {
+      position: fixed;
+      left: 32px;
+      bottom: 24px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; flex-wrap: wrap; gap: 8px; }
+      .brand-sub { display: none; }
+      .cam-group { display: none; }
+      .panel {
+        top: auto;
+        bottom: 14px;
+        left: 14px;
+        right: 14px;
+        width: auto;
+        gap: 10px;
+      }
+      .hero-card { padding: 14px 16px; }
+      h1 { font-size: 26px; }
+      .lede { display: none; }
+      .control-card { padding: 14px 16px; gap: 10px; }
+      .telemetry { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Nordklang S-04 floorstanding reference speaker"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">NORDKLANG</span>
+      <span class="brand-sub">S-04 REFERENCE · COPENHAGEN ACOUSTIC LAB</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="hero">Elevation</button>
+        <button class="cam-btn" data-cam="driver">Waveguide</button>
+        <button class="cam-btn" data-cam="rear">Terminals</button>
+      </div>
+      <button class="grille-pill" id="grilleBtn" type="button">
+        <span class="grille-dot"></span>
+        <span id="grilleLabel">Magnetic Grille: Off</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="hero-card">
+      <div class="eyebrow">3-Way Acoustic Monolith · WebGL 60FPS</div>
+      <h1>Pure timber, <em>zero</em> resonance.</h1>
+      <p class="lede">
+        CNC-milled 6061 aluminum acoustic baffle paired with a laminated Nordic birch enclosure, titanium waveguide tweeter, and twin 8-inch carbon bass drivers.
+      </p>
+    </div>
+
+    <div class="control-card">
+      <div class="sec-head">
+        <span>Cabinet Finish</span>
+        <span class="sec-val" id="finishName">Nordic Birch</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="birch" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #e5cda8, #c7a272);"></div>
+          <span>Birch</span>
+        </button>
+        <button class="swatch" data-finish="walnut" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #6d4c37, #3e281b);"></div>
+          <span>Walnut</span>
+        </button>
+        <button class="swatch" data-finish="slate" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #4b525c, #23272d);"></div>
+          <span>Titanium</span>
+        </button>
+      </div>
+
+      <div class="sec-head" style="margin-top: 2px;">
+        <span>Acoustic Test Tone</span>
+        <span class="sec-val" id="toneStatus">32 Hz · Sub Excursion</span>
+      </div>
+      <div class="freq-row">
+        <button class="freq-btn" data-mode="off" type="button">Silent</button>
+        <button class="freq-btn active" data-mode="sub" type="button">32 Hz</button>
+        <button class="freq-btn" data-mode="mid" type="button">1.2 kHz</button>
+        <button class="freq-btn" data-mode="air" type="button">8 kHz</button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Sensitivity</span>
+          <span class="metric-v" id="mSpl">91.5 dB</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Excursion</span>
+          <span class="metric-v" id="mExc">±4.2 mm</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Response</span>
+          <span class="metric-v">24Hz–38k</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Reserve Listening Room</span>
+        <span class="cta-price">€14,800 / pair</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>THD <strong id="tThd">0.08%</strong></span>
+    <span class="sep"></span>
+    <span>IMPEDANCE <strong>4 Ω NOMINAL</strong></span>
+    <span class="sep"></span>
+    <span>WEIGHT <strong>46.4 KG</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: true,
+      powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 60);
+    const isMobile = window.innerWidth < 860;
+    camera.position.set(isMobile ? 2.4 : 3.25, isMobile ? 1.85 : 1.78, isMobile ? 5.2 : 4.55);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 1.8;
+    controls.maxDistance = 8.5;
+    controls.maxPolarAngle = Math.PI * 0.505;
+    controls.target.set(isMobile ? 0 : 0.42, 1.38, 0);
+    controls.update();
+
+    // Studio Gallery Lighting
+    const hemi = new THREE.HemisphereLight(0xfffdf8, 0xd8cbb6, 1.15);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight(0xfff7ec, 2.15);
+    keyLight.position.set(4.5, 6.2, 5.4);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 18;
+    keyLight.shadow.camera.left = -3.5;
+    keyLight.shadow.camera.right = 3.5;
+    keyLight.shadow.camera.top = 4.5;
+    keyLight.shadow.camera.bottom = -1.5;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xe4edf8, 1.1);
+    rimLight.position.set(-4.8, 3.8, -3.5);
+    scene.add(rimLight);
+
+    const warmFill = new THREE.PointLight(0xffcb9a, 0.9, 9);
+    warmFill.position.set(-2.2, 1.4, 2.8);
+    scene.add(warmFill);
+
+    // Architectural Limestone Plinth Floor Shadow Receiver
+    const floorGeo = new THREE.CircleGeometry(6.5, 64);
+    const floorMat = new THREE.ShadowMaterial({ opacity: 0.22 });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = 0;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Subtle limestone pedestal disc beneath speaker
+    const padGeo = new THREE.CylinderGeometry(1.18, 1.24, 0.045, 64);
+    const padMat = new THREE.MeshStandardMaterial({ color: 0xe6dfd0, roughness: 0.85, metalness: 0.04 });
+    const pad = new THREE.Mesh(padGeo, padMat);
+    pad.position.set(0, 0.022, 0);
+    pad.receiveShadow = true;
+    scene.add(pad);
+
+    // Procedural Wood / Anodized Metal Textures
+    function createCabinetTexture(baseHex, grainHex, fine = false) {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < (fine ? 420 : 180); i++) {
+        const x = Math.random() * 512;
+        const w = fine ? 1 + Math.random() * 1.5 : 2 + Math.random() * 6;
+        ctx.fillStyle = grainHex;
+        ctx.globalAlpha = fine ? 0.05 + Math.random() * 0.05 : 0.08 + Math.random() * 0.14;
+        ctx.fillRect(x, 0, w, 512);
+      }
+      ctx.globalAlpha = 1;
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createCarbonWeaveTexture() {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#191c20";
+      ctx.fillRect(0, 0, 128, 128);
+      for (let y = 0; y < 128; y += 8) {
+        for (let x = 0; x < 128; x += 8) {
+          ctx.fillStyle = (x / 8 + y / 8) % 2 === 0 ? "#282c32" : "#121519";
+          ctx.fillRect(x, y, 7, 7);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(6, 6);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createLinenGrilleTexture() {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#2b2d30";
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.strokeStyle = "rgba(235, 228, 215, 0.12)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 128; i += 4) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 128); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(128, i); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(8, 18);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const finishes = {
+      birch: {
+        name: "Nordic Birch",
+        tex: createCabinetTexture("#dcc29c", "#a88253"),
+        roughness: 0.42,
+        metalness: 0.05,
+        baffleColor: 0xd9d2c4,
+        baffleMetal: 0.72,
+        baffleRough: 0.28,
+      },
+      walnut: {
+        name: "Smoked Walnut",
+        tex: createCabinetTexture("#563a28", "#2d1c12"),
+        roughness: 0.36,
+        metalness: 0.06,
+        baffleColor: 0x343230,
+        baffleMetal: 0.75,
+        baffleRough: 0.32,
+      },
+      slate: {
+        name: "Anodized Titanium",
+        tex: createCabinetTexture("#3b414a", "#1f2329", true),
+        roughness: 0.28,
+        metalness: 0.68,
+        baffleColor: 0x20242a,
+        baffleMetal: 0.85,
+        baffleRough: 0.24,
+      },
+    };
+
+    const cabinetMat = new THREE.MeshStandardMaterial({
+      map: finishes.birch.tex,
+      roughness: finishes.birch.roughness,
+      metalness: finishes.birch.metalness,
+    });
+    const baffleMat = new THREE.MeshStandardMaterial({
+      color: finishes.birch.baffleColor,
+      metalness: finishes.birch.baffleMetal,
+      roughness: finishes.birch.baffleRough,
+    });
+    const copperMat = new THREE.MeshStandardMaterial({
+      color: 0xc97b42,
+      metalness: 0.9,
+      roughness: 0.22,
+    });
+    const obsidianMat = new THREE.MeshStandardMaterial({
+      color: 0x16181c,
+      metalness: 0.35,
+      roughness: 0.45,
+    });
+    const carbonMat = new THREE.MeshStandardMaterial({
+      map: createCarbonWeaveTexture(),
+      roughness: 0.38,
+      metalness: 0.28,
+    });
+    const surroundMat = new THREE.MeshStandardMaterial({
+      color: 0x1e2024,
+      roughness: 0.65,
+      metalness: 0.08,
+    });
+
+    // Main Floorstanding Speaker Group
+    const speaker = new THREE.Group();
+    speaker.position.set(isMobile ? 0 : -0.22, 0.045, 0);
+    scene.add(speaker);
+
+    // 1. Machined Outrigger Plinth + 4 Brass Decoupling Spikes
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.055, 1.04), obsidianMat);
+    plinth.position.y = 0.095;
+    plinth.castShadow = true;
+    plinth.receiveShadow = true;
+    speaker.add(plinth);
+
+    const spikePositions = [
+      [-0.41, 0.035, 0.46],
+      [0.41, 0.035, 0.46],
+      [-0.41, 0.035, -0.46],
+      [0.41, 0.035, -0.46],
+    ];
+    for (const [sx, sy, sz] of spikePositions) {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.075, 24), copperMat);
+      cone.rotation.x = Math.PI;
+      cone.position.set(sx, sy, sz);
+      cone.castShadow = true;
+      speaker.add(cone);
+
+      const puck = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.048, 0.014, 24), obsidianMat);
+      puck.position.set(sx, 0.007, sz);
+      speaker.add(puck);
+    }
+
+    // 2. Sculpted Tapered Acoustic Timber Enclosure (slightly raked back 3 deg for time alignment)
+    const bodyGroup = new THREE.Group();
+    bodyGroup.position.set(0, 0.125, 0);
+    bodyGroup.rotation.x = -0.045;
+    speaker.add(bodyGroup);
+
+    const enclosure = new THREE.Mesh(new THREE.BoxGeometry(0.66, 2.32, 0.82), cabinetMat);
+    enclosure.position.y = 1.16;
+    enclosure.castShadow = true;
+    enclosure.receiveShadow = true;
+    bodyGroup.add(enclosure);
+
+    // Chamfered Side Acoustic Ribs (subtle vertical architectural flutes)
+    for (const side of [-1, 1]) {
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(0.022, 2.26, 0.76), cabinetMat);
+      trim.position.set(side * 0.338, 1.16, -0.01);
+      trim.castShadow = true;
+      bodyGroup.add(trim);
+    }
+
+    // Top Recessed Copper Acoustic Inlay Cap
+    const topCap = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.025, 0.78), obsidianMat);
+    topCap.position.set(0, 2.332, 0);
+    bodyGroup.add(topCap);
+    const topCopper = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.008, 0.022), copperMat);
+    topCopper.position.set(0, 2.346, 0.31);
+    bodyGroup.add(topCopper);
+
+    // 3. CNC-Milled Aluminum Front Baffle Plate
+    const baffle = new THREE.Mesh(new THREE.BoxGeometry(0.58, 2.24, 0.048), baffleMat);
+    baffle.position.set(0, 1.16, 0.422);
+    baffle.castShadow = true;
+    baffle.receiveShadow = true;
+    bodyGroup.add(baffle);
+
+    // Subtle Vertical Copper Trim Line along baffle edge
+    const badgeBar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.018, 0.012), copperMat);
+    badgeBar.position.set(0, 0.14, 0.449);
+    bodyGroup.add(badgeBar);
+
+    // 4. Drivers Array (animated cone excursion!)
+    const animatedCones = [];
+
+    // 4A. Upper Elliptical CNC Waveguide + Titanium Dome Tweeter (y = 1.98)
+    const tweeterGroup = new THREE.Group();
+    tweeterGroup.position.set(0, 1.96, 0.448);
+    bodyGroup.add(tweeterGroup);
+
+    const wgOuter = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.026, 20, 48), obsidianMat);
+    wgOuter.scale.set(1.18, 0.96, 0.55);
+    tweeterGroup.add(wgOuter);
+
+    const wgRing = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.012, 16, 40), copperMat);
+    wgRing.position.z = 0.006;
+    tweeterGroup.add(wgRing);
+
+    const tweeterDome = new THREE.Mesh(
+      new THREE.SphereGeometry(0.056, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5),
+      copperMat,
+    );
+    tweeterDome.rotation.x = Math.PI / 2;
+    tweeterDome.position.z = -0.004;
+    tweeterGroup.add(tweeterDome);
+    animatedCones.push({ mesh: tweeterDome, baseZ: -0.004, role: "air" });
+
+    // Helper for Carbon Cone Midrange / Woofer Drivers
+    function createWoofer(yPos, radius, role) {
+      const g = new THREE.Group();
+      g.position.set(0, yPos, 0.448);
+
+      // Machined Outer Bezel Ring + 6 Torx Bolts
+      const bezel = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.018, 16, 48), obsidianMat);
+      g.add(bezel);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.01, 10), copperMat);
+        bolt.rotation.x = Math.PI / 2;
+        bolt.position.set(Math.cos(a) * (radius + 0.003), Math.sin(a) * (radius + 0.003), 0.012);
+        g.add(bolt);
+      }
+
+      // Rubber Surround
+      const surround = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.86, 0.022, 16, 48), surroundMat);
+      surround.position.z = 0.004;
+      g.add(surround);
+
+      // Moving Cone Assembly
+      const moving = new THREE.Group();
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(radius * 0.82, 0.095, 48, 1, true),
+        carbonMat,
+      );
+      cone.rotation.x = -Math.PI / 2;
+      cone.position.z = -0.042;
+      cone.material.side = THREE.DoubleSide;
+      moving.add(cone);
+
+      // Machined Copper Phase Plug
+      const plug = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.22, 24, 16), copperMat);
+      plug.scale.set(1, 1, 1.4);
+      plug.position.z = -0.012;
+      moving.add(plug);
+
+      g.add(moving);
+      bodyGroup.add(g);
+      animatedCones.push({ mesh: moving, baseZ: 0, role });
+    }
+
+    // 6.5" Mid-woofer + Twin 8" Low-Frequency Drivers
+    createWoofer(1.50, 0.175, "mid");
+    createWoofer(0.98, 0.225, "sub");
+    createWoofer(0.47, 0.225, "sub");
+
+    // 5. Rear Machined Binding Post Plate & Twin Laminar Bass-Reflex Ports
+    const rearPlate = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.44, 0.02), obsidianMat);
+    rearPlate.position.set(0, 0.46, -0.415);
+    bodyGroup.add(rearPlate);
+
+    for (const [bx, by] of [[-0.07, 0.37], [0.07, 0.37], [-0.07, 0.53], [0.07, 0.53]]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.065, 20), copperMat);
+      post.rotation.x = Math.PI / 2;
+      post.position.set(bx, by, -0.445);
+      bodyGroup.add(post);
+    }
+    for (const py of [1.18, 1.66]) {
+      const portRing = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.016, 16, 36), obsidianMat);
+      portRing.position.set(0, py, -0.412);
+      bodyGroup.add(portRing);
+      const portHole = new THREE.Mesh(new THREE.CircleGeometry(0.088, 32), new THREE.MeshBasicMaterial({ color: 0x090a0c }));
+      portHole.rotation.y = Math.PI;
+      portHole.position.set(0, py, -0.415);
+      bodyGroup.add(portHole);
+    }
+
+    // 6. Magnetic Acoustic Linen Grille (slides smoothly off when toggled)
+    const grilleGroup = new THREE.Group();
+    const grilleMat = new THREE.MeshStandardMaterial({
+      map: createLinenGrilleTexture(),
+      roughness: 0.92,
+      metalness: 0.02,
+      transparent: true,
+      opacity: 0.96,
+    });
+    const grilleMesh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.02, 0.032), grilleMat);
+    grilleMesh.position.set(0, 1.22, 0.478);
+    grilleMesh.castShadow = true;
+    grilleGroup.add(grilleMesh);
+
+    const grilleTag = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.02, 0.008), copperMat);
+    grilleTag.position.set(0, 0.28, 0.496);
+    grilleGroup.add(grilleTag);
+    bodyGroup.add(grilleGroup);
+
+    // 7. Subtle Acoustic Dispersion Wavefront Rings (Copper glowing rings)
+    const waveRings = [];
+    for (let i = 0; i < 4; i++) {
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xc97b42,
+        transparent: true,
+        opacity: 0.0,
+        side: THREE.DoubleSide,
+      });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.172, 64), ringMat);
+      ring.position.set(0, 1.5, 0.48);
+      bodyGroup.add(ring);
+      waveRings.push({ mesh: ring, mat: ringMat, phase: i * 0.25 });
+    }
+
+    // Interactive State
+    let grilleAttached = false;
+    let grilleProgress = 1; // 0 = attached, 1 = detached & floating cleanly to left
+    let acousticMode = "sub";
+
+    const camPresets = {
+      hero: {
+        pos: new THREE.Vector3(isMobile ? 2.4 : 3.25, isMobile ? 1.85 : 1.78, isMobile ? 5.2 : 4.55),
+        target: new THREE.Vector3(isMobile ? 0 : 0.42, 1.38, 0),
+      },
+      driver: {
+        pos: new THREE.Vector3(1.15, 1.82, 2.25),
+        target: new THREE.Vector3(0.08, 1.62, 0.35),
+      },
+      rear: {
+        pos: new THREE.Vector3(-2.45, 1.48, -3.55),
+        target: new THREE.Vector3(0, 1.05, -0.2),
+      },
+    };
+    let camLerp = null;
+
+    // UI Bindings
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    const grilleBtn = document.getElementById("grilleBtn");
+    const grilleLabel = document.getElementById("grilleLabel");
+    grilleBtn.addEventListener("click", () => {
+      grilleAttached = !grilleAttached;
+      grilleLabel.textContent = grilleAttached ? "Magnetic Grille: On" : "Magnetic Grille: Off";
+    });
+
+    const finishName = document.getElementById("finishName");
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = finishes[btn.dataset.finish];
+        if (!f) return;
+        cabinetMat.map = f.tex;
+        cabinetMat.roughness = f.roughness;
+        cabinetMat.metalness = f.metalness;
+        cabinetMat.needsUpdate = true;
+        baffleMat.color.setHex(f.baffleColor);
+        baffleMat.metalness = f.baffleMetal;
+        baffleMat.roughness = f.baffleRough;
+        finishName.textContent = f.name;
+      });
+    });
+
+    const toneStatus = document.getElementById("toneStatus");
+    const mSpl = document.getElementById("mSpl");
+    const mExc = document.getElementById("mExc");
+    const tThd = document.getElementById("tThd");
+    const toneMeta = {
+      off: { label: "Standby · Idle", spl: "0.0 dB", exc: "0.0 mm", thd: "0.00%", y: 1.5 },
+      sub: { label: "32 Hz · Sub Excursion", spl: "91.5 dB", exc: "±4.2 mm", thd: "0.08%", y: 0.72 },
+      mid: { label: "1.2 kHz · Vocal Reference", spl: "92.1 dB", exc: "±1.4 mm", thd: "0.05%", y: 1.50 },
+      air: { label: "8 kHz · Titanium Air", spl: "90.8 dB", exc: "±0.3 mm", thd: "0.03%", y: 1.96 },
+    };
+    document.querySelectorAll(".freq-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".freq-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        acousticMode = btn.dataset.mode;
+        const m = toneMeta[acousticMode];
+        toneStatus.textContent = m.label;
+        mSpl.textContent = m.spl;
+        mExc.textContent = m.exc;
+        tThd.textContent = m.thd;
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Audition Request Prepared ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Reserve Listening Room";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frameCount = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Gentle magnetic grille glide (0 = snapped on baffle, 1 = detached cutaway to the left)
+      const targetGrille = grilleAttached ? 0 : 1;
+      grilleProgress += (targetGrille - grilleProgress) * 0.08;
+      grilleGroup.position.x = -grilleProgress * 0.92;
+      grilleGroup.position.z = grilleProgress * 0.16;
+      grilleGroup.rotation.y = grilleProgress * 0.24;
+      grilleMat.opacity = 0.96 - grilleProgress * 0.42;
+
+      // Subtle speaker breathing turntable drift on hero view
+      speaker.rotation.y = Math.sin(t * 0.35) * 0.12 - 0.18;
+
+      // Physical cone excursion + acoustic wavefront radiation
+      const speed = acousticMode === "sub" ? 11 : acousticMode === "mid" ? 22 : acousticMode === "air" ? 36 : 0;
+      for (const c of animatedCones) {
+        if (acousticMode === "off") {
+          c.mesh.position.z += (c.baseZ - c.mesh.position.z) * 0.15;
+          continue;
+        }
+        const match = c.role === acousticMode;
+        const amp = match
+          ? acousticMode === "sub"
+            ? 0.024
+            : acousticMode === "mid"
+              ? 0.012
+              : 0.005
+          : 0.0025;
+        c.mesh.position.z = c.baseZ + Math.sin(t * speed) * amp;
+      }
+
+      const waveOriginY = toneMeta[acousticMode].y;
+      for (const w of waveRings) {
+        if (acousticMode === "off") {
+          w.mat.opacity *= 0.85;
+          continue;
+        }
+        const p = (t * 0.65 + w.phase) % 1;
+        w.mesh.position.y = waveOriginY;
+        w.mesh.position.z = 0.49 + p * 0.88;
+        const s = 0.75 + p * 2.9;
+        w.mesh.scale.set(s, s, 1);
+        w.mat.opacity = Math.sin(p * Math.PI) * 0.48;
+      }
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frameCount++;
+      if (frameCount === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
