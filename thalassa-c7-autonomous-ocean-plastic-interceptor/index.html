@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>THALASSA C7 — Solar Ocean Plastic Interceptor Catamaran · WebAura 3D Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #021118;
+      --panel: rgba(4, 22, 32, 0.86);
+      --border: rgba(45, 212, 191, 0.36);
+      --text: #f0fdfa;
+      --muted: #99f6e4;
+      --accent: #2dd4bf;
+      --sky: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 38% 36%, #083344 0%, #031926 52%, #020c12 100%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top {
+      position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none;
+    }
+    .brand {
+      pointer-events: auto; display: flex; align-items: center; gap: 12px;
+      padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px);
+    }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: #f0fdfa; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group {
+      display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px);
+    }
+    .btn {
+      border: 0; background: transparent; color: var(--muted);
+      font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px;
+      cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+    }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.07); }
+    .btn.active { background: rgba(45, 212, 191, 0.24); color: #ccfbf1; box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.56); }
+
+    .panel {
+      position: fixed; right: 24px; top: 50%; transform: translateY(-50%);
+      width: min(374px, calc(100vw - 32px)); z-index: 10;
+      padding: 22px 22px 20px; border-radius: 20px;
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 31px; line-height: 1.08; font-weight: 600; color: #f8fafc; margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(6, 36, 50, 0.8); color: #e2e8f0;
+      font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease;
+    }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--accent); background: rgba(45, 212, 191, 0.22); color: #f0fdfa; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(148,163,184,0.22);
+      background: rgba(6, 36, 50, 0.72); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s;
+    }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(45, 212, 191, 0.2); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(45, 212, 191, 0.22); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: #f0fdfa; margin-top: 3px; }
+    .cta {
+      display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px;
+      background: linear-gradient(135deg, #2dd4bf 0%, #38bdf8 100%);
+      color: #021118; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(45, 212, 191, 0.35); }
+    .hint {
+      position: fixed; left: 24px; bottom: 20px; z-index: 10;
+      padding: 8px 14px; border-radius: 999px; background: var(--panel);
+      border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px);
+    }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) {
+      .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; }
+      .hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">THALASSA C7</span>
+      <span class="brand-tag" data-i18n="brandTag">SOLAR INTERCEPTOR · 50 TONS / DAY</span>
+    </div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup">
+        <button class="btn active" data-cam="hero" data-i18n="camHero">Overview</button>
+        <button class="btn" data-cam="conveyor" data-i18n="camBelt">Skimmer Belt</button>
+        <button class="btn" data-cam="hoppers" data-i18n="camBins">Sort Bins</button>
+        <button class="btn" data-cam="solar" data-i18n="camSolar">Solar Roof</button>
+      </div>
+      <div class="pill-group" id="langGroup">
+        <button class="btn active" data-lang="en">EN</button>
+        <button class="btn" data-lang="fa">فا</button>
+        <button class="btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">BLUE ECONOMY · AUTONOMOUS MARINE ESG</div>
+    <h1 data-i18n="headline">Solar Ocean <em>Interceptor</em></h1>
+    <p class="lede" data-i18n="lede">100% solar-electric river and coastal plastic harvester combining sweeping guidance booms, an active conveyor skimmer, AI optical waste sorting, and six swap-ready deck hoppers.</p>
+
+    <div class="section-label"><span data-i18n="secOps">Vessel Controls</span><span>SOLAR · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btnBelt" data-i18n="btnBelt">Skimmer Belt: ON</button>
+      <button class="action-btn active" id="btnBooms" data-i18n="btnBooms">Booms: DEPLOYED</button>
+    </div>
+
+    <div class="section-label"><span data-i18n="secEd">Hull Finish</span><span id="edName">Marine Teal</span></div>
+    <div class="swatches" id="swatches">
+      <button class="swatch active" data-ed="teal"><span class="swatch-dot" style="background:#14b8a6"></span><span data-i18n="ed1">Marine Teal</span></button>
+      <button class="swatch" data-ed="white"><span class="swatch-dot" style="background:#f1f5f9"></span><span data-i18n="ed2">Solar White</span></button>
+      <button class="swatch" data-ed="coral"><span class="swatch-dot" style="background:#f97316"></span><span data-i18n="ed3">Coral ESG</span></button>
+    </div>
+
+    <div class="metrics">
+      <div><div class="metric-k" data-i18n="m1k">Harvest</div><div class="metric-v">50 t/day</div></div>
+      <div><div class="metric-k" data-i18n="m2k">Solar Array</div><div class="metric-v">18.4 kWp</div></div>
+      <div><div class="metric-k" data-i18n="m3k">Hoppers</div><div class="metric-v">6 × 8 m³</div></div>
+    </div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Marine Tech 3D Twin →</a>
+  </aside>
+
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle skimmer conveyor & guidance booms</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const i18n = {
+      en: {
+        dir: 'ltr', brandTag: 'SOLAR INTERCEPTOR · 50 TONS / DAY',
+        camHero: 'Overview', camBelt: 'Skimmer Belt', camBins: 'Sort Bins', camSolar: 'Solar Roof',
+        eyebrow: 'BLUE ECONOMY · AUTONOMOUS MARINE ESG',
+        headline: 'Solar Ocean <em>Interceptor</em>',
+        lede: '100% solar-electric river and coastal plastic harvester combining sweeping guidance booms, an active conveyor skimmer, AI optical waste sorting, and six swap-ready deck hoppers.',
+        secOps: 'Vessel Controls', btnBeltOn: 'Skimmer Belt: ON', btnBeltOff: 'Skimmer Belt: PAUSED',
+        btnBoomOn: 'Booms: DEPLOYED', btnBoomOff: 'Booms: STOWED',
+        secEd: 'Hull Finish', ed1: 'Marine Teal', ed2: 'Solar White', ed3: 'Coral ESG',
+        m1k: 'Harvest', m2k: 'Solar Array', m3k: 'Hoppers',
+        cta: 'Commission Marine Tech 3D Twin →',
+        hint: 'Drag to orbit · Scroll to zoom · Toggle skimmer conveyor & guidance booms',
+        ctaHref: 'https://webaura.site/en/book?scope=3d-web'
+      },
+      fa: {
+        dir: 'rtl', brandTag: 'شناور پاکسازی خورشیدی · ۵۰ تن در روز',
+        camHero: 'نمای کل', camBelt: 'نوار نقاله', camBins: 'مخازن تفکیک', camSolar: 'سقف خورشیدی',
+        eyebrow: 'اقتصاد آبی · رباتیک دریایی و محیط زیست',
+        headline: 'کاتاماران خورشیدی <em>پاکسازی اقیانوس</em>',
+        lede: 'شناور صددرصد خورشیدی جمع‌آوری پلاستیک رودخانه و سواحل با بوم‌های شناور هدایت‌گر، نوار نقاله زنده، تفکیک نوری هوش مصنوعی و شش مخزن ماژولار.',
+        secOps: 'کنترل‌های شناور', btnBeltOn: 'نوار نقاله: روشن', btnBeltOff: 'نوار نقاله: متوقف',
+        btnBoomOn: 'بوم‌ها: بازشده', btnBoomOff: 'بوم‌ها: جمع‌شده',
+        secEd: 'رنگ بدنه', ed1: 'سبز دریایی', ed2: 'سفید خورشیدی', ed3: 'مرجانی',
+        m1k: 'ظرفیت روزانه', m2k: 'پنل خورشیدی', m3k: 'مخازن',
+        cta: 'سفارش دوقلوی سه‌بعدی دریایی ←',
+        hint: 'برای چرخش بکشید · اسکرول برای زوم · نوار نقاله و بازوهای شناور را تست کنید',
+        ctaHref: 'https://webaura.site/fa/book?scope=3d-web'
+      },
+      ar: {
+        dir: 'rtl', brandTag: 'سفينة تنظيف شمسية · 50 طناً يومياً',
+        camHero: 'نظرة عامة', camBelt: 'الحزام الناقل', camBins: 'حاويات الفرز', camSolar: 'السقف الشمسي',
+        eyebrow: 'الاقتصاد الأزرق · الروبوتات البحرية',
+        headline: 'كاتاماران شمسي <em>لتنظيف المحيطات</em>',
+        lede: 'سفينة شمسية كهربائية لجمع البلاستيك الساحلي والنهري مع أذرع توجيه وحزام ناقل حي وفرز بصري بالذكاء الاصطناعي و6 حاويات.',
+        secOps: 'أدوات التحكم', btnBeltOn: 'الحزام الناقل: مفعل', btnBeltOff: 'الحزام الناقل: متوقف',
+        btnBoomOn: 'الأذرع: مفتوحة', btnBoomOff: 'الأذرع: مطوية',
+        secEd: 'طلاء البدن', ed1: 'فيروزي بحري', ed2: 'أبيض شمسي', ed3: 'مرجاني',
+        m1k: 'الجمع اليومي', m2k: 'الطاقة الشمسية', m3k: 'الحاويات',
+        cta: 'اطلب توأماً ثلاثي الأبعاد بحرياً ←',
+        hint: 'اسحب للدوران · مرر للتكبير · جرّب الحزام الناقل وأذرع التوجيه',
+        ctaHref: 'https://webaura.site/ar/book?scope=3d-web'
+      }
+    };
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x021118, 0.02);
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(8.4, 4.6, 9.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 4.6;
+    controls.maxDistance = 22;
+    controls.target.set(-0.1, 0.6, 0);
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xdff9fb, 0.72));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 2.35);
+    sun.position.set(10, 14, 9);
+    scene.add(sun);
+    const waterBounce = new THREE.PointLight(0x2dd4bf, 3.8, 24);
+    waterBounce.position.set(0, -1.2, 4);
+    scene.add(waterBounce);
+
+    // Animated ocean water grid surface
+    const waterGeo = new THREE.PlaneGeometry(38, 38, 42, 42);
+    waterGeo.rotateX(-Math.PI / 2);
+    const waterMat = new THREE.MeshStandardMaterial({
+      color: 0x064e63, metalness: 0.68, roughness: 0.22, transparent: true, opacity: 0.78, wireframe: false
+    });
+    const water = new THREE.Mesh(waterGeo, waterMat);
+    water.position.y = -0.35;
+    scene.add(water);
+
+    const waterWire = new THREE.Mesh(
+      waterGeo,
+      new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.12, wireframe: true })
+    );
+    waterWire.position.y = -0.33;
+    scene.add(waterWire);
+
+    // Materials
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0x0d9488, metalness: 0.45, roughness: 0.28 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.32, roughness: 0.26 });
+    const solarMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x075985, emissiveIntensity: 0.42, metalness: 0.85, roughness: 0.14 });
+    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.62, roughness: 0.34 });
+    const binMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.35, roughness: 0.32 });
+    const accentGlow = new THREE.MeshBasicMaterial({ color: 0x2dd4bf });
+    const amberGlow = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+
+    const vessel = new THREE.Group();
+    vessel.position.set(-0.2, 0.05, 0);
+    scene.add(vessel);
+
+    // Twin Catamaran Pontoon Hulls (along X: +X bow, -X stern)
+    [-2.05, 2.05].forEach((zSide) => {
+      const hullBody = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.72, 0.96), hullMat);
+      hullBody.position.set(0, 0.02, zSide);
+      vessel.add(hullBody);
+
+      const bowNose = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.5, 4), whiteMat);
+      bowNose.rotation.z = -Math.PI / 2;
+      bowNose.rotation.y = Math.PI / 4;
+      bowNose.scale.set(1, 1, 0.78);
+      bowNose.position.set(4.05, 0.06, zSide);
+      vessel.add(bowNose);
+
+      const trimStripe = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.1, 1.0), accentGlow);
+      trimStripe.position.set(0, 0.38, zSide);
+      vessel.add(trimStripe);
+    });
+
+    // Cross Deck Platform
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.2, 3.6), darkMetal);
+    deck.position.set(-0.4, 0.42, 0);
+    vessel.add(deck);
+
+    // Sweeping Arched Monocrystalline Solar Canopy
+    const archGroup = new THREE.Group();
+    const archPillars = [
+      [2.2, 1.45, -1.9], [2.2, 1.45, 1.9],
+      [-2.8, 1.45, -1.9], [-2.8, 1.45, 1.9]
+    ];
+    archPillars.forEach(([x, y, z]) => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 2.2, 12), whiteMat);
+      col.position.set(x, y, z);
+      archGroup.add(col);
+    });
+    const roofFrame = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.16, 4.55), whiteMat);
+    roofFrame.position.set(-0.25, 2.58, 0);
+    archGroup.add(roofFrame);
+
+    // 18 solar cells atop roof
+    for (let r = -2; r <= 2; r++) {
+      for (let c = -1; c <= 1; c++) {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.05, 1.32), solarMat);
+        panel.position.set(-0.25 + r * 1.15, 2.69, c * 1.42);
+        archGroup.add(panel);
+      }
+    }
+    vessel.add(archGroup);
+
+    // Rotating X-band Marine Radar + LiDAR Mast
+    const mastBase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.65, 14), whiteMat);
+    mastBase.position.set(1.5, 3.0, 0);
+    const radarBar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 1.35), accentGlow);
+    radarBar.position.set(1.5, 3.38, 0);
+    vessel.add(mastBase, radarBar);
+
+    // Inclined Forward Skimmer Conveyor Belt
+    const beltFrame = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.22, 1.55), darkMetal);
+    beltFrame.position.set(2.45, 0.62, 0);
+    beltFrame.rotation.z = -0.34;
+    vessel.add(beltFrame);
+
+    const cleats = [];
+    for (let i = 0; i < 12; i++) {
+      const cleat = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.09, 1.38), accentGlow);
+      vessel.add(cleat);
+      cleats.push({ mesh: cleat, offset: i / 12 });
+    }
+
+    // Floating Polymer Waste Particles riding up the conveyor
+    const wasteItems = [];
+    const wasteColors = [0xf43f5e, 0xfacc15, 0x38bdf8, 0xf8fafc];
+    for (let w = 0; w < 18; w++) {
+      const piece = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.11, 0),
+        new THREE.MeshStandardMaterial({ color: wasteColors[w % 4], roughness: 0.4 })
+      );
+      vessel.add(piece);
+      wasteItems.push({ mesh: piece, p: w / 18, laneZ: ((w % 5) - 2) * 0.24 });
+    }
+
+    // Six Modular Sort Hoppers on Aft Deck
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 3; col++) {
+        const bin = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.88, 1.12), binMat);
+        bin.position.set(-0.35 - col * 1.18, 0.98, row === 0 ? -0.78 : 0.78);
+        vessel.add(bin);
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.08, 1.18), whiteMat);
+        rim.position.set(-0.35 - col * 1.18, 1.44, row === 0 ? -0.78 : 0.78);
+        vessel.add(rim);
+      }
+    }
+
+    // Deployable Sweeping Floating Containment Booms (Bow)
+    const leftBoom = new THREE.Group();
+    leftBoom.position.set(4.1, -0.05, 1.95);
+    const lArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 3.6, 8, 12), amberGlow);
+    lArm.rotation.z = Math.PI / 2;
+    lArm.position.x = 1.9;
+    leftBoom.add(lArm);
+
+    const rightBoom = new THREE.Group();
+    rightBoom.position.set(4.1, -0.05, -1.95);
+    const rArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 3.6, 8, 12), amberGlow);
+    rArm.rotation.z = Math.PI / 2;
+    rArm.position.x = 1.9;
+    rightBoom.add(rArm);
+    vessel.add(leftBoom, rightBoom);
+
+    // State
+    let beltOn = true;
+    let boomsOut = true;
+    let curLang = 'en';
+    const camPresets = {
+      hero:     { pos: new THREE.Vector3(8.4, 4.6, 9.2), target: new THREE.Vector3(-0.1, 0.6, 0) },
+      conveyor: { pos: new THREE.Vector3(7.4, 2.2, 4.2), target: new THREE.Vector3(2.5, 0.5, 0) },
+      hoppers:  { pos: new THREE.Vector3(-5.8, 3.4, 5.6), target: new THREE.Vector3(-1.4, 1.0, 0) },
+      solar:    { pos: new THREE.Vector3(2.8, 7.6, 5.2), target: new THREE.Vector3(-0.2, 2.2, 0) }
+    };
+    let camTargetPos = camPresets.hero.pos.clone();
+    let camLookAt = camPresets.hero.target.clone();
+    let transitioning = false;
+
+    const editions = {
+      teal:  { hull: 0x0d9488, bin: 0x38bdf8, label: 'Marine Teal' },
+      white: { hull: 0xe2e8f0, bin: 0x14b8a6, label: 'Solar White' },
+      coral: { hull: 0xea580c, bin: 0xfacc15, label: 'Coral ESG' }
+    };
+
+    function applyLang(lang) {
+      curLang = lang;
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (key === 'headline') el.innerHTML = t.headline;
+        else if (key === 'btnBelt') el.textContent = beltOn ? t.btnBeltOn : t.btnBeltOff;
+        else if (key === 'btnBooms') el.textContent = boomsOut ? t.btnBoomOn : t.btnBoomOff;
+        else if (t[key]) el.textContent = t[key];
+      });
+      document.querySelector('.cta').setAttribute('href', t.ctaHref);
+    }
+
+    document.querySelectorAll('#langGroup .btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#langGroup .btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyLang(btn.dataset.lang);
+      });
+    });
+
+    document.querySelectorAll('#camGroup .btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#camGroup .btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = camPresets[btn.dataset.cam];
+        camTargetPos.copy(p.pos);
+        camLookAt.copy(p.target);
+        transitioning = true;
+      });
+    });
+
+    document.getElementById('btnBelt').addEventListener('click', (e) => {
+      beltOn = !beltOn;
+      e.currentTarget.classList.toggle('active', beltOn);
+      applyLang(curLang);
+    });
+
+    document.getElementById('btnBooms').addEventListener('click', (e) => {
+      boomsOut = !boomsOut;
+      e.currentTarget.classList.toggle('active', boomsOut);
+      applyLang(curLang);
+    });
+
+    document.querySelectorAll('#swatches .swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('#swatches .swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        const ed = editions[sw.dataset.ed];
+        hullMat.color.setHex(ed.hull);
+        binMat.color.setHex(ed.bin);
+        document.getElementById('edName').textContent = ed.label;
+      });
+    });
+
+    controls.addEventListener('start', () => { transitioning = false; });
+
+    const clock = new THREE.Clock();
+    let beltPhase = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.getElapsedTime();
+
+      // Gentle ocean swell heave & roll
+      vessel.position.y = 0.05 + Math.sin(t * 1.4) * 0.09;
+      vessel.rotation.x = Math.sin(t * 1.1) * 0.028;
+      vessel.rotation.z = Math.cos(t * 1.3) * 0.022;
+
+      // Rotating marine radar
+      radarBar.rotation.y += dt * 3.4;
+
+      // Booms open/stow smoothly
+      const targetAngle = boomsOut ? 0.42 : -0.02;
+      leftBoom.rotation.y += (-targetAngle - leftBoom.rotation.y) * 0.07;
+      rightBoom.rotation.y += (targetAngle - rightBoom.rotation.y) * 0.07;
+
+      // Skimmer conveyor cleats & floating plastic moving up inclined belt
+      if (beltOn) beltPhase = (beltPhase + dt * 0.34) % 1;
+      for (const c of cleats) {
+        const u = (c.offset + beltPhase) % 1;
+        c.mesh.position.set(4.15 - u * 3.4, 0.08 + u * 1.24, 0);
+        c.mesh.rotation.z = -0.34;
+      }
+      for (const w of wasteItems) {
+        const u = (w.p + beltPhase) % 1;
+        w.mesh.position.set(4.25 - u * 3.55, 0.14 + u * 1.28, w.laneZ);
+        w.mesh.rotation.y = t * 1.5 + w.p * 6;
+      }
+
+      if (transitioning) {
+        camera.position.lerp(camTargetPos, 0.07);
+        controls.target.lerp(camLookAt, 0.07);
+        if (camera.position.distanceTo(camTargetPos) < 0.06) transitioning = false;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
