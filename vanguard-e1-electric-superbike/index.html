@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VANGUARD E1 — Carbon Solid-State Electric Superbike · 3D WebGL</title>
-  <meta name="description" content="Interactive 3D carbon-fiber electric superbike configurator with fairing cutaway revealing solid-state structural battery core, axial-flux motor, forged wheels, and 3 race liveries." />
+  <meta name="description" content="Interactive 3D carbon-fiber electric superbike configurator with sculpted aerodynamic fairing cutaway revealing solid-state structural 800V battery core, titanium trellis, axial-flux copper motor, forged wheels, and 3 race liveries." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: radial-gradient(circle at 36% 42%, #f4f5f7 0%, #e4e6eb 55%, #cfd3dc 100%);
-      --surface: rgba(255, 255, 255, 0.89);
+      --bg: radial-gradient(circle at 38% 44%, #f7f8fa 0%, #e5e8ef 52%, #cfd5e0 100%);
+      --surface: rgba(255, 255, 255, 0.90);
       --ink: #111318;
       --muted: #525965;
       --hairline: rgba(17, 19, 24, 0.11);
@@ -159,7 +159,7 @@
       </div>
       <button class="cut-pill" id="cutBtn" type="button">
         <span class="dot"></span>
-        <span id="cutLabel">Aero Fairing: Open</span>
+        <span id="cutLabel">Aero Fairing: Cutaway</span>
       </button>
     </div>
   </header>
@@ -169,7 +169,7 @@
       <div class="eyebrow">240 HP Axial-Flux · 178 kg Curb Weight</div>
       <h1>Silent <em>320 km/h</em> carbon fury.</h1>
       <p class="lede">
-        Monocoque forged-carbon electric superbike featuring a structural 800V solid-state battery spine, inverted Ohlins gold forks, and race-track wheel telemetry.
+        Sculpted forged-carbon electric superbike featuring a structural 800V solid-state battery spine, titanium trellis frame, Ohlins gold suspension, and Brembo race braking.
       </p>
     </div>
 
@@ -255,219 +255,477 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.16;
 
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
     const isMobile = window.innerWidth < 860;
-    const camera = new THREE.PerspectiveCamera(27, window.innerWidth / window.innerHeight, 0.1, 60);
-    camera.position.set(isMobile ? 5.6 : 4.95, isMobile ? 2.15 : 1.85, isMobile ? 5.8 : 5.15);
+    const camera = new THREE.PerspectiveCamera(26, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(isMobile ? 5.95 : 5.35, isMobile ? 2.05 : 1.72, isMobile ? 5.95 : 5.45);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 2.4;
-    controls.maxDistance = 11;
+    controls.minDistance = 2.5;
+    controls.maxDistance = 11.5;
     controls.maxPolarAngle = Math.PI * 0.49;
-    controls.target.set(isMobile ? 0 : 0.62, 0.78, 0);
+    controls.target.set(isMobile ? 0 : 0.65, 0.72, 0);
     controls.update();
 
-    scene.add(new THREE.HemisphereLight(0xf9fbff, 0xcad1dc, 1.4));
-    const key = new THREE.DirectionalLight(0xffffff, 2.5);
-    key.position.set(5.5, 9, 6.5);
+    scene.add(new THREE.HemisphereLight(0xf9fbff, 0xc9d1de, 1.38));
+    const key = new THREE.DirectionalLight(0xffffff, 2.55);
+    key.position.set(5.5, 9.5, 6.2);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
-    key.shadow.camera.left = -4; key.shadow.camera.right = 4;
-    key.shadow.camera.top = 4; key.shadow.camera.bottom = -2;
+    key.shadow.camera.left = -4.2; key.shadow.camera.right = 4.2;
+    key.shadow.camera.top = 4.2; key.shadow.camera.bottom = -2;
     key.shadow.bias = -0.0005;
     scene.add(key);
 
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 64), new THREE.ShadowMaterial({ opacity: 0.24 }));
+    const rimLight = new THREE.DirectionalLight(0xdbeafe, 1.1);
+    rimLight.position.set(-5.5, 4.5, -5.0);
+    scene.add(rimLight);
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(8.5, 64), new THREE.ShadowMaterial({ opacity: 0.25 }));
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
 
     const plinth = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.38, 2.46, 0.06, 64),
-      new THREE.MeshStandardMaterial({ color: 0xe6e9ef, roughness: 0.72, metalness: 0.05 }),
+      new THREE.CylinderGeometry(2.55, 2.65, 0.05, 72),
+      new THREE.MeshStandardMaterial({ color: 0xe6e9ef, roughness: 0.68, metalness: 0.06 }),
     );
-    plinth.position.set(isMobile ? 0 : -0.35, 0.03, 0);
+    plinth.position.set(isMobile ? 0 : -0.35, 0.025, 0);
     plinth.receiveShadow = true;
     scene.add(plinth);
 
+    // Subtle metallic studio turntable ring on plinth
+    const ringTrack = new THREE.Mesh(
+      new THREE.TorusGeometry(2.42, 0.012, 12, 80),
+      new THREE.MeshStandardMaterial({ color: 0xb8c1cf, roughness: 0.25, metalness: 0.85 }),
+    );
+    ringTrack.rotation.x = Math.PI / 2;
+    ringTrack.position.set(isMobile ? 0 : -0.35, 0.052, 0);
+    scene.add(ringTrack);
+
     const finishes = {
-      rosso: { name: "Rosso Corsa Carbon", color: 0xcc1f24, metal: 0.42, rough: 0.18 },
-      carbon: { name: "Raw Forged Carbon", color: 0x20242c, metal: 0.56, rough: 0.26 },
-      bianco: { name: "Bianco Perla", color: 0xf1f5f9, metal: 0.22, rough: 0.18 },
+      rosso: { name: "Rosso Corsa Carbon", color: 0xc91a20, metal: 0.44, rough: 0.16 },
+      carbon: { name: "Raw Forged Carbon", color: 0x1e222a, metal: 0.58, rough: 0.24 },
+      bianco: { name: "Bianco Perla", color: 0xf1f5f9, metal: 0.22, rough: 0.16 },
     };
 
     const fairingMat = new THREE.MeshPhysicalMaterial({
       color: finishes.rosso.color, metalness: finishes.rosso.metal, roughness: finishes.rosso.rough,
-      clearcoat: 1.0, clearcoatRoughness: 0.08,
+      clearcoat: 1.0, clearcoatRoughness: 0.07,
     });
-    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x16191f, roughness: 0.36, metalness: 0.44 });
-    const tireMat = new THREE.MeshStandardMaterial({ color: 0x121417, roughness: 0.85, metalness: 0.05 });
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xdca538, roughness: 0.18, metalness: 0.94 });
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0xd5dee8, roughness: 0.18, metalness: 0.94 });
-    const copperCoilMat = new THREE.MeshStandardMaterial({ color: 0xd9753b, roughness: 0.22, metalness: 0.92 });
-    const cellGlowMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 1.6 });
-    const drlMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 2.6 });
-    const tailMat = new THREE.MeshStandardMaterial({ color: 0xff1e2d, emissive: 0xff1e2d, emissiveIntensity: 2.4 });
+    const fairingGhostMat = new THREE.MeshPhysicalMaterial({
+      color: finishes.rosso.color, metalness: 0.35, roughness: 0.16,
+      clearcoat: 1.0, transparent: true, opacity: 0.88, side: THREE.DoubleSide,
+    });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x171a20, roughness: 0.34, metalness: 0.48 });
+    const matteCarbonMat = new THREE.MeshStandardMaterial({ color: 0x20242c, roughness: 0.56, metalness: 0.32 });
+    const seatAlcantaraMat = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.90, metalness: 0.04 });
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x131519, roughness: 0.86, metalness: 0.05 });
+    const titaniumMat = new THREE.MeshStandardMaterial({ color: 0x9aa4b2, roughness: 0.26, metalness: 0.90 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xdca436, roughness: 0.16, metalness: 0.95 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xd8e0ea, roughness: 0.18, metalness: 0.95 });
+    const bremboRedMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.24, metalness: 0.72 });
+    const copperCoilMat = new THREE.MeshStandardMaterial({ color: 0xd97336, roughness: 0.20, metalness: 0.94 });
+    const hvOrangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.36, metalness: 0.18 });
+    const cellGlowMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.55, roughness: 0.18, metalness: 0.3 });
+    const drlMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 2.8 });
+    const tailMat = new THREE.MeshStandardMaterial({ color: 0xff1e2d, emissive: 0xff1e2d, emissiveIntensity: 2.6 });
     const visorMat = new THREE.MeshPhysicalMaterial({
-      color: 0x0f172a, roughness: 0.06, metalness: 0.2, transmission: 0.45, clearcoat: 1.0,
+      color: 0x0b1220, roughness: 0.05, metalness: 0.18, transmission: 0.48, clearcoat: 1.0,
+    });
+    const tftScreenMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a, emissive: 0x0ea5e9, emissiveIntensity: 0.85, roughness: 0.12,
     });
 
     const bikeRoot = new THREE.Group();
-    bikeRoot.position.set(isMobile ? 0 : -0.35, 0.06, 0);
+    bikeRoot.position.set(isMobile ? 0 : -0.35, 0.05, 0);
     scene.add(bikeRoot);
 
-    // Helper: Race Forged Wheel with Twin-5 Gold Spokes, Drilled Brembo Rotor & Caliper
-    function makeWheel(xPos, width) {
-      const wg = new THREE.Group();
-      wg.position.set(xPos, 0.48, 0);
+    // Helper: Strut / Tube between two 3D points
+    function addTube(parent, p1, p2, radius, mat) {
+      const v1 = new THREE.Vector3(...p1);
+      const v2 = new THREE.Vector3(...p2);
+      const dir = new THREE.Vector3().subVectors(v2, v1);
+      const len = dir.length();
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 14), mat);
+      mesh.position.copy(v1).addScaledVector(dir, 0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      mesh.castShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
 
-      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.36, width, 24, 48), tireMat);
+    // 1. FORGED RACE WHEELS WITH TWIN-5 Y-SPOKES & DUAL FLOATING BREMBO DISCS
+    function makeWheel(xPos, tireTube, isFront) {
+      const wg = new THREE.Group();
+      wg.position.set(xPos, 0.44, 0);
+
+      // Slick Pirelli-profile tire (scaled torus for sharp race crown)
+      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.325, tireTube, 28, 60), tireMat);
+      tire.scale.set(1, 1, 1.08);
       tire.castShadow = true;
       wg.add(tire);
 
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.032, 16, 40), goldMat);
-      wg.add(rim);
+      // Forged Rim Barrel + Anodized Gold Outer Lip
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.255, 0.255, tireTube * 1.35, 42, 1, true), carbonMat);
+      barrel.rotation.x = Math.PI / 2;
+      wg.add(barrel);
 
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, width * 1.4, 24), carbonMat);
-      hub.rotation.x = Math.PI / 2;
-      wg.add(hub);
-
-      for (let s = 0; s < 5; s++) {
-        const a = (s / 5) * Math.PI * 2;
-        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.54, 0.03), goldMat);
-        spoke.rotation.z = a;
-        wg.add(spoke);
+      for (const side of [-1, 1]) {
+        const lip = new THREE.Mesh(new THREE.TorusGeometry(0.258, 0.017, 14, 48), goldMat);
+        lip.position.z = side * tireTube * 0.65;
+        wg.add(lip);
       }
 
-      // Stainless Brake Disc Rotor
-      const rotor = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.23, 36), steelMat);
-      rotor.position.z = width * 0.72;
-      wg.add(rotor);
+      // Machined Center Hub + Hollow Axle Nut
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, tireTube * 1.55, 24), titaniumMat);
+      hub.rotation.x = Math.PI / 2;
+      wg.add(hub);
+      const axleHole = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, tireTube * 1.62, 18), carbonMat);
+      axleHole.rotation.x = Math.PI / 2;
+      wg.add(axleHole);
+
+      // 5 Forged Y-Spokes (10 angled arms)
+      for (let s = 0; s < 5; s++) {
+        const base = (s / 5) * Math.PI * 2;
+        for (const spread of [-0.17, 0.17]) {
+          const ang = base + spread;
+          const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.21, 0.026), goldMat);
+          const rMid = 0.155;
+          spoke.position.set(Math.cos(ang) * rMid, Math.sin(ang) * rMid, 0);
+          spoke.rotation.z = ang - Math.PI / 2 + spread * 0.6;
+          wg.add(spoke);
+        }
+      }
+
+      // Floating Brake Rotors (Dual front, single rear)
+      const discSides = isFront ? [-1, 1] : [1];
+      for (const ds of discSides) {
+        const discGroup = new THREE.Group();
+        discGroup.position.z = ds * (tireTube * 0.72);
+        const carrier = new THREE.Mesh(new THREE.RingGeometry(0.078, 0.145, 32), goldMat);
+        carrier.material.side = THREE.DoubleSide;
+        discGroup.add(carrier);
+        const rotor = new THREE.Mesh(new THREE.RingGeometry(0.142, 0.218, 40), steelMat);
+        rotor.material.side = THREE.DoubleSide;
+        discGroup.add(rotor);
+        // Floating bobbins around carrier
+        for (let b = 0; b < 8; b++) {
+          const ba = (b / 8) * Math.PI * 2;
+          const bob = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.014, 10), carbonMat);
+          bob.rotation.x = Math.PI / 2;
+          bob.position.set(Math.cos(ba) * 0.142, Math.sin(ba) * 0.142, 0);
+          discGroup.add(bob);
+        }
+        wg.add(discGroup);
+      }
 
       bikeRoot.add(wg);
       return wg;
     }
 
-    const rearWheel = makeWheel(-0.98, 0.14);
-    const frontWheel = makeWheel(0.98, 0.11);
+    const rearWheel = makeWheel(-0.94, 0.125, false);
+    const frontWheel = makeWheel(0.96, 0.10, true);
 
-    // 1. Structural 800V Solid-State Battery Monocoque Core + Copper Axial-Flux Motor (exposed on Cutaway!)
-    const batteryCore = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.56, 0.36), carbonMat);
-    batteryCore.position.set(0.02, 0.66, 0);
-    batteryCore.castShadow = true;
-    bikeRoot.add(batteryCore);
+    // 2. STRUCTURAL 800V SOLID-STATE BATTERY SPINE + CNC FINS + HV ORANGE CABLES + COPPER MOTOR
+    const spineShape = new THREE.Shape();
+    spineShape.moveTo(-0.42, 0.36);
+    spineShape.lineTo(0.42, 0.36);
+    spineShape.lineTo(0.56, 0.74);
+    spineShape.lineTo(0.24, 0.90);
+    spineShape.lineTo(-0.34, 0.84);
+    spineShape.lineTo(-0.48, 0.56);
+    spineShape.closePath();
 
-    // 4 Glowing Cyan Solid-State Cooling Cell Channels on both sides of Spine
+    const batterySpine = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(spineShape, { depth: 0.30, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.02, bevelSegments: 4 }),
+      carbonMat,
+    );
+    batterySpine.position.z = -0.15;
+    batterySpine.castShadow = true;
+    bikeRoot.add(batterySpine);
+
+    // CNC Brushed Aluminum Cooling Ribs + 5 Glowing Solid-State Cell Modules per side
     for (const side of [-1, 1]) {
-      for (let c = 0; c < 4; c++) {
-        const cell = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.40, 0.04), cellGlowMat);
-        cell.position.set(-0.28 + c * 0.21, 0.66, side * 0.185);
+      for (let c = 0; c < 5; c++) {
+        const cx = -0.26 + c * 0.155;
+        const cell = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.31, 0.028), cellGlowMat);
+        cell.position.set(cx, 0.62, side * 0.165);
+        cell.rotation.z = -0.06;
         bikeRoot.add(cell);
+
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.36, 0.045), titaniumMat);
+        fin.position.set(cx + 0.075, 0.62, side * 0.17);
+        fin.rotation.z = -0.06;
+        bikeRoot.add(fin);
       }
+
+      // High-Voltage 800V Orange Braided Conduit from Battery Spine to Axial-Flux Motor
+      const hvCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.28, 0.44, side * 0.185),
+        new THREE.Vector3(0.02, 0.38, side * 0.195),
+        new THREE.Vector3(-0.26, 0.40, side * 0.175),
+      ]);
+      const hvCable = new THREE.Mesh(new THREE.TubeGeometry(hvCurve, 24, 0.017, 10, false), hvOrangeMat);
+      bikeRoot.add(hvCable);
+
+      // Sculpted Titanium Tubular Trellis Frame Struts
+      addTube(bikeRoot, [0.56, 0.94, side * 0.11], [0.06, 0.88, side * 0.18], 0.019, titaniumMat);
+      addTube(bikeRoot, [0.56, 0.94, side * 0.11], [0.22, 0.62, side * 0.19], 0.017, titaniumMat);
+      addTube(bikeRoot, [0.06, 0.88, side * 0.18], [-0.34, 0.56, side * 0.17], 0.019, titaniumMat);
+      addTube(bikeRoot, [0.22, 0.62, side * 0.19], [-0.34, 0.56, side * 0.17], 0.016, titaniumMat);
+      // Subframe Trellis supporting floating tail
+      addTube(bikeRoot, [-0.28, 0.82, side * 0.14], [-0.92, 1.02, side * 0.08], 0.015, titaniumMat);
+      addTube(bikeRoot, [-0.34, 0.56, side * 0.16], [-0.76, 0.96, side * 0.09], 0.014, titaniumMat);
     }
 
-    // Gleaming Copper Axial-Flux 240HP Direct-Drive Motor Drum at Swingarm Pivot
-    const motorDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.34, 32), copperCoilMat);
+    // Gleaming Copper Axial-Flux 240HP Direct-Drive Motor Drum + Machined End-Plates
+    const motorDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.195, 0.34, 36), copperCoilMat);
     motorDrum.rotation.x = Math.PI / 2;
-    motorDrum.position.set(-0.32, 0.44, 0);
+    motorDrum.position.set(-0.34, 0.43, 0);
     motorDrum.castShadow = true;
     bikeRoot.add(motorDrum);
 
-    // Single-Sided Carbon Swingarm connecting Motor Pivot to Rear Hub
-    const swingarm = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.12, 0.09), carbonMat);
-    swingarm.position.set(-0.66, 0.46, 0.14);
+    for (const side of [-1, 1]) {
+      const statorPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.165, 0.03, 28), titaniumMat);
+      statorPlate.rotation.x = Math.PI / 2;
+      statorPlate.position.set(-0.34, 0.43, side * 0.18);
+      bikeRoot.add(statorPlate);
+    }
+
+    // Sculpted Lower Carbon Belly Pan (Aero Undertray)
+    const bellyShape = new THREE.Shape();
+    bellyShape.moveTo(-0.46, 0.24);
+    bellyShape.quadraticCurveTo(0.05, 0.21, 0.62, 0.29);
+    bellyShape.lineTo(0.54, 0.40);
+    bellyShape.lineTo(-0.42, 0.36);
+    bellyShape.closePath();
+    const bellyPan = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(bellyShape, { depth: 0.32, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.018, bevelSegments: 3 }),
+      matteCarbonMat,
+    );
+    bellyPan.position.z = -0.16;
+    bellyPan.castShadow = true;
+    bikeRoot.add(bellyPan);
+
+    // Sculpted Single-Sided Cast Aluminum Swingarm + Ohlins Rear Monoshock
+    const swingShape = new THREE.Shape();
+    swingShape.moveTo(-0.34, 0.48);
+    swingShape.quadraticCurveTo(-0.62, 0.56, -0.96, 0.47);
+    swingShape.lineTo(-0.96, 0.40);
+    swingShape.quadraticCurveTo(-0.62, 0.43, -0.34, 0.39);
+    swingShape.closePath();
+    const swingarm = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(swingShape, { depth: 0.075, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 3 }),
+      titaniumMat,
+    );
+    swingarm.position.z = 0.105;
     swingarm.castShadow = true;
     bikeRoot.add(swingarm);
 
-    // 2. Inverted Gold Ohlins Front Forks + Clip-On Handlebars + Brembo Front Caliper
-    for (const fz of [-0.14, 0.14]) {
-      const upperFork = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.032, 0.72, 20), goldMat);
-      upperFork.position.set(0.76, 0.88, fz);
-      upperFork.rotation.z = 0.40;
-      upperFork.castShadow = true;
-      bikeRoot.add(upperFork);
-
-      const lowerStanchion = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.44, 16), steelMat);
-      lowerStanchion.position.set(0.92, 0.58, fz);
-      lowerStanchion.rotation.z = 0.40;
-      bikeRoot.add(lowerStanchion);
+    // Rear Ohlins Gold Monoshock with Coiled Spring
+    addTube(bikeRoot, [-0.52, 0.52, 0.02], [-0.26, 0.78, 0.02], 0.024, goldMat);
+    for (let sp = 0; sp < 6; sp++) {
+      const f = 0.22 + (sp / 6) * 0.55;
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.008, 10, 20), bremboRedMat);
+      coil.position.set(-0.52 + f * 0.26, 0.52 + f * 0.26, 0.02);
+      coil.rotation.set(Math.PI / 2 - 0.75, 0, 0);
+      bikeRoot.add(coil);
     }
 
-    const frontCaliper = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.16, 0.09), goldMat);
-    frontCaliper.position.set(0.84, 0.44, 0.11);
-    bikeRoot.add(frontCaliper);
+    // Rear Brembo Caliper
+    const rearCaliper = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.11, 0.06), bremboRedMat);
+    rearCaliper.position.set(-0.84, 0.56, 0.10);
+    bikeRoot.add(rearCaliper);
 
-    // Clip-On Bars + Digital TFT Cockpit
-    for (const bz of [-0.26, 0.26]) {
-      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.34, 14), carbonMat);
-      bar.rotation.x = Math.PI / 2;
-      bar.position.set(0.56, 1.15, bz);
-      bikeRoot.add(bar);
+    // 3. INVERTED GOLD OHLINS FRONT FORKS, TRIPLE CLAMPS, CARBON FENDER & CLIP-ON COCKPIT
+    for (const fz of [-0.135, 0.135]) {
+      addTube(bikeRoot, [0.58, 1.06, fz], [0.80, 0.68, fz], 0.030, goldMat);
+      addTube(bikeRoot, [0.80, 0.68, fz], [0.96, 0.44, fz], 0.021, steelMat);
+      // Radial Front Brembo Stylema Caliper
+      const cal = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.13, 0.065), bremboRedMat);
+      cal.position.set(0.84, 0.39, fz * 0.85);
+      cal.rotation.z = 0.32;
+      bikeRoot.add(cal);
     }
+    // CNC Billet Triple Clamps
+    for (const [cx, cy] of [[0.61, 1.02], [0.69, 0.88]]) {
+      const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.032, 0.31), titaniumMat);
+      clamp.position.set(cx, cy, 0);
+      clamp.rotation.z = 0.52;
+      bikeRoot.add(clamp);
+    }
+    // Curved Carbon Front Mudguard
+    const fender = new THREE.Mesh(
+      new THREE.TorusGeometry(0.415, 0.048, 12, 28, Math.PI * 0.42),
+      carbonMat,
+    );
+    fender.position.set(0.96, 0.44, 0);
+    fender.rotation.z = Math.PI * 0.36;
+    fender.scale.set(1, 1, 1.85);
+    bikeRoot.add(fender);
 
-    // 3. Sculpted Upper Tank, Race Saddle & Razor Aero Tail Section with Crimson LED Blade
-    const tankShape = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.26, 0.44), fairingMat);
-    tankShape.position.set(0.14, 1.06, 0);
-    tankShape.rotation.z = -0.10;
-    tankShape.castShadow = true;
-    bikeRoot.add(tankShape);
+    // Angled Clip-on Handlebars + Grips + TFT Race Dash
+    for (const side of [-1, 1]) {
+      addTube(bikeRoot, [0.57, 1.04, side * 0.14], [0.47, 1.01, side * 0.36], 0.015, carbonMat);
+      addTube(bikeRoot, [0.50, 1.02, side * 0.28], [0.46, 1.005, side * 0.38], 0.021, seatAlcantaraMat);
+    }
+    const tftDash = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.018, 0.18), tftScreenMat);
+    tftDash.position.set(0.70, 1.07, 0);
+    tftDash.rotation.z = -0.55;
+    bikeRoot.add(tftDash);
 
-    const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.10, 0.30), carbonMat);
-    saddle.position.set(-0.42, 0.96, 0);
-    saddle.rotation.z = 0.14;
-    bikeRoot.add(saddle);
+    // 4. SCULPTED ITALIAN MONOCOQUE TANK, RACE SADDLE, HOLLOW TAIL WING & AERODYNAMIC NOSE COWL
+    const tankCurve = new THREE.Shape();
+    tankCurve.moveTo(-0.34, 0.86);
+    tankCurve.quadraticCurveTo(-0.08, 0.90, 0.04, 1.04);
+    tankCurve.quadraticCurveTo(0.24, 1.19, 0.54, 1.09);
+    tankCurve.quadraticCurveTo(0.62, 1.02, 0.56, 0.92);
+    tankCurve.lineTo(-0.30, 0.80);
+    tankCurve.closePath();
 
-    const tailCowling = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.28), fairingMat);
-    tailCowling.position.set(-0.84, 1.08, 0);
-    tailCowling.rotation.z = 0.26;
-    tailCowling.castShadow = true;
-    bikeRoot.add(tailCowling);
+    const sculptedTank = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(tankCurve, { depth: 0.34, bevelEnabled: true, bevelThickness: 0.055, bevelSize: 0.045, bevelSegments: 6 }),
+      fairingMat,
+    );
+    sculptedTank.position.z = -0.17;
+    sculptedTank.castShadow = true;
+    bikeRoot.add(sculptedTank);
 
-    const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.06, 0.24), tailMat);
-    tailLight.position.set(-1.18, 1.16, 0);
-    bikeRoot.add(tailLight);
+    // Alcantara Race Seat Pad
+    const seatShape = new THREE.Shape();
+    seatShape.moveTo(-0.74, 0.99);
+    seatShape.quadraticCurveTo(-0.46, 0.90, -0.22, 0.88);
+    seatShape.lineTo(-0.24, 0.82);
+    seatShape.lineTo(-0.70, 0.91);
+    seatShape.closePath();
+    const raceSeat = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(seatShape, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.02, bevelSegments: 4 }),
+      seatAlcantaraMat,
+    );
+    raceSeat.position.z = -0.12;
+    bikeRoot.add(raceSeat);
 
-    // Aerodynamic Nose Cone, Dark Bubble Windscreen & Twin LED DRL Headlight Blades
-    const noseCone = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.62, 6), fairingMat);
-    noseCone.rotation.z = -Math.PI / 2 - 0.18;
-    noseCone.scale.set(0.85, 1.0, 0.88);
-    noseCone.position.set(0.92, 1.04, 0);
-    noseCone.castShadow = true;
-    bikeRoot.add(noseCone);
+    // Swept Razor Aero Tail Section (Hollow Ducati-Style Twin Side Blades + Crimson LED Bar)
+    const tailShape = new THREE.Shape();
+    tailShape.moveTo(-0.62, 0.94);
+    tailShape.quadraticCurveTo(-0.90, 1.09, -1.24, 1.15);
+    tailShape.lineTo(-1.14, 1.04);
+    tailShape.quadraticCurveTo(-0.88, 0.96, -0.58, 0.86);
+    tailShape.closePath();
 
-    const windscreen = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.48), visorMat);
-    windscreen.scale.set(1.45, 0.72, 0.82);
-    windscreen.position.set(0.76, 1.22, 0);
-    windscreen.rotation.z = -0.35;
-    bikeRoot.add(windscreen);
+    const tailSection = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(tailShape, { depth: 0.20, bevelEnabled: true, bevelThickness: 0.032, bevelSize: 0.024, bevelSegments: 5 }),
+      fairingMat,
+    );
+    tailSection.position.z = -0.10;
+    tailSection.castShadow = true;
+    bikeRoot.add(tailSection);
 
-    for (const lz of [-0.14, 0.14]) {
-      const drl = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.032, 0.03), drlMat);
-      drl.position.set(1.06, 1.02, lz);
-      drl.rotation.z = -0.22;
+    const tailLed = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.026, 0.22), tailMat);
+    tailLed.position.set(-1.21, 1.11, 0);
+    tailLed.rotation.z = 0.22;
+    bikeRoot.add(tailLed);
+
+    // Sculpted Front Aero Nose Cowl + Recessed Twin LED DRL Eyebrows + Double-Bubble Visor
+    const noseShape = new THREE.Shape();
+    noseShape.moveTo(0.48, 0.92);
+    noseShape.quadraticCurveTo(0.76, 1.13, 1.04, 1.02);
+    noseShape.quadraticCurveTo(1.16, 0.95, 1.05, 0.86);
+    noseShape.quadraticCurveTo(0.82, 0.82, 0.50, 0.78);
+    noseShape.closePath();
+
+    const noseCowl = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(noseShape, { depth: 0.26, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.035, bevelSegments: 6 }),
+      fairingMat,
+    );
+    noseCowl.position.z = -0.13;
+    noseCowl.castShadow = true;
+    bikeRoot.add(noseCowl);
+
+    // Front Ram-Air Intake Cavity
+    const ramAir = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.065, 0.16), carbonMat);
+    ramAir.position.set(1.03, 0.92, 0);
+    ramAir.rotation.z = -0.25;
+    bikeRoot.add(ramAir);
+
+    // Twin Aggressive LED DRL Headlight Eyebrows
+    for (const lz of [-0.115, 0.115]) {
+      const drl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.022, 0.024), drlMat);
+      drl.position.set(0.98, 0.97, lz);
+      drl.rotation.z = -0.28;
+      drl.rotation.y = lz > 0 ? -0.22 : 0.22;
       bikeRoot.add(drl);
     }
 
-    // 4. EXPLODING SIDE AERO FAIRINGS + CARBON MOTOGP WINGLETS (glide cleanly outward on Cutaway!)
+    // Swept Smoked Double-Bubble Windscreen
+    const visorShape = new THREE.Shape();
+    visorShape.moveTo(0.52, 1.08);
+    visorShape.quadraticCurveTo(0.78, 1.28, 1.02, 1.04);
+    visorShape.lineTo(0.96, 1.01);
+    visorShape.quadraticCurveTo(0.76, 1.20, 0.54, 1.05);
+    visorShape.closePath();
+    const windscreen = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(visorShape, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.015, bevelSegments: 4 }),
+      visorMat,
+    );
+    windscreen.position.z = -0.11;
+    bikeRoot.add(windscreen);
+
+    // 5. SCULPTED SHARK-GILL SIDE AERO FAIRINGS + MOTOGP BIPLANE CARBON WINGLETS (glides cleanly on Cutaway!)
+    const fairingProfile = new THREE.Shape();
+    fairingProfile.moveTo(-0.32, 0.36);
+    fairingProfile.quadraticCurveTo(0.08, 0.30, 0.62, 0.44);
+    fairingProfile.quadraticCurveTo(0.84, 0.62, 0.72, 0.88);
+    fairingProfile.quadraticCurveTo(0.32, 0.92, -0.08, 0.80);
+    fairingProfile.quadraticCurveTo(-0.38, 0.66, -0.32, 0.36);
+
+    const fairingGeo = new THREE.ExtrudeGeometry(fairingProfile, {
+      depth: 0.022, bevelEnabled: true, bevelThickness: 0.016, bevelSize: 0.016, bevelSegments: 4,
+    });
+
     const sideFairings = [];
     for (const side of [-1, 1]) {
       const fg = new THREE.Group();
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.56, 0.055), fairingMat);
-      panel.castShadow = true;
-      fg.add(panel);
-      // Carbon Aero Downforce Winglet
-      const winglet = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.035, 0.18), carbonMat);
-      winglet.position.set(0.32, 0.16, side * 0.10);
-      winglet.rotation.z = -0.18;
-      fg.add(winglet);
-      fg.position.set(0.14, 0.68, side * 0.24);
+      const shell = new THREE.Mesh(fairingGeo, fairingGhostMat);
+      shell.position.z = side > 0 ? 0 : -0.022;
+      shell.castShadow = true;
+      fg.add(shell);
+
+      // Shark-Gill Carbon Extraction Vents embedded on fairing
+      for (let v = 0; v < 3; v++) {
+        const vent = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.16 - v * 0.02, 0.036), carbonMat);
+        vent.position.set(-0.04 + v * 0.068, 0.62 - v * 0.02, side * 0.014);
+        vent.rotation.z = -0.32;
+        fg.add(vent);
+      }
+
+      // Swept Carbon MotoGP Biplane Downforce Winglet
+      const wingUpper = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.018, 0.14), carbonMat);
+      wingUpper.position.set(0.56, 0.78, side * 0.08);
+      wingUpper.rotation.z = -0.18;
+      wingUpper.rotation.x = side * 0.14;
+      fg.add(wingUpper);
+
+      const wingLower = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.016, 0.12), carbonMat);
+      wingLower.position.set(0.54, 0.71, side * 0.072);
+      wingLower.rotation.z = -0.14;
+      wingLower.rotation.x = side * 0.12;
+      fg.add(wingLower);
+
+      const wingEndplate = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.10, 0.014), carbonMat);
+      wingEndplate.position.set(0.55, 0.745, side * 0.145);
+      wingEndplate.rotation.z = -0.16;
+      fg.add(wingEndplate);
+
+      fg.position.set(0, 0, side * 0.195);
       bikeRoot.add(fg);
       sideFairings.push({ group: fg, side });
     }
@@ -479,7 +737,7 @@
 
     document.getElementById("cutBtn").addEventListener("click", () => {
       cutawayOpen = !cutawayOpen;
-      document.getElementById("cutLabel").textContent = cutawayOpen ? "Aero Fairing: Open" : "Aero Fairing: Track Spec";
+      document.getElementById("cutLabel").textContent = cutawayOpen ? "Aero Fairing: Cutaway" : "Aero Fairing: Track Spec";
     });
 
     document.querySelectorAll(".mode-btn").forEach((btn) => {
@@ -501,22 +759,23 @@
         fairingMat.color.setHex(f.color);
         fairingMat.metalness = f.metal;
         fairingMat.roughness = f.rough;
+        fairingGhostMat.color.setHex(f.color);
         document.getElementById("finishName").textContent = f.name;
       });
     });
 
     const camPresets = {
       track: {
-        pos: new THREE.Vector3(isMobile ? 5.6 : 4.95, isMobile ? 2.15 : 1.85, isMobile ? 5.8 : 5.15),
-        target: new THREE.Vector3(isMobile ? 0 : 0.62, 0.78, 0),
+        pos: new THREE.Vector3(isMobile ? 5.95 : 5.35, isMobile ? 2.05 : 1.72, isMobile ? 5.95 : 5.45),
+        target: new THREE.Vector3(isMobile ? 0 : 0.65, 0.72, 0),
       },
       core: {
-        pos: new THREE.Vector3(0.45, 1.35, 3.35),
-        target: new THREE.Vector3(-0.12, 0.70, 0),
+        pos: new THREE.Vector3(0.45, 1.28, 3.55),
+        target: new THREE.Vector3(-0.08, 0.68, 0),
       },
       front: {
-        pos: new THREE.Vector3(3.85, 1.35, 2.35),
-        target: new THREE.Vector3(0.35, 0.85, 0),
+        pos: new THREE.Vector3(4.15, 1.38, 2.55),
+        target: new THREE.Vector3(0.32, 0.80, 0),
       },
     };
     let camLerp = null;
@@ -550,22 +809,21 @@
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      // Smooth Exploded Fairing Cutaway: glides side aero fairings cleanly upward & outward revealing glowing 800V solid-state core + copper motor!
+      // Smooth Sculpted Aero Cutaway: glides the curved side fairing shells cleanly outward & slightly down/tilted so the titanium trellis, 800V cells, HV orange cables & copper motor shine!
       cutProgress += ((cutawayOpen ? 1 : 0) - cutProgress) * 0.08;
+      fairingGhostMat.opacity = 1.0 - cutProgress * 0.22;
       for (const sf of sideFairings) {
-        sf.group.position.z = sf.side * (0.24 + cutProgress * 0.68);
-        sf.group.position.y = 0.68 + cutProgress * 0.34;
-        sf.group.rotation.x = -sf.side * cutProgress * 0.25;
+        sf.group.position.z = sf.side * (0.195 + cutProgress * 0.56);
+        sf.group.position.y = cutProgress * 0.12;
+        sf.group.rotation.y = sf.side * cutProgress * 0.14;
       }
 
-      // Live Track Dyno Wheel Spin
       if (mode === "dyno") {
         rearWheel.rotation.z -= 0.26;
         frontWheel.rotation.z -= 0.26;
       }
 
-      // Subtle Showroom Orbit Drift
-      bikeRoot.rotation.y = Math.sin(t * 0.24) * 0.18 - 0.14;
+      bikeRoot.rotation.y = Math.sin(t * 0.22) * 0.16 - 0.18;
 
       if (camLerp) {
         camLerp.t = Math.min(1, camLerp.t + 0.045);
