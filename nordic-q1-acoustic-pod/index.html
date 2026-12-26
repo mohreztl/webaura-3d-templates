@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NORDIC Q1 — Modular Acoustic Focus Pod · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D architectural acoustic office booth configurator with swinging frameless acoustic glass door, ribbed felt soundproofing, tunable video-call lighting, and Nordic finishes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 38% 40%, #faf8f4 0%, #efebe3 56%, #e1dbd0 100%);
+      --surface: rgba(255, 254, 251, 0.88);
+      --ink: #1e211e;
+      --muted: #5d625c;
+      --hairline: rgba(30, 33, 30, 0.11);
+      --sage: #3f6353;
+      --oak: #b38354;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-weight: 700; font-size: 14px; letter-spacing: 0.24em; text-transform: uppercase; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .door-pill {
+      border: 1px solid var(--sage); background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .door-pill:hover { transform: translateY(-1px); background: #2d332d; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #6ee0a8; box-shadow: 0 0 8px rgba(110, 224, 168, 0.85); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 350px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 18px 46px -22px rgba(30, 33, 30, 0.16);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--sage);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600;
+      font-size: 38px; line-height: 1.0; color: var(--ink); letter-spacing: -0.01em;
+    }
+    h1 em { font-style: italic; color: var(--sage); font-weight: 500; }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .light-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .light-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.65);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .light-btn.active { background: var(--sage); border-color: var(--sage); color: #fff; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.65);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--sage); background: #fff; box-shadow: 0 4px 12px -4px rgba(63, 99, 83, 0.26); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #313731; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #b9e3ce; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Nordic Q1 Modular Acoustic Focus Pod Configurator"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">NORDIC · Q1</span>
+      <span class="brand-sub">ACOUSTIC ARCHITECTURE · STOCKHOLM WORKSPACE LAB</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="studio">Studio 3/4</button>
+        <button class="cam-btn" data-cam="desk">Interior Desk</button>
+        <button class="cam-btn" data-cam="acoustic">Felt Slats</button>
+      </div>
+      <button class="door-pill" id="doorBtn" type="button">
+        <span class="dot"></span>
+        <span id="doorLabel">Glass Door: Open</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">ISO Class A · -32 dB Speech Privacy</div>
+      <h1>Quiet rooms for <em>open</em> offices.</h1>
+      <p class="lede">
+        Modular Scandinavian solo focus booth crafted in matte birch plywood, laminated acoustic glass, recycled wool felt slats, and silent laminar ventilation.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Studio Lighting Scene</span>
+        <span class="sec-val" id="lightReadout">Video Call · Warm 3200K</span>
+      </div>
+      <div class="light-row">
+        <button class="light-btn" data-light="focus" type="button">Deep Focus (4500K)</button>
+        <button class="light-btn active" data-light="call" type="button">Video Call (3200K)</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Shell & Acoustic Wool Felt</span>
+        <span class="sec-val" id="finishName">Nordic Sage & Birch</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="sage" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #5d8270, #365245);"></div>
+          <span>Sage</span>
+        </button>
+        <button class="swatch" data-finish="oat" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #dfd4c2, #b8a78f);"></div>
+          <span>Oatmeal</span>
+        </button>
+        <button class="swatch" data-finish="slate" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #3f464d, #22262b);"></div>
+          <span>Charcoal</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Speech Drop</span>
+          <span class="metric-v">-32.4 dB</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Air Renewal</span>
+          <span class="metric-v">46 L/s</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Footprint</span>
+          <span class="metric-v">1.1 × 1.0 m</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Request B2B Floorplan Quote</span>
+        <span class="cta-price">€5,800</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>ACOUSTIC SEAL <strong id="tSeal">DOOR OPEN (ACCESS)</strong></span>
+    <span class="sep"></span>
+    <span>ASSEMBLY <strong>45 MIN MODULAR</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(28, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(isMobile ? 4.4 : 4.25, isMobile ? 2.15 : 1.95, isMobile ? 5.2 : 4.45);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.6;
+    controls.maxDistance = 10.5;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMobile ? 0 : 0.62, 1.12, 0);
+    controls.update();
+
+    // Warm Architectural Daylight Studio Lighting
+    scene.add(new THREE.HemisphereLight(0xfffdf8, 0xd8d1c5, 1.1));
+    const key = new THREE.DirectionalLight(0xfff7ea, 2.2);
+    key.position.set(5.5, 8.5, 6);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+    key.shadow.camera.top = 4; key.shadow.camera.bottom = -2;
+    key.shadow.bias = -0.0005;
+    scene.add(key);
+
+    const rim = new THREE.DirectionalLight(0xe4f1f8, 0.9);
+    rim.position.set(-5, 4, -4);
+    scene.add(rim);
+
+    // Architectural Concrete Showroom Floor & Soft Rug Mat
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 64), new THREE.ShadowMaterial({ opacity: 0.22 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const rug = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.15, 2.22, 0.03, 64),
+      new THREE.MeshStandardMaterial({ color: 0xe7e1d7, roughness: 0.92, metalness: 0.02 }),
+    );
+    rug.position.set(isMobile ? 0 : -0.35, 0.015, 0);
+    rug.receiveShadow = true;
+    scene.add(rug);
+
+    // Finishes Palette
+    const finishes = {
+      sage: { name: "Nordic Sage & Birch", shell: 0x456355, felt: 0x769484 },
+      oat: { name: "Oatmeal Sand & Birch", shell: 0xd4c8b5, felt: 0xbba990 },
+      slate: { name: "Charcoal Slate & Birch", shell: 0x2c3137, felt: 0x4b525a },
+    };
+
+    const shellMat = new THREE.MeshStandardMaterial({ color: finishes.sage.shell, roughness: 0.56, metalness: 0.08 });
+    const feltMat = new THREE.MeshStandardMaterial({ color: finishes.sage.felt, roughness: 0.94, metalness: 0.0 });
+    const birchMat = new THREE.MeshStandardMaterial({ color: 0xd9b384, roughness: 0.52, metalness: 0.04 });
+    const carpetMat = new THREE.MeshStandardMaterial({ color: 0x494d50, roughness: 0.96 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x232629, roughness: 0.32, metalness: 0.78 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xdbe0e6, roughness: 0.18, metalness: 0.92 });
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xd9eef5, transparent: true, opacity: 0.26, roughness: 0.04, metalness: 0.05, clearcoat: 1.0,
+    });
+    const ledStripMat = new THREE.MeshBasicMaterial({ color: 0xffe4b8 });
+    const screenMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+    // Pod Root
+    const podRoot = new THREE.Group();
+    podRoot.position.set(isMobile ? 0 : -0.35, 0.03, 0);
+    scene.add(podRoot);
+
+    const W = 1.48, H = 2.28, D = 1.32, T = 0.09;
+
+    // 1. Acoustic Floor Plinth + Anti-Static Interior Carpet
+    const basePlinth = new THREE.Mesh(new THREE.BoxGeometry(W + 0.04, 0.09, D + 0.04), steelMat);
+    basePlinth.position.set(0, 0.045, 0);
+    basePlinth.castShadow = true; basePlinth.receiveShadow = true;
+    podRoot.add(basePlinth);
+
+    const floorCarpet = new THREE.Mesh(new THREE.BoxGeometry(W - T * 1.4, 0.025, D - T * 1.4), carpetMat);
+    floorCarpet.position.set(0, 0.098, 0);
+    floorCarpet.receiveShadow = true;
+    podRoot.add(floorCarpet);
+
+    // 2. Sculpted Matte Acoustic Outer Shell (Left, Right, Back & Rounded Roof Cap)
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(T, H - 0.14, D), shellMat);
+    leftWall.position.set(-W / 2 + T / 2, H / 2 + 0.02, 0);
+    leftWall.castShadow = true; leftWall.receiveShadow = true;
+    podRoot.add(leftWall);
+
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(T, H - 0.14, D), shellMat);
+    rightWall.position.set(W / 2 - T / 2, H / 2 + 0.02, 0);
+    rightWall.castShadow = true; rightWall.receiveShadow = true;
+    podRoot.add(rightWall);
+
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(W, H - 0.14, T), shellMat);
+    backWall.position.set(0, H / 2 + 0.02, -D / 2 + T / 2);
+    backWall.castShadow = true; backWall.receiveShadow = true;
+    podRoot.add(backWall);
+
+    const roofShell = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, 0.12, D + 0.02), shellMat);
+    roofShell.position.set(0, H - 0.02, 0);
+    roofShell.castShadow = true; roofShell.receiveShadow = true;
+    podRoot.add(roofShell);
+
+    // Front Birch Perimeter Trim Frame (Iconic Scandinavian Plywood Edge!)
+    const trimTop = new THREE.Mesh(new THREE.BoxGeometry(W, 0.055, 0.045), birchMat);
+    trimTop.position.set(0, H - 0.075, D / 2 - 0.01);
+    podRoot.add(trimTop);
+    for (const sx of [-W / 2 + 0.028, W / 2 - 0.028]) {
+      const trimSide = new THREE.Mesh(new THREE.BoxGeometry(0.055, H - 0.14, 0.045), birchMat);
+      trimSide.position.set(sx, H / 2 + 0.02, D / 2 - 0.01);
+      podRoot.add(trimSide);
+    }
+
+    // 3. Acoustic Ribbed Wool Felt Interior Lining + Warm Birch Slats
+    const backFelt = new THREE.Mesh(new THREE.BoxGeometry(W - T * 2.05, H - 0.24, 0.04), feltMat);
+    backFelt.position.set(0, H / 2 + 0.02, -D / 2 + T + 0.02);
+    podRoot.add(backFelt);
+
+    // 11 Vertical Acoustic Birch Sound-Diffuser Slats on Back Wall
+    for (let i = -5; i <= 5; i++) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(0.042, H - 0.30, 0.035), birchMat);
+      slat.position.set(i * 0.11, H / 2 + 0.02, -D / 2 + T + 0.05);
+      podRoot.add(slat);
+    }
+    for (const side of [-1, 1]) {
+      const sideFelt = new THREE.Mesh(new THREE.BoxGeometry(0.035, H - 0.24, D - T * 1.6), feltMat);
+      sideFelt.position.set(side * (W / 2 - T - 0.018), H / 2 + 0.02, 0.02);
+      podRoot.add(sideFelt);
+    }
+
+    // 4. Cantilever Birch Laptop Desk, Matte Aluminum Laptop, USB-C Hub & Ergonomic Stool
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.045, 0.44), birchMat);
+    desk.position.set(0.18, 1.02, -0.34);
+    desk.castShadow = true; desk.receiveShadow = true;
+    podRoot.add(desk);
+
+    // Sleek Aluminum Laptop on Desk (with live Video-Call Glow!)
+    const laptopBase = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.015, 0.24), chromeMat);
+    laptopBase.position.set(0.16, 1.052, -0.33);
+    podRoot.add(laptopBase);
+
+    const laptopLid = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.23, 0.012), chromeMat);
+    laptopLid.position.set(0.16, 1.16, -0.45);
+    laptopLid.rotation.x = -0.18;
+    podRoot.add(laptopLid);
+
+    const laptopScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.33, 0.20), screenMat);
+    laptopScreen.position.set(0.16, 1.16, -0.443);
+    laptopScreen.rotation.x = -0.18;
+    podRoot.add(laptopScreen);
+
+    // Ergonomic Active-Sit Bar Stool (Chrome stem + Wool Felt Cushion)
+    const stoolBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.03, 28), steelMat);
+    stoolBase.position.set(-0.22, 0.125, 0.06);
+    podRoot.add(stoolBase);
+    const stoolStem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.62, 16), chromeMat);
+    stoolStem.position.set(-0.22, 0.44, 0.06);
+    podRoot.add(stoolStem);
+    const stoolSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.18, 0.075, 28), feltMat);
+    stoolSeat.position.set(-0.22, 0.76, 0.06);
+    stoolSeat.castShadow = true;
+    podRoot.add(stoolSeat);
+
+    // 5. Recessed Ceiling Linear Studio Light + Silent Rotary Ventilation Fan
+    const ledBar = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.025, 0.12), ledStripMat);
+    ledBar.position.set(0, H - 0.095, -0.12);
+    podRoot.add(ledBar);
+
+    const interiorLight = new THREE.PointLight(0xffdfb0, 2.2, 3.6);
+    interiorLight.position.set(0, H - 0.25, -0.05);
+    podRoot.add(interiorLight);
+
+    const ventRing = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 28), steelMat);
+    ventRing.position.set(0, H + 0.04, 0);
+    podRoot.add(ventRing);
+
+    const fanRotor = new THREE.Group();
+    fanRotor.position.set(0, H + 0.055, 0);
+    for (let b = 0; b < 5; b++) {
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.012, 0.055), chromeMat);
+      blade.rotation.y = (b / 5) * Math.PI * 2;
+      fanRotor.add(blade);
+    }
+    podRoot.add(fanRotor);
+
+    // 6. Articulated Frameless Acoustic Glass Door + Solid Oak Handle (Swings Open Smoothly!)
+    const doorHinge = new THREE.Group();
+    doorHinge.position.set(-W / 2 + 0.07, 0.10, D / 2 - 0.02);
+
+    const doorW = W - 0.14;
+    const doorH = H - 0.19;
+    const doorGlass = new THREE.Mesh(new THREE.BoxGeometry(doorW, doorH, 0.024), glassMat);
+    doorGlass.position.set(doorW / 2, doorH / 2, 0);
+    doorHinge.add(doorGlass);
+
+    // Minimalist Black Gasket Border & Solid Birch Vertical Pull Handle
+    const sealBottom = new THREE.Mesh(new THREE.BoxGeometry(doorW, 0.032, 0.032), steelMat);
+    sealBottom.position.set(doorW / 2, 0.016, 0);
+    doorHinge.add(sealBottom);
+
+    const sealTop = new THREE.Mesh(new THREE.BoxGeometry(doorW, 0.032, 0.032), steelMat);
+    sealTop.position.set(doorW / 2, doorH - 0.016, 0);
+    doorHinge.add(sealTop);
+
+    const handleOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.54, 16), birchMat);
+    handleOuter.position.set(doorW - 0.11, doorH * 0.48, 0.055);
+    doorHinge.add(handleOuter);
+
+    const handleInner = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.54, 16), birchMat);
+    handleInner.position.set(doorW - 0.11, doorH * 0.48, -0.055);
+    doorHinge.add(handleInner);
+
+    for (const hy of [doorH * 0.38, doorH * 0.58]) {
+      const standoff = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.11, 10), chromeMat);
+      standoff.rotation.x = Math.PI / 2;
+      standoff.position.set(doorW - 0.11, hy, 0);
+      doorHinge.add(standoff);
+    }
+
+    podRoot.add(doorHinge);
+
+    // Interactive Controls
+    let doorOpen = true;
+    let doorProgress = 1;
+
+    document.getElementById("doorBtn").addEventListener("click", () => {
+      doorOpen = !doorOpen;
+      document.getElementById("doorLabel").textContent = doorOpen ? "Glass Door: Open" : "Glass Door: Sealed";
+      document.getElementById("tSeal").textContent = doorOpen ? "DOOR OPEN (ACCESS)" : "SEALED (-32.4 dB)";
+    });
+
+    document.querySelectorAll(".light-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".light-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const isCall = btn.dataset.light === "call";
+        interiorLight.color.setHex(isCall ? 0xffdfb0 : 0xeef6ff);
+        interiorLight.intensity = isCall ? 2.4 : 1.75;
+        ledStripMat.color.setHex(isCall ? 0xffe4b8 : 0xf4f9ff);
+        screenMat.color.setHex(isCall ? 0x38bdf8 : 0x34d399);
+        document.getElementById("lightReadout").textContent = isCall ? "Video Call · Warm 3200K" : "Deep Focus · Crisp 4500K";
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = finishes[btn.dataset.finish];
+        if (!f) return;
+        shellMat.color.setHex(f.shell);
+        feltMat.color.setHex(f.felt);
+        document.getElementById("finishName").textContent = f.name;
+      });
+    });
+
+    const camPresets = {
+      studio: {
+        pos: new THREE.Vector3(isMobile ? 4.4 : 4.25, isMobile ? 2.15 : 1.95, isMobile ? 5.2 : 4.45),
+        target: new THREE.Vector3(isMobile ? 0 : 0.62, 1.12, 0),
+      },
+      desk: {
+        pos: new THREE.Vector3(1.15, 1.55, 2.75),
+        target: new THREE.Vector3(-0.22, 1.05, -0.25),
+      },
+      acoustic: {
+        pos: new THREE.Vector3(-2.65, 1.68, 3.25),
+        target: new THREE.Vector3(-0.25, 1.15, -0.35),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "BIM & CAD Pack Ready ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Request B2B Floorplan Quote";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Smooth Acoustic Glass Door Swing (-1.12 rad opens outward smoothly)
+      doorProgress += ((doorOpen ? 1 : 0) - doorProgress) * 0.08;
+      doorHinge.rotation.y = -doorProgress * 1.12;
+
+      // Silent Roof Ventilation Diffuser Rotation
+      fanRotor.rotation.y = t * 2.4;
+
+      // Subtle architectural showroom float rotation
+      podRoot.rotation.y = Math.sin(t * 0.22) * 0.14 - 0.18;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
