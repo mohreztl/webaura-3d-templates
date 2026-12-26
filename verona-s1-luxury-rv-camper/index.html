@@ -233,8 +233,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
       }
     }
   </script>
@@ -245,7 +245,7 @@
     import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
     const canvas = document.getElementById("stage");
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -654,9 +654,9 @@
       controls.update();
       renderer.render(scene, camera);
 
-      if (!readyFired) {
+      if (!readyFired && t > 0.25) {
         readyFired = true;
-        window.__WEBAURA_3D_READY__ = true;
+        window.__WEBAURA_3D_READY = true;
       }
     }
     animate();
