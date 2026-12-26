@@ -262,16 +262,16 @@
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
     const isMobile = window.innerWidth < 860;
-    const camera = new THREE.PerspectiveCamera(28, window.innerWidth / window.innerHeight, 0.1, 60);
-    camera.position.set(isMobile ? 7.2 : 6.45, isMobile ? 3.8 : 3.25, isMobile ? 7.4 : 6.65);
+    const camera = new THREE.PerspectiveCamera(27, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(isMobile ? 8.6 : 8.15, isMobile ? 4.4 : 4.05, isMobile ? 8.8 : 8.25);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.minDistance = 3.0;
-    controls.maxDistance = 15;
+    controls.maxDistance = 16;
     controls.maxPolarAngle = Math.PI * 0.48;
-    controls.target.set(isMobile ? 0 : 0.78, 1.02, 0);
+    controls.target.set(isMobile ? 0 : 0.88, 1.48, 0);
     controls.update();
 
     scene.add(new THREE.HemisphereLight(0xfff5e4, 0xd8c3a5, 1.25));
@@ -449,8 +449,8 @@
 
     const camPresets = {
       pavilion: {
-        pos: new THREE.Vector3(isMobile ? 7.2 : 6.45, isMobile ? 3.8 : 3.25, isMobile ? 7.4 : 6.65),
-        target: new THREE.Vector3(isMobile ? 0 : 0.78, 1.02, 0),
+        pos: new THREE.Vector3(isMobile ? 8.6 : 8.15, isMobile ? 4.4 : 4.05, isMobile ? 8.8 : 8.25),
+        target: new THREE.Vector3(isMobile ? 0 : 0.88, 1.48, 0),
       },
       lounge: {
         pos: new THREE.Vector3(3.15, 1.45, 3.35),
