@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VORTEX E1 — Electric MedEvac VTOL Air Ambulance · WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #070a12; --panel: rgba(12, 16, 28, 0.86); --border: rgba(244, 63, 94, 0.36); --text: #f8fafc; --muted: #94a3b8; --accent: #f43f5e; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 35% 36%, #24162c 0%, #0d1222 56%, #05070e 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: var(--text); }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn.active { background: rgba(244, 63, 94, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.58); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(372px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); color: var(--text); font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(244, 63, 94, 0.22); color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.65); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(244, 63, 94, 0.22); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #f43f5e 0%, #38bdf8 100%); color: #05070e; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand"><span class="brand-dot"></span><span class="brand-name">VORTEX E1</span><span class="brand-tag" data-i18n="brandTag">ELECTRIC MEDEVAC VTOL · 320 KM/H</span></div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup"><button class="btn active" data-cam="hero" data-i18n="camHero">Rescue 3/4</button><button class="btn" data-cam="ducts" data-i18n="camDucts">Tilt-Ducts</button><button class="btn" data-cam="icu" data-i18n="camIcu">ICU Cabin</button><button class="btn" data-cam="top" data-i18n="camTop">Plan View</button></div>
+      <div class="pill-group" id="langGroup"><button class="btn active" data-lang="en">EN</button><button class="btn" data-lang="fa">فا</button><button class="btn" data-lang="ar">عر</button></div>
+    </div>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">EMERGENCY MEDTECH · ELECTRIC AIR AMBULANCE</div>
+    <h1 data-i18n="headline">MedEvac <em>eVTOL</em> Air Ambulance</h1>
+    <p class="lede" data-i18n="lede">Whisper-quiet quad-ducted electric medical evacuation aircraft launching straight from hospital rooftops at 320 km/h with an integrated airborne ICU bay.</p>
+    <div class="section-label"><span data-i18n="secOps">Flight Mode</span><span>QUAD DUCT · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btn1" data-i18n="btn1">Mode: VTOL HOVER</button>
+      <button class="action-btn" id="btn2" data-i18n="btn2">X-Ray ICU Bay</button>
+    </div>
+    <div class="section-label"><span data-i18n="secEd">Rescue Trim</span><span id="edName">MedEvac Red</span></div>
+    <div class="swatches" id="swatches"><button class="swatch active" data-ed="red"><span class="swatch-dot" style="background:#f43f5e"></span><span data-i18n="ed1">MedEvac Red</span></button><button class="swatch" data-ed="yellow"><span class="swatch-dot" style="background:#facc15"></span><span data-i18n="ed2">Alpine Gold</span></button><button class="swatch" data-ed="cobalt"><span class="swatch-dot" style="background:#3b82f6"></span><span data-i18n="ed3">Euro Blue</span></button></div>
+    <div class="metrics"><div><div class="metric-k" data-i18n="m1k">Cruise</div><div class="metric-v">320 km/h</div></div><div><div class="metric-k" data-i18n="m2k">Range</div><div class="metric-v">260 km</div></div><div><div class="metric-k" data-i18n="m3k">Noise</div><div class="metric-v">54 dBA</div></div></div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission MedTech-Aero 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Tilt ducted fans to cruise mode & inspect X-Ray ICU bay</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const i18n = {
+  "en": {
+    "dir": "ltr",
+    "brandTag": "ELECTRIC MEDEVAC VTOL · 320 KM/H",
+    "camHero": "Rescue 3/4",
+    "camDucts": "Tilt-Ducts",
+    "camIcu": "ICU Cabin",
+    "camTop": "Plan View",
+    "eyebrow": "EMERGENCY MEDTECH · ELECTRIC AIR AMBULANCE",
+    "headline": "MedEvac <em>eVTOL</em> Air Ambulance",
+    "lede": "Whisper-quiet quad-ducted electric medical evacuation aircraft launching straight from hospital rooftops at 320 km/h with an integrated airborne ICU bay.",
+    "secOps": "Flight Mode",
+    "btn1On": "Mode: VTOL HOVER",
+    "btn1Off": "Mode: CRUISE 320",
+    "btn2On": "X-Ray ICU: ON",
+    "btn2Off": "X-Ray ICU Bay",
+    "secEd": "Rescue Trim",
+    "ed1": "MedEvac Red",
+    "ed2": "Alpine Gold",
+    "ed3": "Euro Blue",
+    "m1k": "Cruise",
+    "m2k": "Range",
+    "m3k": "Noise",
+    "cta": "Commission MedTech-Aero 3D Twin →",
+    "hint": "Drag to orbit · Scroll to zoom · Tilt ducted fans to cruise mode & inspect X-Ray ICU bay",
+    "ctaHref": "https://webaura.site/en/book?scope=3d-web"
+  },
+  "fa": {
+    "dir": "rtl",
+    "brandTag": "آمبولانس هوایی برقی · ۳۲۰ کیلومتر/ساعت",
+    "camHero": "نمای امداد",
+    "camDucts": "فن چرخان",
+    "camIcu": "کابین ICU",
+    "camTop": "نمای بالا",
+    "eyebrow": "اورژانس هوایی · عمودپرواز برقی",
+    "headline": "آمبولانس هوایی <em>عمودپرواز</em> برقی",
+    "lede": "هواگرد برقی کم‌صدا با چهار فن کانالی چرخان و کابین کامل ICU برای پرواز مستقیم از باند پشت‌بام بیمارستان‌ها.",
+    "secOps": "حالت پرواز",
+    "btn1On": "حالت: پرواز عمودی",
+    "btn1Off": "حالت: کروز ۳۲۰",
+    "btn2On": "اشعه ایکس: فعال",
+    "btn2Off": "اشعه ایکس ICU",
+    "secEd": "رنگ امدادی",
+    "ed1": "قرمز امداد",
+    "ed2": "زرد آلپ",
+    "ed3": "آبی اروپا",
+    "m1k": "سرعت",
+    "m2k": "برد",
+    "m3k": "نویز",
+    "cta": "سفارش دوقلوی ۳D پزشکی و هوایی ←",
+    "hint": "برای چرخش بکشید · اسکرول برای زوم · تغییر زاویه فن‌ها و کابین ICU را تست کنید",
+    "ctaHref": "https://webaura.site/fa/book?scope=3d-web"
+  },
+  "ar": {
+    "dir": "rtl",
+    "brandTag": "إسعاف جوي كهربائي · 320 كم/س",
+    "camHero": "منظور الإنقاذ",
+    "camDucts": "المراوح",
+    "camIcu": "مقصورة ICU",
+    "camTop": "منظور علوي",
+    "eyebrow": "طب الطوارئ · طائرة إسعاف عمودية",
+    "headline": "طائرة <em>إسعاف كهربائية</em> عمودية",
+    "lede": "طائرة إسعاف كهربائية هادئة بأربع مراوح مائلة تقلع مباشرة من أسطح المستشفيات بسرعة 320 كم/س مع عناية مركزة مدمجة.",
+    "secOps": "وضع الطيران",
+    "btn1On": "الوضع: إقلاع عمودي",
+    "btn1Off": "الوضع: طيران 320",
+    "btn2On": "أشعة ICU: ON",
+    "btn2Off": "أشعة مقصورة ICU",
+    "secEd": "كسوة الإسعاف",
+    "ed1": "أحمر إسعاف",
+    "ed2": "ذهبي إنقاذ",
+    "ed3": "أزرق أوروبي",
+    "m1k": "السرعة",
+    "m2k": "المدى",
+    "m3k": "الضجيج",
+    "cta": "اطلب توأم 3D للطيران الطبي ←",
+    "hint": "اسحب للدوران · مرر للتكبير · بدّل زاوية المراوح ووضع الأشعة لمقصورة ICU",
+    "ctaHref": "https://webaura.site/ar/book?scope=3d-web"
+  }
+};
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(11.4, 4.4, 12.2);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 5.5; controls.maxDistance = 26;
+    controls.target.set(1.4, 0.5, 0);
+
+    scene.add(new THREE.AmbientLight(0xe0f2fe, 0.68));
+    const key = new THREE.DirectionalLight(0xffffff, 2.5); key.position.set(10, 14, 10); scene.add(key);
+    const redBeaconLight = new THREE.PointLight(0xf43f5e, 5.5, 16); redBeaconLight.position.set(-0.4, 2.2, 0); scene.add(redBeaconLight);
+
+    const grid = new THREE.GridHelper(28, 28, 0xf43f5e, 0x1e293b);
+    grid.position.y = -1.8; grid.material.opacity = 0.24; grid.material.transparent = true;
+    scene.add(grid);
+
+    const craft = new THREE.Group();
+    craft.position.set(-0.6, 0.4, 0);
+    scene.add(craft);
+
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.35, roughness: 0.22 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: 0.38, roughness: 0.26 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.72, roughness: 0.28 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, metalness: 0.15, roughness: 0.08, transparent: true, opacity: 0.78 });
+    const cyanGlow = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const beaconMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+
+    // Aeromedical Fuselage Pod + Cockpit Canopy + Rescue Stripe
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.95, 3.6, 16, 28), whiteMat);
+    body.rotation.z = Math.PI / 2; body.scale.set(1.0, 1.0, 0.88);
+    const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.84, 24, 18, 0, Math.PI, 0, Math.PI * 0.52), glassMat);
+    canopy.rotation.z = -Math.PI / 2; canopy.position.set(1.65, 0.14, 0);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.18, 1.72), trimMat);
+    stripe.position.set(-0.1, -0.08, 0);
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), beaconMat);
+    beacon.position.set(0.1, 1.02, 0);
+    // Landing Skids
+    for (const s of [-0.72, 0.72]) {
+      const skid = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.6, 12), darkMat);
+      skid.rotation.z = Math.PI / 2; skid.position.set(0, -1.25, s);
+      const strut1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.65, 8), darkMat); strut1.position.set(0.9, -0.95, s * 0.85);
+      const strut2 = strut1.clone(); strut2.position.x = -0.9;
+      craft.add(skid, strut1, strut2);
+    }
+    craft.add(body, canopy, stripe, beacon);
+
+    // Internal ICU Stretcher & Vital Monitor (revealed in X-Ray mode)
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.22, 0.72), trimMat); bed.position.set(-0.3, -0.35, 0);
+    const monitor = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.45, 0.08), cyanGlow); monitor.position.set(0.4, 0.15, 0.45);
+    craft.add(bed, monitor);
+
+    // Swept Tandem Wings + 4 Tilting Electric Ducted Fans
+    const frontWing = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.12, 5.8), whiteMat); frontWing.position.set(0.95, 0.35, 0);
+    const rearWing = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 6.8), whiteMat); rearWing.position.set(-1.7, 0.55, 0);
+    const vTail = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.25, 0.12), trimMat); vTail.position.set(-2.3, 1.0, 0);
+    craft.add(frontWing, rearWing, vTail);
+
+    const ductPivots = [];
+    const blades = [];
+    for (const [dx, dy, dz] of [[0.95, 0.35, 2.95], [0.95, 0.35, -2.95], [-1.7, 0.55, 3.45], [-1.7, 0.55, -3.45]]) {
+      const piv = new THREE.Group();
+      piv.position.set(dx, dy, dz);
+      const shroud = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.44, 24, 1, true), darkMat);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.055, 10, 28), cyanGlow);
+      rim.rotation.x = Math.PI / 2; rim.position.y = 0.2;
+      const fan = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.04, 0.16), trimMat);
+      const fan2 = fan.clone(); fan2.rotation.y = Math.PI / 2;
+      const hub = new THREE.Group(); hub.add(fan, fan2);
+      piv.add(shroud, rim, hub);
+      ductPivots.push(piv); blades.push(hub);
+      craft.add(piv);
+    }
+
+    let hoverMode = true, xrayOn = false, curLang = 'en';
+    const camPresets = {
+      hero:  { pos: new THREE.Vector3(11.4, 4.4, 12.2), target: new THREE.Vector3(1.4, 0.5, 0) },
+      ducts: { pos: new THREE.Vector3(5.2, 2.6, 7.6),   target: new THREE.Vector3(0.4, 0.4, 2.2) },
+      icu:   { pos: new THREE.Vector3(3.6, 1.8, 5.2),   target: new THREE.Vector3(-0.3, 0.2, 0) },
+      top:   { pos: new THREE.Vector3(1.5, 13.5, 4.5),  target: new THREE.Vector3(0.4, 0.4, 0) },
+    };
+    let camTargetPos = camPresets.hero.pos.clone(), camLookAt = camPresets.hero.target.clone(), transitioning = false;
+    const editions = {
+      red:    { hex: 0xf43f5e, label: 'MedEvac Red' },
+      yellow: { hex: 0xfacc15, label: 'Alpine Gold' },
+      cobalt: { hex: 0x3b82f6, label: 'Euro Blue' },
+    };
+
+    function applyLang(lang) {
+      curLang = lang; const t = i18n[lang];
+      document.documentElement.lang = lang; document.documentElement.dir = t.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.dataset.i18n;
+        if (k === 'headline') el.innerHTML = t.headline;
+        else if (k === 'btn1') el.textContent = hoverMode ? t.btn1On : t.btn1Off;
+        else if (k === 'btn2') el.textContent = xrayOn ? t.btn2On : t.btn2Off;
+        else if (t[k]) el.textContent = t[k];
+      });
+      document.querySelector('.cta').href = t.ctaHref;
+    }
+    document.getElementById('langGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-lang]'); if (!b) return;
+      document.querySelectorAll('#langGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); applyLang(b.dataset.lang);
+    });
+    document.getElementById('camGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cam]'); if (!b) return;
+      document.querySelectorAll('#camGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); camTargetPos = camPresets[b.dataset.cam].pos.clone(); camLookAt = camPresets[b.dataset.cam].target.clone(); transitioning = true;
+    });
+    document.getElementById('btn1').addEventListener('click', (e) => {
+      hoverMode = !hoverMode; e.currentTarget.classList.toggle('active', hoverMode); applyLang(curLang);
+    });
+    document.getElementById('btn2').addEventListener('click', (e) => {
+      xrayOn = !xrayOn; e.currentTarget.classList.toggle('active', xrayOn);
+      whiteMat.transparent = xrayOn; whiteMat.opacity = xrayOn ? 0.24 : 1.0; whiteMat.needsUpdate = true;
+      applyLang(curLang);
+    });
+    document.getElementById('swatches').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-ed]'); if (!b) return;
+      document.querySelectorAll('#swatches .swatch').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); const ed = editions[b.dataset.ed];
+      trimMat.color.setHex(ed.hex); beaconMat.color.setHex(ed.hex); redBeaconLight.color.setHex(ed.hex);
+      document.getElementById('edName').textContent = ed.label;
+    });
+    controls.addEventListener('start', () => { transitioning = false; });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    const clock = new THREE.Clock(); let frames = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta(); const t = clock.getElapsedTime();
+      craft.position.y = 0.4 + Math.sin(t * 1.5) * 0.14;
+      const targetTilt = hoverMode ? 0 : -Math.PI / 2;
+      ductPivots.forEach((p) => { p.rotation.z += (targetTilt - p.rotation.z) * 0.08; });
+      blades.forEach((b) => { b.rotation.y += dt * 18; });
+      redBeaconLight.intensity = 3.5 + Math.sin(t * 7) * 2.8;
+      if (transitioning) {
+        camera.position.lerp(camTargetPos, 0.06); controls.target.lerp(camLookAt, 0.06);
+        if (camera.position.distanceTo(camTargetPos) < 0.04) transitioning = false;
+      }
+      controls.update(); renderer.render(scene, camera);
+      if (++frames === 2) window.__WEBAURA_3D_READY = true;
+    }
+    animate();
+      
+  </script>
+</body>
+</html>
