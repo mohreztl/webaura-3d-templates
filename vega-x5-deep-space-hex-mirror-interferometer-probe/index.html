@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vega X5 — Deep-Space Hex-Mirror Interferometer Probe | WebAura 3D Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #070414; --panel: rgba(14, 9, 32, 0.85); --border: rgba(167, 139, 250, 0.38); --text: #f8fafc; --muted: #c4b5fd; --accent: #fbbf24; --cyan: #a78bfa; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 33% 35%, #23144d 0%, #0d0724 56%, #03020a 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: var(--text); }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn.active { background: rgba(251, 191, 36, 0.24); color: #fff; box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.65); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(372px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); color: var(--text); font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(251, 191, 36, 0.24); color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.65); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(251, 191, 36, 0.24); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #fbbf24 0%, #a78bfa 100%); color: #05070e; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand"><span class="brand-dot"></span><span class="brand-name">VEGA X5</span><span class="brand-tag" data-i18n="brandTag">L2 SPACE OPTICS · 7-HEX ARRAY</span></div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup"><button class="btn active" data-cam="hero" data-i18n="camHero">Optics 3/4</button><button class="btn" data-cam="mirror" data-i18n="camMirror">Hex Mirrors</button><button class="btn" data-cam="shield" data-i18n="camShield">Sunshield</button><button class="btn" data-cam="top" data-i18n="camTop">L2 Plan</button></div>
+      <div class="pill-group" id="langGroup"><button class="btn active" data-lang="en">EN</button><button class="btn" data-lang="fa">فا</button><button class="btn" data-lang="ar">عر</button></div>
+    </div>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">DEEP-SPACE ASTROPHYSICS · L2 INTERFEROMETER</div>
+    <h1 data-i18n="headline">Gold <em>Hex-Mirror</em> Space Telescope</h1>
+    <p class="lede" data-i18n="lede">Lagrange-2 cryogenic infrared observatory aligning seven actuated gold-beryllium hexagons to 10-nanometer wavefront precision.</p>
+    <div class="section-label"><span data-i18n="secOps">Optics & Tracking</span><span>10 NM WAVE · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btn1" data-i18n="btn1">Focus Cone: LIVE</button>
+      <button class="action-btn" id="btn2" data-i18n="btn2">Slew Orbit: SLOW</button>
+    </div>
+    <div class="section-label"><span data-i18n="secEd">Mirror Coating</span><span id="edName">Gold Infrared</span></div>
+    <div class="swatches" id="swatches"><button class="swatch active" data-ed="gold"><span class="swatch-dot" style="background:#f59e0b"></span><span data-i18n="ed1">Gold Infrared</span></button><button class="swatch" data-ed="silver"><span class="swatch-dot" style="background:#e2e8f0"></span><span data-i18n="ed2">Silver UV</span></button><button class="swatch" data-ed="violet"><span class="swatch-dot" style="background:#a855f7"></span><span data-i18n="ed3">Quantum Violet</span></button></div>
+    <div class="metrics"><div><div class="metric-k" data-i18n="m1k">Aperture</div><div class="metric-v">8.2 m</div></div><div><div class="metric-k" data-i18n="m2k">Orbit</div><div class="metric-v">Sun-L2</div></div><div><div class="metric-k" data-i18n="m3k">Wavefront</div><div class="metric-v">10 nm</div></div></div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Space-Tech 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle optical starlight cone & mirror spectral coatings</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const i18n = {
+  "en": {
+    "dir": "ltr",
+    "brandTag": "L2 SPACE OPTICS · 7-HEX ARRAY",
+    "camHero": "Optics 3/4",
+    "camMirror": "Hex Mirrors",
+    "camShield": "Sunshield",
+    "camTop": "L2 Plan",
+    "eyebrow": "DEEP-SPACE ASTROPHYSICS · L2 INTERFEROMETER",
+    "headline": "Gold <em>Hex-Mirror</em> Space Telescope",
+    "lede": "Lagrange-2 cryogenic infrared observatory aligning seven actuated gold-beryllium hexagons to 10-nanometer wavefront precision.",
+    "secOps": "Optics & Tracking",
+    "btn1On": "Focus Cone: LIVE",
+    "btn1Off": "Focus Cone: OFF",
+    "btn2On": "Slew Orbit: FAST",
+    "btn2Off": "Slew Orbit: SLOW",
+    "secEd": "Mirror Coating",
+    "ed1": "Gold Infrared",
+    "ed2": "Silver UV",
+    "ed3": "Quantum Violet",
+    "m1k": "Aperture",
+    "m2k": "Orbit",
+    "m3k": "Wavefront",
+    "cta": "Commission Space-Tech 3D Twin →",
+    "hint": "Drag to orbit · Scroll to zoom · Toggle optical starlight cone & mirror spectral coatings",
+    "ctaHref": "https://webaura.site/en/book?scope=3d-web"
+  },
+  "fa": {
+    "dir": "rtl",
+    "brandTag": "اپتیک فضایی L2 · آرایه ۷ شش‌ضلعی",
+    "camHero": "نمای اپتیک",
+    "camMirror": "آینه‌های طلایی",
+    "camShield": "سپر حرارتی",
+    "camTop": "نمای مدار L2",
+    "eyebrow": "اخترفیزیک اعماق فضا · تلسکوپ مداری",
+    "headline": "تلسکوپ <em>آینه‌شش‌ضلعی</em> طلایی فضا",
+    "lede": "رصدخانه فروسرخ در نقطه لاگرانژ L2 با هم‌ترازی ۱۰ نانومتری هفت آینه شش‌ضلعی طلا-بریلیوم و سپر حرارتی چندلایه.",
+    "secOps": "کانون و چرخش",
+    "btn1On": "مخروط نور: فعال",
+    "btn1Off": "مخروط نور: خاموش",
+    "btn2On": "چرخش مداری: سریع",
+    "btn2Off": "چرخش مداری: آرام",
+    "secEd": "پوشش آینه",
+    "ed1": "طلایی فروسرخ",
+    "ed2": "نقره‌ای UV",
+    "ed3": "بنفش کوانتوم",
+    "m1k": "دهانه آینه",
+    "m2k": "مدار",
+    "m3k": "دقت موج",
+    "cta": "سفارش دوقلوی ۳D فناوری فضایی ←",
+    "hint": "برای چرخش بکشید · اسکرول برای زوم · مخروط نوری و پوشش طیفی آینه‌ها را تغییر دهید",
+    "ctaHref": "https://webaura.site/fa/book?scope=3d-web"
+  },
+  "ar": {
+    "dir": "rtl",
+    "brandTag": "بصريات L2 · 7 مرايا سداسية",
+    "camHero": "منظور المرصد",
+    "camMirror": "المرايا الذهبية",
+    "camShield": "الدرع الحراري",
+    "camTop": "منظور المدار",
+    "eyebrow": "فيزياء الفضاء العميق · مرصد لاغرانج L2",
+    "headline": "تلسكوب <em>المرايا السداسية</em> الذهبية",
+    "lede": "مرصد فضائي بالأشعة تحت الحمراء يوائم 7 مرايا سداسية مطلية بالذهب بدقة 10 نانومتر فوق درع حراري متعدد الطبقات.",
+    "secOps": "البؤرة والدوران",
+    "btn1On": "مخروط الضوء: نشط",
+    "btn1Off": "مخروط الضوء: متوقف",
+    "btn2On": "الدوران: سريع",
+    "btn2Off": "الدوران: هادئ",
+    "secEd": "طلاء المرآة",
+    "ed1": "ذهب تحت أحمر",
+    "ed2": "فضة UV",
+    "ed3": "بنفسجي كمي",
+    "m1k": "الفتحة",
+    "m2k": "المدار",
+    "m3k": "الدقة",
+    "cta": "اطلب توأم 3D لتقنيات الفضاء ←",
+    "hint": "اسحب للدوران · مرر للتكبير · تحكم بمخروط التركيز الضوئي وطلاء المرايا",
+    "ctaHref": "https://webaura.site/ar/book?scope=3d-web"
+  }
+};
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(10.2, 4.4, 11.4);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.28;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 5; controls.maxDistance = 26;
+    controls.target.set(1.8, 0.2, 0);
+
+    scene.add(new THREE.AmbientLight(0xede9fe, 0.56));
+    const key = new THREE.DirectionalLight(0xfffbeb, 2.7); key.position.set(10, 14, 12); scene.add(key);
+    const violetGlow = new THREE.PointLight(0xa78bfa, 6.2, 18); violetGlow.position.set(-0.6, 1.0, 2.2); scene.add(violetGlow);
+
+    const probe = new THREE.Group();
+    probe.position.set(-1.1, 0.2, 0);
+    scene.add(probe);
+
+    const mirrorMat = new THREE.MeshPhysicalMaterial({ color: 0xf59e0b, emissive: 0x78350f, emissiveIntensity: 0.35, metalness: 0.94, roughness: 0.14, clearcoat: 0.9 });
+    const shieldMat = new THREE.MeshPhysicalMaterial({ color: 0x94a3b8, metalness: 0.72, roughness: 0.25 });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, metalness: 0.75, roughness: 0.28 });
+    const coneMat = new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.38, side: THREE.DoubleSide });
+
+    // 3-Layer Diamond Cryogenic Kapton Sunshield
+    for (let i = 0; i < 3; i++) {
+      const layer = new THREE.Mesh(new THREE.CylinderGeometry(3.4 - i * 0.2, 3.4 - i * 0.2, 0.05, 4), shieldMat);
+      layer.scale.set(1.35, 1, 0.92);
+      layer.position.y = -1.65 + i * 0.22;
+      probe.add(layer);
+    }
+
+    // 7-Segment Gold Hexagonal Primary Mirror Array
+    const mirrorGroup = new THREE.Group();
+    mirrorGroup.position.set(0, 0.72, -0.35);
+    mirrorGroup.rotation.x = -0.18;
+    const hexPositions = [[0, 0]];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      hexPositions.push([Math.cos(a) * 1.18, Math.sin(a) * 1.18]);
+    }
+    hexPositions.forEach(([hx, hy]) => {
+      const hex = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.14, 6), mirrorMat);
+      hex.rotation.x = Math.PI / 2;
+      hex.position.set(hx, hy, 0);
+      mirrorGroup.add(hex);
+    });
+
+    // Secondary Mirror Hub + 3 Carbon Struts + Violet Focus Cone
+    const secHub = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.24, 18), carbonMat);
+    secHub.rotation.x = Math.PI / 2;
+    secHub.position.set(0, 0, 2.35);
+    mirrorGroup.add(secHub);
+    [[0, 1.55], [-1.35, -0.85], [1.35, -0.85]].forEach(([sx, sy]) => {
+      const dir = new THREE.Vector3(-sx, -sy, 2.35);
+      const len = dir.length();
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, len, 10), carbonMat);
+      strut.position.set(sx * 0.5, sy * 0.5, 1.175);
+      strut.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      mirrorGroup.add(strut);
+    });
+    const focusCone = new THREE.Mesh(new THREE.ConeGeometry(1.65, 2.3, 32, 1, true), coneMat);
+    focusCone.rotation.x = Math.PI / 2;
+    focusCone.position.set(0, 0, 1.18);
+    mirrorGroup.add(focusCone);
+    probe.add(mirrorGroup);
+
+    function applyEdition(ed) {
+      mirrorMat.color.setHex(ed.col);
+      mirrorMat.emissive.setHex(ed.em);
+    }
+
+    const camPresets = {"hero":{"pos":[10.2,4.4,11.4],"look":[1.8,0.2,0]},"mirror":{"pos":[4.2,1.8,5.8],"look":[-0.8,0.7,0.2]},"shield":{"pos":[7.6,-0.6,8.2],"look":[-0.9,-1.2,0]},"top":{"pos":[0.5,12.2,2.8],"look":[1.1,0.2,0]}};
+    const editions = {"gold":{"col":16096779,"em":7877903},"silver":{"col":14870768,"em":3359061},"violet":{"col":11032055,"em":4988309}};
+    let activeLang = 'en', activeEd = Object.keys(editions)[0], mode1 = true, mode2 = false;
+    let targetPos = null, targetLook = null;
+
+    function applyLang(lang) {
+      activeLang = lang;
+      const d = i18n[lang] || i18n.en;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (k === 'btn1') el.textContent = mode1 ? d.btn1On : d.btn1Off;
+        else if (k === 'btn2') el.textContent = mode2 ? d.btn2On : d.btn2Off;
+        else if (k === 'headline') el.innerHTML = d.headline;
+        else if (d[k]) el.textContent = d[k];
+      });
+      const ctaEl = document.querySelector('.cta');
+      if (ctaEl && d.ctaHref) ctaEl.setAttribute('href', d.ctaHref);
+      const edIdx = Object.keys(editions).indexOf(activeEd);
+      const edKey = 'ed' + (edIdx + 1);
+      if (d[edKey]) document.getElementById('edName').textContent = d[edKey];
+    }
+
+    document.querySelectorAll('#langGroup .btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#langGroup .btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); applyLang(b.dataset.lang);
+    }));
+    document.querySelectorAll('#camGroup .btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#camGroup .btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      const p = camPresets[b.dataset.cam];
+      if (p) { targetPos = new THREE.Vector3(...p.pos); targetLook = new THREE.Vector3(...p.look); }
+    }));
+    document.getElementById('btn1').addEventListener('click', (e) => {
+      mode1 = !mode1; e.currentTarget.classList.toggle('active', mode1); applyLang(activeLang);
+    });
+    document.getElementById('btn2').addEventListener('click', (e) => {
+      mode2 = !mode2; e.currentTarget.classList.toggle('active', mode2); applyLang(activeLang);
+    });
+    document.querySelectorAll('#swatches .swatch').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#swatches .swatch').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); activeEd = b.dataset.ed;
+      const ed = editions[activeEd];
+      if (ed && typeof applyEdition === 'function') applyEdition(ed);
+      applyLang(activeLang);
+    }));
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (targetPos && targetLook) {
+        camera.position.lerp(targetPos, 0.08);
+        controls.target.lerp(targetLook, 0.08);
+        if (camera.position.distanceTo(targetPos) < 0.05) { targetPos = null; targetLook = null; }
+      }
+
+      probe.rotation.y += dt * (mode2 ? 0.75 : 0.2);
+      focusCone.visible = mode1;
+      coneMat.opacity = mode1 ? 0.3 + Math.sin(t * 3.8) * 0.1 : 0;
+  
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+
+  </script>
+</body>
+</html>
