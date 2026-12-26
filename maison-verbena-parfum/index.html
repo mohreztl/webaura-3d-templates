@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maison Verbena — N° 07 Grasse Extrait de Parfum</title>
+    <meta
+      name="description"
+      content="Interactive 3D haute parfumerie monograph for Maison Verbena N° 07 Extrait de Parfum with real-time crystal refraction, olfactory accord blending, and bespoke flacon engraving."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f8f6f0;
+        --paper: #fdfcf8;
+        --forest: #173328;
+        --ink: #161d19;
+        --muted: #5c6861;
+        --gold: #b48a4e;
+        --gold-soft: rgba(180, 138, 78, 0.14);
+        --hairline: rgba(23, 51, 40, 0.13);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      .masthead {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 34px;
+        background: rgba(248, 246, 240, 0.85);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        text-decoration: none;
+        color: var(--forest);
+      }
+
+      .brand-title {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .brand-sub {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+
+      .nav-right a {
+        font-size: 12px;
+        color: var(--muted);
+        text-decoration: none;
+        letter-spacing: 0.04em;
+      }
+
+      .nav-right a:hover {
+        color: var(--forest);
+      }
+
+      .btn-forest {
+        appearance: none;
+        border: 1px solid var(--forest);
+        background: var(--forest);
+        color: var(--paper);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        padding: 10px 20px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.18s ease;
+      }
+
+      .btn-forest:hover {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #fff;
+      }
+
+      .btn-forest.outline {
+        background: transparent;
+        color: var(--forest);
+      }
+
+      .btn-forest.outline:hover {
+        background: var(--forest);
+        color: var(--paper);
+        border-color: var(--forest);
+      }
+
+      .atelier-grid {
+        min-height: 100vh;
+        padding-top: 72px;
+        display: grid;
+        grid-template-columns: 1fr minmax(360px, 450px);
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      /* Left 3D Botanical Crystal Stage */
+      .stage-panel {
+        position: relative;
+        min-height: 640px;
+        background:
+          radial-gradient(circle at 48% 44%, #ffffff 0%, #f3efe4 52%, #e6dfd1 100%);
+        border-right: 1px solid var(--hairline);
+        overflow: hidden;
+      }
+
+      #flacon-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+
+      #flacon-canvas:active {
+        cursor: grabbing;
+      }
+
+      .stage-overlay-top {
+        position: absolute;
+        top: 24px;
+        left: 28px;
+        right: 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+      }
+
+      .pill-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--forest);
+        background: rgba(253, 252, 248, 0.88);
+        border: 1px solid var(--hairline);
+        border-radius: 999px;
+        padding: 6px 13px;
+        backdrop-filter: blur(8px);
+      }
+
+      .stage-overlay-bottom {
+        position: absolute;
+        bottom: 24px;
+        left: 28px;
+        right: 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        pointer-events: none;
+      }
+
+      .cam-group {
+        display: flex;
+        gap: 6px;
+        pointer-events: auto;
+      }
+
+      .cam-btn {
+        appearance: none;
+        border: 1px solid var(--hairline);
+        background: rgba(253, 252, 248, 0.9);
+        color: var(--muted);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.16s ease;
+      }
+
+      .cam-btn.active,
+      .cam-btn:hover {
+        background: var(--forest);
+        border-color: var(--forest);
+        color: var(--paper);
+      }
+
+      /* Right Editorial Perfumer Console */
+      .editorial-panel {
+        padding: 42px 36px 36px;
+        background: var(--paper);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .eyebrow {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+
+      h1 {
+        margin-top: 12px;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: clamp(40px, 4vw, 56px);
+        line-height: 1.02;
+        font-weight: 600;
+        color: var(--forest);
+      }
+
+      h1 em {
+        font-style: italic;
+        font-weight: 400;
+        color: var(--gold);
+      }
+
+      .lede {
+        margin-top: 14px;
+        font-size: 14px;
+        line-height: 1.68;
+        color: var(--muted);
+      }
+
+      .accord-card {
+        border: 1px solid var(--hairline);
+        border-radius: 16px;
+        background: var(--bg);
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .card-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .accord-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .accord-btn {
+        border: 1px solid var(--hairline);
+        background: var(--paper);
+        border-radius: 12px;
+        padding: 10px 8px;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.16s ease;
+      }
+
+      .accord-btn .swatch {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-bottom: 6px;
+      }
+
+      .accord-btn .name {
+        display: block;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--forest);
+      }
+
+      .accord-btn .sub {
+        display: block;
+        font-size: 10.5px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .accord-btn.active {
+        border-color: var(--forest);
+        box-shadow: 0 0 0 1px var(--forest);
+        background: #fff;
+      }
+
+      .notes-pyramid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid var(--hairline);
+      }
+
+      .note-cell {
+        font-size: 11.5px;
+      }
+
+      .note-cell span {
+        display: block;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9.5px;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 3px;
+      }
+
+      .note-cell strong {
+        color: var(--forest);
+        font-weight: 600;
+      }
+
+      .engrave-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .engrave-row input {
+        height: 40px;
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        background: var(--paper);
+        padding: 0 12px;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 17px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--forest);
+      }
+
+      .slider-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .slider-head {
+        display: flex;
+        justify-content: space-between;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        color: var(--muted);
+      }
+
+      .slider-head strong {
+        color: var(--forest);
+      }
+
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(23, 51, 40, 0.14);
+        cursor: pointer;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--forest);
+        border: 2px solid var(--paper);
+      }
+
+      /* Botanical Provenance Section */
+      .provenance {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 84px 32px;
+      }
+
+      .prov-grid {
+        margin-top: 36px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .prov-card {
+        border: 1px solid var(--hairline);
+        border-radius: 16px;
+        background: var(--paper);
+        padding: 26px;
+      }
+
+      .prov-card h3 {
+        margin-top: 10px;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 26px;
+        color: var(--forest);
+      }
+
+      .prov-card p {
+        margin-top: 10px;
+        font-size: 13.5px;
+        line-height: 1.65;
+        color: var(--muted);
+      }
+
+      footer {
+        border-top: 1px solid var(--hairline);
+        padding: 24px 34px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      footer a {
+        color: var(--forest);
+        text-decoration: none;
+        border-bottom: 1px solid var(--gold);
+      }
+
+      @media (max-width: 960px) {
+        .masthead {
+          padding: 14px 18px;
+        }
+        .nav-right a {
+          display: none;
+        }
+        .atelier-grid {
+          grid-template-columns: 1fr;
+        }
+        .stage-panel {
+          min-height: 460px;
+          border-right: none;
+          border-bottom: 1px solid var(--hairline);
+        }
+        .editorial-panel {
+          padding: 28px 20px;
+        }
+        .prov-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="brand" href="#top">
+        <span class="brand-title">Maison Verbena</span>
+        <span class="brand-sub">Grasse · Parfumeur Botaniste</span>
+      </a>
+      <div class="nav-right">
+        <a href="#provenance">Botanical Provenance</a>
+        <a href="https://webaura.site/en/work" target="_blank" rel="noopener">WebAura 3D Lab ↗</a>
+        <button type="button" class="btn-forest" id="spray-btn">Release Mist · 32% Extrait</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="atelier-grid">
+        <div class="stage-panel">
+          <canvas id="flacon-canvas" aria-label="Interactive 3D Maison Verbena crystal perfume flacon"></canvas>
+          <div class="stage-overlay-top">
+            <span class="pill-tag">HAND-CUT CRYSTAL FLACON · 100 ML</span>
+            <span class="pill-tag" id="concentration-tag">32% EXTRAIT · 14H LONGEVITY</span>
+          </div>
+          <div class="stage-overlay-bottom">
+            <div class="cam-group" role="group" aria-label="Camera views">
+              <button type="button" class="cam-btn active" data-view="hero">Atelier Front</button>
+              <button type="button" class="cam-btn" data-view="crown">Atomizer Crown</button>
+              <button type="button" class="cam-btn" data-view="facets">Prism Refraction</button>
+            </div>
+            <span class="pill-tag">DRAG TO ORBIT · LIVE MONOGRAM</span>
+          </div>
+        </div>
+
+        <div class="editorial-panel">
+          <div>
+            <span class="eyebrow">Harvest Batch 2026 · Grasse &amp; Oman</span>
+            <h1>Botanical light, <em>distilled</em> in crystal.</h1>
+            <p class="lede">
+              Cold-macerated over twelve weeks using wild Calabrian bergamot, Omani Sacra frankincense, and crushed lemon verbena leaf. Switch olfactory editions, engrave your monogram directly onto the 3D flacon label, and trigger a botanical mist dispersion.
+            </p>
+          </div>
+
+          <div class="accord-card">
+            <span class="card-label">01 · Select Botanical Extrait Edition</span>
+            <div class="accord-tabs" role="group" aria-label="Fragrance editions">
+              <button type="button" class="accord-btn active" data-edition="verbena">
+                <span class="swatch" style="background:#c49642"></span>
+                <span class="name">N° 07 Verbena</span>
+                <span class="sub">Citrus · Vetiver</span>
+              </button>
+              <button type="button" class="accord-btn" data-edition="oud">
+                <span class="swatch" style="background:#8a4b25"></span>
+                <span class="name">N° 11 Omani Oud</span>
+                <span class="sub">Resin · Amber</span>
+              </button>
+              <button type="button" class="accord-btn" data-edition="figue">
+                <span class="swatch" style="background:#5b8259"></span>
+                <span class="name">N° 14 Figue Verte</span>
+                <span class="sub">Leaf · Cedar</span>
+              </button>
+            </div>
+
+            <div class="notes-pyramid">
+              <div class="note-cell">
+                <span>Top Note</span>
+                <strong id="note-top">Lemon Verbena</strong>
+              </div>
+              <div class="note-cell">
+                <span>Heart</span>
+                <strong id="note-heart">Omani Frankincense</strong>
+              </div>
+              <div class="note-cell">
+                <span>Base</span>
+                <strong id="note-base">Haitian Vetiver</strong>
+              </div>
+            </div>
+
+            <div class="engrave-row">
+              <label class="card-label" for="monogram-input">02 · Live Flacon Monogram (Updates 3D Label)</label>
+              <input id="monogram-input" type="text" maxlength="12" value="M. VERBENA" />
+            </div>
+
+            <div class="slider-wrap">
+              <div class="slider-head">
+                <span>03 · Cap Reveal &amp; Atomizer Lift</span>
+                <strong id="cap-readout">SEALED · 0%</strong>
+              </div>
+              <input id="cap-slider" type="range" min="0" max="100" value="18" aria-label="Cap lift height" />
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn-forest" id="spray-btn-2">Trigger Mist Dispersion</button>
+            <button type="button" class="btn-forest outline" id="order-btn">Acquire 100 ml · €290</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="provenance" id="provenance">
+        <span class="eyebrow">Traceable Botanical Sourcing</span>
+        <h2 style="margin-top:10px; font-family:'Cormorant Garamond',serif; font-size:clamp(32px,3.6vw,46px); color:var(--forest); font-weight:600;">
+          Every harvest lot carries its altitude, distillery, and maceration date.
+        </h2>
+        <div class="prov-grid">
+          <article class="prov-card">
+            <span class="eyebrow">01 · GRASSE, FRANCE</span>
+            <h3>12-Week Cold Maceration</h3>
+            <p>
+              Concentrated botanical absolutes rest in organic beetroot spirit at 4 °C before slow paper filtration—preserving delicate green citrus top notes without synthetic stabilizers.
+            </p>
+          </article>
+          <article class="prov-card">
+            <span class="eyebrow">02 · DHOFAR, OMAN</span>
+            <h3>Royal Hojari Frankincense</h3>
+            <p>
+              Green tear resin hand-harvested in September yields a luminous mineral incense heart that bridges Mediterranean verbena brightness with deep resinous warmth.
+            </p>
+          </article>
+          <article class="prov-card">
+            <span class="eyebrow">03 · REFILLABLE CRYSTAL</span>
+            <h3>Heavyweight Prism Glass</h3>
+            <p>
+              Each 420-gram octagonal flacon is mouth-finished, fitted with a magnetic brushed-brass cap, and refillable at our Paris, Dubai, and Zurich counters.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>MAISON VERBENA GRASSE · 3D HAUTE PARFUMERIE SHOWCASE</span>
+      <span>Interactive WebGL crafted by <a href="https://webaura.site/en/work" target="_blank" rel="noopener">WebAura Studio</a></span>
+    </footer>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        }
+      }
+    </script>
+
+    <script type="module">
+      import * as THREE from "three";
+
+      const canvas = document.getElementById("flacon-canvas");
+      const wrap = canvas.parentElement;
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true,
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 80);
+
+      const cam = {
+        theta: 0.34,
+        phi: 1.36,
+        dist: 6.2,
+        target: new THREE.Vector3(0, 1.35, 0),
+        gTheta: 0.34,
+        gPhi: 1.36,
+        gDist: 6.2,
+        gTarget: new THREE.Vector3(0, 1.35, 0),
+      };
+
+      // High-contrast bright studio softbox HDRI for glass & champagne-brass reflections
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0xf6f3eb);
+      for (const [pos, col, size] of [
+        [[5, 7, 5], 0xffffff, [9, 14]],
+        [[-6, 4, 4], 0xfff0d4, [7, 12]],
+        [[0, 6, -6], 0xe2efe8, [12, 8]],
+      ]) {
+        const panel = new THREE.Mesh(
+          new THREE.PlaneGeometry(size[0], size[1]),
+          new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }),
+        );
+        panel.position.set(...pos);
+        panel.lookAt(0, 1, 0);
+        envScene.add(panel);
+      }
+      scene.environment = pmrem.fromScene(envScene, 0.025).texture;
+      pmrem.dispose();
+
+      scene.add(new THREE.HemisphereLight(0xfffdf8, 0xd4ccbc, 1.0));
+      const key = new THREE.DirectionalLight(0xfffaf0, 2.3);
+      key.position.set(4.5, 8.5, 5.5);
+      key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      key.shadow.bias = -0.0003;
+      scene.add(key);
+
+      const rim = new THREE.DirectionalLight(0xd9ebe2, 1.1);
+      rim.position.set(-5.5, 4.5, -4.5);
+      scene.add(rim);
+
+      // Alabaster plinth & botanical shadow floor
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(8, 64),
+        new THREE.ShadowMaterial({ opacity: 0.14 }),
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const plinth = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.75, 1.88, 0.18, 8),
+        new THREE.MeshStandardMaterial({ color: 0xebe5d8, roughness: 0.72, metalness: 0.02 }),
+      );
+      plinth.position.y = -0.09;
+      plinth.receiveShadow = true;
+      scene.add(plinth);
+
+      // Flacon Root Group
+      const flacon = new THREE.Group();
+      scene.add(flacon);
+
+      // Octagonal cut-crystal outer flacon
+      const crystalMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        transmission: 0.94,
+        opacity: 1,
+        transparent: true,
+        roughness: 0.04,
+        ior: 1.54,
+        thickness: 0.95,
+        specularIntensity: 1.0,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.03,
+      });
+
+      const bodyGeo = new THREE.CylinderGeometry(0.95, 0.98, 2.05, 8, 1);
+      const outerGlass = new THREE.Mesh(bodyGeo, crystalMat);
+      outerGlass.position.y = 1.06;
+      outerGlass.castShadow = true;
+      flacon.add(outerGlass);
+
+      // Heavy crystal base refraction block
+      const baseGlass = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.96, 0.99, 0.34, 8),
+        crystalMat,
+      );
+      baseGlass.position.y = 0.17;
+      flacon.add(baseGlass);
+
+      // Inner botanical amber/oud/figue elixir liquid
+      const liquidMat = new THREE.MeshPhysicalMaterial({
+        color: 0xd9a13b,
+        transmission: 0.62,
+        roughness: 0.08,
+        ior: 1.38,
+        thickness: 0.8,
+        attenuationColor: new THREE.Color(0xb67920),
+        attenuationDistance: 1.1,
+      });
+
+      const liquidMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.81, 0.84, 1.48, 8),
+        liquidMat,
+      );
+      liquidMesh.position.y = 1.06;
+      flacon.add(liquidMesh);
+
+      // Brushed champagne-gold collar & atomizer spray head
+      const brassMat = new THREE.MeshStandardMaterial({
+        color: 0xd4b276,
+        metalness: 0.94,
+        roughness: 0.2,
+      });
+
+      const forestLacquerMat = new THREE.MeshPhysicalMaterial({
+        color: 0x173328,
+        metalness: 0.15,
+        roughness: 0.18,
+        clearcoat: 0.9,
+      });
+
+      const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.14, 32), brassMat);
+      shoulder.position.y = 2.15;
+      flacon.add(shoulder);
+
+      const atomizer = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.3, 32), brassMat);
+      atomizer.position.y = 2.36;
+      flacon.add(atomizer);
+
+      const nozzle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.036, 0.036, 0.05, 16),
+        new THREE.MeshStandardMaterial({ color: 0x191919, roughness: 0.4 }),
+      );
+      nozzle.rotation.x = Math.PI / 2;
+      nozzle.position.set(0, 2.39, 0.22);
+      flacon.add(nozzle);
+
+      // Internal clear glass dip tube
+      const dipTube = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.022, 0.022, 1.75, 12),
+        new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, roughness: 0.1 }),
+      );
+      dipTube.position.set(0.04, 1.15, 0);
+      dipTube.rotation.z = -0.05;
+      flacon.add(dipTube);
+
+      // Liftable Magnetic Forest-Green & Brass Octagonal Cap
+      const capGroup = new THREE.Group();
+      capGroup.position.y = 2.48;
+      flacon.add(capGroup);
+
+      const capBody = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.56, 8), forestLacquerMat);
+      capBody.castShadow = true;
+      capGroup.add(capBody);
+
+      const capRing = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.08, 8), brassMat);
+      capRing.position.y = -0.24;
+      capGroup.add(capRing);
+
+      const capMedallion = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 24), brassMat);
+      capMedallion.position.y = 0.29;
+      capGroup.add(capMedallion);
+
+      // Live Cotton-Paper Monogram Label on Front Facet (Dynamic CanvasTexture!)
+      const labelCanvas = document.createElement("canvas");
+      labelCanvas.width = 512;
+      labelCanvas.height = 640;
+      const lCtx = labelCanvas.getContext("2d");
+      const labelTex = new THREE.CanvasTexture(labelCanvas);
+      labelTex.colorSpace = THREE.SRGBColorSpace;
+      labelTex.anisotropy = 8;
+
+      const labelMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.76, 0.96),
+        new THREE.MeshStandardMaterial({
+          map: labelTex,
+          roughness: 0.72,
+          metalness: 0.04,
+        }),
+      );
+      // Sit flush on front octagon face (apothem = r * cos(pi/8) ≈ 0.95 * 0.9238 = 0.878)
+      labelMesh.position.set(0, 1.08, 0.915);
+      flacon.add(labelMesh);
+
+      // Botanical Mist Particles
+      const mistCount = 160;
+      const mistPositions = new Float32Array(mistCount * 3);
+      const mistVel = [];
+      for (let i = 0; i < mistCount; i++) {
+        mistPositions[i * 3] = 0;
+        mistPositions[i * 3 + 1] = -20;
+        mistPositions[i * 3 + 2] = 0;
+        mistVel.push({ x: 0, y: 0, z: 0, life: 0 });
+      }
+      const mistGeo = new THREE.BufferGeometry();
+      mistGeo.setAttribute("position", new THREE.BufferAttribute(mistPositions, 3));
+      const mistMat = new THREE.PointsMaterial({
+        color: 0xe6c88d,
+        size: 0.055,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+      });
+      const mistPoints = new THREE.Points(mistGeo, mistMat);
+      scene.add(mistPoints);
+
+      function triggerMist() {
+        // Ensure cap lifts when spraying
+        capSlider.value = "85";
+        updateCap(85);
+        for (let i = 0; i < mistCount; i++) {
+          mistPositions[i * 3] = (Math.random() - 0.5) * 0.05;
+          mistPositions[i * 3 + 1] = 2.39 + (Math.random() - 0.5) * 0.04;
+          mistPositions[i * 3 + 2] = 0.25;
+          const spread = 0.55;
+          mistVel[i] = {
+            x: (Math.random() - 0.5) * spread,
+            y: 0.25 + Math.random() * 0.55,
+            z: 1.3 + Math.random() * 1.4,
+            life: 0.8 + Math.random() * 0.9,
+          };
+        }
+        mistGeo.attributes.position.needsUpdate = true;
+      }
+
+      // Editions metadata
+      const editions = {
+        verbena: {
+          code: "N° 07",
+          title: "VERBENA SACRA",
+          sub: "EXTRAIT DE PARFUM · 32%",
+          top: "Lemon Verbena",
+          heart: "Omani Frankincense",
+          base: "Haitian Vetiver",
+          color: 0xd8a33f,
+          atten: 0xb2771c,
+          accent: "#173328",
+        },
+        oud: {
+          code: "N° 11",
+          title: "OMANI OUD",
+          sub: "EXTRAIT DE PARFUM · 35%",
+          top: "Saffron Blossom",
+          heart: "Aged Assam Oud",
+          base: "Labdanum Amber",
+          color: 0x9c4f22,
+          atten: 0x6f2d0d,
+          accent: "#5e2c15",
+        },
+        figue: {
+          code: "N° 14",
+          title: "FIGUE VERTE",
+          sub: "EXTRAIT DE PARFUM · 28%",
+          top: "Crushed Fig Leaf",
+          heart: "Galbanum Sap",
+          base: "Atlas Cedarwood",
+          color: 0x7da468,
+          atten: 0x456e3a,
+          accent: "#1d422d",
+        },
+      };
+
+      let activeEdition = editions.verbena;
+      let monogramText = "M. VERBENA";
+
+      function redrawLabel() {
+        lCtx.fillStyle = "#faf7ef";
+        lCtx.fillRect(0, 0, 512, 640);
+        // Fine double border
+        lCtx.strokeStyle = activeEdition.accent;
+        lCtx.lineWidth = 5;
+        lCtx.strokeRect(26, 26, 460, 588);
+        lCtx.strokeStyle = "#b48a4e";
+        lCtx.lineWidth = 2;
+        lCtx.strokeRect(38, 38, 436, 564);
+
+        lCtx.fillStyle = activeEdition.accent;
+        lCtx.textAlign = "center";
+        lCtx.font = "600 22px 'JetBrains Mono', monospace";
+        lCtx.fillText("MAISON VERBENA · GRASSE", 256, 118);
+
+        lCtx.fillStyle = "#b48a4e";
+        lCtx.font = "italic 600 44px 'Cormorant Garamond', Georgia, serif";
+        lCtx.fillText(activeEdition.code, 256, 210);
+
+        lCtx.fillStyle = activeEdition.accent;
+        lCtx.font = "700 42px 'Cormorant Garamond', Georgia, serif";
+        lCtx.fillText(activeEdition.title, 256, 286);
+
+        lCtx.strokeStyle = "rgba(180, 138, 78, 0.55)";
+        lCtx.beginPath();
+        lCtx.moveTo(136, 330);
+        lCtx.lineTo(376, 330);
+        lCtx.stroke();
+
+        lCtx.fillStyle = "#4d5952";
+        lCtx.font = "500 18px 'JetBrains Mono', monospace";
+        lCtx.fillText(activeEdition.sub, 256, 384);
+
+        lCtx.fillStyle = "#b48a4e";
+        lCtx.font = "500 16px 'JetBrains Mono', monospace";
+        lCtx.fillText("ENGRAVED FOR", 256, 456);
+
+        lCtx.fillStyle = activeEdition.accent;
+        lCtx.font = "600 34px 'Cormorant Garamond', Georgia, serif";
+        lCtx.fillText((monogramText || "M. VERBENA").toUpperCase(), 256, 504);
+
+        lCtx.fillStyle = "#7a857e";
+        lCtx.font = "400 16px 'JetBrains Mono', monospace";
+        lCtx.fillText("100 ML  ·  3.4 FL.OZ  ·  LOT 26-G", 256, 568);
+        labelTex.needsUpdate = true;
+      }
+
+      // UI Bindings
+      const capSlider = document.getElementById("cap-slider");
+      const capReadout = document.getElementById("cap-readout");
+      const monogramInput = document.getElementById("monogram-input");
+      let capTargetY = 2.48;
+
+      function updateCap(val) {
+        capTargetY = 2.48 + (val / 100) * 0.92;
+        capReadout.textContent = val < 10 ? "SEALED · 0%" : `LIFTED · ${val}%`;
+      }
+
+      capSlider.addEventListener("input", (e) => updateCap(Number(e.target.value)));
+      monogramInput.addEventListener("input", (e) => {
+        monogramText = e.target.value.slice(0, 12);
+        redrawLabel();
+      });
+
+      document.querySelectorAll("[data-edition]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-edition]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeEdition = editions[btn.dataset.edition];
+          liquidMat.color.setHex(activeEdition.color);
+          liquidMat.attenuationColor.setHex(activeEdition.atten);
+          document.getElementById("note-top").textContent = activeEdition.top;
+          document.getElementById("note-heart").textContent = activeEdition.heart;
+          document.getElementById("note-base").textContent = activeEdition.base;
+          document.getElementById("concentration-tag").textContent = `${activeEdition.sub.split("·")[1]?.trim() || "32%"} EXTRAIT · 14H LONGEVITY`;
+          redrawLabel();
+        });
+      });
+
+      const views = {
+        hero: { theta: 0.34, phi: 1.36, dist: 6.2, target: [0, 1.35, 0] },
+        crown: { theta: -0.45, phi: 1.12, dist: 4.1, target: [0, 2.25, 0] },
+        facets: { theta: 1.18, phi: 1.42, dist: 5.0, target: [0, 1.15, 0] },
+      };
+
+      document.querySelectorAll("[data-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-view]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const v = views[btn.dataset.view];
+          cam.gTheta = v.theta;
+          cam.gPhi = v.phi;
+          cam.gDist = v.dist;
+          cam.gTarget.set(...v.target);
+        });
+      });
+
+      document.getElementById("spray-btn").addEventListener("click", triggerMist);
+      document.getElementById("spray-btn-2").addEventListener("click", triggerMist);
+      document.getElementById("order-btn").addEventListener("click", (e) => {
+        e.target.textContent = "Added to Allocation Bag ✓";
+      });
+
+      let dragging = false;
+      let lx = 0;
+      let ly = 0;
+      canvas.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        lx = e.clientX;
+        ly = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        cam.gTheta -= (e.clientX - lx) * 0.008;
+        cam.gPhi = Math.max(0.7, Math.min(1.54, cam.gPhi - (e.clientY - ly) * 0.006));
+        lx = e.clientX;
+        ly = e.clientY;
+      });
+      canvas.addEventListener("pointerup", () => {
+        dragging = false;
+      });
+      canvas.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          cam.gDist = Math.max(3.6, Math.min(8.5, cam.gDist + e.deltaY * 0.004));
+        },
+        { passive: false },
+      );
+
+      function resize() {
+        const w = wrap.clientWidth || 880;
+        const h = wrap.clientHeight || 640;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+      redrawLabel();
+      updateCap(18);
+
+      let readyFired = false;
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+
+        if (!dragging) {
+          cam.gTheta += dt * 0.06;
+        }
+
+        capGroup.position.y += (capTargetY - capGroup.position.y) * 0.12;
+
+        // Update botanical mist particles
+        let movedMist = false;
+        for (let i = 0; i < mistCount; i++) {
+          if (mistVel[i].life > 0) {
+            mistVel[i].life -= dt;
+            mistPositions[i * 3] += mistVel[i].x * dt;
+            mistPositions[i * 3 + 1] += mistVel[i].y * dt;
+            mistPositions[i * 3 + 2] += mistVel[i].z * dt;
+            mistVel[i].x *= 0.97;
+            mistVel[i].y *= 0.97;
+            mistVel[i].z *= 0.96;
+            if (mistVel[i].life <= 0) mistPositions[i * 3 + 1] = -20;
+            movedMist = true;
+          }
+        }
+        if (movedMist) mistGeo.attributes.position.needsUpdate = true;
+
+        cam.theta += (cam.gTheta - cam.theta) * 0.1;
+        cam.phi += (cam.gPhi - cam.phi) * 0.1;
+        cam.dist += (cam.gDist - cam.dist) * 0.1;
+        cam.target.lerp(cam.gTarget, 0.1);
+
+        const sinP = Math.sin(cam.phi);
+        camera.position.set(
+          cam.target.x + cam.dist * sinP * Math.sin(cam.theta),
+          cam.target.y + cam.dist * Math.cos(cam.phi),
+          cam.target.z + cam.dist * sinP * Math.cos(cam.theta),
+        );
+        camera.lookAt(cam.target);
+
+        renderer.render(scene, camera);
+
+        if (!readyFired) {
+          readyFired = true;
+          window.__WEBAURA_3D_READY = true;
+        }
+      }
+
+      animate();
+    </script>
+  </body>
+</html>
