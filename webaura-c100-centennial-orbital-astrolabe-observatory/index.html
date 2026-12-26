@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WEBAURA C100 — Centennial Orbital Astrolabe Observatory · Lab #100</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #05040a; --panel: rgba(12, 10, 22, 0.87); --border: rgba(251, 191, 36, 0.42); --text: #fefce8; --muted: #fde68a; --accent: #fbbf24; --cyan: #22d3ee; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 36%, #1f1735 0%, #0b0818 54%, #030208 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: #fefce8; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.07); }
+    .btn.active { background: rgba(251, 191, 36, 0.26); color: #fffbeb; box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.62); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(378px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: #fefce8; margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(24, 18, 42, 0.82); color: #fef3c7; font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(34, 211, 238, 0.2); color: #ecfeff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(253,230,138,0.22); background: rgba(24, 18, 42, 0.72); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(251, 191, 36, 0.22); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(251, 191, 36, 0.26); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: #fefce8; margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #fbbf24 0%, #22d3ee 100%); color: #05040a; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(251, 191, 36, 0.4); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">WEBAURA C100 · #100</span>
+      <span class="brand-tag" data-i18n="brandTag">CENTENNIAL ASTROLABE · 100 LIVE LABS</span>
+    </div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup">
+        <button class="btn active" data-cam="hero" data-i18n="camHero">Orbital 3/4</button>
+        <button class="btn" data-cam="core" data-i18n="camCore">Quantum Core</button>
+        <button class="btn" data-cam="sails" data-i18n="camSails">Solar Sails</button>
+        <button class="btn" data-cam="constellation" data-i18n="camStars">100 Stars</button>
+      </div>
+      <div class="pill-group" id="langGroup">
+        <button class="btn active" data-lang="en">EN</button>
+        <button class="btn" data-lang="fa">فا</button>
+        <button class="btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">CENTENNIAL MILESTONE #100 · WEBAURA 3D LAB</div>
+    <h1 data-i18n="headline">Centennial <em>Astrolabe</em> Core</h1>
+    <p class="lede" data-i18n="lede">Commemorating 100 bespoke 60 FPS WebGL creations: three nested 24k-gold celestial meridian rings embracing a holographic quantum planet core, four unfurling solar sails, and 100 orbiting stars.</p>
+
+    <div class="section-label"><span data-i18n="secOps">Observatory Controls</span><span>100 LABS · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btnSails" data-i18n="btnSails">Solar Sails: UNFURLED</button>
+      <button class="action-btn" id="btnAlign" data-i18n="btnAlign">Align Meridians</button>
+    </div>
+
+    <div class="section-label"><span data-i18n="secEd">Centennial Edition</span><span id="edName">24k Royal Gold</span></div>
+    <div class="swatches" id="swatches">
+      <button class="swatch active" data-ed="gold"><span class="swatch-dot" style="background:#fbbf24"></span><span data-i18n="ed1">24k Gold</span></button>
+      <button class="swatch" data-ed="aurora"><span class="swatch-dot" style="background:#22d3ee"></span><span data-i18n="ed2">Aurora</span></button>
+      <button class="swatch" data-ed="rose"><span class="swatch-dot" style="background:#f472b6"></span><span data-i18n="ed3">Rose Brass</span></button>
+    </div>
+
+    <div class="metrics">
+      <div><div class="metric-k" data-i18n="m1k">3D Labs</div><div class="metric-v">100 Live</div></div>
+      <div><div class="metric-k" data-i18n="m2k">SEO Essays</div><div class="metric-v">1,000+</div></div>
+      <div><div class="metric-k" data-i18n="m3k">Frame Rate</div><div class="metric-v">60 FPS</div></div>
+    </div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Your Flagship 3D Platform →</a>
+  </aside>
+
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Unfurl golden solar sails & align 100th-lab meridians</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const i18n = {
+      en: {
+        dir: 'ltr', brandTag: 'CENTENNIAL ASTROLABE · 100 LIVE LABS',
+        camHero: 'Orbital 3/4', camCore: 'Quantum Core', camSails: 'Solar Sails', camStars: '100 Stars',
+        eyebrow: 'CENTENNIAL MILESTONE #100 · WEBAURA 3D LAB',
+        headline: 'Centennial <em>Astrolabe</em> Core',
+        lede: 'Commemorating 100 bespoke 60 FPS WebGL creations: three nested 24k-gold celestial meridian rings embracing a holographic quantum planet core, four unfurling solar sails, and 100 orbiting stars.',
+        secOps: 'Observatory Controls', btnSailsOn: 'Solar Sails: UNFURLED', btnSailsOff: 'Solar Sails: FOLDED',
+        btnAlignOn: 'Meridians: ALIGNED', btnAlignOff: 'Align Meridians',
+        secEd: 'Centennial Edition', ed1: '24k Gold', ed2: 'Aurora', ed3: 'Rose Brass',
+        m1k: '3D Labs', m2k: 'SEO Essays', m3k: 'Frame Rate',
+        cta: 'Commission Your Flagship 3D Platform →',
+        hint: 'Drag to orbit · Scroll to zoom · Unfurl golden solar sails & align 100th-lab meridians',
+        ctaHref: 'https://webaura.site/en/book?scope=3d-web'
+      },
+      fa: {
+        dir: 'rtl', brandTag: 'صدمین لندینگ سه‌بعدی · اصطرلاب مداری',
+        camHero: 'نمای مداری', camCore: 'هسته کوانتومی', camSails: 'بادبان خورشیدی', camStars: '۱۰۰ ستاره',
+        eyebrow: 'رکورد تاریخی #۱۰۰ · آزمایشگاه سه‌بعدی وب‌اورا',
+        headline: 'رصدخانه <em>اصطرلاب صدمین</em> قالب',
+        lede: 'به یاد صدمین تجربه سه‌بعدی اختصاصی وب‌اورا: سه حلقه اصطرلاب طلای ۲۴ عیار در گرداگرد هسته هولوگرافیک جهانی، چهار بادبان خورشیدی بازشونده و ۱۰۰ ستاره مداری.',
+        secOps: 'کنترل‌های رصدخانه', btnSailsOn: 'بادبان خورشیدی: باز', btnSailsOff: 'بادبان خورشیدی: جمع',
+        btnAlignOn: 'حلقه‌ها: هم‌تراز', btnAlignOff: 'هم‌ترازی حلقه‌ها',
+        secEd: 'نسخه کلکسیونی', ed1: 'طلای ۲۴ عیار', ed2: 'شفق اورا', ed3: 'رزگلد',
+        m1k: 'قالب ۳D زنده', m2k: 'مقاله سئو', m3k: 'نرخ فریم',
+        cta: 'سفارش پلتفرم پرچم‌دار سه‌بعدی شما ←',
+        hint: 'برای چرخش بکشید · اسکرول برای زوم · بادبان خورشیدی و هم‌ترازی اصطرلاب را تست کنید',
+        ctaHref: 'https://webaura.site/fa/book?scope=3d-web'
+      },
+      ar: {
+        dir: 'rtl', brandTag: 'القالب المئوي #100 · إسطرلاب مداري',
+        camHero: 'المدار', camCore: 'النواة الكمية', camSails: 'الأشرعة', camStars: '100 نجمة',
+        eyebrow: 'الإنجاز المئوي #100 · مختبر ويب أورا 3D',
+        headline: 'مرصد <em>الإسطرلاب المئوي</em>',
+        lede: 'احتفاءً بالمئة تجربة ثلاثية أبعاد من ويب أورا: ثلاث حلقات ذهبية عيار 24 تحيط بنواة هولوغرافية وأربعة أشرعة شمسية قابلة للفتح و100 نجمة مدارية.',
+        secOps: 'تحكم المرصد', btnSailsOn: 'الأشرعة: مفتوحة', btnSailsOff: 'الأشرعة: مطوية',
+        btnAlignOn: 'الحلقات: متراصفة', btnAlignOff: 'محاذاة الحلقات',
+        secEd: 'الإصدار المئوي', ed1: 'ذهب 24', ed2: 'أورورا', ed3: 'نحاس وردي',
+        m1k: 'قوالب 3D', m2k: 'مقالات سيو', m3k: 'السلاسة',
+        cta: 'اطلب منصتك الرائدة ثلاثية الأبعاد ←',
+        hint: 'اسحب للدوران · مرر للتكبير · افتح الأشرعة الشمسية وحاذِ حلقات الإسطرلاب',
+        ctaHref: 'https://webaura.site/ar/book?scope=3d-web'
+      }
+    };
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(7.4, 4.4, 9.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 4.2;
+    controls.maxDistance = 22;
+    controls.target.set(-0.35, 0.2, 0);
+
+    scene.add(new THREE.AmbientLight(0xfef3c7, 0.58));
+    const key = new THREE.DirectionalLight(0xfffbeb, 2.5);
+    key.position.set(8, 12, 9);
+    scene.add(key);
+    const coreLight = new THREE.PointLight(0x22d3ee, 6.2, 18);
+    coreLight.position.set(-0.4, 0.2, 0);
+    scene.add(coreLight);
+    const goldRim = new THREE.PointLight(0xfbbf24, 4.8, 18);
+    goldRim.position.set(-5, -3, 5);
+    scene.add(goldRim);
+
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.94, roughness: 0.16 });
+    const sailMat = new THREE.MeshPhysicalMaterial({
+      color: 0xfde68a, emissive: 0x92400e, emissiveIntensity: 0.28, metalness: 0.72, roughness: 0.14, transparent: true, opacity: 0.62, side: THREE.DoubleSide
+    });
+    const coreMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0ea5e9, emissive: 0x0891b2, emissiveIntensity: 0.55, metalness: 0.2, roughness: 0.08, transparent: true, opacity: 0.82, clearcoat: 1.0
+    });
+    const cyanWire = new THREE.MeshBasicMaterial({ color: 0x67e8f9, wireframe: true, transparent: true, opacity: 0.45 });
+    const goldGlow = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+
+    const obs = new THREE.Group();
+    obs.position.set(-0.4, 0.2, 0);
+    scene.add(obs);
+
+    // Holographic Quantum Planet Core + Latitude/Longitude Wire Lattice
+    const coreSphere = new THREE.Mesh(new THREE.SphereGeometry(1.18, 32, 24), coreMat);
+    const coreLattice = new THREE.Mesh(new THREE.IcosahedronGeometry(1.36, 2), cyanWire);
+    obs.add(coreSphere, coreLattice);
+
+    // Three Nested Counter-Rotating 24k-Gold Meridian Astrolabe Rings with Degree Ticks
+    function makeAstrolabeRing(radius, tube, tickCount) {
+      const g = new THREE.Group();
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 16, 72), goldMat);
+      g.add(ring);
+      for (let i = 0; i < tickCount; i++) {
+        const a = (i / tickCount) * Math.PI * 2;
+        const tick = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.16, 0.06), goldGlow);
+        tick.position.set(Math.cos(a) * (radius + tube + 0.05), Math.sin(a) * (radius + tube + 0.05), 0);
+        tick.rotation.z = a - Math.PI / 2;
+        g.add(tick);
+      }
+      obs.add(g);
+      return g;
+    }
+    const ringInner = makeAstrolabeRing(1.85, 0.065, 24);
+    const ringMid   = makeAstrolabeRing(2.42, 0.075, 36);
+    const ringOuter = makeAstrolabeRing(3.05, 0.09,  48);
+
+    // Four Deployable Iridescent Golden Solar-Sail Wings radiating from Outer Meridian
+    const sailPivots = [];
+    for (let w = 0; w < 4; w++) {
+      const a = (w / 4) * Math.PI * 2 + Math.PI / 4;
+      const piv = new THREE.Group();
+      piv.position.set(Math.cos(a) * 3.15, Math.sin(a) * 3.15, 0);
+      piv.rotation.z = a;
+      const spar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.4, 8), goldMat);
+      spar.rotation.z = Math.PI / 2;
+      spar.position.x = 1.2;
+      const sail = new THREE.Mesh(new THREE.CircleGeometry(1.25, 3), sailMat);
+      sail.position.x = 1.35;
+      sail.scale.set(1.25, 0.82, 1);
+      piv.add(spar, sail);
+      obs.add(piv);
+      sailPivots.push(piv);
+    }
+
+    // Exactly 100 Orbiting Photonic Milestone Stars (commemorating 100 bespoke 3D labs!)
+    const starGroup = new THREE.Group();
+    const starGeo = new THREE.OctahedronGeometry(0.065, 0);
+    for (let s = 0; s < 100; s++) {
+      const phi = Math.acos(1 - (2 * (s + 0.5)) / 100);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * s;
+      const r = 4.2 + (s % 5) * 0.35;
+      const star = new THREE.Mesh(starGeo, s % 3 === 0 ? new THREE.MeshBasicMaterial({ color: 0x22d3ee }) : goldGlow);
+      star.position.set(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi) * 0.68, r * Math.sin(phi) * Math.sin(theta));
+      starGroup.add(star);
+    }
+    obs.add(starGroup);
+
+    let sailsOpen = true, aligned = false, curLang = 'en';
+    const camPresets = {
+      hero:          { pos: new THREE.Vector3(7.4, 4.4, 9.2), target: new THREE.Vector3(-0.35, 0.2, 0) },
+      core:          { pos: new THREE.Vector3(2.8, 1.8, 3.8), target: new THREE.Vector3(-0.4, 0.2, 0) },
+      sails:         { pos: new THREE.Vector3(0.4, 6.8, 7.6), target: new THREE.Vector3(-0.4, 0.2, 0) },
+      constellation: { pos: new THREE.Vector3(-9.2, 5.2, 10.6), target: new THREE.Vector3(-0.4, 0.2, 0) }
+    };
+    let camTargetPos = camPresets.hero.pos.clone(), camLookAt = camPresets.hero.target.clone(), transitioning = false;
+
+    const editions = {
+      gold:   { metal: 0xfbbf24, core: 0x0ea5e9, label: '24k Royal Gold' },
+      aurora: { metal: 0x22d3ee, core: 0x8b5cf6, label: 'Obsidian Aurora' },
+      rose:   { metal: 0xf472b6, core: 0xf59e0b, label: 'Rose Brass' }
+    };
+
+    function applyLang(lang) {
+      curLang = lang;
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (key === 'headline') el.innerHTML = t.headline;
+        else if (key === 'btnSails') el.textContent = sailsOpen ? t.btnSailsOn : t.btnSailsOff;
+        else if (key === 'btnAlign') el.textContent = aligned ? t.btnAlignOn : t.btnAlignOff;
+        else if (t[key]) el.textContent = t[key];
+      });
+      document.querySelector('.cta').setAttribute('href', t.ctaHref);
+    }
+
+    document.querySelectorAll('#langGroup .btn').forEach((btn) => btn.addEventListener('click', () => {
+      document.querySelectorAll('#langGroup .btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active'); applyLang(btn.dataset.lang);
+    }));
+    document.querySelectorAll('#camGroup .btn').forEach((btn) => btn.addEventListener('click', () => {
+      document.querySelectorAll('#camGroup .btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active'); const p = camPresets[btn.dataset.cam]; camTargetPos.copy(p.pos); camLookAt.copy(p.target); transitioning = true;
+    }));
+    document.getElementById('btnSails').addEventListener('click', (e) => { sailsOpen = !sailsOpen; e.currentTarget.classList.toggle('active', sailsOpen); applyLang(curLang); });
+    document.getElementById('btnAlign').addEventListener('click', (e) => { aligned = !aligned; e.currentTarget.classList.toggle('active', aligned); applyLang(curLang); });
+    document.querySelectorAll('#swatches .swatch').forEach((sw) => sw.addEventListener('click', () => {
+      document.querySelectorAll('#swatches .swatch').forEach((s) => s.classList.remove('active'));
+      sw.classList.add('active'); const ed = editions[sw.dataset.ed];
+      goldMat.color.setHex(ed.metal); coreMat.color.setHex(ed.core);
+      document.getElementById('edName').textContent = ed.label;
+    }));
+    controls.addEventListener('start', () => { transitioning = false; });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.getElapsedTime();
+
+      coreLattice.rotation.y += dt * 0.42;
+      coreLattice.rotation.x += dt * 0.18;
+      starGroup.rotation.y -= dt * 0.12;
+
+      if (aligned) {
+        ringInner.rotation.x += (0 - ringInner.rotation.x) * 0.08;
+        ringInner.rotation.y += (0 - ringInner.rotation.y) * 0.08;
+        ringMid.rotation.x += (0 - ringMid.rotation.x) * 0.08;
+        ringMid.rotation.y += (0 - ringMid.rotation.y) * 0.08;
+        ringOuter.rotation.x += (0 - ringOuter.rotation.x) * 0.08;
+        ringOuter.rotation.y += (0 - ringOuter.rotation.y) * 0.08;
+      } else {
+        ringInner.rotation.x += dt * 0.65;
+        ringInner.rotation.y += dt * 0.48;
+        ringMid.rotation.y -= dt * 0.42;
+        ringMid.rotation.z += dt * 0.26;
+        ringOuter.rotation.x -= dt * 0.18;
+        ringOuter.rotation.y += dt * 0.24;
+      }
+
+      const targetSailScale = sailsOpen ? 1.0 : 0.12;
+      for (const sp of sailPivots) {
+        sp.scale.x += (targetSailScale - sp.scale.x) * 0.08;
+        sp.scale.y += (targetSailScale - sp.scale.y) * 0.08;
+      }
+
+      if (transitioning) {
+        camera.position.lerp(camTargetPos, 0.07);
+        controls.target.lerp(camLookAt, 0.07);
+        if (camera.position.distanceTo(camTargetPos) < 0.06) transitioning = false;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
