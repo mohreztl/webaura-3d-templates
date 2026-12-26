@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AETHER Q5 — Modular Micro-SMR Clean Baseload Core · WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #040c12; --panel: rgba(8, 19, 28, 0.87); --border: rgba(34, 211, 238, 0.36); --text: #ecfeff; --muted: #94a3b8; --accent: #22d3ee; --cyan: #34d399; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 36% 36%, #0f3142 0%, #071924 56%, #030a0f 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: var(--text); }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn.active { background: rgba(34, 211, 238, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.58); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(372px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); color: var(--text); font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(34, 211, 238, 0.22); color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.65); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(34, 211, 238, 0.22); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #22d3ee 0%, #34d399 100%); color: #05070e; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand"><span class="brand-dot"></span><span class="brand-name">AETHER Q5</span><span class="brand-tag" data-i18n="brandTag">50 MW MICRO-SMR · 24/7 AI BASELOAD</span></div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup"><button class="btn active" data-cam="hero" data-i18n="camHero">Plant 3/4</button><button class="btn" data-cam="core" data-i18n="camCore">Reactor Vessel</button><button class="btn" data-cam="turbine" data-i18n="camTurb">sCO2 Turbine</button><button class="btn" data-cam="radiator" data-i18n="camRad">Dry Coolers</button></div>
+      <div class="pill-group" id="langGroup"><button class="btn active" data-lang="en">EN</button><button class="btn" data-lang="fa">فا</button><button class="btn" data-lang="ar">عر</button></div>
+    </div>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">ZERO-CARBON BASELOAD · AI DATACENTER POWER</div>
+    <h1 data-i18n="headline">Modular <em>Micro-SMR</em> Core</h1>
+    <p class="lede" data-i18n="lede">Factory-built 50-MW passive-safety micro-SMR delivering uninterrupted 24/7 zero-carbon electricity and thermal cooling directly to hyperscale AI GPU clusters.</p>
+    <div class="section-label"><span data-i18n="secOps">Thermal Loop</span><span>50 MWe · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btn1" data-i18n="btn1">Coolant Flow: ON</button>
+      <button class="action-btn" id="btn2" data-i18n="btn2">Dome Cutaway: ON</button>
+    </div>
+    <div class="section-label"><span data-i18n="secEd">Core Spectrum</span><span id="edName">Cherenkov Cyan</span></div>
+    <div class="swatches" id="swatches"><button class="swatch active" data-ed="cyan"><span class="swatch-dot" style="background:#22d3ee"></span><span data-i18n="ed1">Cherenkov</span></button><button class="swatch" data-ed="emerald"><span class="swatch-dot" style="background:#34d399"></span><span data-i18n="ed2">Clean Green</span></button><button class="swatch" data-ed="amber"><span class="swatch-dot" style="background:#fbbf24"></span><span data-i18n="ed3">Molten Gold</span></button></div>
+    <div class="metrics"><div><div class="metric-k" data-i18n="m1k">Baseload</div><div class="metric-v">50 MWe</div></div><div><div class="metric-k" data-i18n="m2k">Uptime</div><div class="metric-v">99.98%</div></div><div><div class="metric-k" data-i18n="m3k">CO2</div><div class="metric-v">0 g/kWh</div></div></div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Clean-Power 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle primary thermal flow & cutaway containment dome</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const i18n = {
+  "en": {
+    "dir": "ltr",
+    "brandTag": "50 MW MICRO-SMR · 24/7 AI BASELOAD",
+    "camHero": "Plant 3/4",
+    "camCore": "Reactor Vessel",
+    "camTurb": "sCO2 Turbine",
+    "camRad": "Dry Coolers",
+    "eyebrow": "ZERO-CARBON BASELOAD · AI DATACENTER POWER",
+    "headline": "Modular <em>Micro-SMR</em> Core",
+    "lede": "Factory-built 50-MW passive-safety micro-SMR delivering uninterrupted 24/7 zero-carbon electricity and thermal cooling directly to hyperscale AI GPU clusters.",
+    "secOps": "Thermal Loop",
+    "btn1On": "Coolant Flow: ON",
+    "btn1Off": "Coolant Flow: HOLD",
+    "btn2On": "Dome Cutaway: ON",
+    "btn2Off": "Dome Solid",
+    "secEd": "Core Spectrum",
+    "ed1": "Cherenkov",
+    "ed2": "Clean Green",
+    "ed3": "Molten Gold",
+    "m1k": "Baseload",
+    "m2k": "Uptime",
+    "m3k": "CO2",
+    "cta": "Commission Clean-Power 3D Twin →",
+    "hint": "Drag to orbit · Scroll to zoom · Toggle primary thermal flow & cutaway containment dome",
+    "ctaHref": "https://webaura.site/en/book?scope=3d-web"
+  },
+  "fa": {
+    "dir": "rtl",
+    "brandTag": "میکرو-SMR پنجاه مگاوات · برق ۲۴/۷ هوش مصنوعی",
+    "camHero": "نمای نیروگاه",
+    "camCore": "هسته نیروگاه",
+    "camTurb": "توربین sCO2",
+    "camRad": "خنک‌کن خشک",
+    "eyebrow": "انرژی پاک پایه · تغذیه دیتاسنتر AI",
+    "headline": "نیروگاه مدولار پاک <em>میکرو-SMR</em>",
+    "lede": "ماژول ۵۰ مگاواتی ایمن برای تامین ۲۴ ساعته برق بدون کربن دیتاسنترهای عظیم هوش مصنوعی با چرخه حرارتی بسته.",
+    "secOps": "مدار حرارتی",
+    "btn1On": "جریان سیال: فعال",
+    "btn1Off": "جریان سیال: توقف",
+    "btn2On": "گنبد شفاف: فعال",
+    "btn2Off": "گنبد بسته",
+    "secEd": "طیف هسته",
+    "ed1": "چرینکوف",
+    "ed2": "سبز پاک",
+    "ed3": "طلای مذاب",
+    "m1k": "توان پایه",
+    "m2k": "پایداری",
+    "m3k": "کربن",
+    "cta": "سفارش دوقلوی ۳D نیروگاهی ←",
+    "hint": "برای چرخش بکشید · اسکرول برای زوم · مدار خنک‌کننده و گنبد شفاف را کنترل کنید",
+    "ctaHref": "https://webaura.site/fa/book?scope=3d-web"
+  },
+  "ar": {
+    "dir": "rtl",
+    "brandTag": "مفاعل SMR 50 ميغاواط · طاقة مراكز AI",
+    "camHero": "المحطة",
+    "camCore": "وعاء النواة",
+    "camTurb": "توربين sCO2",
+    "camRad": "التبريد الجاف",
+    "eyebrow": "طاقة صفرية الكربون · مراكز بيانات AI",
+    "headline": "وحدة طاقة <em>SMR معيارية</em> نظيفة",
+    "lede": "وحدة معيارية بقدرة 50 ميغاواط توفر كهرباء نظيفة متواصلة 24/7 لمجمعات خوادم الذكاء الاصطناعي.",
+    "secOps": "الدورة الحرارية",
+    "btn1On": "تدفق المبرد: ON",
+    "btn1Off": "تدفق المبرد: OFF",
+    "btn2On": "القبة: شفافة",
+    "btn2Off": "القبة: صلبة",
+    "secEd": "طيف النواة",
+    "ed1": "شيرينكوف",
+    "ed2": "أخضر نظيف",
+    "ed3": "ذهب مصهور",
+    "m1k": "القدرة",
+    "m2k": "التوافر",
+    "m3k": "الكربون",
+    "cta": "اطلب توأم 3D للطاقة النظيفة ←",
+    "hint": "اسحب للدوران · مرر للتكبير · تحكم بتدفق المبرد وشفافية قبة الاحتواء",
+    "ctaHref": "https://webaura.site/ar/book?scope=3d-web"
+  }
+};
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(11.6, 5.0, 12.8);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 6; controls.maxDistance = 26;
+    controls.target.set(1.2, 1.6, 0);
+
+    scene.add(new THREE.AmbientLight(0xcffafe, 0.62));
+    const sun = new THREE.DirectionalLight(0xffffff, 2.3); sun.position.set(10, 15, 10); scene.add(sun);
+    const coreLight = new THREE.PointLight(0x22d3ee, 7.5, 18); coreLight.position.set(-2.2, 1.8, 0); scene.add(coreLight);
+
+    const grid = new THREE.GridHelper(30, 30, 0x22d3ee, 0x0f2733);
+    grid.material.opacity = 0.24; grid.material.transparent = true;
+    scene.add(grid);
+
+    const plant = new THREE.Group(); plant.position.set(-0.6, 0, 0); scene.add(plant);
+
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.82, roughness: 0.26 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.3, roughness: 0.24 });
+    const domeMat = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.24, roughness: 0.08, side: THREE.DoubleSide });
+    const coreGlow = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+
+    // Concrete Plant Base Pad
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.3, 6.4), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 }));
+    pad.position.y = 0.15; plant.add(pad);
+
+    // Reactor Containment Dome + Glowing Cherenkov Core Vessel
+    const containment = new THREE.Group(); containment.position.set(-2.2, 0.3, 0);
+    const vessel = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.5, 24), steelMat); vessel.position.y = 1.35;
+    const glowingCore = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 1.55, 24), coreGlow); glowingCore.position.y = 1.25;
+    const coreHalo = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.055, 10, 36), coreGlow); coreHalo.rotation.x = Math.PI / 2; coreHalo.position.y = 1.25;
+    const domeCyl = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.25, 2.4, 32, 1, true), domeMat); domeCyl.position.y = 1.2;
+    const domeCap = new THREE.Mesh(new THREE.SphereGeometry(2.15, 32, 18, 0, Math.PI * 2, 0, Math.PI / 2), domeMat); domeCap.position.y = 2.4;
+    containment.add(vessel, glowingCore, coreHalo, domeCyl, domeCap);
+    plant.add(containment);
+
+    // Thermal Heat-Exchange Pipes + Animated Coolant Pulses
+    const pulses = [];
+    for (const pz of [-0.65, 0.65]) {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 4.0, 14), steelMat);
+      pipe.rotation.z = Math.PI / 2; pipe.position.set(0.6, 1.55, pz);
+      plant.add(pipe);
+      for (let k = 0; k < 3; k++) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.04, 8, 20), coreGlow);
+        ring.rotation.y = Math.PI / 2; ring.position.set(-1.0 + k * 1.1, 1.55, pz);
+        pulses.push({ mesh: ring, dir: pz < 0 ? 1 : -1, phase: k * 1.0 });
+        plant.add(ring);
+      }
+    }
+
+    // sCO2 Turbine Generator Hall + Architectural Dry-Cooling Fins
+    const hall = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.1, 3.4), whiteMat); hall.position.set(2.9, 1.35, 0);
+    const hallBand = new THREE.Mesh(new THREE.BoxGeometry(3.46, 0.12, 3.46), coreGlow); hallBand.position.set(2.9, 2.2, 0);
+    plant.add(hall, hallBand);
+    for (let f = 0; f < 6; f++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.65, 2.6), steelMat);
+      fin.position.set(1.6 + f * 0.52, 3.22, 0);
+      plant.add(fin);
+    }
+
+    let flowOn = true, cutawayOn = true, curLang = 'en';
+    const camPresets = {
+      hero:     { pos: new THREE.Vector3(11.6, 5.0, 12.8), target: new THREE.Vector3(1.2, 1.6, 0) },
+      core:     { pos: new THREE.Vector3(-6.2, 3.4, 5.6),  target: new THREE.Vector3(-2.2, 1.6, 0) },
+      turbine:  { pos: new THREE.Vector3(7.6, 3.2, 6.4),   target: new THREE.Vector3(2.6, 1.5, 0) },
+      radiator: { pos: new THREE.Vector3(4.2, 6.8, 7.2),   target: new THREE.Vector3(1.8, 2.8, 0) },
+    };
+    let camTargetPos = camPresets.hero.pos.clone(), camLookAt = camPresets.hero.target.clone(), transitioning = false;
+    const editions = {
+      cyan:    { hex: 0x22d3ee, label: 'Cherenkov Cyan' },
+      emerald: { hex: 0x34d399, label: 'Clean Emerald' },
+      amber:   { hex: 0xfbbf24, label: 'Molten Gold' },
+    };
+
+    function applyLang(lang) {
+      curLang = lang; const t = i18n[lang];
+      document.documentElement.lang = lang; document.documentElement.dir = t.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.dataset.i18n;
+        if (k === 'headline') el.innerHTML = t.headline;
+        else if (k === 'btn1') el.textContent = flowOn ? t.btn1On : t.btn1Off;
+        else if (k === 'btn2') el.textContent = cutawayOn ? t.btn2On : t.btn2Off;
+        else if (t[k]) el.textContent = t[k];
+      });
+      document.querySelector('.cta').href = t.ctaHref;
+    }
+    document.getElementById('langGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-lang]'); if (!b) return;
+      document.querySelectorAll('#langGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); applyLang(b.dataset.lang);
+    });
+    document.getElementById('camGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cam]'); if (!b) return;
+      document.querySelectorAll('#camGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); camTargetPos = camPresets[b.dataset.cam].pos.clone(); camLookAt = camPresets[b.dataset.cam].target.clone(); transitioning = true;
+    });
+    document.getElementById('btn1').addEventListener('click', (e) => {
+      flowOn = !flowOn; e.currentTarget.classList.toggle('active', flowOn); applyLang(curLang);
+    });
+    document.getElementById('btn2').addEventListener('click', (e) => {
+      cutawayOn = !cutawayOn; e.currentTarget.classList.toggle('active', cutawayOn);
+      domeMat.opacity = cutawayOn ? 0.24 : 0.92; domeMat.needsUpdate = true; applyLang(curLang);
+    });
+    document.getElementById('swatches').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-ed]'); if (!b) return;
+      document.querySelectorAll('#swatches .swatch').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); const ed = editions[b.dataset.ed];
+      coreGlow.color.setHex(ed.hex); coreLight.color.setHex(ed.hex); document.getElementById('edName').textContent = ed.label;
+    });
+    controls.addEventListener('start', () => { transitioning = false; });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    const clock = new THREE.Clock(); let frames = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      coreHalo.scale.setScalar(0.95 + Math.sin(t * 3.2) * 0.06);
+      pulses.forEach((p) => {
+        p.mesh.visible = flowOn;
+        const u = ((t * 0.9 + p.phase) % 3.0) / 3.0;
+        p.mesh.position.x = p.dir > 0 ? (-1.0 + u * 3.2) : (2.2 - u * 3.2);
+      });
+      if (transitioning) {
+        camera.position.lerp(camTargetPos, 0.06); controls.target.lerp(camLookAt, 0.06);
+        if (camera.position.distanceTo(camTargetPos) < 0.04) transitioning = false;
+      }
+      controls.update(); renderer.render(scene, camera);
+      if (++frames === 2) window.__WEBAURA_3D_READY = true;
+    }
+    animate();
+      
+  </script>
+</body>
+</html>
