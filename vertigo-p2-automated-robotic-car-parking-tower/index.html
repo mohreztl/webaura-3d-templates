@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VERTIGO P2 — Automated Robotic Car-Parking Tower · WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050a0f; --panel: rgba(9, 17, 26, 0.86); --border: rgba(52, 211, 153, 0.34); --text: #f0fdf4; --muted: #94a3b8; --accent: #34d399; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 35% 36%, #122a33 0%, #08151d 55%, #03080d 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: var(--text); }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn.active { background: rgba(52, 211, 153, 0.2); color: #fff; box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.56); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(372px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); color: var(--text); font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(52, 211, 153, 0.2); color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.65); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(52, 211, 153, 0.2); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #34d399 0%, #38bdf8 100%); color: #05070e; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">VERTIGO P2</span>
+      <span class="brand-tag" data-i18n="brandTag">ROBOTIC EV VAULT · 58s RETRIEVAL</span>
+    </div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup">
+        <button class="btn active" data-cam="hero" data-i18n="camHero">Tower 3/4</button>
+        <button class="btn" data-cam="shuttle" data-i18n="camLift">Rotary Lift</button>
+        <button class="btn" data-cam="top" data-i18n="camTop">Radial Plan</button>
+        <button class="btn" data-cam="lobby" data-i18n="camLobby">Drive-In Bay</button>
+      </div>
+      <div class="pill-group" id="langGroup">
+        <button class="btn active" data-lang="en">EN</button>
+        <button class="btn" data-lang="fa">فا</button>
+        <button class="btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">SMART URBAN MOBILITY · ROBOTIC VAULT</div>
+    <h1 data-i18n="headline">Robotic <em>Glass</em> Parking Tower</h1>
+    <p class="lede" data-i18n="lede">Eight-level cylindrical glass-and-steel robotic EV tower doubling urban parking density via a 360-degree high-speed rotary shuttle and automated inductive bay charging.</p>
+    <div class="section-label"><span data-i18n="secOps">Vault Automation</span><span>48 EV BAYS · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btn1" data-i18n="btn1">Shuttle: ACTIVE</button>
+      <button class="action-btn" id="btn2" data-i18n="btn2">Glass Shell: ON</button>
+    </div>
+    <div class="section-label"><span data-i18n="secEd">Facade Tint</span><span id="edName">Sapphire Glass</span></div>
+    <div class="swatches" id="swatches">
+      <button class="swatch active" data-ed="sapphire"><span class="swatch-dot" style="background:#38bdf8"></span><span data-i18n="ed1">Sapphire</span></button>
+      <button class="swatch" data-ed="bronze"><span class="swatch-dot" style="background:#d97706"></span><span data-i18n="ed2">Bronze</span></button>
+      <button class="swatch" data-ed="emerald"><span class="swatch-dot" style="background:#10b981"></span><span data-i18n="ed3">Emerald</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="metric-k" data-i18n="m1k">Retrieval</div><div class="metric-v">58 sec</div></div>
+      <div><div class="metric-k" data-i18n="m2k">Capacity</div><div class="metric-v">48 EVs</div></div>
+      <div><div class="metric-k" data-i18n="m3k">Charging</div><div class="metric-v">22 kW</div></div>
+    </div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Smart-City 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Watch live rotary EV shuttle & toggle curtain glass</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const i18n = {
+  "en": {
+    "dir": "ltr",
+    "brandTag": "ROBOTIC EV VAULT · 58s RETRIEVAL",
+    "camHero": "Tower 3/4",
+    "camLift": "Rotary Lift",
+    "camTop": "Radial Plan",
+    "camLobby": "Drive-In Bay",
+    "eyebrow": "SMART URBAN MOBILITY · ROBOTIC VAULT",
+    "headline": "Robotic <em>Glass</em> Parking Tower",
+    "lede": "Eight-level cylindrical glass-and-steel robotic EV tower doubling urban parking density via a 360-degree high-speed rotary shuttle and automated inductive bay charging.",
+    "secOps": "Vault Automation",
+    "btn1On": "Shuttle: ACTIVE",
+    "btn1Off": "Shuttle: PAUSED",
+    "btn2On": "Glass Shell: ON",
+    "btn2Off": "Glass Shell: OFF",
+    "secEd": "Facade Tint",
+    "ed1": "Sapphire",
+    "ed2": "Bronze",
+    "ed3": "Emerald",
+    "m1k": "Retrieval",
+    "m2k": "Capacity",
+    "m3k": "Charging",
+    "cta": "Commission Smart-City 3D Twin →",
+    "hint": "Drag to orbit · Scroll to zoom · Watch live rotary EV shuttle & toggle curtain glass",
+    "ctaHref": "https://webaura.site/en/book?scope=3d-web"
+  },
+  "fa": {
+    "dir": "rtl",
+    "brandTag": "برج پارکینگ رباتیک · تحویل ۵۸ ثانیه",
+    "camHero": "نمای برج",
+    "camLift": "آسانسور دوار",
+    "camTop": "پلان شعاعی",
+    "camLobby": "لابی ورود",
+    "eyebrow": "شهر هوشمند · پارکینگ مکانیزه",
+    "headline": "برج <em>پارکینگ شیشه‌ای</em> رباتیک",
+    "lede": "برج شیشه‌ای ۸ طبقه برای پارک و شارژ خودکار ۴۸ خودروی برقی با آسانسور دوار مرکزی ۳۶۰ درجه و تحویل زیر یک دقیقه.",
+    "secOps": "کنترل رباتیک",
+    "btn1On": "آسانسور: فعال",
+    "btn1Off": "آسانسور: توقف",
+    "btn2On": "پوسته شیشه: فعال",
+    "btn2Off": "پوسته شیشه: خاموش",
+    "secEd": "رنگ نما",
+    "ed1": "یاقوتی",
+    "ed2": "برنزی",
+    "ed3": "زمردی",
+    "m1k": "تحویل",
+    "m2k": "ظرفیت",
+    "m3k": "شارژر",
+    "cta": "سفارش دوقلوی ۳D شهر هوشمند ←",
+    "hint": "برای چرخش بکشید · اسکرول برای زوم · حرکت آسانسور و نمای شیشه‌ای را تست کنید",
+    "ctaHref": "https://webaura.site/fa/book?scope=3d-web"
+  },
+  "ar": {
+    "dir": "rtl",
+    "brandTag": "برج مواقف آلي · استرجاع 58 ثانية",
+    "camHero": "البرج",
+    "camLift": "المصعد الدوار",
+    "camTop": "المخطط الشعاعي",
+    "camLobby": "بوابة الدخول",
+    "eyebrow": "تنقل حضري ذكي · مواقف روبوتية",
+    "headline": "برج <em>مواقف زجاجي</em> آلي",
+    "lede": "برج زجاجي أسطواني من 8 طوابق لركن وشحن 48 مركبة كهربائية تلقائياً عبر مصعد مركزي دوّار بزاوية 360 درجة.",
+    "secOps": "أتمتة البرج",
+    "btn1On": "المصعد: يعمل",
+    "btn1Off": "المصعد: متوقف",
+    "btn2On": "الزجاج: ظاهر",
+    "btn2Off": "الزجاج: مخفي",
+    "secEd": "لون الواجهة",
+    "ed1": "ياقوتي",
+    "ed2": "برونزي",
+    "ed3": "زمردي",
+    "m1k": "الاسترجاع",
+    "m2k": "السعة",
+    "m3k": "الشحن",
+    "cta": "اطلب توأم 3D للمدن الذكية ←",
+    "hint": "اسحب للدوران · مرر للتكبير · شاهد المصعد الدوار وبدّل الواجهة الزجاجية",
+    "ctaHref": "https://webaura.site/ar/book?scope=3d-web"
+  }
+};
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(11.6, 5.2, 13.8);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.22;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 6; controls.maxDistance = 28;
+    controls.target.set(1.4, 2.7, 0);
+
+    scene.add(new THREE.AmbientLight(0xd1fae5, 0.65));
+    const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(10, 16, 10); scene.add(key);
+    const emRim = new THREE.PointLight(0x34d399, 5.0, 26); emRim.position.set(-7, 4, 6); scene.add(emRim);
+    const cyRim = new THREE.PointLight(0x38bdf8, 4.5, 24); cyRim.position.set(6, 7, -6); scene.add(cyRim);
+
+    const grid = new THREE.GridHelper(28, 28, 0x34d399, 0x13262f);
+    grid.material.opacity = 0.24; grid.material.transparent = true;
+    scene.add(grid);
+
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.24 });
+    const deckMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.35 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, metalness: 0.12, roughness: 0.08, transparent: true, opacity: 0.22, side: THREE.DoubleSide });
+    const glowGreen = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+    const glowCyan = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+    const tower = new THREE.Group();
+    tower.position.set(-0.4, 0, 0);
+    scene.add(tower);
+
+    // Base Plinth & Crown
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(4.1, 4.35, 0.4, 36), deckMat);
+    plinth.position.y = 0.2;
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(3.95, 4.05, 0.35, 36), steelMat);
+    crown.position.y = 6.75;
+    const crownRing = new THREE.Mesh(new THREE.TorusGeometry(3.95, 0.06, 12, 48), glowCyan);
+    crownRing.rotation.x = Math.PI / 2; crownRing.position.y = 6.92;
+    tower.add(plinth, crown, crownRing);
+
+    // Central Elevator Mast
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 6.5, 16), steelMat);
+    mast.position.y = 3.5;
+    tower.add(mast);
+
+    function makeCar(colorHex) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.28, 0.56), new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.65, roughness: 0.22 }));
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.18, 0.48), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.15 }));
+      roof.position.set(-0.04, 0.2, 0);
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.46), glowCyan);
+      hl.position.set(0.57, 0.02, 0);
+      g.add(body, roof, hl);
+      return g;
+    }
+
+    const carColors = [0xf8fafc, 0x38bdf8, 0xf59e0b, 0x94a3b8, 0x34d399, 0xe2e8f0];
+    // 7 Stacked Parking Levels with Radial Parked EVs
+    for (let lvl = 0; lvl < 7; lvl++) {
+      const y = 0.72 + lvl * 0.86;
+      const ringDeck = new THREE.Mesh(new THREE.RingGeometry(1.45, 3.65, 36), deckMat);
+      ringDeck.rotation.x = -Math.PI / 2; ringDeck.position.y = y;
+      tower.add(ringDeck);
+      for (let slot = 0; slot < 6; slot++) {
+        if ((lvl + slot) % 3 === 0) continue; // leave realistic open slots
+        const ang = (slot / 6) * Math.PI * 2;
+        const car = makeCar(carColors[(lvl * 5 + slot) % carColors.length]);
+        car.position.set(Math.cos(ang) * 2.55, y + 0.2, Math.sin(ang) * 2.55);
+        car.rotation.y = -ang;
+        const led = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), glowGreen);
+        led.position.set(Math.cos(ang) * 3.45, y + 0.12, Math.sin(ang) * 3.45);
+        tower.add(car, led);
+      }
+    }
+
+    // Exterior Mullions + Translucent Curtain Glass Shell
+    const glassShell = new THREE.Mesh(new THREE.CylinderGeometry(3.85, 3.85, 6.45, 36, 1, true), glassMat);
+    glassShell.position.y = 3.55;
+    tower.add(glassShell);
+    for (let m = 0; m < 8; m++) {
+      const a = (m / 8) * Math.PI * 2;
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.14, 6.55, 0.16), steelMat);
+      col.position.set(Math.cos(a) * 3.88, 3.55, Math.sin(a) * 3.88);
+      col.rotation.y = -a;
+      tower.add(col);
+    }
+
+    // Animated Central Rotary EV Shuttle Elevator
+    const shuttle = new THREE.Group();
+    const plat = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.22, 0.12, 24), steelMat);
+    const platGlow = new THREE.Mesh(new THREE.TorusGeometry(1.24, 0.04, 10, 32), glowGreen);
+    platGlow.rotation.x = Math.PI / 2;
+    const shuttleCar = makeCar(0x34d399); shuttleCar.position.y = 0.22;
+    shuttle.add(plat, platGlow, shuttleCar);
+    tower.add(shuttle);
+
+    let shuttleOn = true, glassOn = true, curLang = 'en';
+    const camPresets = {
+      hero:    { pos: new THREE.Vector3(11.6, 5.2, 13.8), target: new THREE.Vector3(1.4, 2.7, 0) },
+      shuttle: { pos: new THREE.Vector3(5.6, 4.2, 6.4),   target: new THREE.Vector3(0, 3.2, 0) },
+      top:     { pos: new THREE.Vector3(1.2, 14.5, 5.5),  target: new THREE.Vector3(0.4, 3.0, 0) },
+      lobby:   { pos: new THREE.Vector3(8.5, 1.4, 6.5),   target: new THREE.Vector3(0.5, 1.0, 0) },
+    };
+    let camTargetPos = camPresets.hero.pos.clone(), camLookAt = camPresets.hero.target.clone(), transitioning = false;
+    const editions = {
+      sapphire: { color: 0x38bdf8, label: 'Sapphire Glass' },
+      bronze:   { color: 0xd97706, label: 'Smoked Bronze' },
+      emerald:  { color: 0x10b981, label: 'Emerald Tint' },
+    };
+
+    function applyLang(lang) {
+      curLang = lang; const t = i18n[lang];
+      document.documentElement.lang = lang; document.documentElement.dir = t.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.dataset.i18n;
+        if (k === 'headline') el.innerHTML = t.headline;
+        else if (k === 'btn1') el.textContent = shuttleOn ? t.btn1On : t.btn1Off;
+        else if (k === 'btn2') el.textContent = glassOn ? t.btn2On : t.btn2Off;
+        else if (t[k]) el.textContent = t[k];
+      });
+      document.querySelector('.cta').href = t.ctaHref;
+    }
+    document.getElementById('langGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-lang]'); if (!b) return;
+      document.querySelectorAll('#langGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); applyLang(b.dataset.lang);
+    });
+    document.getElementById('camGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cam]'); if (!b) return;
+      document.querySelectorAll('#camGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); camTargetPos = camPresets[b.dataset.cam].pos.clone(); camLookAt = camPresets[b.dataset.cam].target.clone(); transitioning = true;
+    });
+    document.getElementById('btn1').addEventListener('click', (e) => {
+      shuttleOn = !shuttleOn; e.currentTarget.classList.toggle('active', shuttleOn); applyLang(curLang);
+    });
+    document.getElementById('btn2').addEventListener('click', (e) => {
+      glassOn = !glassOn; e.currentTarget.classList.toggle('active', glassOn);
+      glassShell.visible = glassOn; applyLang(curLang);
+    });
+    document.getElementById('swatches').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-ed]'); if (!b) return;
+      document.querySelectorAll('#swatches .swatch').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); const ed = editions[b.dataset.ed];
+      glassMat.color.setHex(ed.color); document.getElementById('edName').textContent = ed.label;
+    });
+    controls.addEventListener('start', () => { transitioning = false; });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    const clock = new THREE.Clock(); let frames = 0, sTime = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      if (shuttleOn) {
+        sTime += dt;
+        shuttle.position.y = 3.3 + Math.sin(sTime * 0.85) * 2.45;
+        shuttle.rotation.y = sTime * 0.7;
+      }
+      if (transitioning) {
+        camera.position.lerp(camTargetPos, 0.06); controls.target.lerp(camLookAt, 0.06);
+        if (camera.position.distanceTo(camTargetPos) < 0.04) transitioning = false;
+      }
+      controls.update(); renderer.render(scene, camera);
+      if (++frames === 2) window.__WEBAURA_3D_READY = true;
+    }
+    animate();
+      
+  </script>
+</body>
+</html>
