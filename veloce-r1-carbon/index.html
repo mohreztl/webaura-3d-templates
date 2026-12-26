@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELOCE R-01 MONOCOQUE — Bespoke Italian Aero Carbon Road Bicycle · 3D Lab</title>
+  <meta name="description" content="Interactive 3D aero carbon road bicycle configurator with live wind-tunnel CFD streamlines, spinning 58mm carbon wheelset, and bespoke Italian monocoque finishes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 38% 42%, #fafbfc 0%, #edeff3 56%, #dfe3ea 100%);
+      --surface: rgba(255, 255, 255, 0.84);
+      --ink: #13161b;
+      --muted: #585f6b;
+      --hairline: rgba(19, 22, 27, 0.11);
+      --rosso: #c63024;
+      --aero: #0e8fa8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage {
+      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab;
+    }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark {
+      font-weight: 700; font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase;
+    }
+    .brand-sub {
+      font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+      border-left: 1px solid var(--hairline); padding-left: 14px;
+    }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn:hover { color: var(--ink); }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .aero-pill {
+      border: 1px solid var(--aero); background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .aero-pill:hover { transform: translateY(-1px); background: #222730; }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #26c6da;
+      box-shadow: 0 0 8px rgba(38, 198, 218, 0.85);
+    }
+
+    .panel {
+      position: fixed; top: 84px; right: 32px; width: 344px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 18px 46px -22px rgba(19, 22, 27, 0.16);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--rosso);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Instrument Serif", Georgia, serif; font-weight: 400;
+      font-size: 40px; line-height: 0.98; color: var(--ink); letter-spacing: -0.01em;
+    }
+    h1 em { font-style: italic; color: var(--rosso); }
+    .lede {
+      margin-top: 10px; font-size: 12.5px; line-height: 1.56; color: var(--muted);
+    }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 14px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.65);
+      border-radius: 10px; padding: 9px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; transition: all 0.2s ease;
+    }
+    .swatch.active {
+      border-color: var(--rosso); background: #fff;
+      box-shadow: 0 4px 12px -4px rgba(198, 48, 36, 0.25);
+    }
+    .chip { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 11px; font-weight: 600; color: var(--ink); }
+
+    .speed-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .speed-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.55);
+      color: var(--muted); border-radius: 9px; padding: 8px 4px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 500;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .speed-btn.active { background: var(--aero); border-color: var(--aero); color: #fff; }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k {
+      font-family: "JetBrains Mono", monospace; font-size: 9px;
+      letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase;
+    }
+    .metric-v {
+      font-family: "JetBrains Mono", monospace; font-size: 12.5px; font-weight: 600; color: var(--ink);
+    }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #262b34; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 12px; color: #f0a49d; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Veloce R-01 Aero Carbon Road Bicycle"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">VELOCE · R01</span>
+      <span class="brand-sub">TORAY T1100 MONOCOQUE · BERGAMO AERO LAB</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="side">Profile</button>
+        <button class="cam-btn" data-cam="cockpit">Aero Fork</button>
+        <button class="cam-btn" data-cam="drive">Drivetrain</button>
+      </div>
+      <button class="aero-pill" id="aeroBtn" type="button">
+        <span class="dot"></span>
+        <span id="aeroLabel">CFD Wind Flow: On</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">Aero Monocoque Configurator · 60FPS</div>
+      <h1>Sculpted for <em>45 km/h</em> silence.</h1>
+      <p class="lede">
+        Sub-6.8 kg Toray T1100 carbon road machine with 58mm deep-section aero wheelset, integrated one-piece cockpit, and live wind-tunnel CFD airflow streamlines.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Frame Livery</span>
+        <span class="sec-val" id="frameName">Corsa Rosso</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="rosso" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #d63e30, #8a1d14);"></div>
+          <span>Rosso</span>
+        </button>
+        <button class="swatch" data-finish="carbon" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #353942, #14161a);"></div>
+          <span>Raw Carbon</span>
+        </button>
+        <button class="swatch" data-finish="celeste" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #87d6c8, #4ba395);"></div>
+          <span>Celeste</span>
+        </button>
+      </div>
+
+      <div class="sec-head" style="margin-top: 2px;">
+        <span>Wind-Tunnel Speed</span>
+        <span class="sec-val" id="speedReadout">45 km/h · 198 W</span>
+      </div>
+      <div class="speed-row">
+        <button class="speed-btn" data-speed="0" type="button">Static</button>
+        <button class="speed-btn" data-speed="30" type="button">30 km/h</button>
+        <button class="speed-btn active" data-speed="45" type="button">45 km/h</button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Weight</span>
+          <span class="metric-v">6.74 kg</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Aero CdA</span>
+          <span class="metric-v">0.214 m²</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Wheelset</span>
+          <span class="metric-v">58mm UD</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Reserve Custom Build Slot</span>
+        <span class="cta-price">€11,900</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>LAYUP <strong>T1100 1K CARBON</strong></span>
+    <span class="sep"></span>
+    <span>GROUPSET <strong>12-SPD WIRELESS</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    const isMobile = window.innerWidth < 860;
+
+    const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(isMobile ? 1.4 : 1.55, isMobile ? 1.45 : 1.38, isMobile ? 5.6 : 4.55);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.0;
+    controls.maxDistance = 8.5;
+    controls.maxPolarAngle = Math.PI * 0.505;
+    controls.target.set(isMobile ? 0 : 0.42, 0.92, 0);
+    controls.update();
+
+    // Studio Gallery Lighting
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd2dc, 1.15));
+    const keyLight = new THREE.DirectionalLight(0xfffaf2, 2.2);
+    keyLight.position.set(4.5, 6.8, 5.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.left = -3.2; keyLight.shadow.camera.right = 3.2;
+    keyLight.shadow.camera.top = 3.2; keyLight.shadow.camera.bottom = -1.2;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xd9ecff, 1.35);
+    rimLight.position.set(-4.2, 4.0, -4.0);
+    scene.add(rimLight);
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(5.5, 64), new THREE.ShadowMaterial({ opacity: 0.2 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Subtle Wind-Tunnel Calibration Floor Disc
+    const discMat = new THREE.MeshStandardMaterial({ color: 0xe4e7ee, roughness: 0.86, metalness: 0.06 });
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.22, 0.035, 72), discMat);
+    disc.position.set(-0.22, 0.017, 0);
+    disc.receiveShadow = true;
+    scene.add(disc);
+
+    // Materials
+    const liveries = {
+      rosso: { name: "Corsa Rosso", color: 0xb9291e, roughness: 0.18, metalness: 0.32, clearcoat: 1.0 },
+      carbon: { name: "Raw UD Carbon", color: 0x1c1f24, roughness: 0.34, metalness: 0.35, clearcoat: 0.45 },
+      celeste: { name: "Dolomite Celeste", color: 0x69bfb1, roughness: 0.22, metalness: 0.2, clearcoat: 0.9 },
+    };
+
+    const frameMat = new THREE.MeshPhysicalMaterial({
+      color: liveries.rosso.color,
+      roughness: liveries.rosso.roughness,
+      metalness: liveries.rosso.metalness,
+      clearcoat: liveries.rosso.clearcoat,
+      clearcoatRoughness: 0.12,
+    });
+    const carbonRimMat = new THREE.MeshStandardMaterial({ color: 0x17191d, roughness: 0.3, metalness: 0.28 });
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x202226, roughness: 0.85, metalness: 0.04 });
+    const tanWallMat = new THREE.MeshStandardMaterial({ color: 0xae885a, roughness: 0.72, metalness: 0.04 });
+    const alloyMat = new THREE.MeshStandardMaterial({ color: 0xbac2cc, roughness: 0.25, metalness: 0.88 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0xc97b42, roughness: 0.24, metalness: 0.88 });
+
+    // Bicycle Root
+    const bike = new THREE.Group();
+    bike.position.set(isMobile ? 0 : -0.35, 0.035, 0);
+    scene.add(bike);
+
+    // Helper: create aero sculpted tube between two 3D points
+    function makeTube(p1, p2, r1, r2, mat, scaleZ = 0.62) {
+      const v1 = new THREE.Vector3(...p1);
+      const v2 = new THREE.Vector3(...p2);
+      const dir = new THREE.Vector3().subVectors(v2, v1);
+      const len = dir.length();
+      const geo = new THREE.CylinderGeometry(r2, r1, len, 20);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(v1).addScaledVector(dir, 0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      mesh.scale.set(1, 1, scaleZ);
+      mesh.castShadow = true;
+      return mesh;
+    }
+
+    // Key Road Geometry Coordinates (in meters-ish scale x2 for crisp showcase)
+    const REAR_AXLE = [-0.96, 0.66, 0];
+    const FRONT_AXLE = [0.98, 0.66, 0];
+    const BB = [-0.14, 0.58, 0];
+    const SEAT_CLUSTER = [-0.42, 1.46, 0];
+    const HEAD_TOP = [0.64, 1.54, 0];
+    const HEAD_BOT = [0.71, 1.28, 0];
+    const DROPPED_STAYS = [-0.36, 1.24, 0];
+
+    // 1. Deep-Section 58mm Carbon Wheels (Rear & Front)
+    const spinningWheels = [];
+    function buildAeroWheel(center) {
+      const wg = new THREE.Group();
+      wg.position.set(...center);
+
+      // Rubber tire + classic Italian tan sidewall + 58mm deep carbon aero rim
+      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.044, 18, 64), tireMat);
+      tire.castShadow = true;
+      wg.add(tire);
+
+      const tanRing = new THREE.Mesh(new THREE.TorusGeometry(0.585, 0.018, 12, 64), tanWallMat);
+      wg.add(tanRing);
+
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.535, 0.042, 16, 64), carbonRimMat);
+      rim.scale.set(1, 1, 0.62);
+      rim.castShadow = true;
+      wg.add(rim);
+
+      // Subtle copper rim aero graphic arc
+      const decal = new THREE.Mesh(new THREE.TorusGeometry(0.535, 0.044, 10, 20, 0.7), copperMat);
+      decal.scale.set(1, 1, 0.64);
+      wg.add(decal);
+
+      // Hub + 20 Bladed Spokes
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.14, 24), alloyMat);
+      hub.rotation.x = Math.PI / 2;
+      wg.add(hub);
+
+      // Centerlock Disc Rotor (left side z = -0.055)
+      const rotor = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.008, 32), alloyMat);
+      rotor.rotation.x = Math.PI / 2;
+      rotor.position.z = -0.052;
+      wg.add(rotor);
+
+      for (let i = 0; i < 20; i++) {
+        const a = (i / 20) * Math.PI * 2;
+        const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.0038, 0.0038, 0.5, 6), alloyMat);
+        spoke.position.set(Math.cos(a) * 0.25, Math.sin(a) * 0.25, i % 2 === 0 ? 0.02 : -0.02);
+        spoke.rotation.z = a - Math.PI / 2;
+        wg.add(spoke);
+      }
+
+      bike.add(wg);
+      spinningWheels.push(wg);
+      return wg;
+    }
+
+    const rearWheel = buildAeroWheel(REAR_AXLE);
+    buildAeroWheel(FRONT_AXLE);
+
+    // 2. Monocoque Aero Carbon Frame
+    bike.add(makeTube(BB, HEAD_BOT, 0.058, 0.052, frameMat, 0.68)); // Aero down tube
+    bike.add(makeTube(SEAT_CLUSTER, HEAD_TOP, 0.036, 0.044, frameMat, 0.72)); // Sloping top tube
+    bike.add(makeTube(BB, SEAT_CLUSTER, 0.046, 0.038, frameMat, 0.6)); // Aero seat tube
+    bike.add(makeTube(HEAD_BOT, HEAD_TOP, 0.046, 0.042, frameMat, 0.85)); // Head tube
+
+    // Dual Aero Fork Blades
+    for (const s of [-1, 1]) {
+      bike.add(makeTube([HEAD_BOT[0], HEAD_BOT[1], s * 0.048], [FRONT_AXLE[0], FRONT_AXLE[1], s * 0.068], 0.034, 0.018, frameMat, 0.55));
+      // Chainstays + Dropped Aero Seatstays
+      bike.add(makeTube([BB[0], BB[1], s * 0.045], [REAR_AXLE[0], REAR_AXLE[1], s * 0.065], 0.028, 0.015, frameMat, 0.7));
+      bike.add(makeTube([DROPPED_STAYS[0], DROPPED_STAYS[1], s * 0.03], [REAR_AXLE[0], REAR_AXLE[1], s * 0.062], 0.014, 0.012, frameMat, 0.75));
+    }
+
+    // 3. Aero Carbon Seatpost + Sculpted Carbon Saddle
+    bike.add(makeTube(SEAT_CLUSTER, [-0.50, 1.72, 0], 0.028, 0.024, carbonRimMat, 0.55));
+    const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.045, 0.16), carbonRimMat);
+    saddle.position.set(-0.52, 1.75, 0);
+    saddle.rotation.z = -0.04;
+    saddle.castShadow = true;
+    bike.add(saddle);
+
+    // 4. Integrated One-Piece Carbon Aero Cockpit & Drop Bars
+    bike.add(makeTube(HEAD_TOP, [0.60, 1.63, 0], 0.034, 0.032, carbonRimMat, 0.9));
+    bike.add(makeTube([0.60, 1.63, 0], [0.84, 1.66, 0], 0.028, 0.026, carbonRimMat, 0.8)); // Aero stem
+    const barTop = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.62, 16), carbonRimMat);
+    barTop.rotation.x = Math.PI / 2;
+    barTop.position.set(0.84, 1.66, 0);
+    barTop.castShadow = true;
+    bike.add(barTop);
+
+    for (const s of [-1, 1]) {
+      const dropCurve = new THREE.TorusGeometry(0.115, 0.021, 12, 24, Math.PI * 1.15);
+      const drop = new THREE.Mesh(dropCurve, carbonRimMat);
+      drop.position.set(0.85, 1.545, s * 0.30);
+      drop.rotation.z = -Math.PI * 0.5;
+      bike.add(drop);
+    }
+
+    // 5. Wireless 12-Speed Drivetrain (Aero Chainring, Crank, Cassette & Chain)
+    const crankGroup = new THREE.Group();
+    crankGroup.position.set(BB[0], BB[1], 0.072);
+    const chainring = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.016, 40), carbonRimMat);
+    chainring.rotation.x = Math.PI / 2;
+    crankGroup.add(chainring);
+    const ringAccent = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.01, 10, 36), copperMat);
+    ringAccent.position.z = 0.008;
+    crankGroup.add(ringAccent);
+    const crankArm = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.34, 0.022), carbonRimMat);
+    crankArm.position.set(0, -0.14, 0.024);
+    crankGroup.add(crankArm);
+    bike.add(crankGroup);
+
+    // Rear 12-Speed Cassette on Rear Wheel
+    for (let g = 0; g < 4; g++) {
+      const cog = new THREE.Mesh(new THREE.CylinderGeometry(0.11 - g * 0.018, 0.11 - g * 0.018, 0.012, 28), alloyMat);
+      cog.rotation.x = Math.PI / 2;
+      cog.position.z = 0.04 + g * 0.014;
+      rearWheel.add(cog);
+    }
+
+    // Upper & Lower Tensioned Chain Runs
+    bike.add(makeTube([BB[0], BB[1] + 0.17, 0.068], [REAR_AXLE[0], REAR_AXLE[1] + 0.095, 0.062], 0.008, 0.008, alloyMat, 1));
+    bike.add(makeTube([BB[0], BB[1] - 0.17, 0.068], [REAR_AXLE[0], REAR_AXLE[1] - 0.11, 0.062], 0.008, 0.008, alloyMat, 1));
+
+    // Aero Water Bottle tucked cleanly into down tube
+    const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.052, 0.34, 20), new THREE.MeshStandardMaterial({ color: 0xf4f5f7, roughness: 0.45 }));
+    bottle.position.set(0.24, 0.99, 0);
+    bottle.rotation.z = -0.68;
+    bike.add(bottle);
+
+    // 6. Live Wind-Tunnel CFD Aerodynamic Streamlines!
+    const aeroGroup = new THREE.Group();
+    const streamlineCurves = [
+      [[2.2, 1.85, 0.24], [0.85, 1.82, 0.22], [-0.45, 1.94, 0.18], [-2.1, 1.72, 0.14]],
+      [[2.2, 1.56, -0.26], [0.75, 1.52, -0.28], [-0.42, 1.62, -0.22], [-2.1, 1.46, -0.18]],
+      [[2.2, 1.18, 0.32], [0.72, 1.12, 0.35], [-0.35, 1.16, 0.28], [-2.1, 1.05, 0.22]],
+      [[2.2, 0.72, -0.28], [0.85, 0.78, -0.32], [-0.45, 0.68, -0.25], [-2.1, 0.64, -0.2]],
+      [[2.2, 1.38, 0.0], [0.78, 1.44, 0.12], [-0.48, 1.52, 0.1], [-2.1, 1.36, 0.08]],
+    ];
+    const aeroPulses = [];
+    for (let i = 0; i < streamlineCurves.length; i++) {
+      const curve = new THREE.CatmullRomCurve3(streamlineCurves[i].map((p) => new THREE.Vector3(...p)));
+      const lineGeo = new THREE.TubeGeometry(curve, 56, 0.006, 8, false);
+      const lineMat = new THREE.MeshBasicMaterial({ color: 0x169db8, transparent: true, opacity: 0.26 });
+      aeroGroup.add(new THREE.Mesh(lineGeo, lineMat));
+
+      const beadMat = new THREE.MeshBasicMaterial({ color: 0x0e8fa8, transparent: true, opacity: 0.88 });
+      const bead = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 12), beadMat);
+      aeroGroup.add(bead);
+      aeroPulses.push({ curve, bead, offset: i * 0.2 });
+    }
+    bike.add(aeroGroup);
+
+    // Interactive State
+    let aeroVisible = true;
+    let speedKmh = 45;
+
+    const camPresets = {
+      side: {
+        pos: new THREE.Vector3(isMobile ? 1.4 : 1.55, isMobile ? 1.45 : 1.38, isMobile ? 5.6 : 4.55),
+        target: new THREE.Vector3(isMobile ? 0 : 0.42, 0.92, 0),
+      },
+      cockpit: {
+        pos: new THREE.Vector3(2.2, 1.9, 1.85),
+        target: new THREE.Vector3(0.4, 1.42, 0),
+      },
+      drive: {
+        pos: new THREE.Vector3(-0.35, 0.88, 2.05),
+        target: new THREE.Vector3(-0.55, 0.68, 0.05),
+      },
+    };
+    let camLerp = null;
+
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("aeroBtn").addEventListener("click", () => {
+      aeroVisible = !aeroVisible;
+      aeroGroup.visible = aeroVisible;
+      document.getElementById("aeroLabel").textContent = aeroVisible ? "CFD Wind Flow: On" : "CFD Wind Flow: Off";
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const l = liveries[btn.dataset.finish];
+        if (!l) return;
+        frameMat.color.setHex(l.color);
+        frameMat.roughness = l.roughness;
+        frameMat.metalness = l.metalness;
+        frameMat.clearcoat = l.clearcoat;
+        document.getElementById("frameName").textContent = l.name;
+      });
+    });
+
+    const speedReadout = document.getElementById("speedReadout");
+    const speedLabels = { 0: "0 km/h · Static", 30: "30 km/h · 108 W", 45: "45 km/h · 198 W" };
+    document.querySelectorAll(".speed-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".speed-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        speedKmh = Number(btn.dataset.speed);
+        speedReadout.textContent = speedLabels[speedKmh] || "45 km/h";
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Custom Build Slot Saved ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Reserve Custom Build Slot";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      const radPerSec = (speedKmh / 45) * 8.5;
+      for (const w of spinningWheels) w.rotation.z -= radPerSec * dt;
+      crankGroup.rotation.z -= radPerSec * 0.38 * dt;
+
+      if (aeroVisible) {
+        const flowRate = speedKmh > 0 ? (speedKmh / 45) * 0.72 : 0.14;
+        for (const p of aeroPulses) {
+          const u = (t * flowRate + p.offset) % 1;
+          p.bead.position.copy(p.curve.getPointAt(u));
+        }
+      }
+
+      bike.rotation.y = Math.sin(t * 0.28) * 0.09 - 0.15;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
