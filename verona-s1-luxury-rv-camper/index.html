@@ -444,13 +444,11 @@
     grille.position.set(2.44, 1.18, 0);
     rv.add(grille);
 
-    // Carbon Wheel Arch Fenders over all 4 Tires
+    // Carbon Wheel Arch Flared Brow Guards above all 4 Tires
     [[1.48, 0.96], [1.48, -0.96], [-1.28, 0.96], [-1.28, -0.96]].forEach(([fx, fz]) => {
-      const arch = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.64, 0.40, 20, 1, false, 0, Math.PI), carbonMat);
-      arch.rotation.x = Math.PI / 2;
-      arch.rotation.z = Math.PI / 2;
-      arch.position.set(fx, 0.62, fz * 0.96);
-      rv.add(arch);
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.08, 0.36), carbonMat);
+      brow.position.set(fx, 1.14, fz * 0.98);
+      rv.add(brow);
     });
 
     // Habitat Monocoque Shell (Floor, Back Wall, Far Side Wall, Front Bulkhead — near side wall slides open!)
