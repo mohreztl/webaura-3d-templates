@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MEDUSA B4 — Autonomous Abyssal Seabed Crawler · WebAura 3D Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #020810;
+      --panel: rgba(5, 16, 28, 0.87);
+      --border: rgba(251, 146, 60, 0.36);
+      --text: #f0f9ff;
+      --muted: #cbd5e1;
+      --accent: #fb923c;
+      --cyan: #22d3ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 38% 36%, #0b243b 0%, #04111f 54%, #01050b 100%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: #f0f9ff; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.07); }
+    .btn.active { background: rgba(251, 146, 60, 0.24); color: #ffedd5; box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.56); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(374px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 31px; line-height: 1.08; font-weight: 600; color: #f8fafc; margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: var(--muted); margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(10, 26, 44, 0.8); color: #e2e8f0; font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(34, 211, 238, 0.2); color: #ecfeff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(148,163,184,0.22); background: rgba(10, 26, 44, 0.72); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(251, 146, 60, 0.2); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(251, 146, 60, 0.24); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: #f0f9ff; margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #fb923c 0%, #22d3ee 100%); color: #020810; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(251, 146, 60, 0.35); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">MEDUSA B4</span>
+      <span class="brand-tag" data-i18n="brandTag">4,500m SEABED CRAWLER · 450 BAR</span>
+    </div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup">
+        <button class="btn active" data-cam="hero" data-i18n="camHero">Crawler 3/4</button>
+        <button class="btn" data-cam="jet" data-i18n="camJet">Coanda Head</button>
+        <button class="btn" data-cam="tracks" data-i18n="camTrk">Track Pods</button>
+        <button class="btn" data-cam="riser" data-i18n="camRis">Riser Hose</button>
+      </div>
+      <div class="pill-group" id="langGroup">
+        <button class="btn active" data-lang="en">EN</button>
+        <button class="btn" data-lang="fa">فا</button>
+        <button class="btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">SUBSEA ROBOTICS · BENTHIC RESEARCH</div>
+    <h1 data-i18n="headline">Abyssal <em>Seabed</em> Crawler</h1>
+    <p class="lede" data-i18n="lede">Tracked 4,500-meter benthic exploration crawler pairing ultra-low-pressure caterpillar treads, a non-contact Coanda hydro-jet collector hood, and a flexible vertical sample riser.</p>
+
+    <div class="section-label"><span data-i18n="secOps">Subsea Systems</span><span>450 BAR · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btnJet" data-i18n="btnJet">Hydro-Jet: ON</button>
+      <button class="action-btn active" id="btnBeams" data-i18n="btnBeams">LED Beams: ON</button>
+    </div>
+
+    <div class="section-label"><span data-i18n="secEd">Buoyancy Armor</span><span id="edName">Trench Orange</span></div>
+    <div class="swatches" id="swatches">
+      <button class="swatch active" data-ed="orange"><span class="swatch-dot" style="background:#f97316"></span><span data-i18n="ed1">Orange</span></button>
+      <button class="swatch" data-ed="yellow"><span class="swatch-dot" style="background:#eab308"></span><span data-i18n="ed2">Yellow</span></button>
+      <button class="swatch" data-ed="titanium"><span class="swatch-dot" style="background:#64748b"></span><span data-i18n="ed3">Titanium</span></button>
+    </div>
+
+    <div class="metrics">
+      <div><div class="metric-k" data-i18n="m1k">Max Depth</div><div class="metric-v">4,500 m</div></div>
+      <div><div class="metric-k" data-i18n="m2k">Pressure</div><div class="metric-v">450 bar</div></div>
+      <div><div class="metric-k" data-i18n="m3k">Power</div><div class="metric-v">480 kW</div></div>
+    </div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Robotics 3D Twin →</a>
+  </aside>
+
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle Coanda hydro-jet suction & abyssal floodlights</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const i18n = {
+      en: {
+        dir: 'ltr', brandTag: '4,500m SEABED CRAWLER · 450 BAR',
+        camHero: 'Crawler 3/4', camJet: 'Coanda Head', camTrk: 'Track Pods', camRis: 'Riser Hose',
+        eyebrow: 'SUBSEA ROBOTICS · BENTHIC RESEARCH',
+        headline: 'Abyssal <em>Seabed</em> Crawler',
+        lede: 'Tracked 4,500-meter benthic exploration crawler pairing ultra-low-pressure caterpillar treads, a non-contact Coanda hydro-jet collector hood, and a flexible vertical sample riser.',
+        secOps: 'Subsea Systems', btnJetOn: 'Hydro-Jet: ON', btnJetOff: 'Hydro-Jet: IDLE',
+        btnBeamsOn: 'LED Beams: ON', btnBeamsOff: 'LED Beams: OFF',
+        secEd: 'Buoyancy Armor', ed1: 'Orange', ed2: 'Yellow', ed3: 'Titanium',
+        m1k: 'Max Depth', m2k: 'Pressure', m3k: 'Power',
+        cta: 'Commission Robotics 3D Twin →',
+        hint: 'Drag to orbit · Scroll to zoom · Toggle Coanda hydro-jet suction & abyssal floodlights',
+        ctaHref: 'https://webaura.site/en/book?scope=3d-web'
+      },
+      fa: {
+        dir: 'rtl', brandTag: 'خزنده اعماق ۴۵۰۰ متر · فشار ۴۵۰ بار',
+        camHero: 'نمای کل', camJet: 'هد هیدروجت', camTrk: 'شنی‌ها', camRis: 'رایزر عمودی',
+        eyebrow: 'رباتیک زیرسطحی · مهندسی اعماق اقیانوس',
+        headline: 'خزنده رباتیک <em>اعماق اقیانوس</em>',
+        lede: 'ربات شنی‌دار عمق ۴۵۰۰ متر با فشار سطحی بسیار کم، هد جمع‌آوری غیرتماسی کواندا هیدروجت، پروژکتورهای LED و شلنگ رایزر انتقال عمودی.',
+        secOps: 'سامانه‌های زیرآبی', btnJetOn: 'هیدروجت: روشن', btnJetOff: 'هیدروجت: متوقف',
+        btnBeamsOn: 'پروژکتور: روشن', btnBeamsOff: 'پروژکتور: خاموش',
+        secEd: 'پوشش شناوری', ed1: 'نارنجی اعماق', ed2: 'زرد آفشور', ed3: 'تیتانیوم',
+        m1k: 'حداکثر عمق', m2k: 'فشار آب', m3k: 'توان موتور',
+        cta: 'سفارش دوقلوی سه‌بعدی رباتیک ←',
+        hint: 'برای چرخش بکشید · اسکرول برای زوم · هیدروجت و پروژکتورهای اعماق را تست کنید',
+        ctaHref: 'https://webaura.site/fa/book?scope=3d-web'
+      },
+      ar: {
+        dir: 'rtl', brandTag: 'زاحفة أعماق 4500 متر · 450 بار',
+        camHero: 'نظرة عامة', camJet: 'رأس الهيدروجت', camTrk: 'الجنازير', camRis: 'الأنبوب الصاعد',
+        eyebrow: 'روبوتات الأعماق · أبحاث قاع البحر',
+        headline: 'زاحفة روبوتية <em>لأعماق المحيط</em>',
+        lede: 'روبوت مجنزر للعمل على عمق 4500 متر يجمع جنازير منخفضة الضغط ورأس شفط هيدروجت كواندا وكشافات LED وأنبوب نقل عمودي مرن.',
+        secOps: 'أنظمة الأعماق', btnJetOn: 'الهيدروجت: مفعل', btnJetOff: 'الهيدروجت: متوقف',
+        btnBeamsOn: 'الكشافات: مفعل', btnBeamsOff: 'الكشافات: متوقف',
+        secEd: 'طلاء الطفو', ed1: 'برتقالي', ed2: 'أصفر بحري', ed3: 'تيتانيوم',
+        m1k: 'العمق الأقصى', m2k: 'الضغط', m3k: 'القدرة',
+        cta: 'اطلب توأماً ثلاثي الأبعاد للروبوتات ←',
+        hint: 'اسحب للدوران · مرر للتكبير · جرّب رأس الهيدروجت وكشافات الأعماق',
+        ctaHref: 'https://webaura.site/ar/book?scope=3d-web'
+      }
+    };
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x020912, 0.025);
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(7.8, 4.2, 8.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 4.2;
+    controls.maxDistance = 22;
+    controls.target.set(-0.2, 1.0, 0);
+
+    scene.add(new THREE.AmbientLight(0x93c5fd, 0.56));
+    const keyLight = new THREE.DirectionalLight(0xe0f2fe, 2.2);
+    keyLight.position.set(8, 12, 8);
+    scene.add(keyLight);
+    const beamSpot = new THREE.PointLight(0x22d3ee, 5.5, 16);
+    beamSpot.position.set(3.2, 1.1, 0);
+    scene.add(beamSpot);
+
+    // Abyssal Seabed Floor + Scattered Polymetallic Nodules
+    const seabed = new THREE.Mesh(
+      new THREE.CircleGeometry(16, 48),
+      new THREE.MeshStandardMaterial({ color: 0x0b1929, roughness: 0.92, metalness: 0.08 })
+    );
+    seabed.rotation.x = -Math.PI / 2;
+    scene.add(seabed);
+
+    const grid = new THREE.GridHelper(28, 28, 0x155e75, 0x091726);
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    const noduleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.72, roughness: 0.35 });
+    for (let n = 0; n < 34; n++) {
+      const nod = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12 + (n % 3) * 0.04, 0), noduleMat);
+      nod.position.set(-2 + (n % 9) * 0.9, 0.08, -3.5 + Math.floor(n / 9) * 1.9 + (n % 2) * 0.5);
+      scene.add(nod);
+    }
+
+    const armorMat = new THREE.MeshStandardMaterial({ color: 0xf97316, metalness: 0.38, roughness: 0.28 });
+    const darkSteel = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.72, roughness: 0.32 });
+    const treadMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.75 });
+    const cyanGlow = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+
+    const crawler = new THREE.Group();
+    crawler.position.set(-0.3, 0, 0);
+    scene.add(crawler);
+
+    // Twin Heavy Tracked Crawler Pods
+    const rollers = [];
+    [-1.48, 1.48].forEach((zSide) => {
+      const trackShell = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.82, 0.78), treadMat);
+      trackShell.position.set(0, 0.44, zSide);
+      crawler.add(trackShell);
+      const trackSide = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.44, 0.84), darkSteel);
+      trackSide.position.set(0, 0.44, zSide);
+      crawler.add(trackSide);
+      [-1.7, -0.85, 0, 0.85, 1.7].forEach((rx) => {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.86, 16), darkSteel);
+        wheel.rotation.x = Math.PI / 2;
+        wheel.position.set(rx, 0.44, zSide);
+        crawler.add(wheel);
+        rollers.push(wheel);
+      });
+    });
+
+    // Main Chassis + Sculpted Syntactic-Foam Buoyancy Canopy
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.65, 2.3), darkSteel);
+    chassis.position.set(-0.1, 1.05, 0);
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.88, 2.45), armorMat);
+    canopy.position.set(-0.2, 1.8, 0);
+    const topBeacon = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.28, 14), cyanGlow);
+    topBeacon.position.set(-0.2, 2.38, 0);
+    crawler.add(chassis, canopy, topBeacon);
+
+    // Forward Coanda Hydro-Jet Collector Hood + Twin Abyssal LED Floodlights
+    const hood = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.56, 2.4), armorMat);
+    hood.position.set(2.35, 0.56, 0);
+    hood.rotation.z = -0.22;
+    crawler.add(hood);
+
+    const beamCones = [];
+    [-0.78, 0.78].forEach((zOff) => {
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), cyanGlow);
+      lamp.position.set(1.65, 1.65, zOff);
+      crawler.add(lamp);
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.95, 3.6, 20, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })
+      );
+      cone.position.set(3.25, 1.0, zOff);
+      cone.rotation.z = 1.2;
+      crawler.add(cone);
+      beamCones.push(cone);
+    });
+
+    // Flexible Vertical Umbilical Riser Hose ascending toward surface vessel
+    const riserCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.6, 1.75, 0),
+      new THREE.Vector3(-2.6, 2.8, 0.2),
+      new THREE.Vector3(-2.3, 4.4, -0.1),
+      new THREE.Vector3(-2.8, 6.2, 0.1)
+    ]);
+    const riserTube = new THREE.Mesh(new THREE.TubeGeometry(riserCurve, 28, 0.16, 12, false), darkSteel);
+    crawler.add(riserTube);
+
+    const riserPulses = [];
+    for (let p = 0; p < 12; p++) {
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), cyanGlow);
+      crawler.add(orb);
+      riserPulses.push({ orb, u: p / 12 });
+    }
+
+    let jetOn = true, beamsOn = true, curLang = 'en';
+    const camPresets = {
+      hero:   { pos: new THREE.Vector3(7.8, 4.2, 8.6), target: new THREE.Vector3(-0.2, 1.0, 0) },
+      jet:    { pos: new THREE.Vector3(5.6, 1.8, 4.2), target: new THREE.Vector3(2.2, 0.65, 0) },
+      tracks: { pos: new THREE.Vector3(2.2, 1.4, 6.4), target: new THREE.Vector3(0, 0.5, 1.2) },
+      riser:  { pos: new THREE.Vector3(-6.2, 4.4, 5.8), target: new THREE.Vector3(-2.2, 3.2, 0) }
+    };
+    let camTargetPos = camPresets.hero.pos.clone(), camLookAt = camPresets.hero.target.clone(), transitioning = false;
+
+    const editions = {
+      orange:   { color: 0xf97316, label: 'Trench Orange' },
+      yellow:   { color: 0xeab308, label: 'Abyssal Yellow' },
+      titanium: { color: 0x64748b, label: 'Titanium Gray' }
+    };
+
+    function applyLang(lang) {
+      curLang = lang;
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (key === 'headline') el.innerHTML = t.headline;
+        else if (key === 'btnJet') el.textContent = jetOn ? t.btnJetOn : t.btnJetOff;
+        else if (key === 'btnBeams') el.textContent = beamsOn ? t.btnBeamsOn : t.btnBeamsOff;
+        else if (t[key]) el.textContent = t[key];
+      });
+      document.querySelector('.cta').setAttribute('href', t.ctaHref);
+    }
+
+    document.querySelectorAll('#langGroup .btn').forEach((btn) => btn.addEventListener('click', () => {
+      document.querySelectorAll('#langGroup .btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active'); applyLang(btn.dataset.lang);
+    }));
+    document.querySelectorAll('#camGroup .btn').forEach((btn) => btn.addEventListener('click', () => {
+      document.querySelectorAll('#camGroup .btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active'); const p = camPresets[btn.dataset.cam]; camTargetPos.copy(p.pos); camLookAt.copy(p.target); transitioning = true;
+    }));
+    document.getElementById('btnJet').addEventListener('click', (e) => { jetOn = !jetOn; e.currentTarget.classList.toggle('active', jetOn); applyLang(curLang); });
+    document.getElementById('btnBeams').addEventListener('click', (e) => {
+      beamsOn = !beamsOn; e.currentTarget.classList.toggle('active', beamsOn);
+      beamCones.forEach((c) => { c.visible = beamsOn; });
+      beamSpot.intensity = beamsOn ? 5.5 : 0.4;
+      applyLang(curLang);
+    });
+    document.querySelectorAll('#swatches .swatch').forEach((sw) => sw.addEventListener('click', () => {
+      document.querySelectorAll('#swatches .swatch').forEach((s) => s.classList.remove('active'));
+      sw.classList.add('active'); const ed = editions[sw.dataset.ed]; armorMat.color.setHex(ed.color); document.getElementById('edName').textContent = ed.label;
+    }));
+    controls.addEventListener('start', () => { transitioning = false; });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.getElapsedTime();
+
+      if (jetOn) {
+        for (const r of rollers) r.rotation.z -= dt * 3.2;
+      }
+      for (const rp of riserPulses) {
+        rp.orb.visible = jetOn;
+        if (!jetOn) continue;
+        const u = (t * 0.32 + rp.u) % 1;
+        rp.orb.position.copy(riserCurve.getPointAt(u));
+      }
+
+      if (transitioning) {
+        camera.position.lerp(camTargetPos, 0.07);
+        controls.target.lerp(camLookAt, 0.07);
+        if (camera.position.distanceTo(camTargetPos) < 0.06) transitioning = false;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
