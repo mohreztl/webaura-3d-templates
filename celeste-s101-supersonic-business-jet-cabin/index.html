@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CELESTE S101 — Mach 1.8 Supersonic Business Jet · WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050914; --panel: rgba(9, 15, 30, 0.86); --border: rgba(56, 189, 248, 0.34); --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --cyan: #fbbf24; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 34% 38%, #162a4a 0%, #091326 55%, #030711 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: var(--text); }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn.active { background: rgba(56, 189, 248, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.58); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(372px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); color: var(--text); font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.22); color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.65); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(56, 189, 248, 0.22); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #38bdf8 0%, #fbbf24 100%); color: #05070e; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">CELESTE S101</span>
+      <span class="brand-tag" data-i18n="brandTag">MACH 1.8 SUPERCRUISE · 4,800 NM</span>
+    </div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup">
+        <button class="btn active" data-cam="hero" data-i18n="camHero">Aero 3/4</button>
+        <button class="btn" data-cam="wing" data-i18n="camWing">Delta Wing</button>
+        <button class="btn" data-cam="engines" data-i18n="camEng">Afterburners</button>
+        <button class="btn" data-cam="cabin" data-i18n="camCab">VIP Cabin</button>
+      </div>
+      <div class="pill-group" id="langGroup">
+        <button class="btn active" data-lang="en">EN</button>
+        <button class="btn" data-lang="fa">فا</button>
+        <button class="btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">SUPERSONIC AVIATION · BESPOKE JET</div>
+    <h1 data-i18n="headline">Mach 1.8 <em>Supersonic</em> Jet</h1>
+    <p class="lede" data-i18n="lede">Low-boom needle-nose supersonic business jet uniting a swept cranked-delta carbon wing, dual dry-supercruise engines, and a whisper-quiet 12-seat executive cabin.</p>
+    <div class="section-label"><span data-i18n="secOps">Flight Systems</span><span>MACH 1.8 · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btn1" data-i18n="btn1">Supercruise: ON</button>
+      <button class="action-btn" id="btn2" data-i18n="btn2">X-Ray VIP Cabin</button>
+    </div>
+    <div class="section-label"><span data-i18n="secEd">Executive Livery</span><span id="edName">Pearl Aero</span></div>
+    <div class="swatches" id="swatches">
+      <button class="swatch active" data-ed="pearl"><span class="swatch-dot" style="background:#e2e8f0"></span><span data-i18n="ed1">Pearl Aero</span></button>
+      <button class="swatch" data-ed="obsidian"><span class="swatch-dot" style="background:#1e293b"></span><span data-i18n="ed2">Obsidian</span></button>
+      <button class="swatch" data-ed="champagne"><span class="swatch-dot" style="background:#e7c98f"></span><span data-i18n="ed3">Champagne</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="metric-k" data-i18n="m1k">Cruise</div><div class="metric-v">Mach 1.8</div></div>
+      <div><div class="metric-k" data-i18n="m2k">Range</div><div class="metric-v">4,800 nm</div></div>
+      <div><div class="metric-k" data-i18n="m3k">Ceiling</div><div class="metric-v">55,000 ft</div></div>
+    </div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Aviation 3D Configurator →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle dry-supercruise & X-Ray VIP cabin</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const i18n = {
+  "en": {
+    "dir": "ltr",
+    "brandTag": "MACH 1.8 SUPERCRUISE · 4,800 NM",
+    "camHero": "Aero 3/4",
+    "camWing": "Delta Wing",
+    "camEng": "Afterburners",
+    "camCab": "VIP Cabin",
+    "eyebrow": "SUPERSONIC AVIATION · BESPOKE JET",
+    "headline": "Mach 1.8 <em>Supersonic</em> Jet",
+    "lede": "Low-boom needle-nose supersonic business jet uniting a swept cranked-delta carbon wing, dual dry-supercruise engines, and a whisper-quiet 12-seat executive cabin.",
+    "secOps": "Flight Systems",
+    "btn1On": "Supercruise: ON",
+    "btn1Off": "Supercruise: IDLE",
+    "btn2On": "X-Ray Cabin: ON",
+    "btn2Off": "X-Ray VIP Cabin",
+    "secEd": "Executive Livery",
+    "ed1": "Pearl Aero",
+    "ed2": "Obsidian",
+    "ed3": "Champagne",
+    "m1k": "Cruise",
+    "m2k": "Range",
+    "m3k": "Ceiling",
+    "cta": "Commission Aviation 3D Configurator →",
+    "hint": "Drag to orbit · Scroll to zoom · Toggle dry-supercruise & X-Ray VIP cabin",
+    "ctaHref": "https://webaura.site/en/book?scope=3d-web"
+  },
+  "fa": {
+    "dir": "rtl",
+    "brandTag": "جت مافوق صوت ماخ ۱.۸ · برد ۴۸۰۰ مایل",
+    "camHero": "نمای سه‌رخ",
+    "camWing": "بال دلتا",
+    "camEng": "موتورها",
+    "camCab": "کابین VIP",
+    "eyebrow": "هوانوردی مافوق صوت · جت اختصاصی",
+    "headline": "جت تجاری <em>مافوق صوت</em> ماخ ۱.۸",
+    "lede": "جت مافوق صوت کم‌صدا با دماغه سوزنی، بال دلتای کربنی، دو موتور سوپرکروز خشک و کابین ۱۲ نفره لوکس با کنترل زنده در مرورگر.",
+    "secOps": "سامانه پرواز",
+    "btn1On": "سوپرکروز: فعال",
+    "btn1Off": "سوپرکروز: آرام",
+    "btn2On": "اشعه ایکس: فعال",
+    "btn2Off": "اشعه ایکس کابین",
+    "secEd": "رنگ بدنه",
+    "ed1": "سفید صدفی",
+    "ed2": "کربن مشکی",
+    "ed3": "شامپاینی",
+    "m1k": "سرعت",
+    "m2k": "برد",
+    "m3k": "سقف پرواز",
+    "cta": "سفارش پیکربندی ۳D هوانوردی ←",
+    "hint": "برای چرخش بکشید · اسکرول برای زوم · پس‌سوز و حالت اشعه ایکس کابین را تست کنید",
+    "ctaHref": "https://webaura.site/fa/book?scope=3d-web"
+  },
+  "ar": {
+    "dir": "rtl",
+    "brandTag": "طيران ماخ 1.8 · مدى 4800 ميل",
+    "camHero": "منظور جوي",
+    "camWing": "جناح دلتا",
+    "camEng": "المحركات",
+    "camCab": "مقصورة VIP",
+    "eyebrow": "طيران أسرع من الصوت · طائرة خاصة",
+    "headline": "طائرة أعمال <em>ماخ 1.8</em> فائقة",
+    "lede": "طائرة رجال أعمال أسرع من الصوت بجناح دلتا كربوني ومحركين للدفع الفائق ومقصورة تنفيذية فاخرة من 12 مقعداً.",
+    "secOps": "أنظمة الطيران",
+    "btn1On": "دفع فائق: يعمل",
+    "btn1Off": "دفع فائق: هادئ",
+    "btn2On": "أشعة المقصورة: ON",
+    "btn2Off": "أشعة مقصورة VIP",
+    "secEd": "كسوة الطائرة",
+    "ed1": "لؤلؤي",
+    "ed2": "أوبسيديان",
+    "ed3": "شامبانيا",
+    "m1k": "السرعة",
+    "m2k": "المدى",
+    "m3k": "الارتفاع",
+    "cta": "اطلب مكوّن طيران 3D مخصص ←",
+    "hint": "اسحب للدوران · مرر للتكبير · فعّل الدفع الفائق وأشعة المقصورة",
+    "ctaHref": "https://webaura.site/ar/book?scope=3d-web"
+  }
+};
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(10.8, 4.4, 11.4);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 5; controls.maxDistance = 24;
+    controls.target.set(1.2, 0.1, 0);
+
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.72));
+    const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(10, 14, 10); scene.add(key);
+    const rim = new THREE.PointLight(0x38bdf8, 5.5, 24); rim.position.set(-8, 2, -6); scene.add(rim);
+    const warm = new THREE.PointLight(0xfbbf24, 3.8, 18); warm.position.set(4, -2, 6); scene.add(warm);
+
+    const grid = new THREE.GridHelper(26, 26, 0x38bdf8, 0x1e293b);
+    grid.position.y = -2.2; grid.material.opacity = 0.25; grid.material.transparent = true;
+    scene.add(grid);
+
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.45, roughness: 0.22 });
+    const darkCarbon = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.28 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x0ea5e9, metalness: 0.2, roughness: 0.08, transmission: 0.55, transparent: true, opacity: 0.85 });
+    const goldSeatMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.35, roughness: 0.42 });
+    const plumeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
+    const plumeCoreMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.92 });
+
+    const jet = new THREE.Group();
+    jet.position.set(-0.6, 0.2, 0);
+    scene.add(jet);
+
+    // Fuselage body + needle nose + tail cone
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.74, 7.6, 32), hullMat);
+    body.rotation.z = Math.PI / 2;
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.68, 4.1, 32), hullMat);
+    nose.rotation.z = -Math.PI / 2; nose.position.x = 5.85;
+    const tailCone = new THREE.Mesh(new THREE.ConeGeometry(0.74, 2.2, 32), darkCarbon);
+    tailCone.rotation.z = Math.PI / 2; tailCone.position.x = -4.9;
+    jet.add(body, nose, tailCone);
+
+    // Swept Cockpit Canopy + Accent Stripe
+    const canopy = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 1.35, 10, 20), glassMat);
+    canopy.rotation.z = Math.PI / 2 - 0.14; canopy.position.set(3.45, 0.46, 0);
+    jet.add(canopy);
+    for (let i = 0; i < 6; i++) {
+      for (const side of [-1, 1]) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.05), glassMat);
+        win.position.set(1.9 - i * 0.68, 0.16, side * 0.71);
+        jet.add(win);
+      }
+    }
+
+    // Internal VIP Cabin Seats (revealed in X-Ray mode)
+    const cabinInterior = new THREE.Group();
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.08, 0.95), darkCarbon);
+    floor.position.set(-0.1, -0.32, 0);
+    cabinInterior.add(floor);
+    for (let i = 0; i < 4; i++) {
+      for (const side of [-1, 1]) {
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.46, 0.32), goldSeatMat);
+        seat.position.set(1.4 - i * 1.1, -0.05, side * 0.28);
+        cabinInterior.add(seat);
+      }
+    }
+    jet.add(cabinInterior);
+
+    // Sculpted Swept Cranked-Delta Wings (ExtrudeGeometry)
+    const wingShape = new THREE.Shape();
+    wingShape.moveTo(2.4, 0.45);
+    wingShape.lineTo(-1.1, 4.35);
+    wingShape.lineTo(-2.7, 4.45);
+    wingShape.lineTo(-3.9, 0.6);
+    wingShape.closePath();
+    const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
+    const wingL = new THREE.Mesh(wingGeo, hullMat);
+    wingL.rotation.x = Math.PI / 2; wingL.position.y = -0.18;
+    const wingR = wingL.clone(); wingR.scale.y = -1;
+    jet.add(wingL, wingR);
+
+    // Canted Twin V-Tail Stabilizers
+    const tailShape = new THREE.Shape();
+    tailShape.moveTo(0, 0); tailShape.lineTo(-1.5, 1.85); tailShape.lineTo(-2.3, 1.85); tailShape.lineTo(-1.85, 0); tailShape.closePath();
+    const tailGeo = new THREE.ExtrudeGeometry(tailShape, { depth: 0.09, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02 });
+    const finL = new THREE.Mesh(tailGeo, darkCarbon);
+    finL.position.set(-2.6, 0.28, 0.45); finL.rotation.x = 0.34;
+    const finR = new THREE.Mesh(tailGeo, darkCarbon);
+    finR.position.set(-2.6, 0.28, -0.54); finR.rotation.x = -0.34;
+    jet.add(finL, finR);
+
+    // Dual Supercruise Nacelles + Animated Afterburner Plumes
+    const plumes = [];
+    for (const side of [-1, 1]) {
+      const nac = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.34, 3.1, 24), darkCarbon);
+      nac.rotation.z = Math.PI / 2; nac.position.set(-2.6, 0.26, side * 1.05);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.04, 12, 28), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.2 }));
+      ring.rotation.y = Math.PI / 2; ring.position.set(-4.15, 0.26, side * 1.05);
+      const outerPlume = new THREE.Mesh(new THREE.ConeGeometry(0.3, 2.8, 20), plumeMat);
+      outerPlume.rotation.z = Math.PI / 2; outerPlume.position.set(-5.6, 0.26, side * 1.05);
+      const innerPlume = new THREE.Mesh(new THREE.ConeGeometry(0.15, 1.65, 16), plumeCoreMat);
+      innerPlume.rotation.z = Math.PI / 2; innerPlume.position.set(-5.0, 0.26, side * 1.05);
+      plumes.push(outerPlume, innerPlume);
+      jet.add(nac, ring, outerPlume, innerPlume);
+    }
+
+    // Subtle Mach Slipstream Streaks
+    const streamGeo = new THREE.BufferGeometry();
+    const sPos = new Float32Array(240 * 3);
+    for (let i = 0; i < 240; i++) {
+      sPos[i*3] = (Math.random() - 0.5) * 24;
+      sPos[i*3+1] = (Math.random() - 0.5) * 8;
+      sPos[i*3+2] = (Math.random() - 0.5) * 14;
+    }
+    streamGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+    const stars = new THREE.Points(streamGeo, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.075, transparent: true, opacity: 0.65 }));
+    scene.add(stars);
+
+    let cruiseOn = true, xrayOn = false, curLang = 'en';
+    const camPresets = {
+      hero:    { pos: new THREE.Vector3(10.8, 4.4, 11.4), target: new THREE.Vector3(1.2, 0.1, 0) },
+      wing:    { pos: new THREE.Vector3(2.5, 9.2, 8.2),   target: new THREE.Vector3(0.4, 0, 0) },
+      engines: { pos: new THREE.Vector3(-9.5, 2.2, 5.2),  target: new THREE.Vector3(-2.5, 0.2, 0) },
+      cabin:   { pos: new THREE.Vector3(3.2, 2.6, 5.8),   target: new THREE.Vector3(0.4, 0.1, 0) },
+    };
+    let camTargetPos = camPresets.hero.pos.clone(), camLookAt = camPresets.hero.target.clone(), transitioning = false;
+    const editions = {
+      pearl:     { color: 0xe2e8f0, metal: 0.45, rough: 0.22, label: 'Pearl Aero' },
+      obsidian:  { color: 0x1e293b, metal: 0.72, rough: 0.24, label: 'Obsidian Stealth' },
+      champagne: { color: 0xe7c98f, metal: 0.78, rough: 0.2,  label: 'Champagne Gold' },
+    };
+
+    function applyLang(lang) {
+      curLang = lang; const t = i18n[lang];
+      document.documentElement.lang = lang; document.documentElement.dir = t.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.dataset.i18n;
+        if (k === 'headline') el.innerHTML = t.headline;
+        else if (k === 'btn1') el.textContent = cruiseOn ? t.btn1On : t.btn1Off;
+        else if (k === 'btn2') el.textContent = xrayOn ? t.btn2On : t.btn2Off;
+        else if (t[k]) el.textContent = t[k];
+      });
+      document.querySelector('.cta').href = t.ctaHref;
+    }
+    document.getElementById('langGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-lang]'); if (!b) return;
+      document.querySelectorAll('#langGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); applyLang(b.dataset.lang);
+    });
+    document.getElementById('camGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cam]'); if (!b) return;
+      document.querySelectorAll('#camGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); camTargetPos = camPresets[b.dataset.cam].pos.clone(); camLookAt = camPresets[b.dataset.cam].target.clone(); transitioning = true;
+    });
+    document.getElementById('btn1').addEventListener('click', (e) => {
+      cruiseOn = !cruiseOn; e.currentTarget.classList.toggle('active', cruiseOn); applyLang(curLang);
+    });
+    document.getElementById('btn2').addEventListener('click', (e) => {
+      xrayOn = !xrayOn; e.currentTarget.classList.toggle('active', xrayOn);
+      hullMat.transparent = xrayOn; hullMat.opacity = xrayOn ? 0.26 : 1.0; hullMat.needsUpdate = true;
+      applyLang(curLang);
+    });
+    document.getElementById('swatches').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-ed]'); if (!b) return;
+      document.querySelectorAll('#swatches .swatch').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); const ed = editions[b.dataset.ed];
+      hullMat.color.setHex(ed.color); hullMat.metalness = ed.metal; hullMat.roughness = ed.rough;
+      document.getElementById('edName').textContent = ed.label;
+    });
+    controls.addEventListener('start', () => { transitioning = false; });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    const clock = new THREE.Clock(); let frames = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      jet.position.y = 0.2 + Math.sin(t * 1.4) * 0.14;
+      jet.rotation.z = Math.sin(t * 0.9) * 0.025;
+      jet.rotation.x = Math.cos(t * 0.7) * 0.03;
+      plumes.forEach((p, i) => {
+        p.visible = cruiseOn;
+        const pulse = 0.88 + Math.sin(t * 28 + i) * 0.16;
+        p.scale.set(1, pulse, 1);
+      });
+      const arr = stars.geometry.attributes.position.array;
+      for (let i = 0; i < arr.length; i += 3) {
+        arr[i] -= cruiseOn ? 0.18 : 0.04;
+        if (arr[i] < -12) arr[i] = 12;
+      }
+      stars.geometry.attributes.position.needsUpdate = true;
+      if (transitioning) {
+        camera.position.lerp(camTargetPos, 0.06); controls.target.lerp(camLookAt, 0.06);
+        if (camera.position.distanceTo(camTargetPos) < 0.04) transitioning = false;
+      }
+      controls.update(); renderer.render(scene, camera);
+      if (++frames === 2) window.__WEBAURA_3D_READY = true;
+    }
+    animate();
+      
+  </script>
+</body>
+</html>
