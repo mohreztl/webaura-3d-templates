@@ -259,15 +259,15 @@
 
     const isMob = window.innerWidth < 900;
     const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(isMob ? 3.8 : 3.2, isMob ? 2.4 : 2.15, isMob ? 6.2 : 5.4);
+    camera.position.set(isMob ? 4.8 : 4.1, isMob ? 2.8 : 2.45, isMob ? 7.8 : 6.9);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.055;
     controls.minDistance = 2.5;
-    controls.maxDistance = 11.0;
+    controls.maxDistance = 12.0;
     controls.maxPolarAngle = Math.PI * 0.50;
-    controls.target.set(isMob ? 0 : 0.65, 1.35, 0);
+    controls.target.set(isMob ? 0 : 0.82, 1.68, 0);
 
     // Lighting
     const key = new THREE.DirectionalLight(0xf6fffb, 2.5);
@@ -486,7 +486,7 @@
     };
 
     const camPresets = {
-      hero: { pos: new THREE.Vector3(isMob ? 3.8 : 3.2, isMob ? 2.4 : 2.15, isMob ? 6.2 : 5.4), tgt: new THREE.Vector3(isMob ? 0 : 0.65, 1.35, 0) },
+      hero: { pos: new THREE.Vector3(isMob ? 4.8 : 4.1, isMob ? 2.8 : 2.45, isMob ? 7.8 : 6.9), tgt: new THREE.Vector3(isMob ? 0 : 0.82, 1.68, 0) },
       turret: { pos: new THREE.Vector3(2.2, 1.85, 2.5), tgt: new THREE.Vector3(0.45, 1.65, 0) },
       stage: { pos: new THREE.Vector3(2.1, 1.45, 2.1), tgt: new THREE.Vector3(0.42, 1.15, 0) },
     };
