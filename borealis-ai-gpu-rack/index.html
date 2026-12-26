@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOREALIS H8 — Liquid-Cooled Sovereign AI GPU Rack · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D direct-to-chip liquid-cooled on-premise AI GPU server rack with sliding glass door cutaway, copper cold-plate blades, cyan coolant manifolds, 400GbE InfiniBand spine, and 3 datacenter chassis finishes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 38% 44%, #10192b 0%, #090e1a 56%, #04070e 100%);
+      --surface: rgba(12, 19, 34, 0.88);
+      --ink: #f1f5f9;
+      --muted: #8ea0ba;
+      --hairline: rgba(34, 211, 238, 0.18);
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--cyan); }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--cyan); color: #050a14; font-weight: 600; }
+    .cut-pill {
+      border: 1px solid var(--emerald); background: rgba(16, 185, 129, 0.14); color: var(--ink);
+      font-size: 11.5px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: rgba(16, 185, 129, 0.26); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 356px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.72);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--emerald);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Space Grotesk", sans-serif; font-weight: 700;
+      font-size: 31px; line-height: 1.06; color: var(--ink); letter-spacing: -0.025em;
+    }
+    h1 em { font-style: normal; color: var(--cyan); }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.04);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { background: var(--cyan); border-color: var(--cyan); color: #050a14; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.04);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--cyan); background: rgba(34, 211, 238, 0.12); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--cyan); color: #050a14;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .cta-btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11px; color: #0b3c49; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--emerald); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Borealis H8 Liquid-Cooled Sovereign AI GPU Server Rack"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">BOREALIS · H8</span>
+      <span class="brand-sub">SOVEREIGN ON-PREMISE AI CLUSTER · DIRECT LIQUID COOLING</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="rack">Rack 3/4</button>
+        <button class="cam-btn" data-cam="manifold">Liquid Loop</button>
+        <button class="cam-btn" data-cam="blades">GPU Blades</button>
+      </div>
+      <button class="cut-pill" id="cutBtn" type="button">
+        <span class="dot"></span>
+        <span id="cutLabel">Blades &amp; Door: Open</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">Air-Gapped vLLM · 400GbE InfiniBand · 0% Cloud Egress</div>
+      <h1>Sovereign AI at <em>41°C liquid</em>.</h1>
+      <p class="lede">
+        Four-node 32-GPU direct-to-chip liquid-cooled enterprise inference rack with copper cold-plate trays, dual redundant coolant manifolds, and zero-egress air-gapped security.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Inference Telemetry</span>
+        <span class="sec-val" id="modeReadout">vLLM 128k · 3,420 tok/s</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-mode="inference" type="button">vLLM Peak Load</button>
+        <button class="mode-btn" data-mode="idle" type="button">Standby Check</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Chassis Edition</span>
+        <span class="sec-val" id="finishName">Obsidian Sovereign Rack</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="obsidian" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #2c3547, #0e131e);"></div>
+          <span>Obsidian</span>
+        </button>
+        <button class="swatch" data-finish="titanium" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #cbd5e1, #64748b);"></div>
+          <span>Titanium</span>
+        </button>
+        <button class="swatch" data-finish="emerald" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #10b981, #064e3b);"></div>
+          <span>Emerald Lab</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">VRAM Pool</span>
+          <span class="metric-v">4.5 TB HBM3e</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Coolant Temp</span>
+          <span class="metric-v">41.2 °C</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Power PUE</span>
+          <span class="metric-v">1.08 DLC</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Scope On-Prem Cluster</span>
+        <span class="cta-price">Air-Gapped SLA</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>THROUGHPUT <strong id="tTok">3,420 TOK/S · LOCAL</strong></span>
+    <span class="sep"></span>
+    <span>DATA RESIDENCY <strong>100% ON-PREMISE</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(27, window.innerWidth / window.innerHeight, 0.1, 70);
+    camera.position.set(isMobile ? 6.6 : 5.95, isMobile ? 2.85 : 2.55, isMobile ? 6.8 : 6.15);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.8;
+    controls.maxDistance = 13.5;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMobile ? 0 : 0.72, 1.32, 0);
+    controls.update();
+
+    scene.add(new THREE.HemisphereLight(0xcffafe, 0x0b1220, 1.05));
+    const key = new THREE.DirectionalLight(0xffffff, 2.35);
+    key.position.set(5.5, 9.5, 6.5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    scene.add(key);
+
+    const cyanFill = new THREE.PointLight(0x22d3ee, 2.6, 8, 1.5);
+    cyanFill.position.set(isMobile ? 0.5 : 0.2, 1.4, 1.6);
+    scene.add(cyanFill);
+
+    // Raised Data-Center Cleanroom Tile Plinth + Cyan Under-Glow
+    const plinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.45, 2.55, 0.06, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0f1626, roughness: 0.44, metalness: 0.36 }),
+    );
+    plinth.position.set(isMobile ? 0 : -0.40, 0.03, 0);
+    plinth.receiveShadow = true;
+    scene.add(plinth);
+
+    const floorRing = new THREE.Mesh(
+      new THREE.TorusGeometry(2.36, 0.015, 12, 80),
+      new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 2.0 }),
+    );
+    floorRing.rotation.x = Math.PI / 2;
+    floorRing.position.set(isMobile ? 0 : -0.40, 0.064, 0);
+    scene.add(floorRing);
+
+    const chassisEditions = {
+      obsidian: { name: "Obsidian Sovereign Rack", color: 0x161c28, metal: 0.58, rough: 0.26 },
+      titanium: { name: "Titanium Cleanroom Rack", color: 0x9aa6b8, metal: 0.82, rough: 0.22 },
+      emerald: { name: "Emerald Liquid Lab", color: 0x11322a, metal: 0.52, rough: 0.26 },
+    };
+
+    const frameMat = new THREE.MeshPhysicalMaterial({
+      color: chassisEditions.obsidian.color, metalness: chassisEditions.obsidian.metal, roughness: chassisEditions.obsidian.rough, clearcoat: 0.7,
+    });
+    const darkBayMat = new THREE.MeshStandardMaterial({ color: 0x0c1018, roughness: 0.5, metalness: 0.4 });
+    const billetMat = new THREE.MeshStandardMaterial({ color: 0xd0d9e6, roughness: 0.2, metalness: 0.94 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97336, roughness: 0.18, metalness: 0.94 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xe0b248, roughness: 0.2, metalness: 0.94 });
+    const cyanCoolantMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 2.1, roughness: 0.15 });
+    const warmReturnMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 1.5, roughness: 0.2 });
+    const emeraldLedMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 2.8 });
+    const doorGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x93c5fd, roughness: 0.06, metalness: 0.1, transmission: 0.65, transparent: true, opacity: 0.34, clearcoat: 1.0,
+    });
+
+    const rackRoot = new THREE.Group();
+    rackRoot.position.set(isMobile ? 0 : -0.40, 0.06, 0);
+    scene.add(rackRoot);
+
+    // 1. OPEN 42U ALUMINUM SERVER RACK CAGE (4 corner posts + top CDU cooling header + rear spine)
+    const W = 1.24, H = 2.42, D = 1.18;
+    const basePlate = new THREE.Mesh(new THREE.BoxGeometry(W, 0.09, D), frameMat);
+    basePlate.position.y = 0.045;
+    basePlate.castShadow = true;
+    rackRoot.add(basePlate);
+
+    const topCap = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, D), frameMat);
+    topCap.position.y = H - 0.06;
+    topCap.castShadow = true;
+    rackRoot.add(topCap);
+
+    // 4 Corner Brushed Structural Posts
+    for (const px of [-W / 2 + 0.045, W / 2 - 0.045]) {
+      for (const pz of [-D / 2 + 0.045, D / 2 - 0.045]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.085, H, 0.085), frameMat);
+        post.position.set(px, H / 2, pz);
+        post.castShadow = true;
+        rackRoot.add(post);
+      }
+    }
+
+    // Back Perforated Spine Panel
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(W - 0.14, H - 0.22, 0.04), darkBayMat);
+    backWall.position.set(0, H / 2, -D / 2 + 0.04);
+    rackRoot.add(backWall);
+
+    // 2. DUAL VERTICAL LIQUID-COOLING MANIFOLDS (Cyan Cold Supply + Warm Copper-Orange Return!)
+    const coldManifold = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, H - 0.32, 20), cyanCoolantMat);
+    coldManifold.position.set(-W / 2 + 0.14, H / 2, D / 2 - 0.12);
+    rackRoot.add(coldManifold);
+
+    const warmManifold = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, H - 0.32, 20), warmReturnMat);
+    warmManifold.position.set(W / 2 - 0.14, H / 2, D / 2 - 0.12);
+    rackRoot.add(warmManifold);
+
+    // Top Liquid CDU Heat-Exchanger Unit with Glowing Telemetry Bar
+    const cduUnit = new THREE.Mesh(new THREE.BoxGeometry(W - 0.20, 0.24, D - 0.16), darkBayMat);
+    cduUnit.position.set(0, H - 0.24, 0);
+    rackRoot.add(cduUnit);
+    const cduBar = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.035, 0.02), cyanCoolantMat);
+    cduBar.position.set(0, H - 0.24, D / 2 - 0.07);
+    rackRoot.add(cduBar);
+
+    // 3. FOUR SLIDING 8-GPU LIQUID-COOLED COMPUTE BLADES (Slide gracefully forward on Cutaway!)
+    const blades = [];
+    const pulseRings = [];
+    const ledMeshes = [];
+
+    for (let b = 0; b < 4; b++) {
+      const by = 0.34 + b * 0.44;
+      const bg = new THREE.Group();
+      bg.position.set(0, by, 0);
+
+      // Blade Chassis Tray
+      const tray = new THREE.Mesh(new THREE.BoxGeometry(W - 0.22, 0.26, D - 0.18), darkBayMat);
+      tray.castShadow = true;
+      bg.add(tray);
+
+      // Brushed Aluminum Faceplate + Dual Knurled Handles
+      const face = new THREE.Mesh(new THREE.BoxGeometry(W - 0.22, 0.26, 0.032), billetMat);
+      face.position.z = (D - 0.18) / 2;
+      bg.add(face);
+      for (const hx of [-0.42, 0.42]) {
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.18, 0.08), frameMat);
+        handle.position.set(hx, 0, (D - 0.18) / 2 + 0.04);
+        bg.add(handle);
+      }
+
+      // 8 Gleaming Copper Direct-to-Chip GPU Cold Plates visible on top of slid-out tray!
+      for (let gx = 0; gx < 4; gx++) {
+        for (let gz = 0; gz < 2; gz++) {
+          const gpu = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.045, 0.22), copperMat);
+          gpu.position.set(-0.30 + gx * 0.20, 0.15, -0.16 + gz * 0.32);
+          bg.add(gpu);
+          const die = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.052, 0.11), cyanCoolantMat);
+          die.position.set(-0.30 + gx * 0.20, 0.155, -0.16 + gz * 0.32);
+          bg.add(die);
+        }
+      }
+
+      // Quick-Disconnect Coolant Tubes across GPU row
+      for (const tz of [-0.16, 0.16]) {
+        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.88, 12), cyanCoolantMat);
+        tube.rotation.z = Math.PI / 2;
+        tube.position.set(0, 0.185, tz);
+        bg.add(tube);
+      }
+
+      // 400GbE Gold InfiniBand Transceiver Ports + Blinking Emerald Status LEDs on Faceplate
+      for (let l = 0; l < 6; l++) {
+        const led = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.022, 0.042), l % 2 === 0 ? emeraldLedMat : cyanCoolantMat);
+        led.position.set(-0.28 + l * 0.11, 0.04, (D - 0.18) / 2 + 0.01);
+        bg.add(led);
+        ledMeshes.push({ mesh: led, phase: b * 1.4 + l * 0.7 });
+      }
+      for (let q = 0; q < 4; q++) {
+        const qsfp = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.045, 0.05), goldMat);
+        qsfp.position.set(-0.22 + q * 0.15, -0.05, (D - 0.18) / 2 + 0.015);
+        bg.add(qsfp);
+      }
+
+      rackRoot.add(bg);
+      blades.push({ group: bg, idx: b });
+    }
+
+    // Animated Coolant Flow Pulse Rings riding up the Cold Supply Manifold
+    for (let r = 0; r < 5; r++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.010, 10, 24), emeraldLedMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(-W / 2 + 0.14, 0.25 + r * 0.42, D / 2 - 0.12);
+      rackRoot.add(ring);
+      pulseRings.push(ring);
+    }
+
+    // 4. HINGED SMOKED-GLASS FRONT SECURITY DOOR (Swings smoothly open on Cutaway!)
+    const doorPivot = new THREE.Group();
+    doorPivot.position.set(-W / 2 + 0.04, H / 2, D / 2 + 0.02);
+    const doorGlass = new THREE.Mesh(new THREE.BoxGeometry(W - 0.08, H - 0.18, 0.024), doorGlassMat);
+    doorGlass.position.x = (W - 0.08) / 2;
+    doorPivot.add(doorGlass);
+    const doorEdge = new THREE.Mesh(new THREE.BoxGeometry(0.035, H - 0.18, 0.036), billetMat);
+    doorEdge.position.x = W - 0.08;
+    doorPivot.add(doorEdge);
+    rackRoot.add(doorPivot);
+
+    // Interactive State
+    let cutOpen = true;
+    let cutProgress = 1;
+    let mode = "inference";
+
+    document.getElementById("cutBtn").addEventListener("click", () => {
+      cutOpen = !cutOpen;
+      document.getElementById("cutLabel").textContent = cutOpen ? "Blades & Door: Open" : "Blades & Door: Sealed";
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        document.getElementById("modeReadout").textContent = mode === "inference" ? "vLLM 128k · 3,420 tok/s" : "Standby Idle · 28°C";
+        document.getElementById("tTok").textContent = mode === "inference" ? "3,420 TOK/S · LOCAL" : "IDLE · STANDBY";
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const c = chassisEditions[btn.dataset.finish];
+        if (!c) return;
+        frameMat.color.setHex(c.color);
+        frameMat.metalness = c.metal;
+        frameMat.roughness = c.rough;
+        document.getElementById("finishName").textContent = c.name;
+      });
+    });
+
+    const camPresets = {
+      rack: {
+        pos: new THREE.Vector3(isMobile ? 6.6 : 5.95, isMobile ? 2.85 : 2.55, isMobile ? 6.8 : 6.15),
+        target: new THREE.Vector3(isMobile ? 0 : 0.72, 1.32, 0),
+      },
+      manifold: {
+        pos: new THREE.Vector3(-2.65, 1.75, 2.95),
+        target: new THREE.Vector3(-0.65, 1.25, 0.35),
+      },
+      blades: {
+        pos: new THREE.Vector3(2.35, 2.05, 3.25),
+        target: new THREE.Vector3(-0.25, 1.20, 0.45),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Air-Gapped Spec Sent ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Scope On-Prem Cluster";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Open Smoked Glass Door smoothly & Cascade-Slide GPU Blades forward so copper cold plates gleam!
+      cutProgress += ((cutOpen ? 1 : 0) - cutProgress) * 0.08;
+      doorPivot.rotation.y = -cutProgress * 1.65;
+      for (const b of blades) {
+        const slideAmt = (b.idx === 1 || b.idx === 2) ? 0.56 : 0.24;
+        b.group.position.z = cutProgress * slideAmt;
+      }
+
+      // Live Coolant Flow Pulses & Inference LED Heartbeat
+      const flowSpeed = mode === "inference" ? 0.95 : 0.22;
+      for (let i = 0; i < pulseRings.length; i++) {
+        pulseRings[i].position.y = 0.22 + ((t * flowSpeed + i * 0.40) % 2.0);
+      }
+      cyanCoolantMat.emissiveIntensity = mode === "inference" ? 1.85 + Math.sin(t * 4.5) * 0.35 : 0.85;
+
+      rackRoot.rotation.y = Math.sin(t * 0.18) * 0.14 - 0.18;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
