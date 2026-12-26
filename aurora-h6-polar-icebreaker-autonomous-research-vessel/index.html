@@ -199,16 +199,41 @@
     const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45, metalness: 0.2, roughness: 0.1 });
     const sonarMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
 
-    // Main Reinforced Hull + Tapered Ice-Breaking Bow
-    const mainHull = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.15, 2.15), hullMat);
-    mainHull.position.set(-0.3, -0.15, 0);
-    const bow = new THREE.Mesh(new THREE.ConeGeometry(1.48, 2.6, 4), hullMat);
-    bow.rotation.set(0, Math.PI / 4, -Math.PI / 2);
-    bow.scale.set(1, 1, 0.72);
-    bow.position.set(3.85, -0.12, 0);
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.14, 2.02), darkMat);
-    deck.position.set(-0.3, 0.48, 0);
-    ship.add(mainHull, bow, deck);
+    // Sleek Extruded Pointed Polar Icebreaker Hull (Flush Height & Width + Raked Prow)
+    const hullShape = new THREE.Shape();
+    hullShape.moveTo(-3.2, -1.06);
+    hullShape.lineTo(1.7, -1.06);
+    hullShape.quadraticCurveTo(3.4, -0.82, 4.45, 0);
+    hullShape.quadraticCurveTo(3.4, 0.82, 1.7, 1.06);
+    hullShape.lineTo(-3.2, 1.06);
+    hullShape.closePath();
+    const hullGeo = new THREE.ExtrudeGeometry(hullShape, { depth: 1.15, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 3 });
+    hullGeo.rotateX(Math.PI / 2);
+    const mainHull = new THREE.Mesh(hullGeo, hullMat);
+    mainHull.position.set(0, 0.42, 0);
+
+    const deckShape = new THREE.Shape();
+    deckShape.moveTo(-3.12, -0.98);
+    deckShape.lineTo(1.65, -0.98);
+    deckShape.quadraticCurveTo(3.25, -0.74, 4.25, 0);
+    deckShape.quadraticCurveTo(3.25, 0.74, 1.65, 0.98);
+    deckShape.lineTo(-3.12, 0.98);
+    deckShape.closePath();
+    const deckGeo = new THREE.ExtrudeGeometry(deckShape, { depth: 0.1, bevelEnabled: false });
+    deckGeo.rotateX(Math.PI / 2);
+    const deck = new THREE.Mesh(deckGeo, darkMat);
+    deck.position.set(0, 0.56, 0);
+    // White Polar Waterline Band + Twin Exhaust Funnels
+    const bandGeo = new THREE.ExtrudeGeometry(hullShape, { depth: 0.16, bevelEnabled: false });
+    bandGeo.rotateX(Math.PI / 2);
+    const band = new THREE.Mesh(bandGeo, whiteMat);
+    band.scale.set(1.01, 1, 1.01);
+    band.position.set(0, 0.22, 0);
+    const funnel1 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.95, 16), darkMat);
+    funnel1.position.set(-0.65, 1.75, 0.42);
+    const funnel2 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.95, 16), darkMat);
+    funnel2.position.set(-0.65, 1.75, -0.42);
+    ship.add(mainHull, deck, band, funnel1, funnel2);
 
     // Tiered Arctic Superstructure & Panoramic Heated Bridge
     const super1 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 1.85), whiteMat);
