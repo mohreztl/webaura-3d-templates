@@ -166,7 +166,7 @@
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(4.6, 2.2, 6.8);
+    camera.position.set(5.4, 2.5, 8.2);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -180,7 +180,7 @@
     controls.dampingFactor = 0.055;
     controls.minDistance = 3.4;
     controls.maxDistance = 16;
-    controls.target.set(-0.3, 0.85, 0);
+    controls.target.set(0.2, 0.9, 0);
 
     scene.add(new THREE.AmbientLight(0xe0f2fe, 0.65));
     const key = new THREE.DirectionalLight(0xffffff, 2.4);
@@ -291,7 +291,7 @@
 
     let powerGrip = false, xrayOn = false, curLang = 'en';
     const camPresets = {
-      hero:    { pos: new THREE.Vector3(4.6, 2.2, 6.8), target: new THREE.Vector3(-0.3, 0.85, 0) },
+      hero:    { pos: new THREE.Vector3(5.4, 2.5, 8.2), target: new THREE.Vector3(0.2, 0.9, 0) },
       fingers: { pos: new THREE.Vector3(2.8, 2.8, 3.6), target: new THREE.Vector3(-0.35, 2.0, 0) },
       cuff:    { pos: new THREE.Vector3(-3.8, -0.4, 4.2), target: new THREE.Vector3(-0.35, -1.1, 0) },
       dorsal:  { pos: new THREE.Vector3(-4.4, 2.2, -6.2), target: new THREE.Vector3(-0.35, 0.9, 0) }
