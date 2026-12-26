@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VANGUARD E1 — Carbon Solid-State Electric Superbike · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D carbon-fiber electric superbike configurator with fairing cutaway revealing solid-state structural battery core, axial-flux motor, forged wheels, and 3 race liveries." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 36% 42%, #f4f5f7 0%, #e4e6eb 55%, #cfd3dc 100%);
+      --surface: rgba(255, 255, 255, 0.89);
+      --ink: #111318;
+      --muted: #525965;
+      --hairline: rgba(17, 19, 24, 0.11);
+      --red: #dc2626;
+      --gold: #b4822c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.22em; text-transform: uppercase; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .cut-pill {
+      border: 1px solid var(--red); background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: #22262f; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.9); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 356px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 18px 46px -22px rgba(17, 19, 24, 0.16);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.15em; text-transform: uppercase; color: var(--red);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Space Grotesk", sans-serif; font-weight: 700;
+      font-size: 31px; line-height: 1.07; color: var(--ink); letter-spacing: -0.025em;
+    }
+    h1 em { font-style: normal; color: var(--red); }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.72);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.72);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--ink); background: #fff; box-shadow: 0 4px 12px -4px rgba(17, 19, 24, 0.22); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #232833; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #fca5a5; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Vanguard E1 Carbon Solid-State Electric Superbike"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">VANGUARD · E1</span>
+      <span class="brand-sub">CARBON SOLID-STATE SUPERBIKE · MODENA EV LAB</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="track">Track 3/4</button>
+        <button class="cam-btn" data-cam="core">800V Core</button>
+        <button class="cam-btn" data-cam="front">Aero Nose</button>
+      </div>
+      <button class="cut-pill" id="cutBtn" type="button">
+        <span class="dot"></span>
+        <span id="cutLabel">Aero Fairing: Open</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">240 HP Axial-Flux · 178 kg Curb Weight</div>
+      <h1>Silent <em>320 km/h</em> carbon fury.</h1>
+      <p class="lede">
+        Monocoque forged-carbon electric superbike featuring a structural 800V solid-state battery spine, inverted Ohlins gold forks, and race-track wheel telemetry.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Track Telemetry</span>
+        <span class="sec-val" id="modeReadout">Track Dyno · 240 HP Live</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-mode="dyno" type="button">Track Dyno Spin</button>
+        <button class="mode-btn" data-mode="paddock" type="button">Paddock Display</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Fairing Livery</span>
+        <span class="sec-val" id="finishName">Rosso Corsa Carbon</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="rosso" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #ef4444, #991b1b);"></div>
+          <span>Rosso</span>
+        </button>
+        <button class="swatch" data-finish="carbon" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #3f4652, #171a20);"></div>
+          <span>Raw Carbon</span>
+        </button>
+        <button class="swatch" data-finish="bianco" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #ffffff, #d5dce4);"></div>
+          <span>Bianco</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">0–100 km/h</span>
+          <span class="metric-v">2.1 sec</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Battery</span>
+          <span class="metric-v">22.5 kWh</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Fast Charge</span>
+          <span class="metric-v">12 min</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Reserve Track Allocation</span>
+        <span class="cta-price">€49,800</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>WHEEL SPEED <strong id="tSpeed">184 KM/H · DYNO</strong></span>
+    <span class="sep"></span>
+    <span>ARCHITECTURE <strong>800V SOLID-STATE</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(27, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(isMobile ? 5.6 : 4.95, isMobile ? 2.15 : 1.85, isMobile ? 5.8 : 5.15);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.4;
+    controls.maxDistance = 11;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMobile ? 0 : 0.62, 0.78, 0);
+    controls.update();
+
+    scene.add(new THREE.HemisphereLight(0xf9fbff, 0xcad1dc, 1.4));
+    const key = new THREE.DirectionalLight(0xffffff, 2.5);
+    key.position.set(5.5, 9, 6.5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+    key.shadow.camera.top = 4; key.shadow.camera.bottom = -2;
+    key.shadow.bias = -0.0005;
+    scene.add(key);
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 64), new THREE.ShadowMaterial({ opacity: 0.24 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const plinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.38, 2.46, 0.06, 64),
+      new THREE.MeshStandardMaterial({ color: 0xe6e9ef, roughness: 0.72, metalness: 0.05 }),
+    );
+    plinth.position.set(isMobile ? 0 : -0.35, 0.03, 0);
+    plinth.receiveShadow = true;
+    scene.add(plinth);
+
+    const finishes = {
+      rosso: { name: "Rosso Corsa Carbon", color: 0xcc1f24, metal: 0.42, rough: 0.18 },
+      carbon: { name: "Raw Forged Carbon", color: 0x20242c, metal: 0.56, rough: 0.26 },
+      bianco: { name: "Bianco Perla", color: 0xf1f5f9, metal: 0.22, rough: 0.18 },
+    };
+
+    const fairingMat = new THREE.MeshPhysicalMaterial({
+      color: finishes.rosso.color, metalness: finishes.rosso.metal, roughness: finishes.rosso.rough,
+      clearcoat: 1.0, clearcoatRoughness: 0.08,
+    });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x16191f, roughness: 0.36, metalness: 0.44 });
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x121417, roughness: 0.85, metalness: 0.05 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xdca538, roughness: 0.18, metalness: 0.94 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xd5dee8, roughness: 0.18, metalness: 0.94 });
+    const copperCoilMat = new THREE.MeshStandardMaterial({ color: 0xd9753b, roughness: 0.22, metalness: 0.92 });
+    const cellGlowMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 1.6 });
+    const drlMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 2.6 });
+    const tailMat = new THREE.MeshStandardMaterial({ color: 0xff1e2d, emissive: 0xff1e2d, emissiveIntensity: 2.4 });
+    const visorMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0f172a, roughness: 0.06, metalness: 0.2, transmission: 0.45, clearcoat: 1.0,
+    });
+
+    const bikeRoot = new THREE.Group();
+    bikeRoot.position.set(isMobile ? 0 : -0.35, 0.06, 0);
+    scene.add(bikeRoot);
+
+    // Helper: Race Forged Wheel with Twin-5 Gold Spokes, Drilled Brembo Rotor & Caliper
+    function makeWheel(xPos, width) {
+      const wg = new THREE.Group();
+      wg.position.set(xPos, 0.48, 0);
+
+      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.36, width, 24, 48), tireMat);
+      tire.castShadow = true;
+      wg.add(tire);
+
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.032, 16, 40), goldMat);
+      wg.add(rim);
+
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, width * 1.4, 24), carbonMat);
+      hub.rotation.x = Math.PI / 2;
+      wg.add(hub);
+
+      for (let s = 0; s < 5; s++) {
+        const a = (s / 5) * Math.PI * 2;
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.54, 0.03), goldMat);
+        spoke.rotation.z = a;
+        wg.add(spoke);
+      }
+
+      // Stainless Brake Disc Rotor
+      const rotor = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.23, 36), steelMat);
+      rotor.position.z = width * 0.72;
+      wg.add(rotor);
+
+      bikeRoot.add(wg);
+      return wg;
+    }
+
+    const rearWheel = makeWheel(-0.98, 0.14);
+    const frontWheel = makeWheel(0.98, 0.11);
+
+    // 1. Structural 800V Solid-State Battery Monocoque Core + Copper Axial-Flux Motor (exposed on Cutaway!)
+    const batteryCore = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.56, 0.36), carbonMat);
+    batteryCore.position.set(0.02, 0.66, 0);
+    batteryCore.castShadow = true;
+    bikeRoot.add(batteryCore);
+
+    // 4 Glowing Cyan Solid-State Cooling Cell Channels on both sides of Spine
+    for (const side of [-1, 1]) {
+      for (let c = 0; c < 4; c++) {
+        const cell = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.40, 0.04), cellGlowMat);
+        cell.position.set(-0.28 + c * 0.21, 0.66, side * 0.185);
+        bikeRoot.add(cell);
+      }
+    }
+
+    // Gleaming Copper Axial-Flux 240HP Direct-Drive Motor Drum at Swingarm Pivot
+    const motorDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.34, 32), copperCoilMat);
+    motorDrum.rotation.x = Math.PI / 2;
+    motorDrum.position.set(-0.32, 0.44, 0);
+    motorDrum.castShadow = true;
+    bikeRoot.add(motorDrum);
+
+    // Single-Sided Carbon Swingarm connecting Motor Pivot to Rear Hub
+    const swingarm = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.12, 0.09), carbonMat);
+    swingarm.position.set(-0.66, 0.46, 0.14);
+    swingarm.castShadow = true;
+    bikeRoot.add(swingarm);
+
+    // 2. Inverted Gold Ohlins Front Forks + Clip-On Handlebars + Brembo Front Caliper
+    for (const fz of [-0.14, 0.14]) {
+      const upperFork = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.032, 0.72, 20), goldMat);
+      upperFork.position.set(0.76, 0.88, fz);
+      upperFork.rotation.z = 0.40;
+      upperFork.castShadow = true;
+      bikeRoot.add(upperFork);
+
+      const lowerStanchion = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.44, 16), steelMat);
+      lowerStanchion.position.set(0.92, 0.58, fz);
+      lowerStanchion.rotation.z = 0.40;
+      bikeRoot.add(lowerStanchion);
+    }
+
+    const frontCaliper = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.16, 0.09), goldMat);
+    frontCaliper.position.set(0.84, 0.44, 0.11);
+    bikeRoot.add(frontCaliper);
+
+    // Clip-On Bars + Digital TFT Cockpit
+    for (const bz of [-0.26, 0.26]) {
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.34, 14), carbonMat);
+      bar.rotation.x = Math.PI / 2;
+      bar.position.set(0.56, 1.15, bz);
+      bikeRoot.add(bar);
+    }
+
+    // 3. Sculpted Upper Tank, Race Saddle & Razor Aero Tail Section with Crimson LED Blade
+    const tankShape = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.26, 0.44), fairingMat);
+    tankShape.position.set(0.14, 1.06, 0);
+    tankShape.rotation.z = -0.10;
+    tankShape.castShadow = true;
+    bikeRoot.add(tankShape);
+
+    const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.10, 0.30), carbonMat);
+    saddle.position.set(-0.42, 0.96, 0);
+    saddle.rotation.z = 0.14;
+    bikeRoot.add(saddle);
+
+    const tailCowling = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.28), fairingMat);
+    tailCowling.position.set(-0.84, 1.08, 0);
+    tailCowling.rotation.z = 0.26;
+    tailCowling.castShadow = true;
+    bikeRoot.add(tailCowling);
+
+    const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.06, 0.24), tailMat);
+    tailLight.position.set(-1.18, 1.16, 0);
+    bikeRoot.add(tailLight);
+
+    // Aerodynamic Nose Cone, Dark Bubble Windscreen & Twin LED DRL Headlight Blades
+    const noseCone = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.62, 6), fairingMat);
+    noseCone.rotation.z = -Math.PI / 2 - 0.18;
+    noseCone.scale.set(0.85, 1.0, 0.88);
+    noseCone.position.set(0.92, 1.04, 0);
+    noseCone.castShadow = true;
+    bikeRoot.add(noseCone);
+
+    const windscreen = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.48), visorMat);
+    windscreen.scale.set(1.45, 0.72, 0.82);
+    windscreen.position.set(0.76, 1.22, 0);
+    windscreen.rotation.z = -0.35;
+    bikeRoot.add(windscreen);
+
+    for (const lz of [-0.14, 0.14]) {
+      const drl = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.032, 0.03), drlMat);
+      drl.position.set(1.06, 1.02, lz);
+      drl.rotation.z = -0.22;
+      bikeRoot.add(drl);
+    }
+
+    // 4. EXPLODING SIDE AERO FAIRINGS + CARBON MOTOGP WINGLETS (glide cleanly outward on Cutaway!)
+    const sideFairings = [];
+    for (const side of [-1, 1]) {
+      const fg = new THREE.Group();
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.56, 0.055), fairingMat);
+      panel.castShadow = true;
+      fg.add(panel);
+      // Carbon Aero Downforce Winglet
+      const winglet = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.035, 0.18), carbonMat);
+      winglet.position.set(0.32, 0.16, side * 0.10);
+      winglet.rotation.z = -0.18;
+      fg.add(winglet);
+      fg.position.set(0.14, 0.68, side * 0.24);
+      bikeRoot.add(fg);
+      sideFairings.push({ group: fg, side });
+    }
+
+    // Interactive State
+    let cutawayOpen = true;
+    let cutProgress = 1;
+    let mode = "dyno";
+
+    document.getElementById("cutBtn").addEventListener("click", () => {
+      cutawayOpen = !cutawayOpen;
+      document.getElementById("cutLabel").textContent = cutawayOpen ? "Aero Fairing: Open" : "Aero Fairing: Track Spec";
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        document.getElementById("modeReadout").textContent = mode === "dyno" ? "Track Dyno · 240 HP Live" : "Paddock Static Display";
+        document.getElementById("tSpeed").textContent = mode === "dyno" ? "184 KM/H · DYNO" : "0 KM/H · PADDOCK";
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = finishes[btn.dataset.finish];
+        if (!f) return;
+        fairingMat.color.setHex(f.color);
+        fairingMat.metalness = f.metal;
+        fairingMat.roughness = f.rough;
+        document.getElementById("finishName").textContent = f.name;
+      });
+    });
+
+    const camPresets = {
+      track: {
+        pos: new THREE.Vector3(isMobile ? 5.6 : 4.95, isMobile ? 2.15 : 1.85, isMobile ? 5.8 : 5.15),
+        target: new THREE.Vector3(isMobile ? 0 : 0.62, 0.78, 0),
+      },
+      core: {
+        pos: new THREE.Vector3(0.45, 1.35, 3.35),
+        target: new THREE.Vector3(-0.12, 0.70, 0),
+      },
+      front: {
+        pos: new THREE.Vector3(3.85, 1.35, 2.35),
+        target: new THREE.Vector3(0.35, 0.85, 0),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Modena Allocation Reserved ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Reserve Track Allocation";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Smooth Exploded Fairing Cutaway: glides side aero fairings cleanly upward & outward revealing glowing 800V solid-state core + copper motor!
+      cutProgress += ((cutawayOpen ? 1 : 0) - cutProgress) * 0.08;
+      for (const sf of sideFairings) {
+        sf.group.position.z = sf.side * (0.24 + cutProgress * 0.68);
+        sf.group.position.y = 0.68 + cutProgress * 0.34;
+        sf.group.rotation.x = -sf.side * cutProgress * 0.25;
+      }
+
+      // Live Track Dyno Wheel Spin
+      if (mode === "dyno") {
+        rearWheel.rotation.z -= 0.26;
+        frontWheel.rotation.z -= 0.26;
+      }
+
+      // Subtle Showroom Orbit Drift
+      bikeRoot.rotation.y = Math.sin(t * 0.24) * 0.18 - 0.14;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
