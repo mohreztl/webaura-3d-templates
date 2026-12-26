@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZEPHYR W15 — 15 MW Floating Offshore Wind Turbine Cutaway · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D 15 MW floating offshore wind turbine with cutaway nacelle exposing the copper direct-drive permanent-magnet generator, live wind velocity toggle, and 3 marine liveries." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 36% 40%, #112533 0%, #08131d 55%, #04090e 100%);
+      --surface: rgba(9, 18, 28, 0.86);
+      --ink: #eef6fa;
+      --muted: #8ea7b8;
+      --hairline: rgba(56, 189, 248, 0.22);
+      --sky: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-family: "JetBrains Mono", monospace; font-weight: 600; font-size: 16px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sky); }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; letter-spacing: 0.08em; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--sky); color: #05111a; font-weight: 600; }
+    .cut-pill {
+      border: 1px solid var(--sky); background: rgba(56, 189, 248, 0.14); color: var(--ink);
+      font-size: 11.5px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: rgba(56, 189, 248, 0.26); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sky); box-shadow: 0 0 10px var(--sky); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 356px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.72);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--sky);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Instrument Serif", Georgia, serif; font-weight: 400;
+      font-size: 36px; line-height: 1.02; color: var(--ink); letter-spacing: -0.015em;
+    }
+    h1 em { font-style: italic; color: var(--sky); }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.04);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { border-color: var(--sky); background: rgba(56, 189, 248, 0.16); color: var(--sky); }
+
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.03);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--sky); background: rgba(56, 189, 248, 0.14); }
+    .swatch-dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); }
+    .swatch span { font-size: 10.5px; color: var(--ink); font-weight: 500; }
+
+    .telemetry {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 12px; border-top: 1px solid var(--hairline);
+    }
+    .t-box { display: flex; flex-direction: column; gap: 3px; }
+    .t-lbl { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .t-val { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .t-val.sky { color: var(--sky); }
+
+    .cta {
+      width: 100%; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #56ccf2, #0ea5e9); color: #05111a;
+      font-size: 12.5px; font-weight: 700; padding: 12px 16px; cursor: pointer;
+      letter-spacing: 0.02em; transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 10px 28px -8px rgba(56,189,248,0.55); }
+
+    .hud-bottom {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 14px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 9px 18px; font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted);
+    }
+    .hud-bottom strong { color: var(--ink); }
+    .hud-sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 900px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub { display: none; }
+      .panel {
+        top: auto; right: 12px; left: 12px; bottom: 12px; width: auto;
+        flex-direction: column; gap: 8px;
+      }
+      .card { padding: 14px 16px; border-radius: 14px; }
+      h1 { font-size: 26px; }
+      .lede { display: none; }
+      .hud-bottom { display: none; }
+      .cam-group { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">ZEPHYR W15</div>
+      <div class="brand-sub">15 MW FLOATING OFFSHORE DIRECT-DRIVE · 236m ROTOR</div>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="tablist" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="hero">Turbine 3/4</button>
+        <button class="cam-btn" data-cam="nacelle">Nacelle Core</button>
+        <button class="cam-btn" data-cam="floater">Semi-Sub Base</button>
+      </div>
+      <button class="cut-pill" id="btnCut" type="button">
+        <span class="dot"></span>
+        <span id="cutLabel">Close Nacelle Hood</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">OFFSHORE RENEWABLES & DIGITAL TWIN · NORTH SEA / GULF</div>
+      <h1>Fifteen megawatts <em>from open sea.</em></h1>
+      <p class="lede">
+        Gearless permanent-magnet direct-drive offshore turbine anchored atop a yellow tri-column semi-submersible platform. Lift the nacelle fairing to inspect the copper stator coils and active pitch hub at 60 FPS.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>WIND REGIME TELEMETRY</span>
+        <span class="sec-val" id="windLabel">14.2 m/s · RATED</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-wind="rated">Rated Gale 15MW</button>
+        <button class="mode-btn" data-wind="breeze">Trade Wind 8MW</button>
+      </div>
+
+      <div class="sec-head" style="margin-top:4px;">
+        <span>MARINE COATING</span>
+        <span class="sec-val" id="coatLabel">North Sea Ceramic</span>
+      </div>
+      <div class="swatches">
+        <button class="swatch active" data-finish="ceramic">
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#eef5fa,#a3b7c8)"></div>
+          <span>Ceramic</span>
+        </button>
+        <button class="swatch" data-finish="carbon">
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#334155,#111827)"></div>
+          <span>Carbon</span>
+        </button>
+        <button class="swatch" data-finish="titanium">
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#cbd5e1,#64748b)"></div>
+          <span>Titanium</span>
+        </button>
+      </div>
+
+      <div class="telemetry">
+        <div class="t-box">
+          <span class="t-lbl">OUTPUT</span>
+          <span class="t-val sky" id="tMw">15.0 MW</span>
+        </div>
+        <div class="t-box">
+          <span class="t-lbl">ROTOR RPM</span>
+          <span class="t-val" id="tRpm">8.4 RPM</span>
+        </div>
+        <div class="t-box">
+          <span class="t-lbl">GRID HVDC</span>
+          <span class="t-val">66 kV</span>
+        </div>
+      </div>
+
+      <button class="cta" id="btnScada" type="button">Request Energy Digital Twin →</button>
+    </div>
+  </aside>
+
+  <div class="hud-bottom">
+    <span>GENERATOR <strong>GEARLESS DIRECT-DRIVE PMG</strong></span>
+    <span class="hud-sep"></span>
+    <span>INTERACTIVE <strong>DRAG ORBIT · SCROLL ZOOM</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.22;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMob = window.innerWidth < 900;
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(isMob ? 5.8 : 5.1, isMob ? 3.2 : 2.9, isMob ? 8.6 : 7.6);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 2.8;
+    controls.maxDistance = 14.0;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMob ? 0 : 0.95, 2.2, 0);
+
+    // Lighting
+    const sun = new THREE.DirectionalLight(0xeef8ff, 2.6);
+    sun.position.set(6, 9, 6);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    scene.add(sun);
+
+    const oceanRim = new THREE.DirectionalLight(0x38bdf8, 1.8);
+    oceanRim.position.set(-6, 3, -5);
+    scene.add(oceanRim);
+
+    const genLight = new THREE.PointLight(0x38bdf8, 3.0, 5.0);
+    genLight.position.set(0.2, 3.55, 0.4);
+    scene.add(genLight);
+
+    // Ocean Disk & Animated Sonar Wave Rings
+    const sea = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.8, 4.0, 0.12, 72),
+      new THREE.MeshPhysicalMaterial({ color: 0x0a2538, metalness: 0.35, roughness: 0.18, clearcoat: 0.8 })
+    );
+    sea.position.y = -0.06;
+    sea.receiveShadow = true;
+    scene.add(sea);
+
+    const seaRing1 = new THREE.Mesh(
+      new THREE.TorusGeometry(3.72, 0.014, 12, 96),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.5 })
+    );
+    seaRing1.rotation.x = Math.PI / 2;
+    seaRing1.position.y = 0.01;
+    scene.add(seaRing1);
+
+    const seaRing2 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.35, 0.010, 12, 96),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.1 })
+    );
+    seaRing2.rotation.x = Math.PI / 2;
+    seaRing2.position.y = 0.01;
+    scene.add(seaRing2);
+
+    // Materials
+    const towerMat = new THREE.MeshStandardMaterial({ color: 0xe6eff6, metalness: 0.28, roughness: 0.28 });
+    const yellowMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.35, roughness: 0.32 });
+    const darkSteel = new THREE.MeshStandardMaterial({ color: 0x16202c, metalness: 0.80, roughness: 0.32 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97736, metalness: 0.94, roughness: 0.20 });
+    const glowCyan = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 2.2 });
+    const navRed = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 3.0 });
+
+    const turbine = new THREE.Group();
+    scene.add(turbine);
+
+    // Tri-Column Floating Semi-Submersible Yellow Platform
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
+      const rx = Math.cos(a) * 1.48;
+      const rz = Math.sin(a) * 1.48;
+
+      const buoy = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.72, 28), yellowMat);
+      buoy.position.set(rx, 0.32, rz);
+      buoy.castShadow = true;
+      turbine.add(buoy);
+
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.08, 28), darkSteel);
+      cap.position.set(rx, 0.70, rz);
+      turbine.add(cap);
+
+      // Horizontal steel pontoon strut to center
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.16, 0.22), yellowMat);
+      strut.position.set(rx * 0.5, 0.26, rz * 0.5);
+      strut.rotation.y = -a;
+      turbine.add(strut);
+    }
+
+    // Center Transition Piece + Tapered Tubular Tower
+    const transPiece = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.44, 0.78, 32), yellowMat);
+    transPiece.position.y = 0.42;
+    turbine.add(transPiece);
+
+    const deckRing = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.07, 32), darkSteel);
+    deckRing.position.y = 0.80;
+    turbine.add(deckRing);
+
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.34, 2.72, 36), towerMat);
+    tower.position.y = 2.18;
+    tower.castShadow = true;
+    tower.receiveShadow = true;
+    turbine.add(tower);
+
+    // Nacelle Bedplate + Exposed Copper Direct-Drive Permanent-Magnet Generator
+    const nacelleBase = new THREE.Group();
+    nacelleBase.position.set(0, 3.56, 0);
+    turbine.add(nacelleBase);
+
+    const bedplate = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.18, 1.38), darkSteel);
+    bedplate.position.set(0, -0.06, -0.18);
+    nacelleBase.add(bedplate);
+
+    // Huge Direct-Drive Stator Ring + 24 Copper Electromagnetic Winding Coils
+    const statorOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.34, 36), darkSteel);
+    statorOuter.rotation.x = Math.PI / 2;
+    statorOuter.position.set(0, 0.14, 0.34);
+    nacelleBase.add(statorOuter);
+
+    for (let c = 0; c < 18; c++) {
+      const ang = (c / 18) * Math.PI * 2;
+      const coil = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.38), copperMat);
+      coil.position.set(Math.cos(ang) * 0.34, 0.14 + Math.sin(ang) * 0.34, 0.34);
+      coil.rotation.z = ang;
+      nacelleBase.add(coil);
+    }
+
+    // Glowing HVDC Power Converter Cabinet & Rear Helipad Hoist
+    const converter = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.38, 0.62), darkSteel);
+    converter.position.set(0, 0.22, -0.34);
+    nacelleBase.add(converter);
+
+    const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.04, 0.56), glowCyan);
+    ledStrip.position.set(0, 0.42, -0.34);
+    nacelleBase.add(ledStrip);
+
+    // Aviation Beacon Mast on rear
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), navRed);
+    beacon.position.set(0, 0.66, -0.78);
+    nacelleBase.add(beacon);
+
+    // Removable Cutaway Nacelle Upper Shell Hood
+    const hood = new THREE.Mesh(
+      new THREE.BoxGeometry(0.84, 0.64, 1.48),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xe6eff6,
+        metalness: 0.25,
+        roughness: 0.22,
+        transparent: true,
+        opacity: 0.24,
+      })
+    );
+    hood.position.set(0, 0.28, -0.18);
+    nacelleBase.add(hood);
+
+    // Rotating Hub + 3 Sculpted Aerodynamic Airfoil Carbon/Ceramic Blades
+    const rotorHub = new THREE.Group();
+    rotorHub.position.set(0, 0.14, 0.66);
+    nacelleBase.add(rotorHub);
+
+    const noseCone = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.62, 32), towerMat);
+    noseCone.rotation.x = Math.PI / 2;
+    noseCone.position.z = 0.22;
+    rotorHub.add(noseCone);
+
+    const hubRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.025, 12, 32), glowCyan);
+    hubRing.position.z = -0.06;
+    rotorHub.add(hubRing);
+
+    // Sculpted Tapered Swept Blade Geometry
+    const bladeShape = new THREE.Shape();
+    bladeShape.moveTo(0, 0);
+    bladeShape.lineTo(0.11, 0.25);
+    bladeShape.quadraticCurveTo(0.16, 0.85, 0.08, 1.75);
+    bladeShape.lineTo(0.015, 2.38);
+    bladeShape.lineTo(-0.02, 2.38);
+    bladeShape.quadraticCurveTo(-0.07, 1.25, -0.06, 0.22);
+    bladeShape.closePath();
+
+    const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.045, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 3 });
+    bladeGeo.translate(-0.02, 0.08, -0.022);
+
+    for (let b = 0; b < 3; b++) {
+      const bWrap = new THREE.Group();
+      bWrap.rotation.z = (b / 3) * Math.PI * 2;
+      const blade = new THREE.Mesh(bladeGeo, towerMat);
+      blade.rotation.y = 0.24; // aerodynamic pitch twist
+      blade.castShadow = true;
+      bWrap.add(blade);
+
+      // Red aviation warning wingtip
+      const tip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.28, 0.06), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }));
+      tip.position.set(0.01, 2.30, 0);
+      tip.rotation.y = 0.24;
+      bWrap.add(tip);
+
+      rotorHub.add(bWrap);
+    }
+
+    // Interactive State
+    let cutawayOpen = true;
+    let hoodAlpha = 0.0; // 0 = open cutaway, 1 = closed opaque shell
+    let spinSpeed = 1.15;
+
+    const finishes = {
+      ceramic: { label: "North Sea Ceramic", hex: 0xe6eff6, metal: 0.28, rough: 0.28 },
+      carbon: { label: "Gulf Obsidian Carbon", hex: 0x242e3b, metal: 0.58, rough: 0.34 },
+      titanium: { label: "Nordic Titanium", hex: 0xb5c4d4, metal: 0.82, rough: 0.22 },
+    };
+
+    const camPresets = {
+      hero: { pos: new THREE.Vector3(isMob ? 5.8 : 5.1, isMob ? 3.2 : 2.9, isMob ? 8.6 : 7.6), tgt: new THREE.Vector3(isMob ? 0 : 0.95, 2.2, 0) },
+      nacelle: { pos: new THREE.Vector3(2.3, 4.15, 2.4), tgt: new THREE.Vector3(0.35, 3.68, 0.05) },
+      floater: { pos: new THREE.Vector3(3.6, 1.45, 4.2), tgt: new THREE.Vector3(0.4, 0.55, 0) },
+    };
+    let targetCamPos = null;
+    let targetCamTgt = null;
+
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        targetCamPos = p.pos.clone();
+        targetCamTgt = p.tgt.clone();
+      });
+    });
+
+    document.getElementById("btnCut").addEventListener("click", () => {
+      cutawayOpen = !cutawayOpen;
+      document.getElementById("cutLabel").textContent = cutawayOpen ? "Close Nacelle Hood" : "Open Nacelle Cutaway";
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const isRated = btn.dataset.wind === "rated";
+        spinSpeed = isRated ? 1.15 : 0.52;
+        document.getElementById("windLabel").textContent = isRated ? "14.2 m/s · RATED" : "8.6 m/s · TRADE WIND";
+        document.getElementById("tMw").textContent = isRated ? "15.0 MW" : "7.8 MW";
+        document.getElementById("tRpm").textContent = isRated ? "8.4 RPM" : "4.9 RPM";
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((sw) => {
+      sw.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((s) => s.classList.remove("active"));
+        sw.classList.add("active");
+        const f = finishes[sw.dataset.finish];
+        document.getElementById("coatLabel").textContent = f.label;
+        towerMat.color.setHex(f.hex);
+        towerMat.metalness = f.metal;
+        towerMat.roughness = f.rough;
+        hood.material.color.setHex(f.hex);
+      });
+    });
+
+    document.getElementById("btnScada").addEventListener("click", () => {
+      window.open("https://webaura.site/en/book?scope=zephyr-w15-offshore-wind-turbine", "_blank", "noopener");
+    });
+
+    controls.addEventListener("start", () => { targetCamPos = null; targetCamTgt = null; });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.getElapsedTime();
+
+      rotorHub.rotation.z -= dt * spinSpeed;
+      // Gentle offshore buoy heave
+      turbine.position.y = Math.sin(t * 1.1) * 0.04;
+      turbine.rotation.z = Math.sin(t * 0.8) * 0.012;
+
+      const goal = cutawayOpen ? 0.0 : 1.0;
+      hoodAlpha += (goal - hoodAlpha) * Math.min(1, dt * 5.0);
+      hood.position.y = 0.28 + (1 - hoodAlpha) * 0.45;
+      hood.material.opacity = 0.16 + hoodAlpha * 0.84;
+      hood.visible = hoodAlpha > 0.04;
+
+      if (targetCamPos && targetCamTgt) {
+        camera.position.lerp(targetCamPos, Math.min(1, dt * 4.5));
+        controls.target.lerp(targetCamTgt, Math.min(1, dt * 4.5));
+        if (camera.position.distanceTo(targetCamPos) < 0.04) {
+          targetCamPos = null;
+          targetCamTgt = null;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
