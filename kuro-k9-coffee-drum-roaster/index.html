@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KURO K9 — Cast-Iron & Brass Artisan Coffee Drum Roaster · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D artisan cast-iron & polished-brass specialty coffee drum roaster with spinning cooling tray agitator arms, glowing roast flame sight-glass, live profile toggle, and 3 finishes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 36% 44%, #241914 0%, #140d0a 55%, #090605 100%);
+      --surface: rgba(20, 14, 11, 0.86);
+      --ink: #f7efe6;
+      --muted: #ab988a;
+      --hairline: rgba(226, 168, 92, 0.22);
+      --brass: #e2a85c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-family: "JetBrains Mono", monospace; font-weight: 600; font-size: 16px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--brass); }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; letter-spacing: 0.08em; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--brass); color: #140d09; font-weight: 600; }
+    .cut-pill {
+      border: 1px solid var(--brass); background: rgba(226, 168, 92, 0.14); color: var(--ink);
+      font-size: 11.5px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: rgba(226, 168, 92, 0.26); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #ff7a2f; box-shadow: 0 0 10px #ff7a2f; }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 356px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.72);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Fraunces", Georgia, serif; font-weight: 500;
+      font-size: 32px; line-height: 1.04; color: var(--ink); letter-spacing: -0.02em;
+    }
+    h1 em { font-style: italic; color: var(--brass); }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.04);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { border-color: var(--brass); background: rgba(226, 168, 92, 0.16); color: var(--brass); }
+
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.03);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--brass); background: rgba(226, 168, 92, 0.14); }
+    .swatch-dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); }
+    .swatch span { font-size: 10.5px; color: var(--ink); font-weight: 500; }
+
+    .telemetry {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 12px; border-top: 1px solid var(--hairline);
+    }
+    .t-box { display: flex; flex-direction: column; gap: 3px; }
+    .t-lbl { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .t-val { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .t-val.brass { color: var(--brass); }
+
+    .cta {
+      width: 100%; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #f0bc74, #c98632); color: #140d09;
+      font-size: 12.5px; font-weight: 700; padding: 12px 16px; cursor: pointer;
+      letter-spacing: 0.02em; transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 10px 28px -8px rgba(226,168,92,0.55); }
+
+    .hud-bottom {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 14px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 9px 18px; font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted);
+    }
+    .hud-bottom strong { color: var(--ink); }
+    .hud-sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 900px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub { display: none; }
+      .panel {
+        top: auto; right: 12px; left: 12px; bottom: 12px; width: auto;
+        flex-direction: column; gap: 8px;
+      }
+      .card { padding: 14px 16px; border-radius: 14px; }
+      h1 { font-size: 24px; }
+      .lede { display: none; }
+      .hud-bottom { display: none; }
+      .cam-group { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">KURO K9</div>
+      <div class="brand-sub">12 KG CAST-IRON SPECIALTY DRUM ROASTER · BRASS TRIM</div>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="tablist" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="hero">Roaster 3/4</button>
+        <button class="cam-btn" data-cam="cooling">Cooling Tray</button>
+        <button class="cam-btn" data-cam="drum">Flame Drum</button>
+      </div>
+      <button class="cut-pill" id="btnDrop" type="button">
+        <span class="dot"></span>
+        <span id="dropLabel">Drop Roast Batch</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">SPECIALTY COFFEE ROASTERY · MILAN / DUBAI / TEHRAN</div>
+      <h1>First crack at <em>204 degrees.</em></h1>
+      <p class="lede">
+        Double-walled cast-iron drum roaster crowned with a hand-spun brass green-bean hopper, glowing premix burner sight-glass, live bean cooling agitator tray, and 3 flagship roastery liveries.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>ROAST CURVE STAGE</span>
+        <span class="sec-val" id="stageLabel">FIRST CRACK · 204°C</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-stage="crack">First Crack 204°C</button>
+        <button class="mode-btn" data-stage="cool">Cooling Drop</button>
+      </div>
+
+      <div class="sec-head" style="margin-top:4px;">
+        <span>CAST-IRON ENAMEL</span>
+        <span class="sec-val" id="finishLabel">Matte Obsidian & Brass</span>
+      </div>
+      <div class="swatches">
+        <button class="swatch active" data-finish="obsidian">
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#2a2623,#0f0d0c)"></div>
+          <span>Obsidian</span>
+        </button>
+        <button class="swatch" data-finish="crimson">
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#8c2222,#440f0f)"></div>
+          <span>Roast Red</span>
+        </button>
+        <button class="swatch" data-finish="forest">
+          <div class="swatch-dot" style="background:linear-gradient(135deg,#244736,#10231a)"></div>
+          <span>Emerald</span>
+        </button>
+      </div>
+
+      <div class="telemetry">
+        <div class="t-box">
+          <span class="t-lbl">BEAN TEMP</span>
+          <span class="t-val brass" id="tTemp">204.6 °C</span>
+        </div>
+        <div class="t-box">
+          <span class="t-lbl">RATE OF RISE</span>
+          <span class="t-val" id="tRor">7.4 °/m</span>
+        </div>
+        <div class="t-box">
+          <span class="t-lbl">BATCH</span>
+          <span class="t-val">12 KG</span>
+        </div>
+      </div>
+
+      <button class="cta" id="btnOrder" type="button">Request Roastery Spec & Quote →</button>
+    </div>
+  </aside>
+
+  <div class="hud-bottom">
+    <span>DRUM <strong>CAST-IRON 62 RPM · PID ARTISAN SYNC</strong></span>
+    <span class="hud-sep"></span>
+    <span>INTERACTIVE <strong>DRAG ORBIT · SCROLL ZOOM</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMob = window.innerWidth < 900;
+    const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(isMob ? 4.8 : 4.2, isMob ? 2.5 : 2.35, isMob ? 6.6 : 5.9);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 2.6;
+    controls.maxDistance = 11.5;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMob ? 0 : 0.78, 1.35, 0);
+
+    // Warm roastery studio lighting
+    const key = new THREE.DirectionalLight(0xffe9cc, 2.7);
+    key.position.set(5, 8, 5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    scene.add(key);
+
+    const rimWarm = new THREE.DirectionalLight(0xff9b42, 1.7);
+    rimWarm.position.set(-5, 3, -5);
+    scene.add(rimWarm);
+
+    const flameLight = new THREE.PointLight(0xff6b1a, 4.2, 5.2);
+    flameLight.position.set(0.6, 1.55, 0.55);
+    scene.add(flameLight);
+
+    // Roastery floor plinth
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.8, 3.0, 0.14, 64),
+      new THREE.MeshStandardMaterial({ color: 0x16110e, roughness: 0.65, metalness: 0.22 })
+    );
+    floor.position.y = -0.07;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const floorRing = new THREE.Mesh(
+      new THREE.TorusGeometry(2.74, 0.014, 12, 96),
+      new THREE.MeshStandardMaterial({ color: 0xe2a85c, emissive: 0xe2a85c, emissiveIntensity: 1.0 })
+    );
+    floorRing.rotation.x = Math.PI / 2;
+    floorRing.position.y = 0.01;
+    scene.add(floorRing);
+
+    // Materials
+    const castIronMat = new THREE.MeshStandardMaterial({ color: 0x1e1b19, metalness: 0.42, roughness: 0.46 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xe2a952, metalness: 0.94, roughness: 0.16 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0xc96e3b, metalness: 0.90, roughness: 0.22 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xdce4ee, metalness: 0.94, roughness: 0.14 });
+    const beanMat = new THREE.MeshStandardMaterial({ color: 0x3b2112, roughness: 0.52, metalness: 0.08 });
+    const flameMat = new THREE.MeshStandardMaterial({ color: 0xff8a2b, emissive: 0xff5a12, emissiveIntensity: 3.4 });
+
+    const roaster = new THREE.Group();
+    scene.add(roaster);
+
+    // Heavy Cast-Iron Pedestal Base
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.95, 1.05, 1.15), castIronMat);
+    base.position.set(-0.32, 0.52, 0);
+    base.castShadow = true;
+    base.receiveShadow = true;
+    roaster.add(base);
+
+    // Horizontal Cast-Iron Roasting Drum Housing + Brass Trim Bands
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.48, 40), castIronMat);
+    drum.rotation.z = Math.PI / 2;
+    drum.position.set(-0.28, 1.56, 0);
+    drum.castShadow = true;
+    roaster.add(drum);
+
+    [-0.68, 0.0, 0.68].forEach((bx) => {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.625, 0.025, 12, 48), brassMat);
+      band.rotation.y = Math.PI / 2;
+      band.position.set(-0.28 + bx, 1.56, 0);
+      roaster.add(band);
+    });
+
+    // Front Cast-Iron Faceplate + Glowing Flame Sight Glass + Trier Sampling Handle
+    const facePlate = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.12, 40), brassMat);
+    facePlate.rotation.z = Math.PI / 2;
+    facePlate.position.set(0.48, 1.56, 0);
+    roaster.add(facePlate);
+
+    const sightBezel = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.028, 12, 28), chromeMat);
+    sightBezel.rotation.y = Math.PI / 2;
+    sightBezel.position.set(0.55, 1.66, 0.22);
+    roaster.add(sightBezel);
+
+    const flameGlass = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), flameMat);
+    flameGlass.rotation.y = Math.PI / 2;
+    flameGlass.position.set(0.555, 1.66, 0.22);
+    roaster.add(flameGlass);
+
+    // Bean Discharge Chute Door (animates open on batch drop!)
+    const doorPivot = new THREE.Group();
+    doorPivot.position.set(0.55, 1.38, 0);
+    roaster.add(doorPivot);
+
+    const chuteDoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.34), copperMat);
+    chuteDoor.position.set(0, -0.14, 0);
+    doorPivot.add(chuteDoor);
+
+    // Spun Brass Funnel Green-Bean Hopper on Top!
+    const hopperCone = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.16, 0.72, 40), brassMat);
+    hopperCone.position.set(0.24, 2.52, 0);
+    hopperCone.castShadow = true;
+    roaster.add(hopperCone);
+
+    const hopperRim = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.028, 12, 48), chromeMat);
+    hopperRim.rotation.x = Math.PI / 2;
+    hopperRim.position.set(0.24, 2.88, 0);
+    roaster.add(hopperRim);
+
+    const hopperNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.32, 24), castIronMat);
+    hopperNeck.position.set(0.24, 2.08, 0);
+    roaster.add(hopperNeck);
+
+    // Rear Chaff Cyclone Tower & Chimney Flue Pipe
+    const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.65, 24), castIronMat);
+    chimney.position.set(-0.92, 2.45, -0.18);
+    roaster.add(chimney);
+
+    const cyclone = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 1.25, 32), castIronMat);
+    cyclone.position.set(-1.52, 1.75, -0.45);
+    cyclone.castShadow = true;
+    roaster.add(cyclone);
+
+    const cycloneCone = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.75, 32), copperMat);
+    cycloneCone.rotation.x = Math.PI;
+    cycloneCone.position.set(-1.52, 0.75, -0.45);
+    roaster.add(cycloneCone);
+
+    const flueElbow = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.75, 18), brassMat);
+    flueElbow.rotation.z = Math.PI / 2;
+    flueElbow.position.set(-1.22, 2.28, -0.32);
+    roaster.add(flueElbow);
+
+    // Front Perforated Cooling Tray Drum + Spinning Brass Agitator Arms + Roasted Coffee Bean Bed!
+    const coolingBase = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.78, 44), castIronMat);
+    coolingBase.position.set(1.12, 0.40, 0);
+    coolingBase.castShadow = true;
+    roaster.add(coolingBase);
+
+    const coolingLip = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.035, 14, 48), brassMat);
+    coolingLip.rotation.x = Math.PI / 2;
+    coolingLip.position.set(1.12, 0.80, 0);
+    roaster.add(coolingLip);
+
+    // Roasted coffee bean bed + 90 instanced glossy espresso beans!
+    const beanBed = new THREE.Mesh(new THREE.CylinderGeometry(0.79, 0.79, 0.08, 40), beanMat);
+    beanBed.position.set(1.12, 0.77, 0);
+    roaster.add(beanBed);
+
+    const agitatorGroup = new THREE.Group();
+    agitatorGroup.position.set(1.12, 0.82, 0);
+    roaster.add(agitatorGroup);
+
+    const beanGeo = new THREE.SphereGeometry(0.042, 8, 8);
+    beanGeo.scale(1.35, 0.65, 0.9);
+    const beanInst = new THREE.InstancedMesh(beanGeo, beanMat, 110);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < 110; i++) {
+      const r = 0.14 + Math.sqrt(Math.random()) * 0.62;
+      const a = Math.random() * Math.PI * 2;
+      dummy.position.set(Math.cos(a) * r, 0.0, Math.sin(a) * r);
+      dummy.rotation.set(Math.random() * 0.5, Math.random() * Math.PI * 2, Math.random() * 0.5);
+      dummy.updateMatrix();
+      beanInst.setMatrixAt(i, dummy.matrix);
+    }
+    agitatorGroup.add(beanInst);
+
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.24, 24), brassMat);
+    hub.position.y = 0.12;
+    agitatorGroup.add(hub);
+
+    // Two Sweeping Chrome Agitator Stirring Arms with Scraper Paddles
+    [0, Math.PI].forEach((ang) => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.045, 0.055), chromeMat);
+      arm.position.set(Math.cos(ang) * 0.38, 0.16, Math.sin(ang) * 0.38);
+      arm.rotation.y = -ang;
+      agitatorGroup.add(arm);
+
+      [0.24, 0.48, 0.70].forEach((r) => {
+        const paddle = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.09), brassMat);
+        paddle.position.set(Math.cos(ang) * r, 0.08, Math.sin(ang) * r);
+        paddle.rotation.y = -ang + 0.35;
+        agitatorGroup.add(paddle);
+      });
+    });
+
+    // Interactive State
+    let batchDropping = false;
+    let dropProg = 0.0;
+    let stirSpeed = 1.6;
+
+    const finishes = {
+      obsidian: { label: "Matte Obsidian & Brass", hex: 0x1e1b19 },
+      crimson: { label: "Milanese Roast Red", hex: 0x6b1818 },
+      forest: { label: "Botanical Emerald", hex: 0x1a3829 },
+    };
+
+    const camPresets = {
+      hero: { pos: new THREE.Vector3(isMob ? 4.8 : 4.2, isMob ? 2.5 : 2.35, isMob ? 6.6 : 5.9), tgt: new THREE.Vector3(isMob ? 0 : 0.78, 1.35, 0) },
+      cooling: { pos: new THREE.Vector3(2.8, 2.3, 2.4), tgt: new THREE.Vector3(1.12, 0.85, 0) },
+      drum: { pos: new THREE.Vector3(2.5, 1.9, 2.6), tgt: new THREE.Vector3(0.15, 1.62, 0) },
+    };
+    let targetCamPos = null;
+    let targetCamTgt = null;
+
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        targetCamPos = p.pos.clone();
+        targetCamTgt = p.tgt.clone();
+      });
+    });
+
+    document.getElementById("btnDrop").addEventListener("click", () => {
+      batchDropping = !batchDropping;
+      document.getElementById("dropLabel").textContent = batchDropping ? "Close Chute Door" : "Drop Roast Batch";
+      stirSpeed = batchDropping ? 3.2 : 1.6;
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const isCrack = btn.dataset.stage === "crack";
+        document.getElementById("stageLabel").textContent = isCrack ? "FIRST CRACK · 204°C" : "COOLING DROP · 68°C";
+        document.getElementById("tTemp").textContent = isCrack ? "204.6 °C" : "68.2 °C";
+        document.getElementById("tRor").textContent = isCrack ? "7.4 °/m" : "-24.0 °/m";
+        batchDropping = !isCrack;
+        stirSpeed = isCrack ? 1.6 : 3.4;
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((sw) => {
+      sw.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((s) => s.classList.remove("active"));
+        sw.classList.add("active");
+        const f = finishes[sw.dataset.finish];
+        document.getElementById("finishLabel").textContent = f.label;
+        castIronMat.color.setHex(f.hex);
+      });
+    });
+
+    document.getElementById("btnOrder").addEventListener("click", () => {
+      window.open("https://webaura.site/en/book?scope=kuro-k9-coffee-drum-roaster", "_blank", "noopener");
+    });
+
+    controls.addEventListener("start", () => { targetCamPos = null; targetCamTgt = null; });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.getElapsedTime();
+
+      agitatorGroup.rotation.y += dt * stirSpeed;
+      roaster.rotation.y = Math.sin(t * 0.20) * 0.25 - 0.25;
+      flameLight.intensity = 3.4 + Math.sin(t * 14.0) * 0.9 + Math.cos(t * 8.0) * 0.5;
+
+      const goal = batchDropping ? 1.0 : 0.0;
+      dropProg += (goal - dropProg) * Math.min(1, dt * 5.0);
+      doorPivot.rotation.z = dropProg * 1.15;
+
+      if (targetCamPos && targetCamTgt) {
+        camera.position.lerp(targetCamPos, Math.min(1, dt * 4.5));
+        controls.target.lerp(targetCamTgt, Math.min(1, dt * 4.5));
+        if (camera.position.distanceTo(targetCamPos) < 0.04) {
+          targetCamPos = null;
+          targetCamTgt = null;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
