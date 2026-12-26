@@ -172,14 +172,14 @@
     const stage = document.getElementById('stage');
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 180);
-    camera.position.set(11.2, 4.8, 12.8);
+    camera.position.set(13.8, 5.4, 16.4);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.28;
     stage.appendChild(renderer.domElement);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 5.5; controls.maxDistance = 28;
-    controls.target.set(1.5, 0.1, 0);
+    controls.target.set(2.5, 0.1, 0);
 
     scene.add(new THREE.AmbientLight(0xdbeafe, 0.56));
     const sunKey = new THREE.DirectionalLight(0xffffff, 2.8); sunKey.position.set(12, 12, 12); scene.add(sunKey);
@@ -196,7 +196,7 @@
     scene.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.15, transparent: true, opacity: 0.72 })));
 
     const sat = new THREE.Group();
-    sat.position.set(-0.6, 0.2, 0);
+    sat.position.set(-1.6, 0.35, 0);
     scene.add(sat);
 
     const foilMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.86, roughness: 0.24, transparent: true, opacity: 1 });
@@ -249,7 +249,7 @@
       foilMat.color.setHex(ed.foil);
     }
 
-    const camPresets = {"hero":{"pos":[11.2,4.8,12.8],"look":[1.5,0.1,0]},"optics":{"pos":[3.2,-1.4,5.8],"look":[-0.4,-1.4,0]},"wings":{"pos":[0.6,5.2,13.8],"look":[1.2,0.2,0]},"nadir":{"pos":[-0.4,14.5,4.4],"look":[1,0,0]}};
+    const camPresets = {"hero":{"pos":[13.8,5.4,16.4],"look":[2.5,0.1,0]},"optics":{"pos":[3.2,-1.4,5.8],"look":[-1.2,-1.4,0]},"wings":{"pos":[0.6,5.2,16.2],"look":[1.6,0.2,0]},"nadir":{"pos":[-0.4,15.5,4.4],"look":[1.2,0,0]}};
     const editions = {"gold":{"foil":16498468},"violet":{"foil":10980346},"cyan":{"foil":3718648}};
     let activeLang = 'en', activeEd = Object.keys(editions)[0], mode1 = true, mode2 = false;
     let targetPos = null, targetLook = null;
