@@ -274,15 +274,15 @@
 
     const isMobile = window.innerWidth < 860;
     const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 50);
-    camera.position.set(isMobile ? 2.8 : 3.1, isMobile ? 2.5 : 2.35, isMobile ? 4.8 : 4.15);
+    camera.position.set(isMobile ? 3.2 : 3.2, isMobile ? 2.8 : 2.65, isMobile ? 6.2 : 5.45);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 1.8;
-    controls.maxDistance = 7.5;
+    controls.minDistance = 2.0;
+    controls.maxDistance = 9.0;
     controls.maxPolarAngle = Math.PI * 0.52;
-    controls.target.set(isMobile ? 0 : 0.48, 1.02, 0);
+    controls.target.set(isMobile ? 0 : 0.52, 1.18, 0);
     controls.update();
 
     // Jewel Lighting Rig
@@ -337,16 +337,16 @@
     const gemCoreMat = new THREE.MeshPhysicalMaterial({
       color: gems.diamond.color,
       emissive: gems.diamond.emissive,
-      emissiveIntensity: 0.28,
-      roughness: 0.04,
-      metalness: 0.18,
+      emissiveIntensity: 0.48,
+      roughness: 0.03,
+      metalness: 0.25,
       transparent: true,
-      opacity: 0.84,
+      opacity: 0.88,
       clearcoat: 1.0,
       clearcoatRoughness: 0.02,
       flatShading: true,
     });
-    const gemEdgeMat = new THREE.LineBasicMaterial({ color: gems.diamond.edge, transparent: true, opacity: 0.78 });
+    const gemEdgeMat = new THREE.LineBasicMaterial({ color: gems.diamond.edge, transparent: true, opacity: 0.92 });
     const paveMat = new THREE.MeshStandardMaterial({
       color: 0xffffff, emissive: 0x5c7f99, emissiveIntensity: 0.35, roughness: 0.06, metalness: 0.5, flatShading: true,
     });
@@ -518,16 +518,16 @@
 
     const camPresets = {
       gallery: {
-        pos: new THREE.Vector3(isMobile ? 2.8 : 3.1, isMobile ? 2.5 : 2.35, isMobile ? 4.8 : 4.15),
-        target: new THREE.Vector3(isMobile ? 0 : 0.48, 1.02, 0),
+        pos: new THREE.Vector3(isMobile ? 3.2 : 3.2, isMobile ? 2.8 : 2.65, isMobile ? 6.2 : 5.45),
+        target: new THREE.Vector3(isMobile ? 0 : 0.52, 1.18, 0),
       },
       loupe: {
-        pos: new THREE.Vector3(0.45, 3.35, 1.55),
-        target: new THREE.Vector3(-0.08, 1.98, 0),
+        pos: new THREE.Vector3(0.55, 3.65, 1.95),
+        target: new THREE.Vector3(-0.08, 2.08, 0),
       },
       profile: {
-        pos: new THREE.Vector3(0.15, 1.48, 3.75),
-        target: new THREE.Vector3(0.15, 1.22, 0),
+        pos: new THREE.Vector3(0.15, 1.55, 4.65),
+        target: new THREE.Vector3(0.25, 1.22, 0),
       },
     };
     let camLerp = null;
@@ -561,7 +561,8 @@
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      ring.rotation.y = t * 0.28 + 0.42;
+      // Open 3/4 gallery showcase angle showing full circular gold band + faceted crown
+      ring.rotation.y = -0.34 + Math.sin(t * 0.45) * 0.28;
       if (fireOn) {
         fireGroup.rotation.y = -t * 0.4;
         for (const r of fireRays) {
