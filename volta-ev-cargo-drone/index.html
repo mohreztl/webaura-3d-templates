@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOLTA H6 — Autonomous Heavy-Lift VTOL Cargo & Cold-Chain UAV · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D autonomous 6-rotor heavy-lift VTOL cargo drone configurator with avionics canopy cutaway, detachable cold-chain medical pod, spinning carbon rotors, and 3 liveries." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 36% 40%, #f3f6fa 0%, #e1e8f0 54%, #ccd6e4 100%);
+      --surface: rgba(255, 255, 255, 0.89);
+      --ink: #0e1622;
+      --muted: #4e5e73;
+      --hairline: rgba(14, 22, 34, 0.11);
+      --accent: #ea580c;
+      --cyan: #0284c7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.22em; text-transform: uppercase; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .cut-pill {
+      border: 1px solid var(--accent); background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: #1c283a; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #fb923c; box-shadow: 0 0 8px rgba(251, 146, 60, 0.9); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 356px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 18px 46px -22px rgba(14, 22, 34, 0.16);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Space Grotesk", sans-serif; font-weight: 700;
+      font-size: 31px; line-height: 1.07; color: var(--ink); letter-spacing: -0.025em;
+    }
+    h1 em { font-style: normal; color: var(--accent); }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.72);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.72);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--ink); background: #fff; box-shadow: 0 4px 12px -4px rgba(14, 22, 34, 0.22); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #1b283b; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #fdba74; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Volta H6 Autonomous Heavy-Lift VTOL Cargo Drone"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">VOLTA · H6</span>
+      <span class="brand-sub">AUTONOMOUS BVLOS CARGO VTOL · COLD-CHAIN LOGISTICS UAV</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="flight">Flight 3/4</button>
+        <button class="cam-btn" data-cam="avionics">Avionics Core</button>
+        <button class="cam-btn" data-cam="pod">Cold-Chain Pod</button>
+      </div>
+      <button class="cut-pill" id="cutBtn" type="button">
+        <span class="dot"></span>
+        <span id="cutLabel">Avionics & Pod: Open</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">42 kg Payload · 110 km BVLOS Range</div>
+      <h1>Autonomous <em>heavy-lift</em> air freight.</h1>
+      <p class="lede">
+        Coaxial hex-rotor electric VTOL cargo platform built for offshore rigs, medical cold-chain delivery, and desert corridor logistics with swappable solid-state packs.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Flight Envelope</span>
+        <span class="sec-val" id="flightReadout">Hover · 6,400 RPM Active</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-flight="hover" type="button">Hover & Drop</button>
+        <button class="mode-btn" data-flight="cruise" type="button">Cruise 110 km/h</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Airframe Livery</span>
+        <span class="sec-val" id="finishName">Aero Clinical White</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="aero" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #ffffff, #dce4ed);"></div>
+          <span>Aero White</span>
+        </button>
+        <button class="swatch" data-finish="stealth" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #3b424d, #16191f);"></div>
+          <span>Stealth</span>
+        </button>
+        <button class="swatch" data-finish="rescue" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #f97316, #c2410c);"></div>
+          <span>SAR Orange</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Payload</span>
+          <span class="metric-v">42 kg</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Cold Pod</span>
+          <span class="metric-v">2.4 °C GDP</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Endurance</span>
+          <span class="metric-v" id="mEndure">68 min</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Request Fleet BVLOS Brief</span>
+        <span class="cta-price">$48,500</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>LIDAR AVOIDANCE <strong>360° · LOCKED</strong></span>
+    <span class="sep"></span>
+    <span>PROPULSION <strong>6× COAXIAL CARBON</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(28, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(isMobile ? 6.8 : 6.15, isMobile ? 3.4 : 3.05, isMobile ? 7.0 : 6.25);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 3.0;
+    controls.maxDistance = 14;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMobile ? 0 : 0.72, 1.38, 0);
+    controls.update();
+
+    scene.add(new THREE.HemisphereLight(0xf7fbff, 0xcad6e3, 1.4));
+    const key = new THREE.DirectionalLight(0xffffff, 2.45);
+    key.position.set(6, 10, 6.5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -4.5; key.shadow.camera.right = 4.5;
+    key.shadow.camera.top = 4.5; key.shadow.camera.bottom = -2.5;
+    key.shadow.bias = -0.0005;
+    scene.add(key);
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(8.0, 64), new THREE.ShadowMaterial({ opacity: 0.22 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Helipad Landing Disc with High-Visibility H-Ring
+    const padDisc = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.45, 2.55, 0.06, 64),
+      new THREE.MeshStandardMaterial({ color: 0xe6ecf3, roughness: 0.72, metalness: 0.05 }),
+    );
+    padDisc.position.set(isMobile ? 0 : -0.35, 0.03, 0);
+    padDisc.receiveShadow = true;
+    scene.add(padDisc);
+    const padRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.82, 1.92, 64),
+      new THREE.MeshBasicMaterial({ color: 0xea580c, side: THREE.DoubleSide }),
+    );
+    padRing.rotation.x = -Math.PI / 2;
+    padRing.position.set(isMobile ? 0 : -0.35, 0.065, 0);
+    scene.add(padRing);
+
+    const finishes = {
+      aero: { name: "Aero Clinical White", color: 0xf4f7fb, metal: 0.18, rough: 0.20 },
+      stealth: { name: "Stealth Matte Carbon", color: 0x22262e, metal: 0.56, rough: 0.30 },
+      rescue: { name: "Search & Rescue Orange", color: 0xea580c, metal: 0.30, rough: 0.24 },
+    };
+
+    const shellMat = new THREE.MeshPhysicalMaterial({
+      color: finishes.aero.color, metalness: finishes.aero.metal, roughness: finishes.aero.rough,
+      clearcoat: 0.85, clearcoatRoughness: 0.12,
+    });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x161a20, roughness: 0.34, metalness: 0.48 });
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.20, metalness: 0.90 });
+    const goldPcbMat = new THREE.MeshStandardMaterial({ color: 0xd9a846, roughness: 0.24, metalness: 0.92 });
+    const batteryMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.28, metalness: 0.38 });
+    const cyanGlowMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 2.0 });
+    const greenNavMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 2.2 });
+    const redNavMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 2.2 });
+    const rotorBlurMat = new THREE.MeshBasicMaterial({
+      color: 0x1e293b, transparent: true, opacity: 0.22, side: THREE.DoubleSide,
+    });
+
+    const droneRoot = new THREE.Group();
+    droneRoot.position.set(isMobile ? 0 : -0.35, 1.48, 0);
+    scene.add(droneRoot);
+
+    // 1. Central Carbon Fuselage Frame + Twin Landing Skids
+    const coreDeck = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.72, 0.22, 6), carbonMat);
+    coreDeck.castShadow = true;
+    droneRoot.add(coreDeck);
+
+    // Forward 360° Cyan LiDAR Obstacle Avoidance Dome
+    const lidarBase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.16, 24), metalMat);
+    lidarBase.position.set(0, -0.05, 0.78);
+    droneRoot.add(lidarBase);
+    const lidarBand = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.06, 24), cyanGlowMat);
+    lidarBand.position.set(0, -0.05, 0.78);
+    droneRoot.add(lidarBand);
+
+    // Carbon Landing Skids
+    for (const sx of [-0.62, 0.62]) {
+      const skid = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.72, 16), carbonMat);
+      skid.rotation.x = Math.PI / 2;
+      skid.position.set(sx, -0.82, 0);
+      skid.castShadow = true;
+      droneRoot.add(skid);
+      for (const sz of [-0.46, 0.46]) {
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.76, 12), carbonMat);
+        strut.position.set(sx * 0.84, -0.44, sz);
+        strut.rotation.z = sx > 0 ? 0.22 : -0.22;
+        droneRoot.add(strut);
+      }
+    }
+
+    // 2. INTERNAL AVIONICS BAY (Swappable Twin Solid-State Batteries + Gold Flight Controller — revealed on Cutaway!)
+    for (const bx of [-0.26, 0.26]) {
+      const pack = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.20, 0.74), batteryMat);
+      pack.position.set(bx, 0.18, 0);
+      pack.castShadow = true;
+      droneRoot.add(pack);
+      const cellStrip = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.08), cyanGlowMat);
+      cellStrip.position.set(bx, 0.29, 0.24);
+      droneRoot.add(cellStrip);
+    }
+    const flightBoard = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.42), goldPcbMat);
+    flightBoard.position.set(0, 0.26, 0.02);
+    droneRoot.add(flightBoard);
+
+    // LIFT-OFF AERODYNAMIC CANOPY + RTK DUAL-GPS MAST
+    const canopyGroup = new THREE.Group();
+    const canopyShell = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.78, 0.34, 6), shellMat);
+    canopyShell.position.y = 0.28;
+    canopyShell.castShadow = true;
+    canopyGroup.add(canopyShell);
+    const gpsMast = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.26, 12), metalMat);
+    gpsMast.position.set(0, 0.54, -0.18);
+    canopyGroup.add(gpsMast);
+    const gpsPuck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.045, 24), shellMat);
+    gpsPuck.position.set(0, 0.67, -0.18);
+    canopyGroup.add(gpsPuck);
+    droneRoot.add(canopyGroup);
+
+    // 3. SIX CARBON ARMS + BRUSHLESS MOTORS + SPINNING COAXIAL CARBON ROTORS + NAVIGATION LEDS
+    const rotors = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+      const armLen = 1.65;
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.048, armLen, 16), carbonMat);
+      arm.rotation.z = Math.PI / 2;
+      arm.rotation.y = -a;
+      arm.position.set(Math.cos(a) * (armLen * 0.5 + 0.12), 0.04, Math.sin(a) * (armLen * 0.5 + 0.12));
+      arm.castShadow = true;
+      droneRoot.add(arm);
+
+      const mx = Math.cos(a) * (armLen + 0.12);
+      const mz = Math.sin(a) * (armLen + 0.12);
+      const motorBell = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.14, 0.16, 24), metalMat);
+      motorBell.position.set(mx, 0.11, mz);
+      motorBell.castShadow = true;
+      droneRoot.add(motorBell);
+
+      // Aviation Nav Strobe LED under each Motor Mount (Green Starboard / Red Port)
+      const navLed = new THREE.Mesh(
+        new THREE.SphereGeometry(0.042, 12, 12),
+        mx >= 0 ? greenNavMat : redNavMat,
+      );
+      navLed.position.set(mx, -0.02, mz);
+      droneRoot.add(navLed);
+
+      // Spinning Twin-Blade Carbon Rotor + Motion Blur Disc
+      const rotorHub = new THREE.Group();
+      rotorHub.position.set(mx, 0.22, mz);
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.016, 0.095), carbonMat);
+      rotorHub.add(blade);
+      const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.08, 16), metalMat);
+      spinner.position.y = 0.045;
+      rotorHub.add(spinner);
+      const blurDisc = new THREE.Mesh(new THREE.CircleGeometry(0.58, 36), rotorBlurMat);
+      blurDisc.rotation.x = -Math.PI / 2;
+      rotorHub.add(blurDisc);
+      droneRoot.add(rotorHub);
+      rotors.push({ hub: rotorHub, dir: i % 2 === 0 ? 1 : -1 });
+    }
+
+    // 4. DETACHABLE UNDERSLUNG INSULATED COLD-CHAIN PHARMA CARGO POD (drops smoothly on winch in Cutaway!)
+    const podGroup = new THREE.Group();
+    const podBox = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.44, 1.06), shellMat);
+    podBox.castShadow = true;
+    podGroup.add(podBox);
+    const podBand = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.075, 1.08), cyanGlowMat);
+    podGroup.add(podBand);
+    const winchCable = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.65, 10), metalMat);
+    winchCable.position.y = 0.48;
+    podGroup.add(winchCable);
+    podGroup.position.set(0, -0.42, 0);
+    droneRoot.add(podGroup);
+
+    // Interactive State
+    let cutawayOpen = true;
+    let cutProgress = 1;
+    let flightMode = "hover";
+
+    document.getElementById("cutBtn").addEventListener("click", () => {
+      cutawayOpen = !cutawayOpen;
+      document.getElementById("cutLabel").textContent = cutawayOpen ? "Avionics & Pod: Open" : "Avionics & Pod: Locked";
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        flightMode = btn.dataset.flight;
+        document.getElementById("flightReadout").textContent = flightMode === "hover" ? "Hover · 6,400 RPM Active" : "Cruise · 110 km/h Forward";
+        document.getElementById("mEndure").textContent = flightMode === "hover" ? "68 min" : "92 min";
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = finishes[btn.dataset.finish];
+        if (!f) return;
+        shellMat.color.setHex(f.color);
+        shellMat.metalness = f.metal;
+        shellMat.roughness = f.rough;
+        document.getElementById("finishName").textContent = f.name;
+      });
+    });
+
+    const camPresets = {
+      flight: {
+        pos: new THREE.Vector3(isMobile ? 6.8 : 6.15, isMobile ? 3.4 : 3.05, isMobile ? 7.0 : 6.25),
+        target: new THREE.Vector3(isMobile ? 0 : 0.72, 1.38, 0),
+      },
+      avionics: {
+        pos: new THREE.Vector3(2.85, 3.35, 3.15),
+        target: new THREE.Vector3(-0.25, 1.75, 0),
+      },
+      pod: {
+        pos: new THREE.Vector3(3.15, 1.15, 3.45),
+        target: new THREE.Vector3(-0.25, 0.85, 0),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "BVLOS Fleet Dossier Sent ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Request Fleet BVLOS Brief";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Smooth Canopy Lift & Cold-Chain Pod Winch Lowering
+      cutProgress += ((cutawayOpen ? 1 : 0) - cutProgress) * 0.08;
+      canopyGroup.position.y = cutProgress * 0.56;
+      podGroup.position.y = -0.42 - cutProgress * 0.34;
+      winchCable.visible = cutProgress > 0.05;
+
+      // High-Speed Spinning Coaxial Carbon Rotors
+      const rpm = flightMode === "cruise" ? 0.42 : 0.28;
+      for (const r of rotors) {
+        r.hub.rotation.y += rpm * r.dir;
+      }
+
+      // Live Hover Buoyancy & Forward Cruise Pitch
+      const targetPitch = flightMode === "cruise" ? 0.16 : 0.0;
+      droneRoot.rotation.x += (targetPitch - droneRoot.rotation.x) * 0.06;
+      droneRoot.position.y = 1.48 + Math.sin(t * 1.6) * 0.05;
+      droneRoot.rotation.y = Math.sin(t * 0.22) * 0.20 - 0.18;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
