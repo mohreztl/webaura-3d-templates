@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ALPEN G4 — Cantilevered Alpine Glass Chalet · WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #070b14; --panel: rgba(12, 18, 30, 0.86); --border: rgba(251, 146, 60, 0.34); --text: #fff7ed; --muted: #cbd5e1; --accent: #fb923c; --cyan: #2dd4bf; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 36% 34%, #1e2942 0%, #0d1424 55%, #050811 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: var(--text); }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn.active { background: rgba(251, 146, 60, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.56); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(372px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); color: var(--text); font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(251, 146, 60, 0.22); color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.65); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(251, 146, 60, 0.22); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #fb923c 0%, #2dd4bf 100%); color: #05070e; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">ALPEN G4</span>
+      <span class="brand-tag" data-i18n="brandTag">2,180m CLIFF CHALET · INFINITY POOL</span>
+    </div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup">
+        <button class="btn active" data-cam="hero" data-i18n="camHero">Cliff 3/4</button>
+        <button class="btn" data-cam="pool" data-i18n="camPool">Infinity Pool</button>
+        <button class="btn" data-cam="hearth" data-i18n="camHearth">Glass Hearth</button>
+        <button class="btn" data-cam="ridge" data-i18n="camRidge">Ridge Profile</button>
+      </div>
+      <div class="pill-group" id="langGroup">
+        <button class="btn active" data-lang="en">EN</button>
+        <button class="btn" data-lang="fa">فا</button>
+        <button class="btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">ALPINE ARCHITECTURE · CLIFFSIDE RETREAT</div>
+    <h1 data-i18n="headline">Alpine <em>Glass</em> Sanctuary</h1>
+    <p class="lede" data-i18n="lede">Charred-larch and structural glass residence cantilevered 6.2 meters over an alpine granite ridge, anchored by a 38°C turquoise infinity pool and glowing interior hearth.</p>
+    <div class="section-label"><span data-i18n="secOps">Alpine Ambience</span><span>38°C POOL · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btn1" data-i18n="btn1">Snowfall: LIVE</button>
+      <button class="action-btn" id="btn2" data-i18n="btn2">Hearth Glow: ON</button>
+    </div>
+    <div class="section-label"><span data-i18n="secEd">Sky Mood</span><span id="edName">Fireside Dusk</span></div>
+    <div class="swatches" id="swatches">
+      <button class="swatch active" data-ed="dusk"><span class="swatch-dot" style="background:#fb923c"></span><span data-i18n="ed1">Fireside</span></button>
+      <button class="swatch" data-ed="aurora"><span class="swatch-dot" style="background:#2dd4bf"></span><span data-i18n="ed2">Aurora</span></button>
+      <button class="swatch" data-ed="glacier"><span class="swatch-dot" style="background:#60a5fa"></span><span data-i18n="ed3">Glacier</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="metric-k" data-i18n="m1k">Elevation</div><div class="metric-v">2,180 m</div></div>
+      <div><div class="metric-k" data-i18n="m2k">Cantilever</div><div class="metric-v">6.2 m</div></div>
+      <div><div class="metric-k" data-i18n="m3k">Pool Temp</div><div class="metric-v">38 °C</div></div>
+    </div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Luxury Property 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle alpine snowfall & architectural lighting moods</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const i18n = {
+  "en": {
+    "dir": "ltr",
+    "brandTag": "2,180m CLIFF CHALET · INFINITY POOL",
+    "camHero": "Cliff 3/4",
+    "camPool": "Infinity Pool",
+    "camHearth": "Glass Hearth",
+    "camRidge": "Ridge Profile",
+    "eyebrow": "ALPINE ARCHITECTURE · CLIFFSIDE RETREAT",
+    "headline": "Alpine <em>Glass</em> Sanctuary",
+    "lede": "Charred-larch and structural glass residence cantilevered 6.2 meters over an alpine granite ridge, anchored by a 38°C turquoise infinity pool and glowing interior hearth.",
+    "secOps": "Alpine Ambience",
+    "btn1On": "Snowfall: LIVE",
+    "btn1Off": "Snowfall: CLEAR",
+    "btn2On": "Hearth Glow: ON",
+    "btn2Off": "Hearth Glow: DIM",
+    "secEd": "Sky Mood",
+    "ed1": "Fireside",
+    "ed2": "Aurora",
+    "ed3": "Glacier",
+    "m1k": "Elevation",
+    "m2k": "Cantilever",
+    "m3k": "Pool Temp",
+    "cta": "Commission Luxury Property 3D Twin →",
+    "hint": "Drag to orbit · Scroll to zoom · Toggle alpine snowfall & architectural lighting moods",
+    "ctaHref": "https://webaura.site/en/book?scope=3d-web"
+  },
+  "fa": {
+    "dir": "rtl",
+    "brandTag": "ویلا صخره‌ای ۲۱۸۰ متر · استخر آب‌گرم",
+    "camHero": "نمای صخره",
+    "camPool": "استخر بی‌نهایت",
+    "camHearth": "شومینه شیشه",
+    "camRidge": "نیم‌رخ کوه",
+    "eyebrow": "معماری کوهستانی · ویلا لوکس آلپ",
+    "headline": "کلبه شیشه‌ای <em>معلق آلپ</em>",
+    "lede": "اقامتگاه چوب کاج و شیشه یکپارچه با کنسول ۶.۲ متری بر فراز صخره گرانیتی، استخر آب‌گرم ۳۸ درجه فیروزه‌ای و بارش برف زنده.",
+    "secOps": "حال‌وهوای آلپ",
+    "btn1On": "بارش برف: فعال",
+    "btn1Off": "بارش برف: صاف",
+    "btn2On": "شومینه: روشن",
+    "btn2Off": "شومینه: کم‌نور",
+    "secEd": "نورپردازی",
+    "ed1": "شومینه",
+    "ed2": "شفق قطبی",
+    "ed3": "یخچال",
+    "m1k": "ارتفاع",
+    "m2k": "کنسول",
+    "m3k": "دمای آب",
+    "cta": "سفارش دوقلوی ۳D املاک لوکس ←",
+    "hint": "برای چرخش بکشید · اسکرول برای زوم · بارش برف و نورپردازی ویلا را تغییر دهید",
+    "ctaHref": "https://webaura.site/fa/book?scope=3d-web"
+  },
+  "ar": {
+    "dir": "rtl",
+    "brandTag": "شاليه جبلي 2180م · مسبح دافئ",
+    "camHero": "المنحدر",
+    "camPool": "مسبح إنفينيتي",
+    "camHearth": "المدفأة",
+    "camRidge": "مقطع الجبل",
+    "eyebrow": "عمارة جبلية · ملاذ زجاجي فاخر",
+    "headline": "شاليه <em>الألب الزجاجي</em> المعلق",
+    "lede": "ملاذ من الخشب المحروق والزجاج البانورامي يمتد 6.2 متر فوق منحدر جرانيتي مع مسبح فيروزي دافئ بدرجة 38 مئوية.",
+    "secOps": "أجواء الألب",
+    "btn1On": "الثلوج: نشط",
+    "btn1Off": "الثلوج: صافي",
+    "btn2On": "المدفأة: مضيئة",
+    "btn2Off": "المدفأة: خافتة",
+    "secEd": "إضاءة السماء",
+    "ed1": "غسق دافئ",
+    "ed2": "شفق قطبي",
+    "ed3": "جليدي",
+    "m1k": "الارتفاع",
+    "m2k": "البروز",
+    "m3k": "حرارة الماء",
+    "cta": "اطلب توأم 3D للعقارات الفاخرة ←",
+    "hint": "اسحب للدوران · مرر للتكبير · تحكم بتساقط الثلوج وأوضاع الإضاءة",
+    "ctaHref": "https://webaura.site/ar/book?scope=3d-web"
+  }
+};
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(11.4, 4.8, 12.6);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 6; controls.maxDistance = 26;
+    controls.target.set(1.2, 1.3, 0);
+
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.58));
+    const moon = new THREE.DirectionalLight(0xcbd5e1, 1.7); moon.position.set(-8, 14, 10); scene.add(moon);
+    const hearthLight = new THREE.PointLight(0xfb923c, 7.2, 14); hearthLight.position.set(-0.6, 2.2, 0.2); scene.add(hearthLight);
+    const poolLight = new THREE.PointLight(0x2dd4bf, 5.2, 12); poolLight.position.set(1.6, 1.4, 2.6); scene.add(poolLight);
+
+    const chalet = new THREE.Group();
+    chalet.position.set(-0.7, 0, 0);
+    scene.add(chalet);
+
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.92, metalness: 0.08, flatShading: true });
+    const snowCapMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.72, metalness: 0.05 });
+    const larchMat = new THREE.MeshStandardMaterial({ color: 0x29201c, roughness: 0.65, metalness: 0.12 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xfdba74, emissive: 0xea580c, emissiveIntensity: 0.42, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.72 });
+    const poolMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x0d9488, emissiveIntensity: 0.82, roughness: 0.15, metalness: 0.2 });
+
+    // Faceted Dark Granite Alpine Cliff Base
+    const cliff = new THREE.Mesh(new THREE.ConeGeometry(5.6, 4.4, 7), rockMat);
+    cliff.position.set(-1.2, -1.1, -0.6); cliff.rotation.y = 0.4;
+    const cliff2 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.6, 0), rockMat);
+    cliff2.position.set(-3.2, 0.2, -1.5); cliff2.scale.set(1.3, 0.7, 1.2);
+    chalet.add(cliff, cliff2);
+
+    // Lower Stone Foundation + Heated Infinity Pool Cantilever Deck
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.15, 4.2), larchMat);
+    plinth.position.set(-1.0, 0.8, -0.2);
+    const poolDeck = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.36, 2.6), larchMat);
+    poolDeck.position.set(1.8, 0.96, 1.85);
+    const poolWater = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.14, 2.2), poolMat);
+    poolWater.position.set(1.8, 1.12, 1.85);
+    chalet.add(plinth, poolDeck, poolWater);
+
+    // Upper Cantilevered Glass & Charred-Larch Main Volume
+    const floorSlab = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.28, 3.8), larchMat);
+    floorSlab.position.set(0.4, 1.48, -0.2);
+    const glassBox = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.15, 3.3), glassMat);
+    glassBox.position.set(0.5, 2.65, -0.2);
+    const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.3, 4.4), larchMat);
+    roofSlab.position.set(0.4, 3.84, -0.2); roofSlab.rotation.z = -0.045;
+    const snowRoof = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.14, 4.2), snowCapMat);
+    snowRoof.position.set(0.4, 4.04, -0.2); snowRoof.rotation.z = -0.045;
+    // Architectural Black Mullions + Central Chimney Hearth
+    const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.9, 0.9), larchMat);
+    chimney.position.set(-1.3, 3.0, -0.6);
+    chalet.add(floorSlab, glassBox, roofSlab, snowRoof, chimney);
+    for (let m = -2.8; m <= 3.6; m += 1.6) {
+      const mull = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.2, 3.45), larchMat);
+      mull.position.set(m, 2.65, -0.2);
+      chalet.add(mull);
+    }
+
+    // Minimalist Alpine Pine Silhouettes on Back Ridge
+    for (const [px, py, pz, s] of [[-4.2, 1.4, -2.5, 1.1], [-3.4, 1.6, -3.2, 1.35], [-5.0, 1.0, -1.6, 0.9]]) {
+      const pine = new THREE.Mesh(new THREE.ConeGeometry(0.65 * s, 2.4 * s, 6), new THREE.MeshStandardMaterial({ color: 0x0f2924, roughness: 0.85 }));
+      pine.position.set(px, py + 1.0 * s, pz);
+      chalet.add(pine);
+    }
+
+    // Drifting Alpine Snowfall Particles
+    const snowGeo = new THREE.BufferGeometry();
+    const sPos = new Float32Array(320 * 3);
+    for (let i = 0; i < 320; i++) {
+      sPos[i*3] = (Math.random() - 0.5) * 22;
+      sPos[i*3+1] = Math.random() * 11 - 2;
+      sPos[i*3+2] = (Math.random() - 0.5) * 18;
+    }
+    snowGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+    const snowPts = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xf8fafc, size: 0.085, transparent: true, opacity: 0.78 }));
+    scene.add(snowPts);
+
+    let snowOn = true, hearthOn = true, curLang = 'en';
+    const camPresets = {
+      hero:   { pos: new THREE.Vector3(11.4, 4.8, 12.6), target: new THREE.Vector3(1.2, 1.3, 0) },
+      pool:   { pos: new THREE.Vector3(6.8, 3.1, 7.6),   target: new THREE.Vector3(1.0, 1.2, 1.4) },
+      hearth: { pos: new THREE.Vector3(4.2, 2.9, 6.2),   target: new THREE.Vector3(-0.2, 2.4, -0.2) },
+      ridge:  { pos: new THREE.Vector3(1.5, 3.2, 14.5),  target: new THREE.Vector3(0.4, 1.5, 0) },
+    };
+    let camTargetPos = camPresets.hero.pos.clone(), camLookAt = camPresets.hero.target.clone(), transitioning = false;
+    const moods = {
+      dusk:    { hearth: 0xfb923c, pool: 0x2dd4bf, label: 'Fireside Dusk' },
+      aurora:  { hearth: 0x34d399, pool: 0x22d3ee, label: 'Nordic Aurora' },
+      glacier: { hearth: 0x60a5fa, pool: 0x38bdf8, label: 'Glacier Moon' },
+    };
+
+    function applyLang(lang) {
+      curLang = lang; const t = i18n[lang];
+      document.documentElement.lang = lang; document.documentElement.dir = t.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.dataset.i18n;
+        if (k === 'headline') el.innerHTML = t.headline;
+        else if (k === 'btn1') el.textContent = snowOn ? t.btn1On : t.btn1Off;
+        else if (k === 'btn2') el.textContent = hearthOn ? t.btn2On : t.btn2Off;
+        else if (t[k]) el.textContent = t[k];
+      });
+      document.querySelector('.cta').href = t.ctaHref;
+    }
+    document.getElementById('langGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-lang]'); if (!b) return;
+      document.querySelectorAll('#langGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); applyLang(b.dataset.lang);
+    });
+    document.getElementById('camGroup').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cam]'); if (!b) return;
+      document.querySelectorAll('#camGroup .btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); camTargetPos = camPresets[b.dataset.cam].pos.clone(); camLookAt = camPresets[b.dataset.cam].target.clone(); transitioning = true;
+    });
+    document.getElementById('btn1').addEventListener('click', (e) => {
+      snowOn = !snowOn; e.currentTarget.classList.toggle('active', snowOn); snowPts.visible = snowOn; applyLang(curLang);
+    });
+    document.getElementById('btn2').addEventListener('click', (e) => {
+      hearthOn = !hearthOn; e.currentTarget.classList.toggle('active', hearthOn);
+      hearthLight.intensity = hearthOn ? 7.2 : 1.5; glassMat.emissiveIntensity = hearthOn ? 0.42 : 0.08; applyLang(curLang);
+    });
+    document.getElementById('swatches').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-ed]'); if (!b) return;
+      document.querySelectorAll('#swatches .swatch').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); const m = moods[b.dataset.ed];
+      hearthLight.color.setHex(m.hearth); glassMat.emissive.setHex(m.hearth);
+      poolLight.color.setHex(m.pool); poolMat.color.setHex(m.pool);
+      document.getElementById('edName').textContent = m.label;
+    });
+    controls.addEventListener('start', () => { transitioning = false; });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    const clock = new THREE.Clock(); let frames = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      poolWater.position.y = 1.12 + Math.sin(t * 2.2) * 0.015;
+      if (snowOn) {
+        const arr = snowPts.geometry.attributes.position.array;
+        for (let i = 0; i < arr.length; i += 3) {
+          arr[i+1] -= 0.028; arr[i] += Math.sin(t + i) * 0.004;
+          if (arr[i+1] < -2.2) arr[i+1] = 8.8;
+        }
+        snowPts.geometry.attributes.position.needsUpdate = true;
+      }
+      if (transitioning) {
+        camera.position.lerp(camTargetPos, 0.06); controls.target.lerp(camLookAt, 0.06);
+        if (camera.position.distanceTo(camTargetPos) < 0.04) transitioning = false;
+      }
+      controls.update(); renderer.render(scene, camera);
+      if (++frames === 2) window.__WEBAURA_3D_READY = true;
+    }
+    animate();
+      
+  </script>
+</body>
+</html>
