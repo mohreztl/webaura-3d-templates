@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VERDAN V8 — Controlled-Environment Vertical Aeroponics Tower · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D vertical farming & aeroponics tower digital twin with live full-spectrum PAR LED bloom lighting, mist-chamber cutaway revealing titanium dosing pump, and EC/pH telemetry." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 36% 42%, #f5faf7 0%, #e5f0ea 54%, #d2e4db 100%);
+      --surface: rgba(255, 255, 255, 0.88);
+      --ink: #11221b;
+      --muted: #4b6258;
+      --hairline: rgba(17, 34, 27, 0.11);
+      --emerald: #0f7b55;
+      --bloom: #9333ea;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-weight: 700; font-size: 14.5px; letter-spacing: 0.24em; text-transform: uppercase; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .cut-pill {
+      border: 1px solid var(--emerald); background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .cut-pill:hover { transform: translateY(-1px); background: #1a3529; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.9); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 354px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 18px 46px -22px rgba(17, 34, 27, 0.15);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.15em; text-transform: uppercase; color: var(--emerald);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Fraunces", Georgia, serif; font-weight: 600;
+      font-size: 33px; line-height: 1.05; color: var(--ink); letter-spacing: -0.02em;
+    }
+    h1 em { font-style: italic; color: var(--emerald); font-weight: 500; }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.72);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .mode-btn.active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.72);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--emerald); background: #fff; box-shadow: 0 4px 12px -4px rgba(15, 123, 85, 0.22); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #1c392c; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #6ee7b7; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Verdan V8 Vertical Aeroponics Tower Digital Twin"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">VERDAN · V8</span>
+      <span class="brand-sub">CONTROLLED-ENVIRONMENT AEROPONICS · IOT FERTIGATION TWIN</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="tower">Tower 3/4</button>
+        <button class="cam-btn" data-cam="core">Aeroponic Core</button>
+        <button class="cam-btn" data-cam="crown">Harvest Crown</button>
+      </div>
+      <button class="cut-pill" id="cutBtn" type="button">
+        <span class="dot"></span>
+        <span id="cutLabel">Root Chamber: Open</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">95% Less Water · Closed-Loop MQTT</div>
+      <h1>Living harvest in <em>zero</em> soil.</h1>
+      <p class="lede">
+        Commercial 6-tier vertical aeroponic tower with automated EC/pH nutrient dosing, high-pressure root misting core, and full-spectrum PAR LED grow halos.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Horticulture Spectrum</span>
+        <span class="sec-val" id="specReadout">PAR Bloom · 480 µmol/m²</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn active" data-spec="bloom" type="button">PAR Bloom Glow</button>
+        <button class="mode-btn" data-spec="daylight" type="button">Daylight 5600K</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Tower Architecture</span>
+        <span class="sec-val" id="finishName">Bio-Lab Porcelain</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-finish="porcelain" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #ffffff, #dde7e2);"></div>
+          <span>Porcelain</span>
+        </button>
+        <button class="swatch" data-finish="sage" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #5d8471, #355445);"></div>
+          <span>Sage</span>
+        </button>
+        <button class="swatch" data-finish="titanium" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #515b66, #272d34);"></div>
+          <span>Titanium</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">Nutrient EC</span>
+          <span class="metric-v" id="mEc">1.8 mS</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Water pH</span>
+          <span class="metric-v">5.9 pH</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Yield / Yr</span>
+          <span class="metric-v">148 kg</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Request Commercial Farm Quote</span>
+        <span class="cta-price">$4,900 / unit</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>MIST CYCLE <strong>ACTIVE · 4.2 BAR</strong></span>
+    <span class="sep"></span>
+    <span>VPD CLIMATE <strong>0.95 KPA · OPTIMAL</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(27, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(isMobile ? 5.8 : 5.45, isMobile ? 3.2 : 2.95, isMobile ? 6.8 : 6.25);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.8;
+    controls.maxDistance = 13;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMobile ? 0 : 0.65, 1.85, 0);
+    controls.update();
+
+    // Clean Botanical Lab Daylight Rig
+    scene.add(new THREE.HemisphereLight(0xf6fff9, 0xc8ddd2, 1.35));
+    const key = new THREE.DirectionalLight(0xffffff, 2.3);
+    key.position.set(5.5, 9.5, 6.5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+    key.shadow.camera.top = 5; key.shadow.camera.bottom = -2;
+    key.shadow.bias = -0.0005;
+    scene.add(key);
+
+    const bloomLight = new THREE.PointLight(0xd946ef, 2.2, 5.2);
+    bloomLight.position.set(-0.35, 2.2, 0.9);
+    scene.add(bloomLight);
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 64), new THREE.ShadowMaterial({ opacity: 0.22 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const plinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.95, 2.05, 0.06, 64),
+      new THREE.MeshStandardMaterial({ color: 0xe6f0eb, roughness: 0.72, metalness: 0.04 }),
+    );
+    plinth.position.set(isMobile ? 0 : -0.40, 0.03, 0);
+    plinth.receiveShadow = true;
+    scene.add(plinth);
+
+    const finishes = {
+      porcelain: { name: "Bio-Lab Porcelain", color: 0xf4f8f6, metal: 0.14, rough: 0.22 },
+      sage: { name: "Anodized Forest Sage", color: 0x456b59, metal: 0.48, rough: 0.28 },
+      titanium: { name: "Brushed Titanium", color: 0x3b434d, metal: 0.78, rough: 0.24 },
+    };
+
+    const shellMat = new THREE.MeshPhysicalMaterial({
+      color: finishes.porcelain.color, metalness: finishes.porcelain.metal, roughness: finishes.porcelain.rough,
+      clearcoat: 0.7, clearcoatRoughness: 0.14,
+    });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xd5dfe8, roughness: 0.20, metalness: 0.90 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0xd0763f, roughness: 0.22, metalness: 0.90 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1a2621, roughness: 0.42, metalness: 0.55 });
+    const waterMat = new THREE.MeshPhysicalMaterial({
+      color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.35,
+      roughness: 0.08, transmission: 0.65, thickness: 0.5, transparent: true, opacity: 0.88,
+    });
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe2f8f1, roughness: 0.08, transmission: 0.82, thickness: 0.18, transparent: true, opacity: 0.42,
+    });
+    const ledMat = new THREE.MeshStandardMaterial({
+      color: 0xf0abfc, emissive: 0xd946ef, emissiveIntensity: 2.2, roughness: 0.15,
+    });
+    const leafMatA = new THREE.MeshStandardMaterial({ color: 0x1f8a4c, roughness: 0.46, metalness: 0.04 });
+    const leafMatB = new THREE.MeshStandardMaterial({ color: 0x34b362, roughness: 0.42, metalness: 0.04 });
+    const mistMat = new THREE.MeshStandardMaterial({
+      color: 0xa7f3d0, emissive: 0x34d399, emissiveIntensity: 0.9, transparent: true, opacity: 0.72,
+    });
+
+    const towerRoot = new THREE.Group();
+    towerRoot.position.set(isMobile ? 0 : -0.40, 0.06, 0);
+    scene.add(towerRoot);
+
+    // 1. Recirculating Glass-Walled Nutrient Reservoir Base Sump + Titanium Dosing Pump
+    const baseFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.98, 0.14, 40), darkMat);
+    baseFoot.position.y = 0.07;
+    baseFoot.castShadow = true;
+    towerRoot.add(baseFoot);
+
+    const waterTank = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.84, 0.46, 36), waterMat);
+    waterTank.position.y = 0.38;
+    towerRoot.add(waterTank);
+
+    const glassWall = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.90, 0.52, 40, 1, true), glassMat);
+    glassWall.position.y = 0.40;
+    towerRoot.add(glassWall);
+
+    const tankCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.11, 40), shellMat);
+    tankCollar.position.y = 0.69;
+    tankCollar.castShadow = true;
+    towerRoot.add(tankCollar);
+
+    // Submerged Titanium Pump & Copper Chiller Coil inside Glass Sump
+    const pumpBody = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.28, 24), steelMat);
+    pumpBody.position.set(0, 0.28, 0);
+    towerRoot.add(pumpBody);
+    for (let i = 0; i < 3; i++) {
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.025, 12, 36), copperMat);
+      coil.rotation.x = Math.PI / 2;
+      coil.position.y = 0.24 + i * 0.11;
+      towerRoot.add(coil);
+    }
+
+    // 2. INTERNAL AEROPONIC HIGH-PRESSURE MISTING CORE (exposed when Cutaway opens!)
+    const corePipe = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 2.55, 24), steelMat);
+    corePipe.position.y = 1.98;
+    towerRoot.add(corePipe);
+
+    const copperFeed = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 2.45, 16), copperMat);
+    copperFeed.position.set(0.14, 1.95, 0);
+    towerRoot.add(copperFeed);
+
+    const mistDroplets = [];
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 4;
+      const drop = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), mistMat);
+      const baseY = 0.95 + (i / 18) * 2.15;
+      drop.position.set(Math.cos(a) * 0.24, baseY, Math.sin(a) * 0.24);
+      towerRoot.add(drop);
+      mistDroplets.push({ mesh: drop, angle: a, phase: i / 18 });
+    }
+
+    // 3. SPLIT-SHELL VERTICAL CULTIVATION COLUMN + 24 BOTANICAL HERB/GREENS CLUSTERS!
+    const frontHalfShell = new THREE.Group();
+    const backHalfShell = new THREE.Group();
+    towerRoot.add(frontHalfShell, backHalfShell);
+
+    const backCylinder = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.46, 0.50, 2.42, 32, 1, false, Math.PI * 0.5, Math.PI),
+      shellMat,
+    );
+    backCylinder.position.y = 1.95;
+    backCylinder.castShadow = true;
+    backHalfShell.add(backCylinder);
+
+    const frontCylinder = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.46, 0.50, 2.42, 32, 1, false, -Math.PI * 0.5, Math.PI),
+      shellMat,
+    );
+    frontCylinder.position.y = 1.95;
+    frontCylinder.castShadow = true;
+    frontHalfShell.add(frontCylinder);
+
+    // 6 Tiers × 4 Botanical Plant Pods spiraling up the column
+    for (let tier = 0; tier < 6; tier++) {
+      const y = 1.02 + tier * 0.37;
+      for (let p = 0; p < 4; p++) {
+        const angle = (p / 4) * Math.PI * 2 + tier * 0.45;
+        const isFront = Math.sin(angle) >= -0.05;
+        const targetGroup = isFront ? frontHalfShell : backHalfShell;
+
+        const podGroup = new THREE.Group();
+        podGroup.position.set(Math.cos(angle) * 0.47, y, Math.sin(angle) * 0.47);
+        podGroup.rotation.y = -angle;
+
+        // Angled Pod Cup
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.068, 0.14, 16), shellMat);
+        cup.rotation.z = -0.72;
+        podGroup.add(cup);
+
+        // Lush Multi-Leaf Living Lettuce / Basil Crown (5 overlapping organic leaves)
+        for (let l = 0; l < 5; l++) {
+          const la = (l / 5) * Math.PI * 2;
+          const leaf = new THREE.Mesh(
+            new THREE.SphereGeometry(0.095, 14, 10),
+            l % 2 === 0 ? leafMatA : leafMatB,
+          );
+          leaf.scale.set(1.25, 0.42, 0.85);
+          leaf.position.set(0.11 + Math.cos(la) * 0.05, 0.08 + Math.sin(la) * 0.04, Math.sin(la) * 0.07);
+          leaf.rotation.set(la * 0.4, la, 0.35);
+          leaf.castShadow = true;
+          podGroup.add(leaf);
+        }
+        targetGroup.add(podGroup);
+      }
+    }
+
+    // 4. Four Suspended Full-Spectrum PAR LED Grow Halos + 3 Structural Aluminum Light Arms + Sensor Cap
+    const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.50, 0.14, 36), shellMat);
+    topCap.position.y = 3.22;
+    topCap.castShadow = true;
+    towerRoot.add(topCap);
+
+    // 3 External Brushed Aluminum Light Mast Struts
+    for (let s = 0; s < 3; s++) {
+      const a = (s / 3) * Math.PI * 2 + 0.4;
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 2.58, 16), steelMat);
+      mast.position.set(Math.cos(a) * 0.88, 1.98, Math.sin(a) * 0.88);
+      mast.castShadow = true;
+      towerRoot.add(mast);
+      // Connecting top & bottom cantilever brackets
+      for (const by of [0.72, 3.22]) {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.035, 0.045), steelMat);
+        arm.position.set(Math.cos(a) * 0.68, by, Math.sin(a) * 0.68);
+        arm.rotation.y = -a;
+        towerRoot.add(arm);
+      }
+    }
+
+    // Glowing Full-Spectrum LED Grow Rings at 4 elevation levels!
+    for (const ry of [1.25, 1.85, 2.45, 3.05]) {
+      const housing = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.036, 14, 48), darkMat);
+      housing.rotation.x = Math.PI / 2;
+      housing.position.y = ry;
+      towerRoot.add(housing);
+
+      const ledRing = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.020, 12, 48), ledMat);
+      ledRing.rotation.x = Math.PI / 2;
+      ledRing.position.y = ry;
+      towerRoot.add(ledRing);
+    }
+
+    // Interactive State
+    let cutawayOpen = true;
+    let cutProgress = 1;
+    let spectrum = "bloom";
+
+    document.getElementById("cutBtn").addEventListener("click", () => {
+      cutawayOpen = !cutawayOpen;
+      document.getElementById("cutLabel").textContent = cutawayOpen ? "Root Chamber: Open" : "Root Chamber: Sealed";
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        spectrum = btn.dataset.spec;
+        if (spectrum === "bloom") {
+          ledMat.color.setHex(0xf0abfc);
+          ledMat.emissive.setHex(0xd946ef);
+          bloomLight.color.setHex(0xd946ef);
+          bloomLight.intensity = 2.2;
+          document.getElementById("specReadout").textContent = "PAR Bloom · 480 µmol/m²";
+        } else {
+          ledMat.color.setHex(0xfffbeb);
+          ledMat.emissive.setHex(0xfef3c7);
+          bloomLight.color.setHex(0xfff7ed);
+          bloomLight.intensity = 1.6;
+          document.getElementById("specReadout").textContent = "Daylight · 5600K Cri 97";
+        }
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = finishes[btn.dataset.finish];
+        if (!f) return;
+        shellMat.color.setHex(f.color);
+        shellMat.metalness = f.metal;
+        shellMat.roughness = f.rough;
+        document.getElementById("finishName").textContent = f.name;
+      });
+    });
+
+    const camPresets = {
+      tower: {
+        pos: new THREE.Vector3(isMobile ? 5.8 : 5.45, isMobile ? 3.2 : 2.95, isMobile ? 6.8 : 6.25),
+        target: new THREE.Vector3(isMobile ? 0 : 0.65, 1.85, 0),
+      },
+      core: {
+        pos: new THREE.Vector3(2.85, 2.05, 3.15),
+        target: new THREE.Vector3(-0.25, 1.85, 0),
+      },
+      crown: {
+        pos: new THREE.Vector3(3.15, 3.95, 3.35),
+        target: new THREE.Vector3(-0.25, 2.75, 0),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "AgTech Farm Spec Sent ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Request Commercial Farm Quote";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Smooth Split-Column Root Chamber Cutaway (slides front botanical half cleanly out so pressurized misting core shines!)
+      cutProgress += ((cutawayOpen ? 1 : 0) - cutProgress) * 0.08;
+      frontHalfShell.position.x = cutProgress * 0.42;
+      frontHalfShell.position.z = cutProgress * 0.48;
+
+      // Rising Aeroponic Nutrient Mist Droplets
+      for (const d of mistDroplets) {
+        const u = (d.phase + t * 0.38) % 1;
+        d.mesh.position.y = 0.85 + u * 2.25;
+        const r = 0.14 + Math.sin(u * Math.PI) * 0.18;
+        d.mesh.position.x = Math.cos(d.angle + t * 1.4) * r;
+        d.mesh.position.z = Math.sin(d.angle + t * 1.4) * r;
+      }
+
+      // Gentle Botanical Lab Turntable Drift
+      towerRoot.rotation.y = Math.sin(t * 0.22) * 0.22 - 0.15;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
