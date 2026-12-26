@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurora H6 — Polar Icebreaker Autonomous Research Vessel | WebAura 3D Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050d1a; --panel: rgba(7, 17, 34, 0.84); --border: rgba(56, 189, 248, 0.34); --text: #f8fafc; --muted: #94a3b8; --accent: #ef4444; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 32% 34%, #102a47 0%, #071426 56%, #030710 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: var(--text); }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn.active { background: rgba(239, 68, 68, 0.24); color: #fff; box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.62); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(372px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); color: var(--text); font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(239, 68, 68, 0.24); color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.65); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(239, 68, 68, 0.24); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #ef4444 0%, #38bdf8 100%); color: #05070e; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand"><span class="brand-dot"></span><span class="brand-name">AURORA H6</span><span class="brand-tag" data-i18n="brandTag">PC2 POLAR ICEBREAKER · 3.0 M ICE</span></div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup"><button class="btn active" data-cam="hero" data-i18n="camHero">Bow 3/4</button><button class="btn" data-cam="bridge" data-i18n="camBridge">Bridge Deck</button><button class="btn" data-cam="sonar" data-i18n="camSonar">Ice Sonar</button><button class="btn" data-cam="top" data-i18n="camTop">Helideck Plan</button></div>
+      <div class="pill-group" id="langGroup"><button class="btn active" data-lang="en">EN</button><button class="btn" data-lang="fa">فا</button><button class="btn" data-lang="ar">عر</button></div>
+    </div>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">POLAR ENGINEERING · AUTONOMOUS RESEARCH</div>
+    <h1 data-i18n="headline">Polar <em>Icebreaker</em> Research Twin</h1>
+    <p class="lede" data-i18n="lede">Hybrid LNG-electric PC2 icebreaker carving 3-meter multi-year Arctic pack ice while mapping sub-ice ocean trenches via live sonar.</p>
+    <div class="section-label"><span data-i18n="secOps">Radar & Ice Scan</span><span>PC2 CLASS · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btn1" data-i18n="btn1">Ice Sonar: ACTIVE</button>
+      <button class="action-btn" id="btn2" data-i18n="btn2">Heave Sea: CALM</button>
+    </div>
+    <div class="section-label"><span data-i18n="secEd">Hull Livery</span><span id="edName">Polar Crimson</span></div>
+    <div class="swatches" id="swatches"><button class="swatch active" data-ed="crimson"><span class="swatch-dot" style="background:#dc2626"></span><span data-i18n="ed1">Polar Crimson</span></button><button class="swatch" data-ed="cobalt"><span class="swatch-dot" style="background:#2563eb"></span><span data-i18n="ed2">Arctic Cobalt</span></button><button class="swatch" data-ed="orange"><span class="swatch-dot" style="background:#ea580c"></span><span data-i18n="ed3">Expedition Orange</span></button></div>
+    <div class="metrics"><div><div class="metric-k" data-i18n="m1k">Ice Rating</div><div class="metric-v">3.0 m</div></div><div><div class="metric-k" data-i18n="m2k">Propulsion</div><div class="metric-v">24 MW</div></div><div><div class="metric-k" data-i18n="m3k">Endurance</div><div class="metric-v">90 days</div></div></div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Maritime 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle Arctic ice-sonar ring & hull liveries</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const i18n = {
+  "en": {
+    "dir": "ltr",
+    "brandTag": "PC2 POLAR ICEBREAKER · 3.0 M ICE",
+    "camHero": "Bow 3/4",
+    "camBridge": "Bridge Deck",
+    "camSonar": "Ice Sonar",
+    "camTop": "Helideck Plan",
+    "eyebrow": "POLAR ENGINEERING · AUTONOMOUS RESEARCH",
+    "headline": "Polar <em>Icebreaker</em> Research Twin",
+    "lede": "Hybrid LNG-electric PC2 icebreaker carving 3-meter multi-year Arctic pack ice while mapping sub-ice ocean trenches via live sonar.",
+    "secOps": "Radar & Ice Scan",
+    "btn1On": "Ice Sonar: ACTIVE",
+    "btn1Off": "Ice Sonar: STANDBY",
+    "btn2On": "Arctic Swell: HIGH",
+    "btn2Off": "Heave Sea: CALM",
+    "secEd": "Hull Livery",
+    "ed1": "Polar Crimson",
+    "ed2": "Arctic Cobalt",
+    "ed3": "Expedition Orange",
+    "m1k": "Ice Rating",
+    "m2k": "Propulsion",
+    "m3k": "Endurance",
+    "cta": "Commission Maritime 3D Twin →",
+    "hint": "Drag to orbit · Scroll to zoom · Toggle Arctic ice-sonar ring & hull liveries",
+    "ctaHref": "https://webaura.site/en/book?scope=3d-web"
+  },
+  "fa": {
+    "dir": "rtl",
+    "brandTag": "یخ‌شکن قطبی PC2 · شکست یخ ۳ متر",
+    "camHero": "نمای دماغه",
+    "camBridge": "پل فرماندهی",
+    "camSonar": "سونار یخ",
+    "camTop": "نمای هلی‌پد",
+    "eyebrow": "مهندسی قطبی · شناور تحقیقاتی خودران",
+    "headline": "شناور <em>یخ‌شکن</em> تحقیقاتی قطبی",
+    "lede": "یخ‌شکن هیبریدی LNG-برقی با توان شکافتن یخ ۳ متری قطب شمال و نقشه‌برداری هم‌زمان بستر اقیانوس با سونار لیزری.",
+    "secOps": "رادار و سونار یخ",
+    "btn1On": "سونار یخ: فعال",
+    "btn1Off": "سونار یخ: آماده",
+    "btn2On": "موج قطبی: بلند",
+    "btn2Off": "دریا: آرام",
+    "secEd": "رنگ بدنه",
+    "ed1": "قرمز قطبی",
+    "ed2": "کبالت قطبی",
+    "ed3": "نارنجی اکتشاف",
+    "m1k": "ضخامت یخ",
+    "m2k": "توان رانش",
+    "m3k": "مداومت",
+    "cta": "سفارش دوقلوی ۳D دریایی ←",
+    "hint": "برای چرخش بکشید · اسکرول برای زوم · سونار یخ و رنگ بدنه را تغییر دهید",
+    "ctaHref": "https://webaura.site/fa/book?scope=3d-web"
+  },
+  "ar": {
+    "dir": "rtl",
+    "brandTag": "كاسحة جليد PC2 · اختراق 3 أمتار",
+    "camHero": "منظور المقدمة",
+    "camBridge": "جسر القيادة",
+    "camSonar": "سونار الجليد",
+    "camTop": "مهبط الطائرات",
+    "eyebrow": "هندسة قطبية · سفينة أبحاث ذاتية",
+    "headline": "كاسحة <em>الجليد</em> البحثية القطبية",
+    "lede": "سفينة أبحاث هجينة تشق جليداً قطبياً بسماكة 3 أمتار مع رسم خرائط قاع المحيط حياً عبر السونار الليزري.",
+    "secOps": "الرادار وسونار الجليد",
+    "btn1On": "سونار الجليد: نشط",
+    "btn1Off": "سونار الجليد: استعداد",
+    "btn2On": "الأمواج: مرتفعة",
+    "btn2Off": "البحر: هادئ",
+    "secEd": "لون الهيكل",
+    "ed1": "قرمزي قطبي",
+    "ed2": "كوبالت قطبي",
+    "ed3": "برتقالي استكشافي",
+    "m1k": "سماكة الجليد",
+    "m2k": "الدفع",
+    "m3k": "الاستقلالية",
+    "cta": "اطلب توأم 3D بحري مخصص ←",
+    "hint": "اسحب للدوران · مرر للتكبير · فعّل سونار الجليد وبدّل ألوان الهيكل",
+    "ctaHref": "https://webaura.site/ar/book?scope=3d-web"
+  }
+};
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(10.8, 4.4, 11.4);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 5; controls.maxDistance = 26;
+    controls.target.set(1.7, 0.35, 0);
+
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.62));
+    const key = new THREE.DirectionalLight(0xffffff, 2.5); key.position.set(10, 14, 10); scene.add(key);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.5); rim.position.set(-10, 6, -8); scene.add(rim);
+
+    const grid = new THREE.GridHelper(34, 34, 0x38bdf8, 0x0f2744);
+    grid.position.y = -0.95; grid.material.opacity = 0.34; grid.material.transparent = true;
+    scene.add(grid);
+
+    const ship = new THREE.Group();
+    ship.position.set(-1.05, 0, 0);
+    scene.add(ship);
+
+    const hullMat = new THREE.MeshPhysicalMaterial({ color: 0xdc2626, metalness: 0.38, roughness: 0.28, clearcoat: 0.7 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.2, roughness: 0.32 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.72, roughness: 0.25 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45, metalness: 0.2, roughness: 0.1 });
+    const sonarMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
+
+    // Main Reinforced Hull + Tapered Ice-Breaking Bow
+    const mainHull = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.15, 2.15), hullMat);
+    mainHull.position.set(-0.3, -0.15, 0);
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(1.48, 2.6, 4), hullMat);
+    bow.rotation.set(0, Math.PI / 4, -Math.PI / 2);
+    bow.scale.set(1, 1, 0.72);
+    bow.position.set(3.85, -0.12, 0);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.14, 2.02), darkMat);
+    deck.position.set(-0.3, 0.48, 0);
+    ship.add(mainHull, bow, deck);
+
+    // Tiered Arctic Superstructure & Panoramic Heated Bridge
+    const super1 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 1.85), whiteMat);
+    super1.position.set(0.65, 0.98, 0);
+    const super2 = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.72, 1.65), whiteMat);
+    super2.position.set(0.85, 1.78, 0);
+    const bridgeWin = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.28, 1.72), glassMat);
+    bridgeWin.position.set(0.88, 1.85, 0);
+    // Aft Helideck Circle & Mast Radome
+    const heli = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.1, 32), darkMat);
+    heli.position.set(-2.1, 0.62, 0);
+    const heliRing = new THREE.Mesh(new THREE.RingGeometry(0.64, 0.72, 32), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
+    heliRing.rotation.x = -Math.PI / 2; heliRing.position.set(-2.1, 0.68, 0);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 1.35, 12), whiteMat);
+    mast.position.set(0.6, 2.75, 0);
+    const radome = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 18), whiteMat);
+    radome.position.set(0.6, 3.45, 0);
+    const radarBar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.12), darkMat);
+    radarBar.position.set(0.6, 3.0, 0);
+    ship.add(super1, super2, bridgeWin, heli, heliRing, mast, radome, radarBar);
+
+    // Expanding Sub-Ice Bathymetry Sonar Ring
+    const sonarRing = new THREE.Mesh(new THREE.RingGeometry(2.4, 2.68, 64), sonarMat);
+    sonarRing.rotation.x = -Math.PI / 2;
+    sonarRing.position.set(0.4, -0.82, 0);
+    ship.add(sonarRing);
+
+    function applyEdition(ed) { hullMat.color.setHex(ed.col); }
+
+    const camPresets = {"hero":{"pos":[10.8,4.4,11.4],"look":[1.7,0.35,0]},"bridge":{"pos":[4.2,3.2,4.8],"look":[0.2,1.6,0]},"sonar":{"pos":[6.8,1.6,7.6],"look":[0.8,-0.4,0]},"top":{"pos":[0.4,12.8,3.4],"look":[1.1,0.1,0]}};
+    const editions = {"crimson":{"col":14427686},"cobalt":{"col":2450411},"orange":{"col":15357964}};
+    let activeLang = 'en', activeEd = Object.keys(editions)[0], mode1 = true, mode2 = false;
+    let targetPos = null, targetLook = null;
+
+    function applyLang(lang) {
+      activeLang = lang;
+      const d = i18n[lang] || i18n.en;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (k === 'btn1') el.textContent = mode1 ? d.btn1On : d.btn1Off;
+        else if (k === 'btn2') el.textContent = mode2 ? d.btn2On : d.btn2Off;
+        else if (k === 'headline') el.innerHTML = d.headline;
+        else if (d[k]) el.textContent = d[k];
+      });
+      const ctaEl = document.querySelector('.cta');
+      if (ctaEl && d.ctaHref) ctaEl.setAttribute('href', d.ctaHref);
+      const edIdx = Object.keys(editions).indexOf(activeEd);
+      const edKey = 'ed' + (edIdx + 1);
+      if (d[edKey]) document.getElementById('edName').textContent = d[edKey];
+    }
+
+    document.querySelectorAll('#langGroup .btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#langGroup .btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); applyLang(b.dataset.lang);
+    }));
+    document.querySelectorAll('#camGroup .btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#camGroup .btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      const p = camPresets[b.dataset.cam];
+      if (p) { targetPos = new THREE.Vector3(...p.pos); targetLook = new THREE.Vector3(...p.look); }
+    }));
+    document.getElementById('btn1').addEventListener('click', (e) => {
+      mode1 = !mode1; e.currentTarget.classList.toggle('active', mode1); applyLang(activeLang);
+    });
+    document.getElementById('btn2').addEventListener('click', (e) => {
+      mode2 = !mode2; e.currentTarget.classList.toggle('active', mode2); applyLang(activeLang);
+    });
+    document.querySelectorAll('#swatches .swatch').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#swatches .swatch').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); activeEd = b.dataset.ed;
+      const ed = editions[activeEd];
+      if (ed && typeof applyEdition === 'function') applyEdition(ed);
+      applyLang(activeLang);
+    }));
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (targetPos && targetLook) {
+        camera.position.lerp(targetPos, 0.08);
+        controls.target.lerp(targetLook, 0.08);
+        if (camera.position.distanceTo(targetPos) < 0.05) { targetPos = null; targetLook = null; }
+      }
+
+      radarBar.rotation.y += dt * 3.8;
+      const amp = mode2 ? 0.18 : 0.05;
+      ship.position.y = Math.sin(t * 1.6) * amp;
+      ship.rotation.z = Math.sin(t * 1.1) * (mode2 ? 0.045 : 0.012);
+      sonarRing.visible = mode1;
+      const pulse = 1 + ((t * 0.6) % 1) * 1.25;
+      sonarRing.scale.setScalar(pulse);
+      sonarMat.opacity = Math.max(0.05, 0.68 * (1 - ((t * 0.6) % 1)));
+  
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+
+  </script>
+</body>
+</html>
