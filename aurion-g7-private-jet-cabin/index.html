@@ -266,15 +266,15 @@
 
     const isMobile = window.innerWidth < 860;
     const camera = new THREE.PerspectiveCamera(27, window.innerWidth / window.innerHeight, 0.1, 70);
-    camera.position.set(isMobile ? 6.6 : 5.95, isMobile ? 3.2 : 2.92, isMobile ? 6.8 : 6.15);
+    camera.position.set(isMobile ? 7.2 : 6.65, isMobile ? 3.35 : 3.05, isMobile ? 7.3 : 6.75);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.minDistance = 2.8;
-    controls.maxDistance = 13;
+    controls.maxDistance = 13.5;
     controls.maxPolarAngle = Math.PI * 0.48;
-    controls.target.set(isMobile ? 0 : 0.72, 0.78, 0);
+    controls.target.set(isMobile ? 0 : 0.78, 1.02, 0);
     controls.update();
 
     const hemiLight = new THREE.HemisphereLight(0xfffaf0, 0xcabfa9, 1.35);
@@ -611,8 +611,8 @@
 
     const camPresets = {
       cabin: {
-        pos: new THREE.Vector3(isMobile ? 6.6 : 5.95, isMobile ? 3.2 : 2.92, isMobile ? 6.8 : 6.15),
-        target: new THREE.Vector3(isMobile ? 0 : 0.72, 0.78, 0),
+        pos: new THREE.Vector3(isMobile ? 7.2 : 6.65, isMobile ? 3.35 : 3.05, isMobile ? 7.3 : 6.75),
+        target: new THREE.Vector3(isMobile ? 0 : 0.78, 1.02, 0),
       },
       suite: {
         pos: new THREE.Vector3(-0.45, 2.05, 3.65),
@@ -654,9 +654,9 @@
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      // Smooth Roof Cutaway Lift
+      // Smooth Roof Cutaway Lift (stays cleanly below top bar!)
       roofProgress += ((roofOpen ? 1 : 0) - roofProgress) * 0.08;
-      roofGroup.position.y = roofProgress * 0.92;
+      roofGroup.position.y = roofProgress * 0.48;
       fuselageRoofMat.opacity = 0.92 - roofProgress * 0.64;
 
       // Smooth Circadian Day <-> Starlight Night lighting interpolation
