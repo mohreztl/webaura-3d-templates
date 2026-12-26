@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURUM GT-E — Electric Hypercar Active Aero Studio · 3D WebGL</title>
+  <meta name="description" content="Interactive 3D electric hypercar configurator with live gullwing canopy lift, active rear aero wing deployment, spinning forged wheels, and concours paint finishes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 38% 42%, #f9fafc 0%, #eaedf2 55%, #dbe0e8 100%);
+      --surface: rgba(255, 255, 255, 0.86);
+      --ink: #12151a;
+      --muted: #58606d;
+      --hairline: rgba(18, 21, 26, 0.12);
+      --emerald: #13543e;
+      --accent: #c95122;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 32px; pointer-events: none;
+    }
+    .brand { pointer-events: auto; display: flex; align-items: baseline; gap: 14px; }
+    .brand-mark { font-weight: 700; font-size: 14px; letter-spacing: 0.24em; text-transform: uppercase; }
+    .brand-sub { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; }
+    .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+    .cam-group {
+      display: flex; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px; padding: 4px; gap: 4px;
+    }
+    .cam-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      padding: 7px 13px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .cam-btn.active { background: var(--ink); color: #fff; }
+    .door-pill {
+      border: 1px solid var(--emerald); background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .door-pill:hover { transform: translateY(-1px); background: #232832; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #32d69b; box-shadow: 0 0 8px rgba(50, 214, 155, 0.85); }
+
+    .panel {
+      position: fixed; top: 82px; right: 32px; width: 348px; z-index: 10;
+      display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+    }
+    .card {
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 22px;
+      box-shadow: 0 18px 46px -22px rgba(18, 21, 26, 0.18);
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--emerald);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600;
+      font-size: 38px; line-height: 1.0; color: var(--ink); letter-spacing: -0.01em;
+    }
+    h1 em { font-style: italic; color: var(--emerald); font-weight: 500; }
+    .lede { margin-top: 9px; font-size: 12.5px; line-height: 1.56; color: var(--muted); }
+
+    .ctrl-card { display: flex; flex-direction: column; gap: 13px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted);
+    }
+    .sec-val { color: var(--ink); font-weight: 600; }
+
+    .aero-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .aero-btn {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.62);
+      color: var(--muted); border-radius: 10px; padding: 9px 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .aero-btn.active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+
+    .swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--hairline); background: rgba(255,255,255,0.62);
+      border-radius: 10px; padding: 8px 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .swatch.active { border-color: var(--emerald); background: #fff; box-shadow: 0 4px 12px -4px rgba(19, 84, 62, 0.28); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.16); }
+    .swatch span { font-size: 10.5px; font-weight: 600; color: var(--ink); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+    .cta-btn {
+      width: 100%; border: none; background: var(--ink); color: #fff;
+      border-radius: 12px; padding: 13px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #262c36; transform: translateY(-1px); }
+    .cta-price { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #7ce0bd; }
+
+    .telemetry {
+      position: fixed; left: 32px; bottom: 24px; z-index: 10;
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted);
+    }
+    .telemetry strong { color: var(--ink); font-weight: 600; }
+    .sep { width: 1px; height: 12px; background: var(--hairline); }
+
+    @media (max-width: 860px) {
+      .topbar { padding: 14px 16px; }
+      .brand-sub, .cam-group, .telemetry, .lede { display: none; }
+      .panel { top: auto; bottom: 14px; left: 14px; right: 14px; width: auto; gap: 8px; }
+      .card { padding: 14px 16px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive 3D Aurum GT-E Electric Hypercar Active Aero Configurator"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">AURUM · GT-E</span>
+      <span class="brand-sub">TRI-MOTOR HYPERCAR · MODENA CARBON ATELIER</span>
+    </div>
+    <div class="top-actions">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="concours">Concours</button>
+        <button class="cam-btn" data-cam="wing">Active Wing</button>
+        <button class="cam-btn" data-cam="cockpit">Canopy</button>
+      </div>
+      <button class="door-pill" id="doorBtn" type="button">
+        <span class="dot"></span>
+        <span id="doorLabel">Gullwing Doors: Open</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="eyebrow">Active Aero Monocoque · WebGL 60FPS</div>
+      <h1>1,480 hp in <em>sculpted</em> carbon.</h1>
+      <p class="lede">
+        Tri-motor axial-flux electric grand tourer with hydraulic active rear wing, gullwing canopy doors, forged center-lock wheels, and live track downforce telemetry.
+      </p>
+    </div>
+
+    <div class="card ctrl-card">
+      <div class="sec-head">
+        <span>Active Aero Mode</span>
+        <span class="sec-val" id="aeroReadout">Track · 820 kg Downforce</span>
+      </div>
+      <div class="aero-row">
+        <button class="aero-btn" data-aero="road" type="button">Touring (Low Drag)</button>
+        <button class="aero-btn active" data-aero="track" type="button">Track (Wing Up)</button>
+      </div>
+
+      <div class="sec-head">
+        <span>Concours Paint Finish</span>
+        <span class="sec-val" id="paintName">British Racing Emerald</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch active" data-paint="emerald" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #1d6b50, #0b3324);"></div>
+          <span>Emerald</span>
+        </button>
+        <button class="swatch" data-paint="papaya" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #ea6a30, #a33812);"></div>
+          <span>Papaya</span>
+        </button>
+        <button class="swatch" data-paint="silver" type="button">
+          <div class="chip" style="background: linear-gradient(135deg, #dde3ec, #8d97a6);"></div>
+          <span>Liquid</span>
+        </button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-k">0–100 km/h</span>
+          <span class="metric-v">1.92 s</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Downforce</span>
+          <span class="metric-v" id="mDf">820 kg</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">Dry Mass</span>
+          <span class="metric-v">1,540 kg</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="bookBtn" type="button">
+        <span>Reserve Private Allocation</span>
+        <span class="cta-price">24 Units</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="telemetry">
+    <span><strong>DRAG</strong> ORBIT 360°</span>
+    <span class="sep"></span>
+    <span>RIDE HEIGHT <strong id="tRide">88 mm TRACK</strong></span>
+    <span class="sep"></span>
+    <span>ARCHITECTURE <strong>900V SILICON CARBIDE</strong></span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const isMobile = window.innerWidth < 860;
+    const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 80);
+    camera.position.set(isMobile ? 5.6 : 5.4, isMobile ? 2.4 : 2.1, isMobile ? 6.4 : 5.25);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 3.2;
+    controls.maxDistance = 12.5;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(isMobile ? 0 : 0.72, 0.62, 0);
+    controls.update();
+
+    // Concours Studio Lighting
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcad2de, 0.9));
+    const key = new THREE.DirectionalLight(0xfffaf2, 2.3);
+    key.position.set(6, 9, 6);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -5; key.shadow.camera.right = 5;
+    key.shadow.camera.top = 5; key.shadow.camera.bottom = -3;
+    key.shadow.bias = -0.0005;
+    scene.add(key);
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 64), new THREE.ShadowMaterial({ opacity: 0.25 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const plinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.15, 3.28, 0.06, 72),
+      new THREE.MeshStandardMaterial({ color: 0xe2e6ee, roughness: 0.8, metalness: 0.08 }),
+    );
+    plinth.position.set(isMobile ? 0 : -0.35, 0.03, 0);
+    plinth.receiveShadow = true;
+    scene.add(plinth);
+
+    // Materials
+    const paints = {
+      emerald: { name: "British Racing Emerald", color: 0x114f3a, metal: 0.55, rough: 0.14 },
+      papaya: { name: "Papaya Track Orange", color: 0xd95620, metal: 0.45, rough: 0.15 },
+      silver: { name: "Liquid Titanium Silver", color: 0xbcc5d1, metal: 0.85, rough: 0.14 },
+    };
+
+    const bodyMat = new THREE.MeshPhysicalMaterial({
+      color: paints.emerald.color,
+      metalness: paints.emerald.metal,
+      roughness: paints.emerald.rough,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+    });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x181b20, roughness: 0.34, metalness: 0.38 });
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x14202b, transparent: true, opacity: 0.62, roughness: 0.06, metalness: 0.25, clearcoat: 1.0,
+    });
+    const wheelAlloyMat = new THREE.MeshStandardMaterial({ color: 0xd4b67c, roughness: 0.24, metalness: 0.88 });
+    const caliperMat = new THREE.MeshStandardMaterial({ color: 0xe65322, roughness: 0.28, metalness: 0.4 });
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x191b1e, roughness: 0.88, metalness: 0.05 });
+    const lightBarMat = new THREE.MeshBasicMaterial({ color: 0xfff8e6 });
+    const tailBarMat = new THREE.MeshBasicMaterial({ color: 0xff2a2a });
+    const tanSeatMat = new THREE.MeshStandardMaterial({ color: 0x9b6b43, roughness: 0.65 });
+
+    // Hypercar Root
+    const carRoot = new THREE.Group();
+    carRoot.position.set(isMobile ? 0 : -0.35, 0.06, 0);
+    scene.add(carRoot);
+
+    const chassis = new THREE.Group();
+    carRoot.add(chassis);
+
+    // 1. Sculpted Carbon Floorpan, Front Splitter & Rear Venturi Diffuser
+    const splitter = new THREE.Mesh(new THREE.BoxGeometry(4.52, 0.07, 1.98), carbonMat);
+    splitter.position.set(0, 0.22, 0);
+    splitter.castShadow = true;
+    chassis.add(splitter);
+
+    // 2. Sculpted Low-Slung Side-Profile Wedge Monocoque (ExtrudeGeometry!)
+    const sideShape = new THREE.Shape();
+    sideShape.moveTo(-2.18, 0.24);
+    sideShape.lineTo(2.16, 0.24);
+    sideShape.quadraticCurveTo(2.28, 0.44, 1.98, 0.62);
+    sideShape.quadraticCurveTo(1.22, 0.78, 0.78, 0.82);
+    sideShape.quadraticCurveTo(0.22, 1.18, -0.45, 1.18);
+    sideShape.quadraticCurveTo(-1.25, 1.14, -2.05, 0.82);
+    sideShape.lineTo(-2.22, 0.66);
+    sideShape.closePath();
+
+    const bodyExtrude = new THREE.ExtrudeGeometry(sideShape, {
+      depth: 1.72,
+      bevelEnabled: true,
+      bevelThickness: 0.14,
+      bevelSize: 0.11,
+      bevelSegments: 5,
+    });
+    bodyExtrude.center();
+    const mainBody = new THREE.Mesh(bodyExtrude, bodyMat);
+    mainBody.position.set(0, 0.72, 0);
+    mainBody.castShadow = true; mainBody.receiveShadow = true;
+    chassis.add(mainBody);
+
+    // Sculpted Rear Wheel Haunches / Side Air Intake Scoops
+    for (const sz of [-0.94, 0.94]) {
+      const haunch = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.42, 0.18), bodyMat);
+      haunch.position.set(-0.85, 0.62, sz);
+      haunch.castShadow = true;
+      chassis.add(haunch);
+
+      const intake = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.28, 0.12), carbonMat);
+      intake.position.set(-0.22, 0.56, sz * 0.98);
+      chassis.add(intake);
+    }
+
+    // 3. Teardrop Glass Canopy + Sculpted Interior Bucket Seats
+    const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.36, 1.32), glassMat);
+    windshield.position.set(0.32, 1.02, 0);
+    windshield.rotation.z = -0.34;
+    chassis.add(windshield);
+
+    const cabinRoof = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.08, 1.24), carbonMat);
+    cabinRoof.position.set(-0.32, 1.20, 0);
+    chassis.add(cabinRoof);
+
+    // Twin Sculpted Saddle-Leather Carbon Bucket Seats visible when gullwings lift
+    for (const sz of [-0.34, 0.34]) {
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.48, 0.44), tanSeatMat);
+      seat.position.set(-0.18, 0.66, sz);
+      seat.rotation.z = 0.25;
+      chassis.add(seat);
+    }
+
+    // 4. Articulated Gullwing Canopy Doors (swing cleanly upward!)
+    const gullwings = [];
+    for (const side of [-1, 1]) {
+      const pivot = new THREE.Group();
+      pivot.position.set(-0.08, 1.18, side * 0.62);
+      const doorGlass = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.44, 0.08), glassMat);
+      doorGlass.position.set(0.05, -0.22, side * 0.18);
+      doorGlass.rotation.x = side * 0.28;
+      pivot.add(doorGlass);
+      const doorBlade = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.26, 0.10), bodyMat);
+      doorBlade.position.set(0.05, -0.48, side * 0.26);
+      doorBlade.castShadow = true;
+      pivot.add(doorBlade);
+      chassis.add(pivot);
+      gullwings.push({ pivot, side });
+    }
+
+    // 5. Razor LED Headlight Blades & Full-Width Ruby Tail Light Bar
+    for (const sz of [-0.66, 0.66]) {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.045, 0.22), lightBarMat);
+      hl.position.set(2.04, 0.54, sz);
+      hl.rotation.y = sz > 0 ? -0.35 : 0.35;
+      chassis.add(hl);
+    }
+    const tailBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.055, 1.66), tailBarMat);
+    tailBar.position.set(-2.22, 0.72, 0);
+    chassis.add(tailBar);
+
+    // 6. Hydraulic Active Rear Aero Wing (deploys smoothly in Track Mode!)
+    const wingGroup = new THREE.Group();
+    wingGroup.position.set(-1.95, 0.92, 0);
+    const wingBlade = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.045, 1.94), carbonMat);
+    wingBlade.castShadow = true;
+    wingGroup.add(wingBlade);
+    for (const sz of [-0.97, 0.97]) {
+      const endplate = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.26, 0.035), bodyMat);
+      endplate.position.set(0, -0.02, sz);
+      wingGroup.add(endplate);
+    }
+    for (const sz of [-0.42, 0.42]) {
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.38, 0.04), carbonMat);
+      strut.position.set(0.05, -0.2, sz);
+      wingGroup.add(strut);
+    }
+    chassis.add(wingGroup);
+
+    // 7. Four Forged Center-Lock Wheels + Carbon-Ceramic Discs & Calipers
+    const wheels = [];
+    const wheelCoords = [
+      [1.36, 0.41, 0.94],
+      [1.36, 0.41, -0.94],
+      [-1.36, 0.43, 0.96],
+      [-1.36, 0.43, -0.96],
+    ];
+    for (const [wx, wy, wz] of wheelCoords) {
+      const wg = new THREE.Group();
+      wg.position.set(wx, wy, wz);
+      const r = wx < 0 ? 0.42 : 0.40;
+
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.34, 40), tireMat);
+      tire.rotation.x = Math.PI / 2;
+      tire.castShadow = true;
+      wg.add(tire);
+
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.72, r * 0.72, 0.355, 32), wheelAlloyMat);
+      rim.rotation.x = Math.PI / 2;
+      wg.add(rim);
+
+      const innerHub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.56, r * 0.56, 0.365, 24), carbonMat);
+      innerHub.rotation.x = Math.PI / 2;
+      wg.add(innerHub);
+
+      // 5 Forged Y-Spokes + Center-Lock Nut
+      for (let s = 0; s < 5; s++) {
+        const a = (s / 5) * Math.PI * 2;
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.055, r * 1.25, 0.04), wheelAlloyMat);
+        spoke.position.z = wz > 0 ? 0.165 : -0.165;
+        spoke.rotation.z = a;
+        wg.add(spoke);
+      }
+      const caliper = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 0.12), caliperMat);
+      caliper.position.set(-0.14, 0.08, wz > 0 ? 0.06 : -0.06);
+      wg.add(caliper);
+
+      carRoot.add(wg);
+      wheels.push(wg);
+    }
+
+    // Interactive State
+    let doorsOpen = true;
+    let doorProgress = 1;
+    let trackMode = true;
+    let aeroProgress = 1;
+
+    document.getElementById("doorBtn").addEventListener("click", () => {
+      doorsOpen = !doorsOpen;
+      document.getElementById("doorLabel").textContent = doorsOpen ? "Gullwing Doors: Open" : "Gullwing Doors: Closed";
+    });
+
+    document.querySelectorAll(".aero-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".aero-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        trackMode = btn.dataset.aero === "track";
+        document.getElementById("aeroReadout").textContent = trackMode ? "Track · 820 kg Downforce" : "Touring · 0.24 Cd Low Drag";
+        document.getElementById("mDf").textContent = trackMode ? "820 kg" : "290 kg";
+        document.getElementById("tRide").textContent = trackMode ? "88 mm TRACK" : "115 mm TOURING";
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = paints[btn.dataset.paint];
+        if (!p) return;
+        bodyMat.color.setHex(p.color);
+        bodyMat.metalness = p.metal;
+        bodyMat.roughness = p.rough;
+        document.getElementById("paintName").textContent = p.name;
+      });
+    });
+
+    const camPresets = {
+      concours: {
+        pos: new THREE.Vector3(isMobile ? 5.6 : 5.4, isMobile ? 2.4 : 2.1, isMobile ? 6.4 : 5.25),
+        target: new THREE.Vector3(isMobile ? 0 : 0.72, 0.62, 0),
+      },
+      wing: {
+        pos: new THREE.Vector3(-4.2, 1.85, 3.3),
+        target: new THREE.Vector3(-1.3, 0.85, 0),
+      },
+      cockpit: {
+        pos: new THREE.Vector3(1.8, 2.75, 3.6),
+        target: new THREE.Vector3(-0.1, 0.92, 0),
+      },
+    };
+    let camLerp = null;
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = camPresets[btn.dataset.cam];
+        if (p) camLerp = { pos: p.pos.clone(), target: p.target.clone(), t: 0 };
+      });
+    });
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const btn = document.getElementById("bookBtn");
+      btn.querySelector("span").textContent = "Allocation Dossier Ready ✓";
+      setTimeout(() => {
+        btn.querySelector("span").textContent = "Reserve Private Allocation";
+      }, 2400);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let frames = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Gullwing canopy doors smooth hydraulic swing
+      doorProgress += ((doorsOpen ? 1 : 0) - doorProgress) * 0.08;
+      for (const g of gullwings) {
+        g.pivot.rotation.x = -g.side * doorProgress * 1.18;
+      }
+
+      // Active Rear Aero Wing + Suspension drop
+      aeroProgress += ((trackMode ? 1 : 0) - aeroProgress) * 0.08;
+      wingGroup.position.y = 0.90 + aeroProgress * 0.28;
+      wingGroup.rotation.z = aeroProgress * 0.16;
+      chassis.position.y = (1 - aeroProgress) * 0.06;
+
+      // Gentle showroom turntable drift
+      carRoot.rotation.y = Math.sin(t * 0.25) * 0.16 - 0.35;
+
+      if (camLerp) {
+        camLerp.t = Math.min(1, camLerp.t + 0.045);
+        const ease = 1 - Math.pow(1 - camLerp.t, 3);
+        camera.position.lerp(camLerp.pos, ease * 0.16);
+        controls.target.lerp(camLerp.target, ease * 0.16);
+        if (camLerp.t >= 1) camLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      frames++;
+      if (frames === 12) {
+        window.__WEBAURA_3D_READY = true;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
