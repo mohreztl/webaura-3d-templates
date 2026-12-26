@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vitra L7 — Vertical Hydroponic Saffron BioVault | WebAura 3D Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #100617; --panel: rgba(22, 8, 32, 0.85); --border: rgba(217, 70, 239, 0.36); --text: #fdf4ff; --muted: #c084fc; --accent: #f43f5e; --cyan: #e879f9; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 34% 35%, #341145 0%, #160721 56%, #07020c 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .hud-top { position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; pointer-events: none; }
+    .brand { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; font-weight: 500; color: var(--text); }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; }
+    .top-controls { pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .btn { border: 0; background: transparent; color: var(--muted); font: 500 11px/1 'IBM Plex Mono', monospace; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    html[dir="rtl"] .btn { font-family: 'Vazirmatn', sans-serif; font-size: 12px; }
+    .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn.active { background: rgba(244, 63, 94, 0.24); color: #fff; box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.62); }
+    .panel { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: min(372px, calc(100vw - 32px)); z-index: 10; padding: 22px 22px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+    html[dir="rtl"] .panel { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    html[dir="rtl"] .eyebrow { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.06; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 24px; line-height: 1.35; }
+    h1 em { color: var(--accent); font-style: italic; }
+    html[dir="rtl"] h1 em { font-style: normal; }
+    .lede { font-size: 12.5px; line-height: 1.58; color: #cbd5e1; margin-bottom: 16px; }
+    .section-label { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+    html[dir="rtl"] .section-label { font-family: 'Vazirmatn', sans-serif; letter-spacing: 0; font-size: 11px; }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); color: var(--text); font: 500 11.5px/1.2 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+    html[dir="rtl"] .action-btn { font-family: 'Vazirmatn', sans-serif; }
+    .action-btn.active { border-color: var(--cyan); background: rgba(244, 63, 94, 0.24); color: #fff; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.65); color: var(--muted); cursor: pointer; font-size: 10.5px; transition: 0.2s; }
+    .swatch.active { border-color: var(--accent); color: #fff; background: rgba(244, 63, 94, 0.24); }
+    .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .metric-k { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 3px; }
+    .cta { display: block; width: 100%; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #f43f5e 0%, #d946ef 100%); color: #05070e; text-align: center; text-decoration: none; font-weight: 700; font-size: 12.5px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+    .hint { position: fixed; left: 24px; bottom: 20px; z-index: 10; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; font-family: 'Vazirmatn', sans-serif; }
+    @media (max-width: 920px) { .panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; transform: none; max-height: 46vh; overflow-y: auto; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand"><span class="brand-dot"></span><span class="brand-name">VITRA L7</span><span class="brand-tag" data-i18n="brandTag">SAFFRON BIOVAULT · 6X YIELD</span></div>
+    <div class="top-controls">
+      <div class="pill-group" id="camGroup"><button class="btn active" data-cam="hero" data-i18n="camHero">Vault 3/4</button><button class="btn" data-cam="bloom" data-i18n="camBloom">Crocus Tier</button><button class="btn" data-cam="lights" data-i18n="camLights">LED Rings</button><button class="btn" data-cam="top" data-i18n="camTop">Carousel Top</button></div>
+      <div class="pill-group" id="langGroup"><button class="btn active" data-lang="en">EN</button><button class="btn" data-lang="fa">فا</button><button class="btn" data-lang="ar">عر</button></div>
+    </div>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow" data-i18n="eyebrow">PRECISION AGTECH · LUXURY BOTANICALS</div>
+    <h1 data-i18n="headline">Vertical <em>Saffron</em> Hydro-BioVault</h1>
+    <p class="lede" data-i18n="lede">Climate-isolated vertical aeroponic tower harvesting Grade-A crimson saffron threads year-round with 95% less water and robotic pollination.</p>
+    <div class="section-label"><span data-i18n="secOps">Photonic & Rotation</span><span>ISO-7 CLEAN · 60 FPS</span></div>
+    <div class="toggle-grid">
+      <button class="action-btn active" id="btn1" data-i18n="btn1">LED Spectrum: ON</button>
+      <button class="action-btn" id="btn2" data-i18n="btn2">Carousel: ORBIT</button>
+    </div>
+    <div class="section-label"><span data-i18n="secEd">Light Recipe</span><span id="edName">Crimson Bloom</span></div>
+    <div class="swatches" id="swatches"><button class="swatch active" data-ed="crimson"><span class="swatch-dot" style="background:#f43f5e"></span><span data-i18n="ed1">Crimson Bloom</span></button><button class="swatch" data-ed="violet"><span class="swatch-dot" style="background:#d946ef"></span><span data-i18n="ed2">Violet 450nm</span></button><button class="swatch" data-ed="gold"><span class="swatch-dot" style="background:#f59e0b"></span><span data-i18n="ed3">Harvest Gold</span></button></div>
+    <div class="metrics"><div><div class="metric-k" data-i18n="m1k">Annual Yield</div><div class="metric-v">6.4x</div></div><div><div class="metric-k" data-i18n="m2k">Water Saved</div><div class="metric-v">95%</div></div><div><div class="metric-k" data-i18n="m3k">Crocin ISO</div><div class="metric-v">272+</div></div></div>
+    <a class="cta" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission AgTech 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Switch photonic LED grow recipes & carousel rotation</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const i18n = {
+  "en": {
+    "dir": "ltr",
+    "brandTag": "SAFFRON BIOVAULT · 6X YIELD",
+    "camHero": "Vault 3/4",
+    "camBloom": "Crocus Tier",
+    "camLights": "LED Rings",
+    "camTop": "Carousel Top",
+    "eyebrow": "PRECISION AGTECH · LUXURY BOTANICALS",
+    "headline": "Vertical <em>Saffron</em> Hydro-BioVault",
+    "lede": "Climate-isolated vertical aeroponic tower harvesting Grade-A crimson saffron threads year-round with 95% less water and robotic pollination.",
+    "secOps": "Photonic & Rotation",
+    "btn1On": "LED Spectrum: ON",
+    "btn1Off": "LED Spectrum: DIM",
+    "btn2On": "Carousel: FAST",
+    "btn2Off": "Carousel: ORBIT",
+    "secEd": "Light Recipe",
+    "ed1": "Crimson Bloom",
+    "ed2": "Violet 450nm",
+    "ed3": "Harvest Gold",
+    "m1k": "Annual Yield",
+    "m2k": "Water Saved",
+    "m3k": "Crocin ISO",
+    "cta": "Commission AgTech 3D Twin →",
+    "hint": "Drag to orbit · Scroll to zoom · Switch photonic LED grow recipes & carousel rotation",
+    "ctaHref": "https://webaura.site/en/book?scope=3d-web"
+  },
+  "fa": {
+    "dir": "rtl",
+    "brandTag": "اتاقک کشت زعفران · ۶ برابر راندمان",
+    "camHero": "نمای اتاقک",
+    "camBloom": "طبقه گل‌دهی",
+    "camLights": "رینگ LED",
+    "camTop": "نمای بالا",
+    "eyebrow": "کشاورزی دقیق · کشت عمودی زعفران",
+    "headline": "اتاقک <em>هیدروپونیک</em> کشت زعفران",
+    "lede": "برج ایروپونیک کنترل‌شده برای برداشت سالانه زعفران سوپرنگین با ۹۵٪ صرفه‌جویی آب و دستور نور فتونیک اختصاصی.",
+    "secOps": "طیف نور و گردش",
+    "btn1On": "نور فتونیک: فعال",
+    "btn1Off": "نور فتونیک: ملایم",
+    "btn2On": "چرخ‌وفلک: سریع",
+    "btn2Off": "چرخ‌وفلک: آرام",
+    "secEd": "دستور نور",
+    "ed1": "گل‌دهی زعفرانی",
+    "ed2": "رشد بنفش ۴۵۰",
+    "ed3": "برداشت طلایی",
+    "m1k": "راندمان سالانه",
+    "m2k": "صرفه‌جویی آب",
+    "m3k": "عیار کروسین",
+    "cta": "سفارش دوقلوی ۳D کشاورزی هوشمند ←",
+    "hint": "برای چرخش بکشید · اسکرول برای زوم · طیف نور فتونیک و سرعت گردش طبقات را تغییر دهید",
+    "ctaHref": "https://webaura.site/fa/book?scope=3d-web"
+  },
+  "ar": {
+    "dir": "rtl",
+    "brandTag": "خزينة الزعفران · إنتاج 6 أضعاف",
+    "camHero": "منظور الخزينة",
+    "camBloom": "طبقة الأزهار",
+    "camLights": "حلقات LED",
+    "camTop": "منظور علوي",
+    "eyebrow": "الزراعة الدقيقة · النباتات الفاخرة",
+    "headline": "خزينة <em>الزعفران</em> المائية العمودية",
+    "lede": "برج زراعة هوائية معزول لحصاد خيوط الزعفران الفاخر طوال العام مع توفير 95% من المياه وإضاءة طيفية ذكية.",
+    "secOps": "الطيف والدوران",
+    "btn1On": "طيف LED: نشط",
+    "btn1Off": "طيف LED: خافت",
+    "btn2On": "الدوران: سريع",
+    "btn2Off": "الدوران: هادئ",
+    "secEd": "وصفة الإضاءة",
+    "ed1": "إزهار قرمزي",
+    "ed2": "بنفسجي 450",
+    "ed3": "حصاد ذهبي",
+    "m1k": "الإنتاج السنوي",
+    "m2k": "توفير المياه",
+    "m3k": "معيار كروسين",
+    "cta": "اطلب توأم 3D للزراعة الذكية ←",
+    "hint": "اسحب للدوران · مرر للتكبير · بدّل وصفات الإضاءة الطيفية وسرعة الطبقات",
+    "ctaHref": "https://webaura.site/ar/book?scope=3d-web"
+  }
+};
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(8.6, 3.6, 10.2);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 4.6; controls.maxDistance = 22;
+    controls.target.set(1.5, 0.2, 0);
+
+    scene.add(new THREE.AmbientLight(0xf5d0fe, 0.55));
+    const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(8, 12, 9); scene.add(key);
+    const growLight = new THREE.PointLight(0xf43f5e, 6.8, 18); growLight.position.set(-0.8, 0.8, 1.5); scene.add(growLight);
+
+    const grid = new THREE.GridHelper(28, 28, 0xd946ef, 0x260c36);
+    grid.position.y = -2.45; grid.material.opacity = 0.34; grid.material.transparent = true;
+    scene.add(grid);
+
+    const vault = new THREE.Group();
+    vault.position.set(-0.9, 0.1, 0);
+    scene.add(vault);
+
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e1b2e, metalness: 0.72, roughness: 0.26 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.22 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xf5d0fe, metalness: 0.08, roughness: 0.06, transparent: true, opacity: 0.16 });
+    const ledMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xf43f5e, emissiveIntensity: 1.8 });
+    const petalMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x6b21a8, emissiveIntensity: 0.35, roughness: 0.35 });
+    const stigmaMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 1.1 });
+
+    // Base & Cap + Central Nutrient Column + Outer Glass Cylinder
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.55, 0.45, 48), darkMat);
+    base.position.y = -2.2;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 0.32, 48), darkMat);
+    cap.position.y = 2.45;
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 4.4, 24), brassMat);
+    core.position.y = 0.1;
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(2.26, 2.26, 4.4, 48, 1, true), glassMat);
+    glass.position.y = 0.1;
+    vault.add(base, cap, core, glass);
+
+    // 3 Rotating Saffron Botanical Carousels + Photonic LED Grow Rings
+    const tiers = [];
+    const tierYs = [-1.25, 0.15, 1.55];
+    tierYs.forEach((y, idx) => {
+      const g = new THREE.Group();
+      g.position.y = y;
+      const tray = new THREE.Mesh(new THREE.CylinderGeometry(1.78, 1.68, 0.16, 40), darkMat);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.045, 12, 48), brassMat);
+      rim.rotation.x = Math.PI / 2; rim.position.y = 0.08;
+      const ledRing = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.055, 12, 48), ledMat);
+      ledRing.rotation.x = Math.PI / 2; ledRing.position.y = 0.72;
+      g.add(tray, rim, ledRing);
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + idx * 0.3;
+        const r = 1.22;
+        const flower = new THREE.Group();
+        flower.position.set(Math.cos(a) * r, 0.18, Math.sin(a) * r);
+        const cup = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.34, 6), petalMat);
+        cup.rotation.x = Math.PI;
+        const thread = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 8), stigmaMat);
+        thread.position.y = 0.14;
+        flower.add(cup, thread);
+        g.add(flower);
+      }
+      vault.add(g);
+      tiers.push(g);
+    });
+
+    function applyEdition(ed) {
+      ledMat.color.setHex(ed.col);
+      ledMat.emissive.setHex(ed.col);
+      growLight.color.setHex(ed.col);
+    }
+
+    const camPresets = {"hero":{"pos":[8.6,3.6,10.2],"look":[1.5,0.2,0]},"bloom":{"pos":[3.2,1.1,4.4],"look":[-0.5,0.25,0]},"lights":{"pos":[5.4,2.8,5.4],"look":[-0.6,0.8,0]},"top":{"pos":[0.3,10.8,2.8],"look":[0.9,0.1,0]}};
+    const editions = {"crimson":{"col":16007006},"violet":{"col":14239471},"gold":{"col":16096779}};
+    let activeLang = 'en', activeEd = Object.keys(editions)[0], mode1 = true, mode2 = false;
+    let targetPos = null, targetLook = null;
+
+    function applyLang(lang) {
+      activeLang = lang;
+      const d = i18n[lang] || i18n.en;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (k === 'btn1') el.textContent = mode1 ? d.btn1On : d.btn1Off;
+        else if (k === 'btn2') el.textContent = mode2 ? d.btn2On : d.btn2Off;
+        else if (k === 'headline') el.innerHTML = d.headline;
+        else if (d[k]) el.textContent = d[k];
+      });
+      const ctaEl = document.querySelector('.cta');
+      if (ctaEl && d.ctaHref) ctaEl.setAttribute('href', d.ctaHref);
+      const edIdx = Object.keys(editions).indexOf(activeEd);
+      const edKey = 'ed' + (edIdx + 1);
+      if (d[edKey]) document.getElementById('edName').textContent = d[edKey];
+    }
+
+    document.querySelectorAll('#langGroup .btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#langGroup .btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); applyLang(b.dataset.lang);
+    }));
+    document.querySelectorAll('#camGroup .btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#camGroup .btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      const p = camPresets[b.dataset.cam];
+      if (p) { targetPos = new THREE.Vector3(...p.pos); targetLook = new THREE.Vector3(...p.look); }
+    }));
+    document.getElementById('btn1').addEventListener('click', (e) => {
+      mode1 = !mode1; e.currentTarget.classList.toggle('active', mode1); applyLang(activeLang);
+    });
+    document.getElementById('btn2').addEventListener('click', (e) => {
+      mode2 = !mode2; e.currentTarget.classList.toggle('active', mode2); applyLang(activeLang);
+    });
+    document.querySelectorAll('#swatches .swatch').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#swatches .swatch').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); activeEd = b.dataset.ed;
+      const ed = editions[activeEd];
+      if (ed && typeof applyEdition === 'function') applyEdition(ed);
+      applyLang(activeLang);
+    }));
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (targetPos && targetLook) {
+        camera.position.lerp(targetPos, 0.08);
+        controls.target.lerp(targetLook, 0.08);
+        if (camera.position.distanceTo(targetPos) < 0.05) { targetPos = null; targetLook = null; }
+      }
+
+      const sp = mode2 ? 0.95 : 0.28;
+      tiers.forEach((tier, i) => { tier.rotation.y += dt * sp * (i % 2 === 0 ? 1 : -1); });
+      ledMat.emissiveIntensity = mode1 ? 1.85 + Math.sin(t * 2.5) * 0.25 : 0.35;
+      growLight.intensity = mode1 ? 6.8 : 1.4;
+  
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+
+  </script>
+</body>
+</html>
