@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nautilus D3 — Abyssal Subsea ROV Submersible 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #030b14; --panel: rgba(5,16,28,0.8); --border: rgba(56,189,248,0.24); --text: #f0f9ff; --muted: #94a3b8; --accent: #facc15; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 35% 38%, #0c2a44 0%, #051322 60%, #020810 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(250,204,21,0.16); color: var(--text); border-color: rgba(250,204,21,0.5); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(250,204,21,0.16); border-color: rgba(250,204,21,0.5); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(250,204,21,0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg,#fde047 0%,#38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">NAUTILUS D3</span>
+      <span class="brand-tag" data-i18n="brandTag">6000m · 7-DOF ROV</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="c1">Hull Hero</button><button class="cam-btn" data-cam="arms" data-i18n="c2">Manipulators</button><button class="cam-btn" data-cam="rear" data-i18n="c3">Thruster Bay</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">Deep-Sea Subsea Robotics · Lab #163</div>
+    <h1 data-i18n-html="headline">Abyssal <em>7-DOF Submersible</em></h1>
+    <p class="lede" data-i18n="lede">6,000-meter syntactic-foam ROV armed with twin titanium manipulators, six vectored bronze thrusters, and volumetric sonar.</p>
+    <div class="section-head"><span data-i18n="secOps">Dive Telemetry</span><span>DEPTH 4,820m</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Thrusters & Arms: ON</button>
+      <button class="op-btn active" id="btnMode2">Floodlights & Sonar: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Syntactic Hull</span><span id="edName">Bathyal Yellow</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="yel"><span class="swatch-dot" style="background:#facc15"></span><span data-i18n="ed1">Bathyal</span></button><button class="swatch" data-ed="tit"><span class="swatch-dot" style="background:#94a3b8"></span><span data-i18n="ed2">Titanium</span></button><button class="swatch" data-ed="crb"><span class="swatch-dot" style="background:#1e293b"></span><span data-i18n="ed3">Carbon</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">Depth</div><div class="m-v">6,000 m</div></div><div><div class="m-k" data-i18n="m2">Thrusters</div><div class="m-v">6 Vectored</div></div><div><div class="m-k" data-i18n="m3">Optics</div><div class="m-v">4K Stereo</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Robotics 3D Showcase -></a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to inspect manipulators & thrusters · Toggle deep floodlights</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"6000m · 7-DOF ROV","c1":"Hull Hero","c2":"Manipulators","c3":"Thruster Bay","eyebrow":"Deep-Sea Subsea Robotics · Lab #163","headline":"Abyssal <em>7-DOF Submersible</em>","lede":"6,000-meter syntactic-foam ROV armed with twin titanium manipulators, six vectored bronze thrusters, and volumetric sonar.","secOps":"Dive Telemetry","btn1On":"Thrusters & Arms: ON","btn1Off":"Thrusters & Arms: IDLE","btn2On":"Floodlights & Sonar: ON","btn2Off":"Floodlights & Sonar: OFF","secEd":"Syntactic Hull","ed1":"Bathyal Yellow","ed2":"Arctic Titanium","ed3":"Midnight Carbon","m1":"Depth","m2":"Thrusters","m3":"Optics","cta":"Commission Robotics 3D Showcase ->","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to inspect manipulators & thrusters · Toggle deep floodlights"},"fa":{"dir":"rtl","brandTag":"عمق ۶۰۰۰م · ربات ۷محور","c1":"نمای بدنه","c2":"بازوهای ربات","c3":"پیشرانه‌ها","eyebrow":"رباتیک اعماق دریا · دمو ۱۶۳","headline":"زیردریایی <em>رباتیک اعماق</em>","lede":"ربات زیردریایی ۶۰۰۰ متری با بدنه مقاوم فشار، دو بازوی تیتانیومی ۷ محور، شش پیشرانه برنزی و سونار حجمی.","secOps":"تله‌متری غواصی","btn1On":"پیشرانه و بازو: فعال","btn1Off":"پیشرانه و بازو: توقف","btn2On":"نورافکن و سونار: روشن","btn2Off":"نورافکن و سونار: خاموش","secEd":"رنگ بدنه فوم","ed1":"زرد باتیال","ed2":"تیتانیوم قطبی","ed3":"کربن نیمه‌شب","m1":"حداکثر عمق","m2":"پیشرانه","m3":"دوربین","cta":"سفارش نمایشگاه ۳D رباتیک ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"برای بررسی بازوها و پیشرانه‌ها بکشید · نورافکن اعماق را روشن کنید"},"ar":{"dir":"rtl","brandTag":"عمق 6000م · 7 محاور","c1":"منظور الهيكل","c2":"الأذرع الروبوتية","c3":"المحركات","eyebrow":"روبوتات أعماق البحار · مختبر 163","headline":"غواصة أعماق <em>روبوتية متقدمة</em>","lede":"غواصة ROV لعمق 6000 متر بذراعين من التيتانيوم و6 محركات دفع برونزية وكشافات سونار حجمية.","secOps":"تليميتري الغوص","btn1On":"المحركات والأذرع: نشطة","btn1Off":"المحركات والأذرع: خاملة","btn2On":"الكشافات والسنار: نشطة","btn2Off":"الكشافات والسنار: مغلقة","secEd":"هيكل الطفو","ed1":"أصفر الأعماق","ed2":"تيتانيوم قطبي","ed3":"كربون ليلي","m1":"العمق","m2":"المحركات","m3":"الكاميرات","cta":"اطلب عرض روبوتات 3D ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب لفحص الأذرع والمحركات · تحكم في كشافات الأعماق"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const container = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x041120, 0.038);
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(5.4, 2.5, 6.4);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0.65, 0.15, 0);
+    controls.minDistance = 3.6;
+    controls.maxDistance = 14;
+
+    scene.add(new THREE.HemisphereLight(0x38bdf8, 0x020617, 1.0));
+    const topCaustic = new THREE.DirectionalLight(0xbae6fd, 2.1);
+    topCaustic.position.set(4, 10, 6);
+    scene.add(topCaustic);
+    const frontBeamLight = new THREE.PointLight(0xe0f2fe, 18, 16);
+    frontBeamLight.position.set(2.2, 0.4, 3.2);
+    scene.add(frontBeamLight);
+    const amberBack = new THREE.PointLight(0xfacc15, 10, 14);
+    amberBack.position.set(-4, 2, -3);
+    scene.add(amberBack);
+
+    // Abyssal Seabed Ridge & Sonar Grid
+    const seabed = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.2, 8.6, 0.7, 24),
+      new THREE.MeshStandardMaterial({ color: 0x0c1e33, roughness: 0.92, flatShading: true })
+    );
+    seabed.position.set(-0.6, -2.4, 0);
+    scene.add(seabed);
+    const sonarRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.1, 1.24, 48),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
+    );
+    sonarRing.rotation.x = -Math.PI / 2;
+    sonarRing.position.set(-0.6, -2.02, 0.3);
+    scene.add(sonarRing);
+
+    // ROV Group
+    const rov = new THREE.Group();
+    rov.position.set(-0.65, 0.25, 0);
+    scene.add(rov);
+
+    const hullMat = new THREE.MeshPhysicalMaterial({ color: 0xfacc15, metalness: 0.18, roughness: 0.26, clearcoat: 0.85 });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.86, roughness: 0.32 });
+    const titMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.9, roughness: 0.22 });
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.92, roughness: 0.25 });
+    const domeGlass = new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, roughness: 0.05, metalness: 0.1, transmission: 0.72, thickness: 0.4, clearcoat: 1.0, transparent: true, opacity: 0.85 });
+    const ledMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x38bdf8, emissiveIntensity: 3.2 });
+
+    // Top Syntactic Buoyancy Foam Crown (chamfered layered industrial look)
+    const foamTop = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.72, 3.1), hullMat);
+    foamTop.position.set(0, 0.68, -0.1);
+    rov.add(foamTop);
+    const foamBevel = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.26, 2.74), hullMat);
+    foamBevel.position.set(0, 1.12, -0.14);
+    rov.add(foamBevel);
+    // Side dark bumper rails
+    [-1.22, 1.22].forEach((x) => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 3.2), frameMat);
+      rail.position.set(x, 0.45, -0.08);
+      rov.add(rail);
+    });
+
+    // Lower Open Titanium Chassis & Twin Skids
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.74, 2.65), frameMat);
+    chassis.position.set(0, -0.12, -0.15);
+    rov.add(chassis);
+    [-0.95, 0.95].forEach((x) => {
+      const skid = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 3.3, 12), titMat);
+      skid.rotation.x = Math.PI / 2;
+      skid.position.set(x, -0.78, -0.05);
+      rov.add(skid);
+      [-1.0, 0.9].forEach((z) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.56, 8), frameMat);
+        leg.position.set(x, -0.5, z);
+        rov.add(leg);
+      });
+    });
+
+    // Forward Acrylic Viewport Hemisphere + Stereo 4K Optics
+    const domeRing = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.08, 12, 32), titMat);
+    domeRing.position.set(0, 0.14, 1.38);
+    rov.add(domeRing);
+    const viewport = new THREE.Mesh(new THREE.SphereGeometry(0.54, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.5), domeGlass);
+    viewport.rotation.x = Math.PI / 2;
+    viewport.position.set(0, 0.14, 1.38);
+    rov.add(viewport);
+    [-0.2, 0.2].forEach((x) => {
+      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.24, 16), frameMat);
+      lens.rotation.x = Math.PI / 2;
+      lens.position.set(x, 0.14, 1.44);
+      rov.add(lens);
+      const glow = new THREE.Mesh(new THREE.CircleGeometry(0.08, 16), ledMat);
+      glow.position.set(x, 0.14, 1.57);
+      rov.add(glow);
+    });
+
+    // Forward Twin LED Floodlight Pods + Volumetric Cones
+    const beamCones = [];
+    const coneMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    [-0.82, 0.82].forEach((x) => {
+      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.28, 16), frameMat);
+      pod.rotation.x = Math.PI / 2;
+      pod.position.set(x, 0.66, 1.48);
+      rov.add(pod);
+      const lamp = new THREE.Mesh(new THREE.CircleGeometry(0.12, 16), ledMat);
+      lamp.position.set(x, 0.66, 1.63);
+      rov.add(lamp);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.95, 4.4, 20, 1, true), coneMat);
+      cone.rotation.x = -Math.PI / 2 + 0.16;
+      cone.position.set(x * 1.05, 0.28, 3.75);
+      rov.add(cone);
+      beamCones.push(cone);
+    });
+
+    // 6 Vectored Ducted Thrusters (4 horizontal angled + 2 vertical)
+    const props = [];
+    function addThruster(x, y, z, rx, ry) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.rotation.set(rx, ry, 0);
+      const duct = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.3, 0.34, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.3, side: THREE.DoubleSide }));
+      duct.rotation.x = Math.PI / 2;
+      g.add(duct);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.035, 8, 24), hullMat);
+      rim.position.z = 0.16;
+      g.add(rim);
+      const hub = new THREE.Group();
+      hub.add(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.28, 10), bronzeMat).rotateX(Math.PI / 2));
+      for (let b = 0; b < 4; b++) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.085, 0.02), bronzeMat);
+        blade.rotation.z = (b * Math.PI) / 4;
+        blade.rotation.x = 0.35;
+        hub.add(blade);
+      }
+      g.add(hub);
+      rov.add(g);
+      props.push(hub);
+    }
+    addThruster(-1.42, 0.05, -1.25, 0, 0.28);
+    addThruster(1.42, 0.05, -1.25, 0, -0.28);
+    addThruster(-1.42, 0.05, 0.82, 0, -0.32);
+    addThruster(1.42, 0.05, 0.82, 0, 0.32);
+    addThruster(-0.68, 1.24, -0.2, Math.PI / 2, 0);
+    addThruster(0.68, 1.24, -0.2, Math.PI / 2, 0);
+
+    // Twin 7-DOF Articulated Titanium Manipulator Arms
+    const arms = [];
+    [-0.86, 0.86].forEach((side) => {
+      const shoulder = new THREE.Group();
+      shoulder.position.set(side, -0.44, 1.15);
+      const upper = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.92), titMat);
+      upper.position.z = 0.42;
+      shoulder.add(upper);
+      const elbow = new THREE.Group();
+      elbow.position.set(0, -0.02, 0.88);
+      const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.08, 0.86, 12), frameMat);
+      fore.rotation.x = Math.PI / 2;
+      fore.position.z = 0.42;
+      elbow.add(fore);
+      const jawL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.34), hullMat);
+      jawL.position.set(-0.08, 0, 0.98);
+      jawL.rotation.y = 0.2;
+      const jawR = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.34), hullMat);
+      jawR.position.set(0.08, 0, 0.98);
+      jawR.rotation.y = -0.2;
+      elbow.add(jawL, jawR);
+      shoulder.add(elbow);
+      shoulder.rotation.y = side > 0 ? -0.28 : 0.28;
+      rov.add(shoulder);
+      arms.push({ shoulder, elbow, side });
+    });
+
+    // Rear Umbilical Tether Drum + Safety Strobe Beacon
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.05, 20), frameMat);
+    drum.rotation.z = Math.PI / 2;
+    drum.position.set(0, 0.3, -1.78);
+    rov.add(drum);
+    const strobe = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xfacc15, emissiveIntensity: 3.0 }));
+    strobe.position.set(0, 1.38, -1.25);
+    rov.add(strobe);
+
+    // Abyssal rising bioluminescent bubbles
+    const bubGeo = new THREE.BufferGeometry();
+    const bubPos = new Float32Array(260 * 3);
+    for (let i = 0; i < 260; i++) {
+      bubPos[i * 3] = (Math.random() - 0.5) * 12;
+      bubPos[i * 3 + 1] = (Math.random() - 0.5) * 7;
+      bubPos[i * 3 + 2] = (Math.random() - 0.5) * 12;
+    }
+    bubGeo.setAttribute('position', new THREE.BufferAttribute(bubPos, 3));
+    const bubbles = new THREE.Points(bubGeo, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.065, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending }));
+    scene.add(bubbles);
+
+    function applyEdition(e) {
+      hullMat.color.setHex(e.hull);
+      amberBack.color.setHex(e.accent);
+    }
+    
+    const CAMS = { hero: { pos: [5.4, 2.5, 6.4], look: [0.65, 0.15, 0] }, arms: { pos: [2.8, 0.9, 5.2], look: [-0.45, -0.25, 1.5] }, rear: { pos: [-4.8, 2.3, -5.2], look: [-0.4, 0.25, -0.4] } };
+    const EDS = { yel: { hull: 0xfacc15, accent: 0xfacc15 }, tit: { hull: 0xcbd5e1, accent: 0x38bdf8 }, crb: { hull: 0x1e293b, accent: 0x38bdf8 } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+      rov.position.y = 0.25 + Math.sin(t * 1.4) * 0.12;
+      rov.rotation.z = Math.sin(t * 0.9) * 0.035;
+      if (mode1) {
+        for (const p of props) p.rotation.z += dt * 16;
+        for (const a of arms) {
+          a.shoulder.rotation.x = 0.12 + Math.sin(t * 1.5 + a.side) * 0.14;
+          a.elbow.rotation.y = (a.side > 0 ? -0.3 : 0.3) + Math.cos(t * 1.7) * 0.18;
+        }
+      }
+      for (const c of beamCones) c.visible = mode2;
+      sonarRing.visible = mode2;
+      frontBeamLight.intensity = mode2 ? 18 : 4;
+      if (mode2) {
+        const s = 1 + ((t * 1.15) % 2.4);
+        sonarRing.scale.set(s, s, 1);
+        sonarRing.material.opacity = Math.max(0, 0.72 * (1 - (s - 1) / 2.4));
+      }
+      const posArr = bubbles.geometry.attributes.position.array;
+      for (let i = 1; i < posArr.length; i += 3) {
+        posArr[i] += dt * 0.42;
+        if (posArr[i] > 3.6) posArr[i] = -3.4;
+      }
+      bubbles.geometry.attributes.position.needsUpdate = true;
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+      
+  </script>
+</body>
+</html>
