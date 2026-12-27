@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PRISM Q4 · Inertial Confinement Fusion Laser Chamber — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #080714; --panel: rgba(14, 11, 28, 0.84); --border: rgba(168, 85, 247, 0.30); --text: #f8fafc; --muted: #cbd5e1; --accent: #a855f7; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 40% 24%, #261844 0%, #100b22 56%, #070511 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(168, 85, 247, 0.16); color: var(--text); border-color: rgba(168, 85, 247, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(168, 85, 247, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #a855f7 0%, #38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">PRISM Q4</span>
+      <span class="brand-tag" data-i18n="brandTag">INERTIAL FUSION · 192 LASER BEAMS</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Chamber 3/4</button><button class="cam-btn" data-cam="core" data-i18n="cam2">Ignition Core</button><button class="cam-btn" data-cam="ports" data-i18n="cam3">Beam Ports</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">DEEP-TECH ENERGY · Q > 1.5 IGNITION</div>
+    <h1 data-i18n-html="headline">Inertial <em>Fusion</em> Laser Chamber</h1>
+    <p class="lede" data-i18n="lede">Brushed-aluminum spherical vacuum fusion target chamber featuring 16 radial optical beamline ports converging pulsed ultraviolet lasers onto an incandescent ignition core.</p>
+    <div class="section-head"><span data-i18n="secOps">Ignition Control</span><span>2.05 MJ PULSE</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Laser Pulse Fire: ON</button>
+      <button class="op-btn active" id="btnMode2">Core Plasma Glow: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Chamber Alloy</span><span id="edName">Alloy 5083</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="al5083"><span class="swatch-dot" style="background:#cbd5e1"></span><span data-i18n="ed1">Alloy 5083</span></button><button class="swatch" data-ed="titanium"><span class="swatch-dot" style="background:#94a3b8"></span><span data-i18n="ed2">Cryo Titanium</span></button><button class="swatch" data-ed="obsidian"><span class="swatch-dot" style="background:#334155"></span><span data-i18n="ed3">Obsidian Shield</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Laser Energy</div><div class="m-v">2.05 MJ</div></div><div><div class="m-k" data-i18n="m2k">Beamlines</div><div class="m-v">192 Beams</div></div><div><div class="m-k" data-i18n="m3k">Core Temp</div><div class="m-v">100M °C</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Deep-Tech 3D Lab →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle 192-beam ignition laser pulse</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"INERTIAL FUSION · 192 LASER BEAMS","cam1":"Chamber 3/4","cam2":"Ignition Core","cam3":"Beam Ports","eyebrow":"DEEP-TECH ENERGY · Q > 1.5 IGNITION","headline":"Inertial <em>Fusion</em> Laser Chamber","lede":"Brushed-aluminum spherical vacuum fusion target chamber featuring 16 radial optical beamline ports converging pulsed ultraviolet lasers onto an incandescent ignition core.","secOps":"Ignition Control","btn1On":"Laser Pulse Fire: ON","btn1Off":"Laser Pulse Fire: CHARGE","btn2On":"Core Plasma Glow: ON","btn2Off":"Core Plasma Glow: IDLE","secEd":"Chamber Alloy","ed1":"Alloy 5083","ed2":"Cryo Titanium","ed3":"Obsidian Shield","m1k":"Laser Energy","m2k":"Beamlines","m3k":"Core Temp","cta":"Commission Deep-Tech 3D Lab →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle 192-beam ignition laser pulse"},"fa":{"dir":"rtl","brandTag":"همجوشی لیزری لختی · ۱۹۲ پرتو هم‌گرا","cam1":"اتاقک کروی","cam2":"هسته همجوشی","cam3":"پورت لیزر","eyebrow":"انرژی همجوشی هسته‌ای پاک · احتراق Q>1.5","headline":"اتاقک همجوشی <em>لیزری</em> پریزم","lede":"اتاقک خلاء کروی آلومینیومی همجوشی لیزری با ۱۶ پورت نوری شعاعی که پرتوهای لیزر پرقدرت را بر هسته پلاسمای فروزان متمرکز می‌کنند.","secOps":"کنترل احتراق","btn1On":"شلیک پالس لیزر: فعال","btn1Off":"شلیک پالس لیزر: شارژ","btn2On":"درخشش پلاسما: فعال","btn2Off":"درخشش پلاسما: آماده","secEd":"آلیاژ اتاقک","ed1":"آلومینیوم ۵۰۸۳","ed2":"تیتانیوم کرایو","ed3":"سپر مشکی","m1k":"انرژی لیزر","m2k":"تعداد پرتو","m3k":"دمای هسته","cta":"سفارش دوقلوی سه‌بعدی دیپ‌تک ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · پالس لیزر همجوشی را تست کنید"},"ar":{"dir":"rtl","brandTag":"الاندماج بالليزر · 192 شعاعاً متقارباً","cam1":"غرفة الاندماج","cam2":"نواة البلازما","cam3":"منافذ الليزر","eyebrow":"طاقة الاندماج النظيفة · اشتعال Q>1.5","headline":"غرفة الاندماج <em>بالليزر</em> بريزم","lede":"غرفة تفريغ كروية للاندماج الليزري مزودة بـ 16 منفذاً بصرياً شعاعياً تركز نبضات الليزر فائقة الطاقة نحو نواة البلازما المتوهجة.","secOps":"تحكم الاشتعال","btn1On":"نبض الليزر: نشط","btn1Off":"نبض الليزر: شحن","btn2On":"توهج النواة: نشط","btn2Off":"توهج النواة: خامل","secEd":"سبيكة الغرفة","ed1":"ألمنيوم 5083","ed2":"تيتانيوم بارد","ed3":"درع داكن","m1k":"طاقة الليزر","m2k":"الأشعة","m3k":"حرارة النواة","cta":"اطلب نموذجاً للتقنية العميقة ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · اختبر نبض الليزر وتوهج نواة الاندماج"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x090814, 0.02);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(8.8, 5.0, 10.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.26;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.3, 3.2, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 4.6;
+    controls.maxDistance = 24;
+
+    scene.add(new THREE.AmbientLight(0xc4b5fd, 0.72));
+    const key = new THREE.DirectionalLight(0xf8fafc, 2.4);
+    key.position.set(10, 15, 10);
+    scene.add(key);
+    const coreLight = new THREE.PointLight(0xfbbf24, 4.0, 14);
+    coreLight.position.set(-2.0, 3.5, 0.5);
+    scene.add(coreLight);
+    const violetRim = new THREE.DirectionalLight(0xa855f7, 1.5);
+    violetRim.position.set(-10, 8, -8);
+    scene.add(violetRim);
+
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(12, 12.4, 0.28, 64),
+      new THREE.MeshStandardMaterial({ color: 0x131122, roughness: 0.7, metalness: 0.18 })
+    );
+    floor.position.y = -0.14;
+    scene.add(floor);
+
+    const lab = new THREE.Group();
+    lab.position.set(-2.0, 0, 0);
+    scene.add(lab);
+
+    const chamberMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, emissive: 0x1e293b, emissiveIntensity: 0.14, metalness: 0.58, roughness: 0.26, side: THREE.DoubleSide });
+    const portMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.62, roughness: 0.3 });
+    const laserMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.82 });
+    const coreMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 2.6, roughness: 0.1 });
+
+    // Seismic Concrete Ring Pedestal
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.55, 1.2, 32), portMat);
+    ped.position.y = 0.6;
+    lab.add(ped);
+
+    // Spherical Vacuum Fusion Target Chamber With Wide Front-3/4 Cutaway Opening Directly Toward Viewer (+X/+Z)!
+    const sphere = new THREE.Mesh(
+      new THREE.SphereGeometry(2.55, 44, 32, Math.PI * 0.24, Math.PI * 1.44, 0.0, Math.PI),
+      chamberMat
+    );
+    sphere.position.y = 3.55;
+    sphere.rotation.y = Math.PI * 0.88; // Opens the cutaway cavity squarely toward camera at (8.8, 5.0, 10.6)!
+    lab.add(sphere);
+
+    // Glowing Violet Equatorial Ring + Cutaway Interior Diagnostic Target Stalk
+    const eqRing = new THREE.Mesh(new THREE.TorusGeometry(2.62, 0.08, 12, 64), new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x7e22ce, emissiveIntensity: 0.9 }));
+    eqRing.rotation.x = Math.PI / 2;
+    eqRing.position.y = 3.55;
+    lab.add(eqRing);
+    const targetStalk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.10, 2.1, 10), portMat);
+    targetStalk.position.set(0, 2.15, 0);
+    lab.add(targetStalk);
+
+    // Incandescent Deuterium-Tritium Ignition Core & Glowing Golden Halo Visible Inside Cutaway!
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.48, 24, 24), coreMat);
+    core.position.y = 3.55;
+    lab.add(core);
+    const coreHalo = new THREE.Mesh(
+      new THREE.SphereGeometry(0.92, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.30 })
+    );
+    coreHalo.position.y = 3.55;
+    lab.add(coreHalo);
+
+    // 12 Radial Optical Beamline Ports + Converging Cyan Pulsed Laser Beams Firing Straight Into Core!
+    const lasers = [];
+    const dirs = [
+      [-1, 0.55, 0.45], [-0.45, 0.65, -0.9], [0.55, 0.65, -0.85], [1, 0.45, -0.35],
+      [-1, -0.45, 0.45], [-0.45, -0.55, -0.9], [0.55, -0.55, -0.85], [1, -0.45, -0.35],
+      [-0.75, 0.92, -0.25], [0.65, 0.92, -0.25], [0, 1, -0.1], [-0.1, 0.15, -1],
+    ];
+    dirs.forEach(([dx, dy, dz]) => {
+      const v = new THREE.Vector3(dx, dy, dz).normalize();
+      const port = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 1.35, 12), portMat);
+      port.position.set(v.x * 2.95, 3.55 + v.y * 2.95, v.z * 2.95);
+      port.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
+      lab.add(port);
+
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.068, 2.75, 8), laserMat);
+      beam.position.set(v.x * 1.42, 3.55 + v.y * 1.42, v.z * 1.42);
+      beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
+      lab.add(beam);
+      lasers.push(beam);
+    });
+
+    function applyEdition(ed) {
+      chamberMat.color.setHex(ed.alloy);
+    }
+    
+    const CAMS = {
+      hero: { pos: [8.8, 5.0, 10.6], look: [-1.3, 3.2, 0] },
+      core: { pos: [3.2, 3.8, 4.8], look: [-2.0, 3.55, 0] },
+      ports: { pos: [-7.2, 6.2, 6.4], look: [-2.0, 3.8, 0] },
+    };
+    const EDS = {
+      al5083: { alloy: 0xcbd5e1 },
+      titanium: { alloy: 0x94a3b8 },
+      obsidian: { alloy: 0x334155 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      lasers.forEach((b) => { b.visible = mode1; });
+      if (mode1) {
+        const pulse = 0.65 + Math.pow(Math.sin(t * 3.6) * 0.5 + 0.5, 2) * 0.35;
+        laserMat.opacity = pulse;
+      }
+      const cScale = mode2 ? 1.0 + Math.sin(t * 5) * 0.08 : 0.7;
+      core.scale.setScalar(cScale);
+      coreHalo.visible = mode2;
+      coreMat.emissiveIntensity = mode2 ? 2.6 + Math.sin(t * 5) * 0.6 : 0.4;
+      coreLight.intensity = mode2 ? 4.0 : 0.8;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
