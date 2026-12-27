@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZURICH Q2 · Superconducting Maglev Kinetic Flywheel — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #040a14; --panel: rgba(8, 16, 30, 0.86); --border: rgba(34, 211, 238, 0.34); --text: #f0f9ff; --muted: #94a8c0; --accent: #22d3ee; --cyan: #f59e0b; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 22%, #112a47 0%, #071628 54%, #030811 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(34, 211, 238, 0.15); color: var(--text); border-color: rgba(34, 211, 238, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(34, 211, 238, 0.15); border-color: rgba(34, 211, 238, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(34, 211, 238, 0.15); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #22d3ee 0%, #f59e0b 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">ZURICH Q2</span>
+      <span class="brand-tag" data-i18n="brandTag">GRID STORAGE · 48,000 RPM MAGLEV FLYWHEEL</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Flywheel 3/4</button><button class="cam-btn" data-cam="maglev" data-i18n="cam2">YBCO Maglev</button><button class="cam-btn" data-cam="bus" data-i18n="cam3">Copper Bus</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">CLEAN ENERGY STORAGE · CRYOGENIC KINETIC INERTIA</div>
+    <h1 data-i18n-html="headline">Maglev <em>Kinetic Flywheel</em> Vault</h1>
+    <p class="lede" data-i18n="lede">Vacuum-glass grid inertia storage column levitating a counter-spinning carbon rotor on superconducting YBCO magnetic bearings with glowing induction coils and copper busbars.</p>
+    <div class="section-head"><span data-i18n="secOps">Grid Inertia</span><span>48,000 RPM VACUUM</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">48,000 RPM Rotor: SPIN</button>
+      <button class="op-btn active" id="btnMode2">YBCO Flux & Bus: CHARGE</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Rotor Alloy</span><span id="edName">Carbon Cyan</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="cyan"><span class="swatch-dot" style="background:#06b6d4"></span><span data-i18n="ed1">Carbon Cyan</span></button><button class="swatch" data-ed="copper"><span class="swatch-dot" style="background:#f59e0b"></span><span data-i18n="ed2">Copper Gold</span></button><button class="swatch" data-ed="emerald"><span class="swatch-dot" style="background:#10b981"></span><span data-i18n="ed3">Emerald Grid</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Peak Speed</div><div class="m-v">48,000 RPM</div></div><div><div class="m-k" data-i18n="m2k">Response</div><div class="m-v">4 ms Grid</div></div><div><div class="m-k" data-i18n="m3k">Cycle Life</div><div class="m-v">10M+ Cycles</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Energy Tech 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle superconducting flywheel levitation & flux telemetry</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"GRID STORAGE · 48,000 RPM MAGLEV FLYWHEEL","cam1":"Flywheel 3/4","cam2":"YBCO Maglev","cam3":"Copper Bus","eyebrow":"CLEAN ENERGY STORAGE · CRYOGENIC KINETIC INERTIA","headline":"Maglev <em>Kinetic Flywheel</em> Vault","lede":"Vacuum-glass grid inertia storage column levitating a counter-spinning carbon rotor on superconducting YBCO magnetic bearings with glowing induction coils and copper busbars.","secOps":"Grid Inertia","btn1On":"48,000 RPM Rotor: SPIN","btn1Off":"48,000 RPM Rotor: COAST","btn2On":"YBCO Flux & Bus: CHARGE","btn2Off":"YBCO Flux & Bus: IDLE","secEd":"Rotor Alloy","ed1":"Carbon Cyan","ed2":"Copper Gold","ed3":"Emerald Grid","m1k":"Peak Speed","m2k":"Response","m3k":"Cycle Life","cta":"Commission Energy Tech 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle superconducting flywheel levitation & flux telemetry"},"fa":{"dir":"rtl","brandTag":"ذخیره‌سازی شبکه برق · فلای‌ویل ابررسانای ۴۸ هزار دور","cam1":"نمای فلای‌ویل","cam2":"مگلو YBCO","cam3":"باسبار مس","eyebrow":"انرژی پاک · ذخیره اینرسی کینتیک کرایوژنیک","headline":"ذخیره‌ساز <em>فلای‌ویل ابررسانا</em> مگلو","lede":"محفظه خلاء شیشه‌ای ذخیره اینرسی شبکه برق با روتور فیبرکربن معلق روی یاتاقان مغناطیسی YBCO، سیم‌پیچ القایی نورانی و باسبار مسی فشارقوی.","secOps":"اینرسی شبکه","btn1On":"روتور ۴۸۰۰۰ دور: فعال","btn1Off":"روتور ۴۸۰۰۰ دور: آرام","btn2On":"شار مغناطیسی YBCO: شارژ","btn2Off":"شار مغناطیسی YBCO: آماده","secEd":"رنگ شار روتور","ed1":"فیروزه‌ای کربن","ed2":"طلای مسی","ed3":"زمرد شبکه","m1k":"سرعت چرخش","m2k":"زمان پاسخ","m3k":"عمر چرخه","cta":"سفارش دوقلوی ۳D فناوری انرژی ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · چرخش روتور معلق ابررسانا و حالت شارژ القایی را کنترل کنید"},"ar":{"dir":"rtl","brandTag":"تخزين الشبكة · دولاب موازنة مغناطيسي 48 ألف دورة","cam1":"منظور النظام","cam2":"رفع YBCO","cam3":"قضبان النحاس","eyebrow":"تخزين الطاقة النظيفة · قصور حركي فائق التوصيل","headline":"خزان <em>دولاب الموازنة</em> المغناطيسي","lede":"عمود تخزين قصور حراري مفرغ من الهواء يرفع دواراً كربونياً على محامل YBCO فائقة التوصيل مع ملفات حث متوهجة وقضبان نحاسية عالية القدرة.","secOps":"قصور الشبكة","btn1On":"دوار 48 ألف دورة: دوران","btn1Off":"دوار 48 ألف دورة: تباطؤ","btn2On":"فيض YBCO والشحن: نشط","btn2Off":"فيض YBCO والشحن: استعداد","secEd":"لون الفيض","ed1":"سماوي كربوني","ed2":"نحاس ذهبي","ed3":"زمرد الشبكة","m1k":"السرعة القصوى","m2k":"الاستجابة","m3k":"عمر الدورات","cta":"اطلب توأماً 3D لتقنيات الطاقة ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل دوران دولاب الموازنة المعلق وحالة الشحن المغناطيسي"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(10.6, 5.2, 11.4);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-2.0, 2.7, 0);
+    controls.minDistance = 5.5;
+    controls.maxDistance = 24;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x050a14, 1.48));
+    const key = new THREE.DirectionalLight(0xffffff, 2.45);
+    key.position.set(10, 15, 9);
+    scene.add(key);
+    const fluxPt = new THREE.PointLight(0x22d3ee, 5.0, 16);
+    fluxPt.position.set(-3.0, 3.0, 0.8);
+    scene.add(fluxPt);
+
+    const vault = new THREE.Group();
+    vault.position.set(-3.1, 0, 0);
+    scene.add(vault);
+
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.90 });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.28, metalness: 0.72 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.22, metalness: 0.92 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.20, roughness: 0.04, metalness: 0.15, depthWrite: false });
+    const fluxGlow = new THREE.MeshStandardMaterial({ color: 0x67e8f9, emissive: 0x06b6d4, emissiveIntensity: 2.6 });
+
+    // Heavy Cryo-Isolated Base Pedestal + Top Flange + 4 Vertical Tie-Rods
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.6, 0.95, 36), carbonMat);
+    base.position.y = 0.475;
+    vault.add(base);
+    const topCap = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 3.15, 0.65, 36), steelMat);
+    topCap.position.y = 5.15;
+    vault.add(topCap);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 4.1, 12), steelMat);
+      rod.position.set(Math.cos(a) * 2.75, 2.95, Math.sin(a) * 2.75);
+      vault.add(rod);
+    }
+    // Vacuum Sapphire Glass Containment Cylinder
+    const glassCyl = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.55, 3.9, 36, 1, true), glassMat);
+    glassCyl.position.y = 2.95;
+    vault.add(glassCyl);
+
+    // Levitating High-Speed Carbon-Fiber Flywheel Drum With Finned Induction Band & Glowing Flux Rings!
+    const rotorGrp = new THREE.Group();
+    rotorGrp.position.y = 2.95;
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.48, 2.55, 32), carbonMat);
+    rotorGrp.add(drum);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 3.45, 20), steelMat);
+    rotorGrp.add(shaft);
+    for (let f = 0; f < 12; f++) {
+      const a = (f / 12) * Math.PI * 2;
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.35, 0.18), steelMat);
+      fin.position.set(Math.cos(a) * 1.50, 0, Math.sin(a) * 1.50);
+      fin.rotation.y = -a;
+      rotorGrp.add(fin);
+    }
+    [-1.12, 0, 1.12].forEach((ry) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.06, 10, 40), fluxGlow);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = ry;
+      rotorGrp.add(ring);
+    });
+    vault.add(rotorGrp);
+
+    // Upper & Lower Superconducting YBCO Maglev Bearing Stator Coils + Side Copper HV Busbars
+    [1.22, 4.68].forEach((sy) => {
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.16, 12, 36), copperMat);
+      coil.rotation.x = Math.PI / 2;
+      coil.position.y = sy;
+      vault.add(coil);
+    });
+    // Side Power-Electronics Inverter Rack With Brushed Steel Bezel, Glowing Status Bars & Dual Copper Busbars
+    const inv = new THREE.Mesh(new THREE.BoxGeometry(1.25, 2.65, 1.55), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.32, metalness: 0.78 }));
+    inv.position.set(3.55, 1.75, -0.55);
+    vault.add(inv);
+    const invFrame = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.14, 1.62), steelMat);
+    invFrame.position.set(3.55, 3.10, -0.55);
+    vault.add(invFrame);
+    [2.55, 2.15, 1.75].forEach((ly) => {
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.07, 0.08), fluxGlow);
+      led.position.set(3.55, ly, 0.24);
+      vault.add(led);
+    });
+    [-0.85, -0.25].forEach((bz) => {
+      const bus = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.14, 0.16), copperMat);
+      bus.position.set(2.68, 2.55, bz);
+      vault.add(bus);
+    });
+
+    function applyEdition(ed) {
+      fluxGlow.color.setHex(ed.col);
+      fluxGlow.emissive.setHex(ed.em);
+      fluxPt.color.setHex(ed.em);
+    }
+    
+    const CAMS = {
+      hero: { pos: [10.6, 5.2, 11.4], look: [-2.0, 2.7, 0] },
+      maglev: { pos: [3.2, 3.6, 6.0], look: [-3.1, 2.95, 0] },
+      bus: { pos: [5.4, 3.0, 6.4], look: [-0.2, 2.2, 0] },
+    };
+    const EDS = {
+      cyan: { col: 0x67e8f9, em: 0x06b6d4 },
+      copper: { col: 0xfef08a, em: 0xf59e0b },
+      emerald: { col: 0x6ee7b7, em: 0x10b981 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) {
+        rotorGrp.rotation.y += dt * 3.8;
+        rotorGrp.position.y = 2.95 + Math.sin(t * 2.5) * 0.06;
+      }
+      fluxGlow.emissiveIntensity = mode2 ? (2.4 + Math.sin(t * 4.0) * 0.45) : 0.6;
+      fluxPt.intensity = mode2 ? 5.0 : 1.5;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
