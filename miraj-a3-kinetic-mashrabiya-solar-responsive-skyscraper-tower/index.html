@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MIRAJ A3 · Twisting Kinetic Mashrabiya Skyscraper — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #080c18; --panel: rgba(12, 17, 32, 0.84); --border: rgba(217, 119, 6, 0.30); --text: #fffbeb; --muted: #cbd5e1; --accent: #f59e0b; --cyan: #10b981; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 40% 20%, #242442 0%, #0d1224 54%, #060912 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(245, 158, 11, 0.16); color: var(--text); border-color: rgba(245, 158, 11, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(245, 158, 11, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #f59e0b 0%, #10b981 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">MIRAJ A3</span>
+      <span class="brand-tag" data-i18n="brandTag">GULF SUPERTALL · 420M KINETIC TOWER</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Skyline 3/4</button><button class="cam-btn" data-cam="gardens" data-i18n="cam2">Sky Gardens</button><button class="cam-btn" data-cam="crown" data-i18n="cam3">Crown Spire</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">GCC ICONIC ARCHITECTURE · SOLAR SKIN</div>
+    <h1 data-i18n-html="headline">Twisting <em>Mashrabiya</em> Skyscraper</h1>
+    <p class="lede" data-i18n="lede">420-meter twisting Gulf supertall tower wrapped in golden-bronze kinetic solar shading fins with illuminated emerald sky-gardens and a gleaming crown spire.</p>
+    <div class="section-head"><span data-i18n="secOps">Facade Telemetry</span><span>SOLAR ADAPTIVE</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Kinetic Sun-Fins: TRACK</button>
+      <button class="op-btn active" id="btnMode2">Skyline Gala Glow: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Facade Alloy</span><span id="edName">Desert Bronze</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="bronze"><span class="swatch-dot" style="background:#d97706"></span><span data-i18n="ed1">Desert Bronze</span></button><button class="swatch" data-ed="pearl"><span class="swatch-dot" style="background:#e2e8f0"></span><span data-i18n="ed2">Pearl Titanium</span></button><button class="swatch" data-ed="midnight"><span class="swatch-dot" style="background:#38bdf8"></span><span data-i18n="ed3">Midnight Glass</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Height</div><div class="m-v">420 m</div></div><div><div class="m-k" data-i18n="m2k">Floors</div><div class="m-v">88 Levels</div></div><div><div class="m-k" data-i18n="m3k">Cooling Cut</div><div class="m-v">-38%</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Supertall 3D Showcase →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle kinetic solar louvers & tower alloy</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"GULF SUPERTALL · 420M KINETIC TOWER","cam1":"Skyline 3/4","cam2":"Sky Gardens","cam3":"Crown Spire","eyebrow":"GCC ICONIC ARCHITECTURE · SOLAR SKIN","headline":"Twisting <em>Mashrabiya</em> Skyscraper","lede":"420-meter twisting Gulf supertall tower wrapped in golden-bronze kinetic solar shading fins with illuminated emerald sky-gardens and a gleaming crown spire.","secOps":"Facade Telemetry","btn1On":"Kinetic Sun-Fins: TRACK","btn1Off":"Kinetic Sun-Fins: OPEN","btn2On":"Skyline Gala Glow: ON","btn2Off":"Skyline Gala Glow: DUSK","secEd":"Facade Alloy","ed1":"Desert Bronze","ed2":"Pearl Titanium","ed3":"Midnight Glass","m1k":"Height","m2k":"Floors","m3k":"Cooling Cut","cta":"Commission Supertall 3D Showcase →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle kinetic solar louvers & tower alloy"},"fa":{"dir":"rtl","brandTag":"آسمان‌خراش ۴۲۰ متری خلیج · نمای مشربیه متحرک","cam1":"نمای برج","cam2":"باغ معلق","cam3":"تاج برج","eyebrow":"معماری شاخص خلیج فارس · پوسته هوشمند خورشیدی","headline":"برج پیچان <em>مشربیه</em> معراج","lede":"آسمان‌خراش ۴۲۰ متری پیچان با تیغه‌های سایه‌بان خورشیدی برنزی متحرک، باغ‌های معلق سبز نورپردازی‌شده و تاج مرتفع طلایی.","secOps":"تله‌متری نما","btn1On":"سایه‌بان خورشیدی: ردیاب","btn1Off":"سایه‌بان خورشیدی: باز","btn2On":"نورپردازی شبانه برج: روشن","btn2Off":"نورپردازی شبانه برج: غروب","secEd":"آلیاژ نما","ed1":"برنز کویری","ed2":"تیتانیوم مروارید","ed3":"شیشه شب","m1k":"ارتفاع کل","m2k":"تعداد طبقات","m3k":"کاهش سرمایش","cta":"سفارش دوقلوی سه‌بعدی برج و املاک ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · نمای متحرک و نور برج را تست کنید"},"ar":{"dir":"rtl","brandTag":"ناطحة سحاب خليجية 420م · مشربية حركية","cam1":"البرج","cam2":"الحدائق المعلقة","cam3":"القمة","eyebrow":"عمارة خليجية أيقونية · واجهة شمسية ذكية","headline":"برج <em>المشربية</em> الملتف الشاهق","lede":"ناطحة سحاب بارتفاع 420 متراً ملتفة بواجهات مشربية برونزية متحركة للتظليل الشمسي وحدائق سماوية مضاءة وبرج تاج ذهبي.","secOps":"تحكم الواجهة","btn1On":"شفرات التظليل: تتبع","btn1Off":"شفرات التظليل: مفتوحة","btn2On":"إضاءة الأفق: نشطة","btn2Off":"إضاءة الأفق: هادئة","secEd":"معدن الواجهة","ed1":"برونز صحراوي","ed2":"تيتانيوم لؤلؤي","ed3":"زجاج ليلي","m1k":"الارتفاع","m2k":"الطوابق","m3k":"توفير التبريد","cta":"اطلب عرضاً ثلاثي الأبعاد للأبراج ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · اختبر شفرات المشربية المتحركة ومعدن الواجهة"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x090d1a, 0.017);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(12.8, 7.2, 16.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.35, 5.3, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 5.5;
+    controls.maxDistance = 32;
+
+    scene.add(new THREE.AmbientLight(0xfde68a, 0.72));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 2.45);
+    sun.position.set(12, 18, 12);
+    scene.add(sun);
+    const towerLight = new THREE.PointLight(0xf59e0b, 3.4, 20);
+    towerLight.position.set(-2.2, 5.2, 3.0);
+    scene.add(towerLight);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.3);
+    rim.position.set(-12, 10, -10);
+    scene.add(rim);
+
+    const plaza = new THREE.Mesh(
+      new THREE.CylinderGeometry(14, 14.4, 0.3, 64),
+      new THREE.MeshStandardMaterial({ color: 0x141b2d, roughness: 0.68, metalness: 0.18 })
+    );
+    plaza.position.y = -0.15;
+    scene.add(plaza);
+
+    const tower = new THREE.Group();
+    tower.position.set(-2.25, 0, 0);
+    scene.add(tower);
+
+    const finMat = new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0x78350f, emissiveIntensity: 0.22, metalness: 0.65, roughness: 0.24 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, emissive: 0x0284c7, emissiveIntensity: 0.35, metalness: 0.55, roughness: 0.16 });
+    const glowBandMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 1.8 });
+    const gardenMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x047857, emissiveIntensity: 0.65, roughness: 0.5 });
+
+    // Sculptural Granite Waterfront Podium & Reflecting Pool Ring
+    const pod = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.55, 0.65, 8), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 }));
+    pod.position.y = 0.32;
+    tower.add(pod);
+
+    // 14 Stacked Gently Twisting Architectural Floor Modules With Kinetic Bronze Shading Fins!
+    const kineticFins = [];
+    const tiers = 14;
+    for (let i = 0; i < tiers; i++) {
+      const frac = i / (tiers - 1);
+      const y = 0.95 + i * 0.56;
+      const w = 2.65 * (1 - frac * 0.42);
+      const twist = frac * Math.PI * 0.45;
+      const tierGroup = new THREE.Group();
+      tierGroup.position.y = y;
+      tierGroup.rotation.y = twist;
+      tower.add(tierGroup);
+
+      // Curtain-Wall Glass Core Floor Plate
+      const core = new THREE.Mesh(new THREE.BoxGeometry(w, 0.48, w), glassMat);
+      tierGroup.add(core);
+
+      // Warm Illuminated Slab Edge Ring (or Emerald Sky-Garden Terrace on Floors 5 & 10!)
+      const isGarden = i === 4 || i === 9;
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(w + 0.16, 0.10, w + 0.16), isGarden ? gardenMat : glowBandMat);
+      slab.position.y = 0.26;
+      tierGroup.add(slab);
+
+      // 4 Kinetic Solar Mashrabiya Fins Along Outer Edges
+      for (let side = 0; side < 4; side++) {
+        const sWrap = new THREE.Group();
+        sWrap.rotation.y = (side / 4) * Math.PI * 2;
+        tierGroup.add(sWrap);
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(w * 0.72, 0.42, 0.08), finMat);
+        fin.position.set(0, 0, w * 0.54);
+        sWrap.add(fin);
+        kineticFins.push(fin);
+      }
+    }
+
+    // Gleaming Architectural Crown Finial, Aviation Spire & Glowing Beacon Sphere
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.85, 1.35, 4), finMat);
+    crown.position.y = 9.2;
+    crown.rotation.y = Math.PI * 0.45;
+    tower.add(crown);
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 1.65, 10), glowBandMat);
+    spire.position.y = 10.6;
+    tower.add(spire);
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+    beacon.position.y = 11.46;
+    tower.add(beacon);
+
+    function applyEdition(ed) {
+      finMat.color.setHex(ed.fin);
+      finMat.emissive.setHex(ed.glow);
+    }
+    
+    const CAMS = {
+      hero: { pos: [12.8, 7.2, 16.8], look: [-1.35, 5.3, 0] },
+      gardens: { pos: [5.4, 4.4, 6.2], look: [-2.25, 3.8, 0] },
+      crown: { pos: [5.6, 9.6, 6.8], look: [-2.25, 8.8, 0] },
+    };
+    const EDS = {
+      bronze: { fin: 0xd97706, glow: 0x78350f },
+      pearl: { fin: 0xe2e8f0, glow: 0x334155 },
+      midnight: { fin: 0x38bdf8, glow: 0x0369a1 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      const fTilt = mode1 ? Math.sin(t * 1.2) * 0.32 : 0.0;
+      kineticFins.forEach((f) => { f.rotation.x = fTilt; });
+      glowBandMat.emissiveIntensity = mode2 ? 1.85 : 0.45;
+      towerLight.intensity = mode2 ? 3.4 : 0.9;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
