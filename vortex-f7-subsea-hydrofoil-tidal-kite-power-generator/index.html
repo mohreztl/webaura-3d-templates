@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VORTEX F7 · Subsea Hydrofoil Tidal-Kite Generator — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #041118; --panel: rgba(6, 22, 32, 0.82); --border: rgba(45, 212, 191, 0.28); --text: #f0fdfa; --muted: #cbd5e1; --accent: #2dd4bf; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 42% 22%, #0c3547 0%, #061b26 55%, #030c12 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(45, 212, 191, 0.16); color: var(--text); border-color: rgba(45, 212, 191, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(45, 212, 191, 0.16); border-color: rgba(45, 212, 191, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(45, 212, 191, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #2dd4bf 0%, #38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">VORTEX F7</span>
+      <span class="brand-tag" data-i18n="brandTag">1.2 MW SUBSEA TIDAL KITE</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Kite Flight</button><button class="cam-btn" data-cam="turbines" data-i18n="cam2">Nacelles</button><button class="cam-btn" data-cam="anchor" data-i18n="cam3">Seabed Hub</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">OCEAN RENEWABLE ENERGY · FIGURE-8 FLIGHT</div>
+    <h1 data-i18n-html="headline">Subsea <em>Tidal-Kite</em> Hydro Generator</h1>
+    <p class="lede" data-i18n="lede">Autonomous carbon hydrofoil wing sweeping figure-8 arcs across low-velocity ocean currents, driving twin bronze underwater turbines tethered to a seabed export hub.</p>
+    <div class="section-head"><span data-i18n="secOps">Hydrofoil Telemetry</span><span>1.2 MW PEAK</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Figure-8 Flight: ON</button>
+      <button class="op-btn active" id="btnMode2">Twin Turbines: 480 RPM</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Foil Coating</span><span id="edName">Marine Cobalt</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="cobalt"><span class="swatch-dot" style="background:#0ea5e9"></span><span data-i18n="ed1">Marine Cobalt</span></button><button class="swatch" data-ed="amber"><span class="swatch-dot" style="background:#f59e0b"></span><span data-i18n="ed2">Subsea Gold</span></button><button class="swatch" data-ed="teal"><span class="swatch-dot" style="background:#14b8a6"></span><span data-i18n="ed3">Abyssal Teal</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Wing Span</div><div class="m-v">14.2 m</div></div><div><div class="m-k" data-i18n="m2k">Depth</div><div class="m-v">45 m</div></div><div><div class="m-k" data-i18n="m3k">Rated Power</div><div class="m-v">1.2 MW</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Ocean-Tech 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle figure-8 flight & turbines</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"1.2 MW SUBSEA TIDAL KITE","cam1":"Kite Flight","cam2":"Nacelles","cam3":"Seabed Hub","eyebrow":"OCEAN RENEWABLE ENERGY · FIGURE-8 FLIGHT","headline":"Subsea <em>Tidal-Kite</em> Hydro Generator","lede":"Autonomous carbon hydrofoil wing sweeping figure-8 arcs across low-velocity ocean currents, driving twin bronze underwater turbines tethered to a seabed export hub.","secOps":"Hydrofoil Telemetry","btn1On":"Figure-8 Flight: ON","btn1Off":"Figure-8 Flight: HOVER","btn2On":"Twin Turbines: 480 RPM","btn2Off":"Twin Turbines: BRAKE","secEd":"Foil Coating","ed1":"Marine Cobalt","ed2":"Subsea Gold","ed3":"Abyssal Teal","m1k":"Wing Span","m2k":"Depth","m3k":"Rated Power","cta":"Commission Ocean-Tech 3D Twin →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle figure-8 flight & turbines"},"fa":{"dir":"rtl","brandTag":"کایت زیردریایی انرژی جزرومدی ۱.۲ مگاوات","cam1":"پرواز کایت","cam2":"توربین‌ها","cam3":"بست بستر","eyebrow":"انرژی تجدیدپذیر اقیانوس · مسیر پرواز ۸ انگلیسی","headline":"ژنراتور <em>کایت جزرومدی</em> زیردریایی","lede":"بال هیدروفویل کربنی خودران که با حرکت پیوسته در جریان‌های آرام دریا، دو توربین برنزی زیربال را می‌چرخاند و برق را از طریق کابل به بستر منتقل می‌کند.","secOps":"تله‌متری هیدروفویل","btn1On":"پرواز مسیر ۸: فعال","btn1Off":"پرواز مسیر ۸: ثابت","btn2On":"توربین‌های دوقلو: فعال","btn2Off":"توربین‌های دوقلو: ترمز","secEd":"پوشش بال","ed1":"آبی اقیانوسی","ed2":"طلایی دریایی","ed3":"فیروزه‌ای عمیق","m1k":"طول بال","m2k":"عمق استقرار","m3k":"توان نامی","cta":"سفارش دوقلوی سه‌بعدی انرژی دریا ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · پرواز کایت و توربین را تست کنید"},"ar":{"dir":"rtl","brandTag":"طائرة مد وجزر تحت البحر 1.2 ميغاواط","cam1":"مسار الطيران","cam2":"التوربينات","cam3":"قاعدة القاع","eyebrow":"طاقة المحيطات المتجددة · مسار رقم 8","headline":"مولّد <em>طائرة المد والجزر</em> المائية","lede":"جناح هيدروفويل كربوني ذاتي القيادة يحلق في التيارات البحرية لتشغيل توربينين برونزيين مرتبطين بكابل طاقة إلى محطة قاع البحر.","secOps":"تحكم الهيدروفويل","btn1On":"تحليق مسار 8: نشط","btn1Off":"تحليق مسار 8: ثابت","btn2On":"التوربينات المزدوجة: نشطة","btn2Off":"التوربينات المزدوجة: توقف","secEd":"طلاء الجناح","ed1":"أزرق بحري","ed2":"ذهبي أعماق","ed3":"فيروزي داكن","m1k":"باع الجناح","m2k":"العمق","m3k":"القدرة","cta":"اطلب توأماً لتقنية المحيطات ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · اختبر مسار التحليق ودوران التوربينات"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x04141d, 0.024);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(9.4, 5.5, 11.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    renderer.shadowMap.enabled = true;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-0.9, 2.5, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 4.5;
+    controls.maxDistance = 24;
+
+    scene.add(new THREE.AmbientLight(0x5eead4, 0.72));
+    const causticTop = new THREE.DirectionalLight(0xe0f2fe, 2.6);
+    causticTop.position.set(8, 16, 8);
+    scene.add(causticTop);
+    const tealGlow = new THREE.PointLight(0x2dd4bf, 3.0, 16);
+    tealGlow.position.set(-1.0, 3.6, 2.5);
+    scene.add(tealGlow);
+
+    const seabed = new THREE.Mesh(
+      new THREE.CylinderGeometry(16, 16.4, 0.35, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0b222e, roughness: 0.85, metalness: 0.12 })
+    );
+    seabed.position.y = -0.18;
+    scene.add(seabed);
+
+    const grid = new THREE.GridHelper(26, 26, 0x155e75, 0x0a2533);
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    const root = new THREE.Group();
+    root.position.set(-2.05, 0, 0);
+    scene.add(root);
+
+    const wingMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.25, metalness: 0.45, roughness: 0.22 });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.55, roughness: 0.3 });
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.28, metalness: 0.68, roughness: 0.2 });
+    const tetherMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x0d9488, emissiveIntensity: 0.85 });
+
+    // Heavy Tripod Seabed Gravity Foundation & Export Cable Joint
+    const hubBase = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.25, 0.72, 24), carbonMat);
+    hubBase.position.y = 0.36;
+    root.add(hubBase);
+
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + 0.4;
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.28, 0.42), carbonMat);
+      leg.position.set(Math.cos(a) * 1.3, 0.16, Math.sin(a) * 1.3);
+      leg.rotation.y = -a;
+      root.add(leg);
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 0.22, 16), bronzeMat);
+      pad.position.set(Math.cos(a) * 2.25, 0.11, Math.sin(a) * 2.25);
+      root.add(pad);
+    }
+
+    const swivel = new THREE.Mesh(new THREE.SphereGeometry(0.38, 20, 20), bronzeMat);
+    swivel.position.y = 0.85;
+    root.add(swivel);
+
+    // Subtle figure-8 flight path trajectory ring floating in current
+    const pathPts = [];
+    for (let i = 0; i <= 72; i++) {
+      const th = (i / 72) * Math.PI * 2;
+      pathPts.push(new THREE.Vector3(Math.sin(th) * 3.1, 3.8 + Math.sin(th * 2) * 0.85, Math.cos(th) * 0.65));
+    }
+    const trajGeo = new THREE.BufferGeometry().setFromPoints(pathPts);
+    const trajLine = new THREE.Line(trajGeo, new THREE.LineBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.45 }));
+    root.add(trajLine);
+
+    // Dynamic Tether Umbilical Cylinder (updated each frame between swivel & kite)
+    const tetherMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.055, 1, 12), tetherMat);
+    root.add(tetherMesh);
+
+    // Autonomous Swept Hydrofoil Tidal Kite Assembly
+    const kite = new THREE.Group();
+    kite.position.set(0, 3.8, 0.45);
+    root.add(kite);
+
+    // Main Swept Hydrofoil Wing
+    const wingShape = new THREE.Shape();
+    wingShape.moveTo(-3.4, -0.35);
+    wingShape.lineTo(0, 0.65);
+    wingShape.lineTo(3.4, -0.35);
+    wingShape.lineTo(3.25, -0.82);
+    wingShape.lineTo(0, -0.18);
+    wingShape.lineTo(-3.25, -0.82);
+    wingShape.closePath();
+    const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 2 });
+    wingGeo.rotateX(Math.PI / 2);
+    const wing = new THREE.Mesh(wingGeo, wingMat);
+    wing.position.y = 0.1;
+    kite.add(wing);
+
+    // Central Fuselage Pod + Rear Rudder Stabilizer Boom
+    const fuselage = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.9, 12, 20), carbonMat);
+    fuselage.rotation.x = Math.PI / 2;
+    fuselage.position.set(0, 0.04, -0.35);
+    kite.add(fuselage);
+
+    const vTail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.85, 0.65), wingMat);
+    vTail.position.set(0, 0.35, -1.65);
+    kite.add(vTail);
+
+    const hTail = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.07, 0.45), wingMat);
+    hTail.position.set(0, 0.15, -1.72);
+    kite.add(hTail);
+
+    // Wingtip Strobe Nav Lights
+    [-3.32, 3.32].forEach((wx) => {
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.10, 12, 12), new THREE.MeshBasicMaterial({ color: 0x5eead4 }));
+      tip.position.set(wx, 0.05, 0.52);
+      kite.add(tip);
+    });
+
+    // Twin Under-Wing Counter-Rotating Bronze Hydro-Turbines
+    const rotors = [];
+    [-1.35, 1.35].forEach((tx, idx) => {
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.65, 0.32), carbonMat);
+      strut.position.set(tx, -0.34, 0.1);
+      kite.add(strut);
+
+      const nacelle = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.95, 20), carbonMat);
+      nacelle.rotation.x = Math.PI / 2;
+      nacelle.position.set(tx, -0.68, 0.05);
+      kite.add(nacelle);
+
+      const shroud = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.06, 12, 28), wingMat);
+      shroud.position.set(tx, -0.68, 0.45);
+      kite.add(shroud);
+
+      const rGroup = new THREE.Group();
+      rGroup.position.set(tx, -0.68, 0.45);
+      kite.add(rGroup);
+      rotors.push({ group: rGroup, dir: idx === 0 ? 1 : -1 });
+
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), bronzeMat);
+      rGroup.add(nose);
+      for (let b = 0; b < 5; b++) {
+        const a = (b / 5) * Math.PI * 2;
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.46, 0.03), bronzeMat);
+        blade.position.set(Math.cos(a) * 0.25, Math.sin(a) * 0.25, 0);
+        blade.rotation.z = a - Math.PI / 2;
+        blade.rotation.x = 0.35;
+        rGroup.add(blade);
+      }
+    });
+
+    // Drifting Subsea Bioluminescent Current Particles
+    const currents = [];
+    for (let i = 0; i < 32; i++) {
+      const p = new THREE.Mesh(
+        new THREE.SphereGeometry(0.055, 6, 6),
+        new THREE.MeshBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.6 })
+      );
+      p.position.set((Math.random() - 0.5) * 11, 0.8 + Math.random() * 5.2, (Math.random() - 0.5) * 9);
+      root.add(p);
+      currents.push(p);
+    }
+
+    const pAnchor = new THREE.Vector3(0, 0.85, 0);
+    const pKite = new THREE.Vector3();
+    const upVec = new THREE.Vector3(0, 1, 0);
+
+    function applyEdition(ed) {
+      wingMat.color.setHex(ed.wing);
+      wingMat.emissive.setHex(ed.glow);
+    }
+    
+    const CAMS = {
+      hero: { pos: [8.6, 5.2, 10.6], look: [-0.9, 2.5, 0] },
+      turbines: { pos: [3.2, 3.6, 5.4], look: [-1.1, 3.5, 0.4] },
+      anchor: { pos: [4.6, 2.4, 5.8], look: [-1.1, 0.8, 0] },
+    };
+    const EDS = {
+      cobalt: { wing: 0x0ea5e9, glow: 0x0369a1 },
+      amber: { wing: 0xf59e0b, glow: 0xb45309 },
+      teal: { wing: 0x14b8a6, glow: 0x0f766e },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      const ph = mode1 ? t * 0.55 : 0.35;
+      const kx = Math.sin(ph) * 2.25;
+      const ky = 3.85 + Math.sin(ph * 2) * 0.72;
+      const kz = Math.cos(ph) * 0.55;
+      kite.position.set(kx, ky, kz);
+      kite.rotation.z = -Math.cos(ph) * 0.34;
+      kite.rotation.x = Math.cos(ph * 2) * 0.16;
+
+      pKite.set(kx, ky - 0.18, kz);
+      const dist = pAnchor.distanceTo(pKite);
+      tetherMesh.scale.set(1, dist, 1);
+      tetherMesh.position.copy(pAnchor).add(pKite).multiplyScalar(0.5);
+      tetherMesh.quaternion.setFromUnitVectors(upVec, pKite.clone().sub(pAnchor).normalize());
+
+      if (mode2) {
+        rotors.forEach((r) => { r.group.rotation.z += dt * 7.5 * r.dir; });
+      }
+      currents.forEach((p) => {
+        p.position.z -= dt * 1.4;
+        if (p.position.z < -4.5) p.position.z = 4.5;
+      });
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
