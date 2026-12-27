@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bavaria V4 — Autonomous Carbon VTOL Medevac Aircraft | WebAura 3D Lab #269</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #060b12; --panel: rgba(10, 18, 28, 0.82); --border: rgba(56, 189, 248, 0.30); --text: #f0f7fc; --muted: #93adc2; --accent: #fb7185; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 30% 24%, #112438 0%, #07111d 52%, #04070d 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(56, 189, 248, 0.16); color: var(--text); border-color: rgba(56, 189, 248, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(56, 189, 248, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #38bdf8 0%, #fb7185 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">BAVARIA V4</span>
+      <span class="brand-tag" data-i18n="brandTag">AUTONOMOUS MEDEVAC · CARBON TILT-ROTOR VTOL</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Helipad 3/4</button><button class="cam-btn" data-cam="biopod" data-i18n="cam2">Cryo Bio-Pod</button><button class="cam-btn" data-cam="rotors" data-i18n="cam3">Tilt Rotors</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MEDTECH AEROSPACE 3D LAB</div>
+    <h1 data-i18n-html="headline">Carbon <em>VTOL Medevac</em> Drone</h1>
+    <p class="lede" data-i18n="lede">Autonomous carbon-fiber tilt-rotor aircraft engineered for sub-12-minute inter-hospital organ & trauma logistics with stabilized thermal cryo-pod.</p>
+    <div class="section-head"><span data-i18n="secOps">FLIGHT ENVELOPE</span><span>240 KM/H · DUAL REDUNDANT</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Rotors: CRUISE SPIN</button>
+      <button class="op-btn active" id="btnMode2">Nacelles: VTOL HOVER</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">LIVERY EDITION</span><span id="edName">ALPINE RESCUE WHITE</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="rescue"><span class="swatch-dot" style="background:#e8eff5"></span><span data-i18n="ed1">Rescue White</span></button><button class="swatch" data-ed="carbon"><span class="swatch-dot" style="background:#28323e"></span><span data-i18n="ed2">Raw Carbon</span></button><button class="swatch" data-ed="cobalt"><span class="swatch-dot" style="background:#2563eb"></span><span data-i18n="ed3">Med Cobalt</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">CRUISE</div><div class="m-v">240 km/h</div></div><div><div class="m-k" data-i18n="m2">CRYO POD</div><div class="m-v">+4.0°C ±0.1</div></div><div><div class="m-k" data-i18n="m3">RANGE</div><div class="m-v">185 km</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Aerospace & MedTech 3D Lab →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit helipad · Scroll to inspect rotors</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"brandTag":"AUTONOMOUS MEDEVAC · CARBON TILT-ROTOR VTOL","cam1":"Helipad 3/4","cam2":"Cryo Bio-Pod","cam3":"Tilt Rotors","eyebrow":"MEDTECH AEROSPACE 3D LAB","headline":"Carbon <em>VTOL Medevac</em> Drone","lede":"Autonomous carbon-fiber tilt-rotor aircraft engineered for sub-12-minute inter-hospital organ & trauma logistics with stabilized thermal cryo-pod.","secOps":"FLIGHT ENVELOPE","b1On":"Rotors: CRUISE SPIN","b1Off":"Rotors: IDLE","b2On":"Nacelles: VTOL HOVER","b2Off":"Nacelles: FORWARD WING","secEd":"LIVERY EDITION","ed1":"Rescue White","ed2":"Raw Carbon","ed3":"Med Cobalt","m1":"CRUISE","m2":"CRYO POD","m3":"RANGE","cta":"Commission Aerospace & MedTech 3D Lab →","hint":"Drag to orbit helipad · Scroll to inspect rotors"},"fa":{"brandTag":"آمبولانس هوایی خودران · عمودپرواز کربنی","cam1":"نمای هلی‌پد","cam2":"کپسول زیستی","cam3":"روتورهای کج‌شونده","eyebrow":"لابراتوار سه‌بعدی هوافضا و پزشکی","headline":"پهپاد عمودپرواز <em>اورژانس</em> باواریا","lede":"پرنده کربنی خودران با چهار روتور کج‌شونده و محفظه برودتی پایدار برای انتقال زیر ۱۲ دقیقه‌ای اعضای حیاتی بین بیمارستان‌ها.","secOps":"وضعیت پرواز","b1On":"روتورها: چرخش کروز","b1Off":"روتورها: توقف","b2On":"ناسل‌ها: هاور عمودی","b2Off":"ناسل‌ها: پرواز افقی","secEd":"رنگ‌آمیزی بدنه","ed1":"سفید امداد","ed2":"فیبر کربن","ed3":"کبالت پزشکی","m1":"سرعت کروز","m2":"دمای کپسول","m3":"برد پروازی","cta":"سفارش لابراتوار هوافضا و مد‌تک ←","hint":"برای چرخش روی هلی‌پد بکشید · اسکرول برای بزرگ‌نمایی"},"ar":{"brandTag":"إسعاف جوي ذاتي · إقلاع عمودي كربوني","cam1":"مهبط المروحيات","cam2":"الحاوية الحيوية","cam3":"المراوح المائلة","eyebrow":"مختبر الطيران الطبي ثلاثي الأبعاد","headline":"طائرة <em>إسعاف عمودية</em> كربونية","lede":"طائرة ذاتية القيادة من ألياف الكربون بأربعة دوارات مائلة وحاوية تبريد طبية دقيقة لنقل الأعضاء بين المستشفيات بأقل من ١٢ دقيقة.","secOps":"وضع الطيران","b1On":"المراوح: دوران نشط","b1Off":"المراوح: متوقفة","b2On":"المحركات: إقلاع عمودي","b2Off":"المحركات: طيران أفقي","secEd":"طلاء الهيكل","ed1":"أبيض إنقاذ","ed2":"كربون خام","ed3":"كوبالت طبي","m1":"سرعة الطيران","m2":"الحاوية المبردة","m3":"المدى","cta":"اطلب مختبر طيران طبي ثلاثي الأبعاد ←","hint":"اسحب للدوران حول المهبط · مرر للتكبير"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x060c14, 0.028);
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(8.6, 5.2, 9.8);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    document.getElementById('stage').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0.95, 1.35, 0);
+    controls.minDistance = 5.2;
+    controls.maxDistance = 20;
+    controls.maxPolarAngle = Math.PI * 0.485;
+
+    scene.add(new THREE.AmbientLight(0x8bb6d8, 0.92));
+    const key = new THREE.DirectionalLight(0xf5fbff, 2.5);
+    key.position.set(8, 12, 9);
+    scene.add(key);
+    const medRim = new THREE.DirectionalLight(0xfb7185, 1.35);
+    medRim.position.set(-8, 6, -7);
+    scene.add(medRim);
+    const padGlow = new THREE.PointLight(0x38bdf8, 3.2, 12);
+    padGlow.position.set(-1.1, 0.8, 0);
+    scene.add(padGlow);
+
+    const root = new THREE.Group();
+    root.position.set(-1.15, 0, 0);
+    scene.add(root);
+
+    // Rooftop hospital helipad deck with glowing perimeter ring & 'H' stencil
+    const padDeck = new THREE.Mesh(
+      new THREE.CylinderGeometry(4.8, 5.1, 0.36, 48),
+      new THREE.MeshStandardMaterial({ color: 0x16202d, roughness: 0.72, metalness: 0.28 })
+    );
+    padDeck.position.y = -0.18;
+    root.add(padDeck);
+    const padRing = new THREE.Mesh(
+      new THREE.TorusGeometry(4.15, 0.05, 12, 64),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.4 })
+    );
+    padRing.rotation.x = Math.PI / 2;
+    padRing.position.y = 0.02;
+    root.add(padRing);
+    const hMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x94a3b8, emissiveIntensity: 0.25 });
+    for (const hx of [-0.75, 0.75]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.02, 2.2), hMat);
+      bar.position.set(hx, 0.015, 0);
+      root.add(bar);
+    }
+    const hMid = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.02, 0.24), hMat);
+    hMid.position.set(0, 0.015, 0);
+    root.add(hMid);
+
+    // Aircraft hover assembly
+    const craft = new THREE.Group();
+    craft.position.set(0, 1.45, 0);
+    root.add(craft);
+
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe6eef5, metalness: 0.35, roughness: 0.22 });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x1c2430, metalness: 0.72, roughness: 0.28 });
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, emissive: 0x9f1239, emissiveIntensity: 0.55, roughness: 0.25 });
+    const canopyMat = new THREE.MeshPhysicalMaterial({ color: 0x0ea5e9, metalness: 0.15, roughness: 0.05, transmission: 0.65, transparent: true, opacity: 0.78, clearcoat: 1 });
+    const bioGlowMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 1.6 });
+
+    // Sculpted aerodynamic fuselage (ExtrudeGeometry side profile)
+    const fuseShape = new THREE.Shape();
+    fuseShape.moveTo(-2.7, -0.18);
+    fuseShape.lineTo(1.85, -0.34);
+    fuseShape.quadraticCurveTo(2.95, -0.22, 3.05, 0.12);
+    fuseShape.quadraticCurveTo(2.4, 0.62, 1.05, 0.66);
+    fuseShape.lineTo(-1.85, 0.44);
+    fuseShape.lineTo(-2.85, 0.15);
+    fuseShape.closePath();
+    const fuseGeo = new THREE.ExtrudeGeometry(fuseShape, { depth: 1.12, bevelEnabled: true, bevelThickness: 0.22, bevelSize: 0.18, bevelSegments: 5 });
+    fuseGeo.center();
+    const fuselage = new THREE.Mesh(fuseGeo, bodyMat);
+    craft.add(fuselage);
+
+    // Panoramic tinted wrap-around LiDAR/cockpit canopy + dark carbon fairing trim + LED headlights
+    const darkGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x091a2e, emissive: 0x062038, emissiveIntensity: 0.45, metalness: 0.45, roughness: 0.06, clearcoat: 1 });
+    const canopyShape = new THREE.Shape();
+    canopyShape.moveTo(0.45, 0.18);
+    canopyShape.lineTo(2.65, 0.02);
+    canopyShape.quadraticCurveTo(2.45, 0.56, 1.15, 0.68);
+    canopyShape.lineTo(0.45, 0.58);
+    canopyShape.closePath();
+    const canopyGeo = new THREE.ExtrudeGeometry(canopyShape, { depth: 1.48, bevelEnabled: true, bevelThickness: 0.10, bevelSize: 0.08, bevelSegments: 4 });
+    canopyGeo.center();
+    const visor = new THREE.Mesh(canopyGeo, darkGlassMat);
+    visor.position.set(1.55, 0.28, 0);
+    craft.add(visor);
+
+    // Aerodynamic dark carbon side accent strips & glowing cyan LED nose bar
+    for (const sz of [-0.77, 0.77]) {
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.10, 0.05), carbonMat);
+      stripe.position.set(-0.2, -0.22, sz);
+      craft.add(stripe);
+    }
+    const noseLed = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.96), bioGlowMat);
+    noseLed.position.set(2.96, -0.02, 0);
+    craft.add(noseLed);
+
+    // Illuminated red medical cross emblem on both sides of fuselage
+    for (const sz of [-0.79, 0.79]) {
+      const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.17, 0.05), redMat);
+      c1.position.set(0.12, 0.06, sz);
+      craft.add(c1);
+      const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.58, 0.05), redMat);
+      c2.position.set(0.12, 0.06, sz);
+      craft.add(c2);
+    }
+
+    // Underslung stabilized thermal Cryo-Organ Bio-Pod with glowing cyan status bands
+    const podBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 1.15, 12, 24), carbonMat);
+    podBody.rotation.z = Math.PI / 2;
+    podBody.position.set(0.28, -0.58, 0);
+    craft.add(podBody);
+    for (const px of [-0.15, 0.72]) {
+      const podBand = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.04, 10, 28), bioGlowMat);
+      podBand.rotation.y = Math.PI / 2;
+      podBand.position.set(px, -0.58, 0);
+      craft.add(podBand);
+    }
+
+    // Carbon landing skids
+    for (const sz of [-0.68, 0.68]) {
+      const skid = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.95, 12), carbonMat);
+      skid.rotation.z = Math.PI / 2;
+      skid.position.set(0.15, -0.96, sz);
+      craft.add(skid);
+      for (const sx of [-0.75, 0.85]) {
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.62, 10), carbonMat);
+        strut.position.set(sx, -0.66, sz * 0.85);
+        strut.rotation.x = sz > 0 ? -0.25 : 0.25;
+        craft.add(strut);
+      }
+    }
+
+    // Swept tapered carbon main wing + twin boom V-tail with rescue trim strips
+    const wingShape = new THREE.Shape();
+    wingShape.moveTo(-0.55, -3.15);
+    wingShape.lineTo(0.25, -3.15);
+    wingShape.lineTo(0.75, -0.55);
+    wingShape.lineTo(0.75, 0.55);
+    wingShape.lineTo(0.25, 3.15);
+    wingShape.lineTo(-0.55, 3.15);
+    wingShape.lineTo(-0.35, 0.55);
+    wingShape.lineTo(-0.35, -0.55);
+    wingShape.closePath();
+    const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 0.11, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.04, bevelSegments: 2 });
+    wingGeo.rotateX(Math.PI / 2);
+    const mainWing = new THREE.Mesh(wingGeo, carbonMat);
+    mainWing.position.set(0.28, 0.45, 0);
+    craft.add(mainWing);
+    const tailWing = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 3.65), carbonMat);
+    tailWing.position.set(-2.22, 0.35, 0);
+    craft.add(tailWing);
+    const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.72, 0.09), redMat);
+    tailFin.position.set(-2.35, 0.72, 0);
+    tailFin.rotation.z = 0.28;
+    craft.add(tailFin);
+
+    // 4 articulated tilt-ducted coaxial rotors (2 wingtip + 2 tail)
+    const nacelles = [];
+    const blades = [];
+    const rotorCoords = [
+      [0.45, 0.48, 3.15],
+      [0.45, 0.48, -3.15],
+      [-2.18, 0.42, 1.88],
+      [-2.18, 0.42, -1.88],
+    ];
+    for (let idx = 0; idx < rotorCoords.length; idx++) {
+      const [rx, ry, rz] = rotorCoords[idx];
+      const nac = new THREE.Group();
+      nac.position.set(rx, ry, rz);
+      const duct = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.08, 14, 36), bodyMat);
+      duct.rotation.x = Math.PI / 2;
+      nac.add(duct);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.32, 16), carbonMat);
+      nac.add(hub);
+      const strobe = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), idx % 2 === 0 ? redMat : bioGlowMat);
+      strobe.position.set(0, 0, rz > 0 ? 0.78 : -0.78);
+      nac.add(strobe);
+
+      const prop = new THREE.Group();
+      for (let b = 0; b < 3; b++) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.025, 0.11), carbonMat);
+        blade.rotation.y = (b * Math.PI * 2) / 3;
+        prop.add(blade);
+      }
+      const blurDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(0.66, 28),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.18, side: THREE.DoubleSide })
+      );
+      blurDisc.rotation.x = -Math.PI / 2;
+      prop.add(blurDisc);
+      nac.add(prop);
+
+      craft.add(nac);
+      nacelles.push(nac);
+      blades.push({ prop, blurDisc, dir: idx % 2 === 0 ? 1 : -1 });
+    }
+
+    function applyEditionMaterials(e) {
+      bodyMat.color.setHex(e.body);
+      bodyMat.metalness = e.metal;
+      bodyMat.roughness = e.rough;
+    }
+
+    
+    const CAMS = { hero: { pos: [8.6, 5.2, 9.8], look: [0.3, 1.35, 0] }, biopod: { pos: [3.2, 0.9, 4.4], look: [-0.9, 0.9, 0] }, rotors: { pos: [5.4, 3.8, 6.2], look: [-0.8, 1.8, 1.2] } };
+    const EDS = { rescue: { name: 'ALPINE RESCUE WHITE', body: 0xe6eef5, metal: 0.35, rough: 0.22 }, carbon: { name: 'RAW CARBON', body: 0x26313e, metal: 0.72, rough: 0.26 }, cobalt: { name: 'MED COBALT', body: 0x2563eb, metal: 0.55, rough: 0.24 } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTargetPos = null, camTargetLook = null;
+
+    function applyEd(id) {
+      currentEd = id;
+      const e = EDS[id];
+      if (!e) return;
+      applyEditionMaterials(e);
+      document.getElementById('edName').textContent = e.name;
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.ed === id));
+    }
+
+    function applyLang(l) {
+      lang = l;
+      const d = I18N[l] || I18N.en;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const k = el.dataset.i18nHtml;
+        if (d[k]) el.innerHTML = d[k];
+      });
+      document.getElementById('btnMode1').textContent = mode1 ? d.b1On : d.b1Off;
+      document.getElementById('btnMode2').textContent = mode2 ? d.b2On : d.b2Off;
+      document.getElementById('ctaLink').href = 'https://webaura.site/' + l + '/book?scope=3d-web';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CAMS[btn.dataset.cam];
+        if (!c) return;
+        camTargetPos = new THREE.Vector3(...c.pos);
+        camTargetLook = new THREE.Vector3(...c.look);
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyEd(btn.dataset.ed)));
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+    document.getElementById('btnMode1').addEventListener('click', () => {
+      mode1 = !mode1;
+      document.getElementById('btnMode1').classList.toggle('active', mode1);
+      applyLang(lang);
+    });
+    document.getElementById('btnMode2').addEventListener('click', () => {
+      mode2 = !mode2;
+      document.getElementById('btnMode2').classList.toggle('active', mode2);
+      applyLang(lang);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    applyEd(currentEd);
+    applyLang('en');
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.05) { camTargetPos = null; camTargetLook = null; }
+      }
+      
+      const hoverY = mode1 ? 1.55 + Math.sin(t * 2.4) * 0.12 : 0.98;
+      craft.position.y += (hoverY - craft.position.y) * 0.08;
+      const targetTilt = mode2 ? 0.0 : -Math.PI * 0.46;
+      for (const n of nacelles) n.rotation.z += (targetTilt - n.rotation.z) * 0.08;
+      for (const b of blades) {
+        if (mode1) b.prop.rotation.y += 0.38 * b.dir;
+        b.blurDisc.material.opacity = mode1 ? 0.22 : 0.03;
+      }
+      
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+  
+  
+  </script>
+</body>
+</html>
