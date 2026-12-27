@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monaco E2 — Electric Hypercar CFD Wind Tunnel | WebAura 3D Lab #277</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #05070e; --panel: rgba(10, 14, 24, 0.82); --border: rgba(56, 189, 248, 0.30); --text: #f1f6fc; --muted: #8ea6c2; --accent: #38bdf8; --cyan: #f59e0b; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 30% 24%, #132342 0%, #070d1c 52%, #03050a 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(56, 189, 248, 0.16); color: var(--text); border-color: rgba(56, 189, 248, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(56, 189, 248, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #38bdf8 0%, #f59e0b 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">MONACO E2</span>
+      <span class="brand-tag" data-i18n="brandTag">AERODYNAMIC CFD LAB · 0.19 CD HYPERCAR</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Tunnel 3/4</button><button class="cam-btn" data-cam="aero" data-i18n="cam2">Rear Wing</button><button class="cam-btn" data-cam="front" data-i18n="cam3">Splitter</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">AUTOMOTIVE CFD 3D LAB</div>
+    <h1 data-i18n-html="headline">Electric Hypercar <em>Wind Tunnel</em></h1>
+    <p class="lede" data-i18n="lede">Low-slung quad-motor carbon hypercar inside an active laminar CFD wind tunnel with flowing aerodynamic streamlines and articulated swan-neck DRS wing.</p>
+    <div class="section-head"><span data-i18n="secOps">AERO TELEMETRY</span><span>320 KM/H · 1.18T DF</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">CFD Flow: LAMINAR</button>
+      <button class="op-btn active" id="btnMode2">Active DRS Wing: HIGH DF</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">COACHWORK FINISH</span><span id="edName">MONACO SILVER</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="silver"><span class="swatch-dot" style="background:#cbd6e2"></span><span data-i18n="ed1">Monaco Silver</span></button><button class="swatch" data-ed="crimson"><span class="swatch-dot" style="background:#dc2626"></span><span data-i18n="ed2">Rosso Corsa</span></button><button class="swatch" data-ed="emerald"><span class="swatch-dot" style="background:#0f5132"></span><span data-i18n="ed3">British Green</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">DRAG COEFF.</div><div class="m-v">0.19 Cd</div></div><div><div class="m-k" data-i18n="m2">OUTPUT</div><div class="m-v">1,900 HP EV</div></div><div><div class="m-k" data-i18n="m3">0-100 KM/H</div><div class="m-v">1.78 Sec</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Automotive 3D Configurator →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to inspect CFD airflow · Scroll to zoom</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"brandTag":"AERODYNAMIC CFD LAB · 0.19 CD HYPERCAR","cam1":"Tunnel 3/4","cam2":"Rear Wing","cam3":"Splitter","eyebrow":"AUTOMOTIVE CFD 3D LAB","headline":"Electric Hypercar <em>Wind Tunnel</em>","lede":"Low-slung quad-motor carbon hypercar inside an active laminar CFD wind tunnel with flowing aerodynamic streamlines and articulated swan-neck DRS wing.","secOps":"AERO TELEMETRY","b1On":"CFD Flow: LAMINAR","b1Off":"CFD Flow: PAUSED","b2On":"Active DRS Wing: HIGH DF","b2Off":"Active DRS Wing: LOW DRAG","secEd":"COACHWORK FINISH","ed1":"Monaco Silver","ed2":"Rosso Corsa","ed3":"British Green","m1":"DRAG COEFF.","m2":"OUTPUT","m3":"0-100 KM/H","cta":"Commission Automotive 3D Configurator →","hint":"Drag to inspect CFD airflow · Scroll to zoom"},"fa":{"brandTag":"تونل باد آیرودینامیک · ابرخودروی برقی ۰.۱۹ Cd","cam1":"نمای تونل","cam2":"بال عقب","cam3":"اسپلیتر جلو","eyebrow":"لابراتوار سه‌بعدی خودرو و CFD","headline":"ابرخودروی برقی در <em>تونل باد</em>","lede":"ابرخودروی کربنی چهارموتوره در تونل باد آیرودینامیک با خطوط جریان زنده CFD و بال فعال DRS با داون‌فورس ۱۱۸۰ کیلوگرم.","secOps":"تله‌متری آیرودینامیک","b1On":"جریان CFD: لایه‌ای","b1Off":"جریان CFD: متوقف","b2On":"بال DRS: داون‌فورس بالا","b2Off":"بال DRS: سرعت نهایی","secEd":"رنگ بدنه","ed1":"نقره‌ای موناکو","ed2":"قرمز کورسا","ed3":"سبز مسابقه‌ای","m1":"ضریب درگ","m2":"قدرت","m3":"صفر تا صد","cta":"سفارش پیکربندی سه‌بعدی خودرو ←","hint":"برای بررسی جریان هوا بکشید · اسکرول برای بزرگ‌نمایی"},"ar":{"brandTag":"نفق الرياح CFD · سيارة خارقة كهربائية 0.19 Cd","cam1":"نفق الرياح","cam2":"الجناح الخلفي","cam3":"المشتت الأمامي","eyebrow":"مختبر السيارات ثلاثي الأبعاد","headline":"سيارة خارقة في <em>نفق الرياح</em> CFD","lede":"سيارة كهربائية خارقة داخل نفق رياح انسيابي مع خطوط تدفق هواء CFD حية وجناح DRS نشط بقوة تثبيت ١١٨٠ كغ.","secOps":"قياس الديناميكا","b1On":"تدفق CFD: انسيابي","b1Off":"تدفق CFD: متوقف","b2On":"جناح DRS: تثبيت عالٍ","b2Off":"جناح DRS: سرعة قصوى","secEd":"طلاء الهيكل","ed1":"فضي موناكو","ed2":"أحمر كورسا","ed3":"أخضر سباقي","m1":"معامل السحب","m2":"القوة","m3":"التسارع","cta":"اطلب مخصِّص سيارات ثلاثي الأبعاد ←","hint":"اسحب لفحص تدفق الهواء · مرر للتكبير"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(9.4, 4.1, 11.2);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    document.getElementById('stage').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0.55, 1.0, 0);
+    controls.minDistance = 4.8;
+    controls.maxDistance = 18;
+    controls.maxPolarAngle = Math.PI * 0.485;
+
+    scene.add(new THREE.AmbientLight(0x88a8cc, 0.95));
+    const overhead = new THREE.DirectionalLight(0xffffff, 2.5);
+    overhead.position.set(6, 12, 8);
+    scene.add(overhead);
+    const cyanRim = new THREE.DirectionalLight(0x38bdf8, 1.6);
+    cyanRim.position.set(-8, 5, -7);
+    scene.add(cyanRim);
+
+    const root = new THREE.Group();
+    root.position.set(-1.15, 0, 0);
+    scene.add(root);
+
+    // Wind tunnel rolling-road floor platform + illuminated overhead light strip arches
+    const pad = new THREE.Mesh(
+      new THREE.CylinderGeometry(5.4, 5.6, 0.25, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0e1522, roughness: 0.28, metalness: 0.65 })
+    );
+    pad.position.y = -0.12;
+    root.add(pad);
+    const padRing = new THREE.Mesh(
+      new THREE.TorusGeometry(4.75, 0.04, 10, 72),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.4 })
+    );
+    padRing.rotation.x = Math.PI / 2;
+    padRing.position.y = 0.02;
+    root.add(padRing);
+
+    // 3 Wind-tunnel illuminated diffuser light arches
+    const archMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.25 });
+    const archGlow = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x38bdf8, emissiveIntensity: 1.8 });
+    for (const ax of [-2.4, 0, 2.4]) {
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.06, 10, 48, Math.PI), archMat);
+      arch.rotation.y = Math.PI / 2;
+      arch.position.set(ax, 0, 0);
+      root.add(arch);
+      const strip = new THREE.Mesh(new THREE.TorusGeometry(3.32, 0.024, 8, 48, Math.PI), archGlow);
+      strip.rotation.y = Math.PI / 2;
+      strip.position.set(ax, 0, 0);
+      root.add(strip);
+    }
+
+    const paintMat = new THREE.MeshPhysicalMaterial({ color: 0xcbd6e2, metalness: 0.72, roughness: 0.16, clearcoat: 1 });
+    const carbonMat = new THREE.MeshStandardMaterial({ color: 0x18202c, metalness: 0.7, roughness: 0.28 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x091626, metalness: 0.4, roughness: 0.05, clearcoat: 1 });
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xd9a05b, metalness: 0.92, roughness: 0.2 });
+    const tailLedMat = new THREE.MeshStandardMaterial({ color: 0xff4d6d, emissive: 0xf43f5e, emissiveIntensity: 2.8 });
+    const headLedMat = new THREE.MeshStandardMaterial({ color: 0xe0f7ff, emissive: 0x38bdf8, emissiveIntensity: 2.8 });
+
+    // Sculpted low-slung hypercar body (ExtrudeGeometry side silhouette)
+    const car = new THREE.Group();
+    car.position.y = 0.46;
+    root.add(car);
+
+    const bodyShape = new THREE.Shape();
+    bodyShape.moveTo(-2.75, 0.05);
+    bodyShape.lineTo(2.85, -0.02);
+    bodyShape.quadraticCurveTo(3.15, 0.14, 2.75, 0.34);
+    bodyShape.lineTo(1.35, 0.56);
+    bodyShape.quadraticCurveTo(0.45, 0.98, -0.65, 0.94);
+    bodyShape.lineTo(-2.25, 0.58);
+    bodyShape.lineTo(-2.85, 0.42);
+    bodyShape.closePath();
+    const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, { depth: 1.72, bevelEnabled: true, bevelThickness: 0.22, bevelSize: 0.16, bevelSegments: 4 });
+    bodyGeo.center();
+    const bodyMesh = new THREE.Mesh(bodyGeo, paintMat);
+    bodyMesh.position.y = 0.36;
+    car.add(bodyMesh);
+
+    // Teardrop wrap-around dark glass cockpit canopy
+    const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.88, 28, 16), glassMat);
+    canopy.scale.set(1.85, 0.56, 0.92);
+    canopy.position.set(0.05, 0.78, 0);
+    car.add(canopy);
+
+    // Front carbon splitter + rear diffuser + glowing LED blade headlights & taillights
+    const splitter = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.07, 2.22), carbonMat);
+    splitter.position.set(2.65, -0.10, 0);
+    car.add(splitter);
+    const diffuser = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.18, 2.15), carbonMat);
+    diffuser.position.set(-2.65, -0.04, 0);
+    car.add(diffuser);
+    const headLed = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.065, 1.85), headLedMat);
+    headLed.position.set(3.04, 0.14, 0);
+    car.add(headLed);
+    const tailLed = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.065, 1.92), tailLedMat);
+    tailLed.position.set(-2.98, 0.34, 0);
+    car.add(tailLed);
+
+    // Articulated Swan-Neck Active DRS Rear Wing
+    const wingPylons = new THREE.Group();
+    wingPylons.position.set(-2.55, 0.65, 0);
+    car.add(wingPylons);
+    for (const wz of [-0.52, 0.52]) {
+      const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.52, 0.06), carbonMat);
+      pylon.position.set(0, 0.24, wz);
+      wingPylons.add(pylon);
+    }
+    const wingBlade = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.055, 2.26), carbonMat);
+    wingBlade.position.set(-0.08, 0.52, 0);
+    wingPylons.add(wingBlade);
+
+    // 4 deep-dish bronze center-lock wheels with spinning spokes
+    const wheels = [];
+    for (const [wx, wz] of [[1.78, 1.05], [1.78, -1.05], [-1.72, 1.08], [-1.72, -1.08]]) {
+      const wg = new THREE.Group();
+      wg.position.set(wx, -0.02, wz);
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.34, 28), carbonMat);
+      tire.rotation.x = Math.PI / 2;
+      wg.add(tire);
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.36, 20), bronzeMat);
+      rim.rotation.x = Math.PI / 2;
+      wg.add(rim);
+      for (let s = 0; s < 5; s++) {
+        const sp = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.045, 0.38), bronzeMat);
+        sp.rotation.z = (s * Math.PI) / 5;
+        wg.add(sp);
+      }
+      car.add(wg);
+      wheels.push(wg);
+    }
+
+    // 7 flowing cyan-to-amber laminar CFD aerodynamic streamline ribbons over the car
+    const streamMats = [];
+    const streamOffsets = [-0.88, -0.58, -0.28, 0, 0.28, 0.58, 0.88];
+    for (let i = 0; i < streamOffsets.length; i++) {
+      const z = streamOffsets[i];
+      const lift = 1 - Math.abs(z) * 0.45;
+      const pts = [
+        new THREE.Vector3(4.5, 0.32, z),
+        new THREE.Vector3(2.9, 0.48 + lift * 0.28, z),
+        new THREE.Vector3(1.1, 0.85 + lift * 0.65, z),
+        new THREE.Vector3(-0.3, 1.05 + lift * 0.68, z),
+        new THREE.Vector3(-1.8, 0.92 + lift * 0.42, z),
+        new THREE.Vector3(-2.7, 1.15 + lift * 0.35, z),
+        new THREE.Vector3(-4.6, 1.35 + lift * 0.38, z),
+      ];
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const mat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xfbbf24, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending });
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 52, 0.022, 6, false), mat);
+      root.add(tube);
+      streamMats.push(mat);
+    }
+
+    function applyEditionMaterials(e) {
+      paintMat.color.setHex(e.paint);
+      paintMat.metalness = e.metal;
+    }
+
+    
+    const CAMS = { hero: { pos: [9.4, 4.1, 11.2], look: [0.55, 1.0, 0] }, aero: { pos: [-6.4, 2.8, 5.2], look: [-1.4, 0.95, 0] }, front: { pos: [6.4, 1.6, 4.4], look: [-0.4, 0.65, 0] } };
+    const EDS = { silver: { name: 'MONACO SILVER', paint: 0xcbd6e2, metal: 0.72 }, crimson: { name: 'ROSSO CORSA', paint: 0xdc2626, metal: 0.48 }, emerald: { name: 'BRITISH GREEN', paint: 0x0f5132, metal: 0.56 } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTargetPos = null, camTargetLook = null;
+
+    function applyEd(id) {
+      currentEd = id;
+      const e = EDS[id];
+      if (!e) return;
+      applyEditionMaterials(e);
+      document.getElementById('edName').textContent = e.name;
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.ed === id));
+    }
+
+    function applyLang(l) {
+      lang = l;
+      const d = I18N[l] || I18N.en;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const k = el.dataset.i18nHtml;
+        if (d[k]) el.innerHTML = d[k];
+      });
+      document.getElementById('btnMode1').textContent = mode1 ? d.b1On : d.b1Off;
+      document.getElementById('btnMode2').textContent = mode2 ? d.b2On : d.b2Off;
+      document.getElementById('ctaLink').href = 'https://webaura.site/' + l + '/book?scope=3d-web';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CAMS[btn.dataset.cam];
+        if (!c) return;
+        camTargetPos = new THREE.Vector3(...c.pos);
+        camTargetLook = new THREE.Vector3(...c.look);
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyEd(btn.dataset.ed)));
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+    document.getElementById('btnMode1').addEventListener('click', () => {
+      mode1 = !mode1;
+      document.getElementById('btnMode1').classList.toggle('active', mode1);
+      applyLang(lang);
+    });
+    document.getElementById('btnMode2').addEventListener('click', () => {
+      mode2 = !mode2;
+      document.getElementById('btnMode2').classList.toggle('active', mode2);
+      applyLang(lang);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    applyEd(currentEd);
+    applyLang('en');
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.05) { camTargetPos = null; camTargetLook = null; }
+      }
+      
+      if (mode1) {
+        for (const w of wheels) w.rotation.z -= 0.28;
+      }
+      for (let i = 0; i < streamMats.length; i++) {
+        streamMats[i].opacity = mode1 ? 0.45 + 0.35 * Math.sin(t * 5 - i * 0.6) : 0.14;
+      }
+      const targetAngle = mode2 ? 0.28 : 0.02;
+      wingBlade.rotation.z += (targetAngle - wingBlade.rotation.z) * 0.1;
+      
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+  
+  
+  </script>
+</body>
+</html>
