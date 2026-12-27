@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOVEREIGN M195 · Floating Solar Eco-Atoll Sanctuary — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #06151f; --panel: rgba(9, 24, 34, 0.84); --border: rgba(20, 184, 166, 0.30); --text: #f0fdfa; --muted: #cbd5e1; --accent: #14b8a6; --cyan: #fbbf24; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 40% 22%, #133b4d 0%, #091d29 56%, #040d14 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(20, 184, 166, 0.16); color: var(--text); border-color: rgba(20, 184, 166, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(20, 184, 166, 0.16); border-color: rgba(20, 184, 166, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(20, 184, 166, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #14b8a6 0%, #fbbf24 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">SOVEREIGN M195</span>
+      <span class="brand-tag" data-i18n="brandTag">MILESTONE #195 · FLOATING ECO-ATOLL</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Atoll 3/4</button><button class="cam-btn" data-cam="petals" data-i18n="cam2">Solar Petals</button><button class="cam-btn" data-cam="aerial" data-i18n="cam3">Aerial Ring</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MILESTONE 195 · NET-POSITIVE MARINE SANCTUARY</div>
+    <h1 data-i18n-html="headline">Floating <em>Solar</em> Eco-Atoll</h1>
+    <p class="lede" data-i18n="lede">Self-sufficient circular floating marine sanctuary uniting a glowing white tensile central pavilion, 8 cantilevered overwater teak villas, turquoise lagoon ring, and radial solar petals.</p>
+    <div class="section-head"><span data-i18n="secOps">Atoll Microgrid</span><span>100% OFF-GRID</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Evening Lanterns: ON</button>
+      <button class="op-btn active" id="btnMode2">Solar Track Tilt: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Pavilion Trim</span><span id="edName">Warm Teak</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="teak"><span class="swatch-dot" style="background:#b47b44"></span><span data-i18n="ed1">Warm Teak</span></button><button class="swatch" data-ed="pearl"><span class="swatch-dot" style="background:#e2e8f0"></span><span data-i18n="ed2">Pearl Shell</span></button><button class="swatch" data-ed="emerald"><span class="swatch-dot" style="background:#0f766e"></span><span data-i18n="ed3">Lagoon Emerald</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Solar Grid</div><div class="m-v">1.8 MWp</div></div><div><div class="m-k" data-i18n="m2k">Fresh Water</div><div class="m-v">120 m³/d</div></div><div><div class="m-k" data-i18n="m3k">Villas</div><div class="m-v">8 Suites</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Hospitality 3D Flagship →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle evening lagoon lights & solar petals</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"MILESTONE #195 · FLOATING ECO-ATOLL","cam1":"Atoll 3/4","cam2":"Solar Petals","cam3":"Aerial Ring","eyebrow":"MILESTONE 195 · NET-POSITIVE MARINE SANCTUARY","headline":"Floating <em>Solar</em> Eco-Atoll","lede":"Self-sufficient circular floating marine sanctuary uniting a glowing white tensile central pavilion, 8 cantilevered overwater teak villas, turquoise lagoon ring, and radial solar petals.","secOps":"Atoll Microgrid","btn1On":"Evening Lanterns: ON","btn1Off":"Evening Lanterns: DAY","btn2On":"Solar Track Tilt: ON","btn2Off":"Solar Track Tilt: FLAT","secEd":"Pavilion Trim","ed1":"Warm Teak","ed2":"Pearl Shell","ed3":"Lagoon Emerald","m1k":"Solar Grid","m2k":"Fresh Water","m3k":"Villas","cta":"Commission Hospitality 3D Flagship →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle evening lagoon lights & solar petals"},"fa":{"dir":"rtl","brandTag":"رکورد ۱۹۵ · جزیره شناور خورشیدی و اکو-ریزورت","cam1":"نمای جزیره","cam2":"گلبرگ خورشیدی","cam3":"نمای هوایی","eyebrow":"پروژه شاخص ۱۹۵ · معماری دریایی خودکفا","headline":"جزیره شناور <em>خورشیدی</em> ساورین","lede":"جزیره دایره‌ای خودکفای دریایی شامل پاویون چادری نورانی مرکزی، ۸ ویلای شناور چوب ساج روی تالاب فیروزه‌ای و حلقه گلبرگ‌های خورشیدی آب‌شیرین‌کن.","secOps":"ریزشبکه جزیره","btn1On":"نور شبانه تالاب: روشن","btn1Off":"نور شبانه تالاب: روز","btn2On":"ردیاب پنل خورشیدی: فعال","btn2Off":"ردیاب پنل خورشیدی: ثابت","secEd":"پوشش عرشه","ed1":"چوب ساج گرم","ed2":"سفید صدفی","ed3":"زمردی تالاب","m1k":"تولید برق","m2k":"آب شیرین","m3k":"ویلاها","cta":"سفارش پروژه شاخص گردشگری سه‌بعدی ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · نور شبانه و پنل‌های خورشیدی را تست کنید"},"ar":{"dir":"rtl","brandTag":"معلم 195 · جزيرة شمسية عائمة ومنتجع بيئي","cam1":"الجزيرة","cam2":"البتلات الشمسية","cam3":"منظور جوي","eyebrow":"المعلم 195 · منتجع بحري مكتفٍ ذاتياً","headline":"الجزيرة <em>الشمسية</em> العائمة البيئية","lede":"منتجع جزيرة دائرية عائمة يجمع جناحاً مركزياً مضيئاً و8 فيلات خشبية فوق بحيرة فيروزية وحلقة بتلات شمسية لتحلية المياه وتوليد الطاقة النظيفة.","secOps":"شبكة الجزيرة","btn1On":"إضاءة البحيرة: نشطة","btn1Off":"إضاءة البحيرة: نهارية","btn2On":"تتبع الألواح الشمسية: نشط","btn2Off":"تتبع الألواح الشمسية: ثابت","secEd":"تشطيب السطح","ed1":"خشب الساج","ed2":"أبيض لؤلؤي","ed3":"زمرد البحيرة","m1k":"الطاقة الشمسية","m2k":"مياه محلاة","m3k":"الفيلات","cta":"اطلب معلماً سياحياً ثلاثي الأبعاد ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · اختبر إضاءة البحيرة وتتبع الألواح الشمسية"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x061620, 0.017);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(11.8, 7.0, 15.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.55, 1.35, 0);
+    controls.maxPolarAngle = Math.PI * 0.485;
+    controls.minDistance = 5.2;
+    controls.maxDistance = 28;
+
+    scene.add(new THREE.AmbientLight(0x99f6e4, 0.78));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 2.45);
+    sun.position.set(12, 16, 10);
+    scene.add(sun);
+    const lagoonGlow = new THREE.PointLight(0xfbbf24, 3.2, 18);
+    lagoonGlow.position.set(-2.3, 2.4, 0.8);
+    scene.add(lagoonGlow);
+
+    const sea = new THREE.Mesh(
+      new THREE.CylinderGeometry(26, 26, 0.28, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0a2e3d, roughness: 0.56, metalness: 0.3 })
+    );
+    sea.position.y = -0.14;
+    scene.add(sea);
+
+    const atoll = new THREE.Group();
+    atoll.position.set(-3.15, 0, 0);
+    scene.add(atoll);
+
+    const teakMat = new THREE.MeshStandardMaterial({ color: 0xb47b44, emissive: 0x451a03, emissiveIntensity: 0.1, roughness: 0.56, metalness: 0.08 });
+    const shellMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x334155, emissiveIntensity: 0.14, roughness: 0.24, metalness: 0.16 });
+    const solarMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, emissive: 0x1e40af, emissiveIntensity: 0.35, metalness: 0.62, roughness: 0.18 });
+    const lanternMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 1.85 });
+    const lagoonMat = new THREE.MeshStandardMaterial({ color: 0x14b8a6, emissive: 0x0f766e, emissiveIntensity: 0.55, roughness: 0.32 });
+
+    // Glowing Inner Turquoise Lagoon Ring + Outer Floating Teak Circular Promenade Deck
+    const innerLagoon = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 0.08, 48), lagoonMat);
+    innerLagoon.position.y = 0.05;
+    atoll.add(innerLagoon);
+    const outerRing = new THREE.Mesh(new THREE.TorusGeometry(4.35, 0.42, 10, 56), teakMat);
+    outerRing.rotation.x = Math.PI / 2;
+    outerRing.scale.set(1, 1, 0.36);
+    outerRing.position.y = 0.18;
+    atoll.add(outerRing);
+
+    // Central Sculptural White Tensile Membrane Pavilion Dome Over Illuminated Gala Lounge
+    const centerDeck = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.2, 0.28, 36), teakMat);
+    centerDeck.position.y = 0.18;
+    atoll.add(centerDeck);
+    const loungeCore = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.55, 0.92, 24), lanternMat);
+    loungeCore.position.y = 0.78;
+    atoll.add(loungeCore);
+    const canopy = new THREE.Mesh(new THREE.SphereGeometry(2.15, 36, 20, 0, Math.PI * 2, 0.28, Math.PI * 0.36), shellMat);
+    canopy.scale.set(1, 0.66, 1);
+    canopy.position.y = 1.05;
+    atoll.add(canopy);
+    // Golden Skylight Oculus Ring & Radial Tensile Roof Ribs
+    const oculus = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.07, 10, 32), lanternMat);
+    oculus.rotation.x = Math.PI / 2;
+    oculus.position.y = 2.40;
+    atoll.add(oculus);
+    for (let r = 0; r < 8; r++) {
+      const ra = (r / 8) * Math.PI * 2;
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(2.18, 0.035, 8, 24, Math.PI * 0.38), teakMat);
+      rib.scale.set(1, 0.66, 1);
+      rib.rotation.y = ra;
+      rib.rotation.z = Math.PI * 0.12;
+      rib.position.y = 1.05;
+      atoll.add(rib);
+    }
+    // 4 Teak Radial Bridges Connecting Center Pavilion to Outer Promenade Ring
+    for (let b = 0; b < 4; b++) {
+      const a = (b / 4) * Math.PI * 2;
+      const br = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 0.56), teakMat);
+      br.position.set(Math.cos(a) * 3.1, 0.22, Math.sin(a) * 3.1);
+      br.rotation.y = -a;
+      atoll.add(br);
+    }
+
+    // 8 Overwater Luxury Eco-Villas & 8 Alternating Floating Bifacial Solar Petals Around Ring!
+    const solarPetals = [];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+      // Luxury Overwater Teak Villa Pod
+      const vGroup = new THREE.Group();
+      vGroup.position.set(Math.cos(a) * 4.55, 0.25, Math.sin(a) * 4.55);
+      vGroup.rotation.y = -a + Math.PI / 2;
+      atoll.add(vGroup);
+      vGroup.add(new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.16, 1.05), teakMat));
+      const vGlow = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.46, 0.72), lanternMat);
+      vGlow.position.y = 0.30;
+      vGroup.add(vGlow);
+      const vRoof = new THREE.Mesh(new THREE.ConeGeometry(0.88, 0.42, 4), shellMat);
+      vRoof.rotation.y = Math.PI / 4;
+      vRoof.position.y = 0.72;
+      vGroup.add(vRoof);
+
+      // Alternating Outer Floating Solar Desalination Petal
+      const sa = a + Math.PI / 8;
+      const pWrap = new THREE.Group();
+      pWrap.position.set(Math.cos(sa) * 5.65, 0.22, Math.sin(sa) * 5.65);
+      pWrap.rotation.y = -sa;
+      atoll.add(pWrap);
+      const pDeck = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.10, 1.45), teakMat);
+      pWrap.add(pDeck);
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.06, 1.25), solarMat);
+      panel.position.y = 0.16;
+      panel.rotation.z = 0.22;
+      pWrap.add(panel);
+      solarPetals.push(panel);
+    }
+
+    function applyEdition(ed) {
+      teakMat.color.setHex(ed.teak);
+    }
+    
+    const CAMS = {
+      hero: { pos: [11.8, 7.0, 15.6], look: [-1.55, 1.35, 0] },
+      petals: { pos: [6.4, 3.8, 8.2], look: [0.5, 0.8, 3.2] },
+      aerial: { pos: [3.2, 12.6, 9.2], look: [-2.35, 0.5, 0] },
+    };
+    const EDS = {
+      teak: { teak: 0xb47b44 },
+      pearl: { teak: 0xe2e8f0 },
+      emerald: { teak: 0x0f766e },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      lanternMat.emissiveIntensity = mode1 ? 1.85 : 0.35;
+      lagoonGlow.intensity = mode1 ? 3.2 : 0.8;
+      const tiltTarget = mode2 ? 0.28 + Math.sin(t * 0.65) * 0.12 : 0.02;
+      solarPetals.forEach((p) => { p.rotation.z += (tiltTarget - p.rotation.z) * 0.06; });
+      atoll.rotation.y += dt * 0.04;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
