@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dubai D3 — Autonomous Vertical Botanical Sky-Farm | WebAura 3D Lab #273</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #080611; --panel: rgba(15, 11, 26, 0.82); --border: rgba(52, 211, 153, 0.30); --text: #f4faf7; --muted: #a2b5b8; --accent: #34d399; --cyan: #e879f9; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 30% 22%, #24133a 0%, #0d0a1c 52%, #05040b 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(52, 211, 153, 0.16); color: var(--text); border-color: rgba(52, 211, 153, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(52, 211, 153, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #34d399 0%, #e879f9 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">DUBAI D3</span>
+      <span class="brand-tag" data-i18n="brandTag">GCC AGRITECH · ZERO-WATER VERTICAL SKY-FARM</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Tower Hero</button><button class="cam-btn" data-cam="trays" data-i18n="cam2">Hydro Trays</button><button class="cam-btn" data-cam="crown" data-i18n="cam3">Atrium Crown</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">GCC AGRITECH 3D DIGITAL TWIN</div>
+    <h1 data-i18n-html="headline">Vertical <em>Botanical</em> Sky-Farm</h1>
+    <p class="lede" data-i18n="lede">Climate-controlled cylindrical diagrid sky-farm featuring six rotating hydroponic carousel tiers, full-spectrum grow LEDs, and 95% closed-loop mist recovery.</p>
+    <div class="section-head"><span data-i18n="secOps">GROW SPECTRUM</span><span>95% LESS H2O · 365D</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Carousel Tiers: ROTATING</button>
+      <button class="op-btn active" id="btnMode2">Grow LEDs: FULL SPECTRUM</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">DIAGRID METAL</span><span id="edName">DESERT BRONZE</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="bronze"><span class="swatch-dot" style="background:#cfa068"></span><span data-i18n="ed1">Desert Bronze</span></button><button class="swatch" data-ed="titanium"><span class="swatch-dot" style="background:#b8c7d4"></span><span data-i18n="ed2">Silver Alloy</span></button><button class="swatch" data-ed="obsidian"><span class="swatch-dot" style="background:#2c3442"></span><span data-i18n="ed3">Carbon Frame</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">WATER SAVED</div><div class="m-v">95% Closed</div></div><div><div class="m-k" data-i18n="m2">YIELD</div><div class="m-v">180 Tons/Yr</div></div><div><div class="m-k" data-i18n="m3">TIERS</div><div class="m-v">6 Carousels</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission AgriTech 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit vertical sky-farm · Scroll to zoom</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"brandTag":"GCC AGRITECH · ZERO-WATER VERTICAL SKY-FARM","cam1":"Tower Hero","cam2":"Hydro Trays","cam3":"Atrium Crown","eyebrow":"GCC AGRITECH 3D DIGITAL TWIN","headline":"Vertical <em>Botanical</em> Sky-Farm","lede":"Climate-controlled cylindrical diagrid sky-farm featuring six rotating hydroponic carousel tiers, full-spectrum grow LEDs, and 95% closed-loop mist recovery.","secOps":"GROW SPECTRUM","b1On":"Carousel Tiers: ROTATING","b1Off":"Carousel Tiers: HARVEST","b2On":"Grow LEDs: FULL SPECTRUM","b2Off":"Grow LEDs: DAYLIGHT","secEd":"DIAGRID METAL","ed1":"Desert Bronze","ed2":"Silver Alloy","ed3":"Carbon Frame","m1":"WATER SAVED","m2":"YIELD","m3":"TIERS","cta":"Commission AgriTech 3D Twin →","hint":"Drag to orbit vertical sky-farm · Scroll to zoom"},"fa":{"brandTag":"کشاورزی هوشمند خلیج فارس · مزرعه عمودی برجی","cam1":"نمای برج","cam2":"طبقات هیدروپونیک","cam3":"تاج شیشه‌ای","eyebrow":"دوقلوی دیجیتال کشاورزی هوشمند","headline":"برج <em>مزرعه عمودی</em> هوشمند دبی","lede":"برج استوانه‌ای با شش طبقه هیدروپونیک دوار، نورپردازی رشد تمام‌طیف و بازیافت ۹۵ درصدی آب در اقلیم کویری.","secOps":"طیف نور رشد","b1On":"چرخ‌وفلک طبقات: دوار","b1Off":"چرخ‌وفلک طبقات: برداشت","b2On":"نور رشد: تمام‌طیف","b2Off":"نور رشد: نور روز","secEd":"اسکلت دیاگرید","ed1":"برنز کویری","ed2":"آلیاژ نقره‌ای","ed3":"فریم کربنی","m1":"صرفه‌جویی آب","m2":"تولید سالانه","m3":"طبقات","cta":"سفارش دوقلوی دیجیتال سه‌بعدی ←","hint":"برای چرخش پیرامون برج بکشید · اسکرول برای بزرگ‌نمایی"},"ar":{"brandTag":"الزراعة الذكية بالخليج · مزرعة عمودية ذكية","cam1":"واجهة البرج","cam2":"أطباق الزراعة","cam3":"قبة البرج","eyebrow":"توأم رقمي للزراعة العمودية الذكية","headline":"برج <em>المزرعة العمودية</em> الذكية","lede":"برج زجاجي بدياغريد برونزي يضم ستة طوابق هيدروبونيك دوارة ومصابيح نمو كاملة الطيف واستعادة ٩٥٪ من المياه.","secOps":"طيف النمو","b1On":"الطوابق الدوارة: نشطة","b1Off":"الطوابق الدوارة: حصاد","b2On":"مصابيح النمو: كامل الطيف","b2Off":"مصابيح النمو: ضوء نهار","secEd":"هيكل الدياغريد","ed1":"برونز صحراوي","ed2":"سبيكة فضية","ed3":"إطار كربوني","m1":"توفير المياه","m2":"الإنتاج","m3":"الطوابق","cta":"اطلب توأماً رقمياً زراعياً ←","hint":"اسحب للدوران حول البرج · مرر للتكبير"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(9.4, 5.4, 11.4);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.22;
+    document.getElementById('stage').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(1.1, 2.7, 0);
+    controls.minDistance = 6.2;
+    controls.maxDistance = 22;
+    controls.maxPolarAngle = Math.PI * 0.485;
+
+    scene.add(new THREE.AmbientLight(0x8ba8a4, 0.85));
+    const key = new THREE.DirectionalLight(0xfff5e8, 2.0);
+    key.position.set(10, 14, 9);
+    scene.add(key);
+    const growLight = new THREE.PointLight(0xe879f9, 5.5, 16);
+    growLight.position.set(-1.3, 3.2, 1.5);
+    scene.add(growLight);
+    const emeraldRim = new THREE.DirectionalLight(0x34d399, 1.4);
+    emeraldRim.position.set(-9, 7, -8);
+    scene.add(emeraldRim);
+
+    const root = new THREE.Group();
+    root.position.set(-1.3, 0, 0);
+    scene.add(root);
+
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0xcfa068, metalness: 0.88, roughness: 0.22 });
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x161b26, roughness: 0.55, metalness: 0.25 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xdffef6, metalness: 0.08, roughness: 0.06, transparent: true, opacity: 0.22, clearcoat: 1 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x064e3b, emissiveIntensity: 0.55, roughness: 0.65 });
+    const ledMat = new THREE.MeshStandardMaterial({ color: 0xf5d0fe, emissive: 0xe879f9, emissiveIntensity: 2.6 });
+
+    // Base plinth & closed-loop nutrient reservoir
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(3.15, 3.5, 0.55, 36), stoneMat);
+    base.position.y = 0.28;
+    root.add(base);
+    const baseRing = new THREE.Mesh(new THREE.TorusGeometry(3.18, 0.055, 12, 64), frameMat);
+    baseRing.rotation.x = Math.PI / 2;
+    baseRing.position.y = 0.55;
+    root.add(baseRing);
+
+    // Central glowing mist-irrigation glass core spire
+    const core = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.38, 5.6, 20),
+      new THREE.MeshStandardMaterial({ color: 0x6ee7b7, emissive: 0x34d399, emissiveIntensity: 1.5 })
+    );
+    core.position.y = 3.35;
+    root.add(core);
+
+    // 6 rotating stacked hydroponic carousel rings with lush foliage pods & overhead grow LED rings
+    const tiers = [];
+    for (let tIdx = 0; tIdx < 6; tIdx++) {
+      const y = 1.02 + tIdx * 0.82;
+      const tg = new THREE.Group();
+      tg.position.y = y;
+
+      const tray = new THREE.Mesh(new THREE.TorusGeometry(1.62, 0.22, 10, 36), stoneMat);
+      tray.rotation.x = Math.PI / 2;
+      tg.add(tray);
+
+      // 14 botanical foliage canopies around each rotating tier
+      for (let p = 0; p < 14; p++) {
+        const a = (p / 14) * Math.PI * 2;
+        const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), leafMat);
+        foliage.scale.set(1.15, 0.72, 1.15);
+        foliage.position.set(Math.cos(a) * 1.62, 0.22, Math.sin(a) * 1.62);
+        tg.add(foliage);
+      }
+
+      // Glowing magenta/daylight LED halo directly above canopy
+      const ledRing = new THREE.Mesh(new THREE.TorusGeometry(1.62, 0.042, 10, 48), ledMat);
+      ledRing.rotation.x = Math.PI / 2;
+      ledRing.position.y = 0.48;
+      tg.add(ledRing);
+
+      // Radial spokes connecting to central irrigation core
+      for (let s = 0; s < 4; s++) {
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.05, 0.08), frameMat);
+        spoke.rotation.y = (s * Math.PI) / 4;
+        tg.add(spoke);
+      }
+
+      root.add(tg);
+      tiers.push({ tg, dir: tIdx % 2 === 0 ? 1 : -1 });
+    }
+
+    // Exterior cylindrical glass curtain wall + bronze helical diagrid ribs
+    const glassCylinder = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.35, 5.45, 36, 1, true), glassMat);
+    glassCylinder.position.y = 3.28;
+    root.add(glassCylinder);
+
+    for (const dir of [-1, 1]) {
+      for (let i = 0; i < 8; i++) {
+        const a0 = (i / 8) * Math.PI * 2;
+        const pts = [];
+        for (let s = 0; s <= 16; s++) {
+          const u = s / 16;
+          const ang = a0 + dir * u * 1.25;
+          pts.push(new THREE.Vector3(Math.cos(ang) * 2.40, 0.56 + u * 5.45, Math.sin(ang) * 2.40));
+        }
+        const rib = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.045, 8, false), frameMat);
+        root.add(rib);
+      }
+    }
+
+    // Crown ring & photovoltaic greenhouse dome
+    const crownRing = new THREE.Mesh(new THREE.TorusGeometry(2.42, 0.09, 14, 48), frameMat);
+    crownRing.rotation.x = Math.PI / 2;
+    crownRing.position.y = 6.02;
+    root.add(crownRing);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(2.38, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.36), glassMat);
+    dome.position.y = 5.0;
+    root.add(dome);
+
+    function applyEditionMaterials(e) {
+      frameMat.color.setHex(e.metal);
+    }
+
+    
+    const CAMS = { hero: { pos: [9.4, 5.4, 11.4], look: [0.3, 2.7, 0] }, trays: { pos: [4.6, 3.2, 5.2], look: [-1.1, 3.0, 0] }, crown: { pos: [6.4, 7.6, 7.6], look: [-1.1, 5.2, 0] } };
+    const EDS = { bronze: { name: 'DESERT BRONZE', metal: 0xcfa068 }, titanium: { name: 'SILVER ALLOY', metal: 0xc2d0de }, obsidian: { name: 'CARBON FRAME', metal: 0x364050 } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTargetPos = null, camTargetLook = null;
+
+    function applyEd(id) {
+      currentEd = id;
+      const e = EDS[id];
+      if (!e) return;
+      applyEditionMaterials(e);
+      document.getElementById('edName').textContent = e.name;
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.ed === id));
+    }
+
+    function applyLang(l) {
+      lang = l;
+      const d = I18N[l] || I18N.en;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const k = el.dataset.i18nHtml;
+        if (d[k]) el.innerHTML = d[k];
+      });
+      document.getElementById('btnMode1').textContent = mode1 ? d.b1On : d.b1Off;
+      document.getElementById('btnMode2').textContent = mode2 ? d.b2On : d.b2Off;
+      document.getElementById('ctaLink').href = 'https://webaura.site/' + l + '/book?scope=3d-web';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CAMS[btn.dataset.cam];
+        if (!c) return;
+        camTargetPos = new THREE.Vector3(...c.pos);
+        camTargetLook = new THREE.Vector3(...c.look);
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyEd(btn.dataset.ed)));
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+    document.getElementById('btnMode1').addEventListener('click', () => {
+      mode1 = !mode1;
+      document.getElementById('btnMode1').classList.toggle('active', mode1);
+      applyLang(lang);
+    });
+    document.getElementById('btnMode2').addEventListener('click', () => {
+      mode2 = !mode2;
+      document.getElementById('btnMode2').classList.toggle('active', mode2);
+      applyLang(lang);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    applyEd(currentEd);
+    applyLang('en');
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.05) { camTargetPos = null; camTargetLook = null; }
+      }
+      
+      if (mode1) {
+        for (const tr of tiers) tr.tg.rotation.y += 0.006 * tr.dir;
+      }
+      ledMat.emissive.setHex(mode2 ? 0xe879f9 : 0xfff3d6);
+      ledMat.color.setHex(mode2 ? 0xf5d0fe : 0xffffff);
+      growLight.color.setHex(mode2 ? 0xe879f9 : 0xfff5e0);
+      
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+  
+  
+  </script>
+</body>
+</html>
