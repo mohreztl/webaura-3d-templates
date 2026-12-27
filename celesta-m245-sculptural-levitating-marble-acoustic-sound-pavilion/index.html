@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CELESTA M245 · Levitating Marble & Gold Acoustic Pavilion — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #060814; --panel: rgba(10, 13, 28, 0.85); --border: rgba(226, 190, 116, 0.36); --text: #f8fafc; --muted: #9ca8c2; --accent: #e2be74; --cyan: #818cf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 22%, #192145 0%, #0b1026 54%, #040610 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(226, 190, 116, 0.16); color: var(--text); border-color: rgba(226, 190, 116, 0.58); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(226, 190, 116, 0.16); border-color: rgba(226, 190, 116, 0.58); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(226, 190, 116, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #e2be74 0%, #818cf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">CELESTA M245</span>
+      <span class="brand-tag" data-i18n="brandTag">MILESTONE #245 · SCULPTURAL ACOUSTIC PAVILION</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Pavilion 3/4</button><button class="cam-btn" data-cam="core" data-i18n="cam2">Harmonic Core</button><button class="cam-btn" data-cam="basin" data-i18n="cam3">Mirror Basin</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MILESTONE 245 · BESPOKE ARCHITECTURAL MONUMENT</div>
+    <h1 data-i18n-html="headline">Levitating <em>Marble Sound</em> Pavilion</h1>
+    <p class="lede" data-i18n="lede">Monumental milestone pavilion of three floating cantilevered Carrara marble & brushed champagne-gold ribbon rings hovering above a sapphire mirror pool around a glowing harmonic pendulum.</p>
+    <div class="section-head"><span data-i18n="secOps">Harmonic Field</span><span>3 FLOATING RINGS</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Ribbon & Core Orbit: LIVE</button>
+      <button class="op-btn active" id="btnMode2">Resonance Halos: SHOW</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Sculptural Stone</span><span id="edName">Carrara & Gold</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="carrara"><span class="swatch-dot" style="background:#e2be74"></span><span data-i18n="ed1">Carrara & Gold</span></button><button class="swatch" data-ed="obsidian"><span class="swatch-dot" style="background:#f4845f"></span><span data-i18n="ed2">Obsidian & Rose</span></button><button class="swatch" data-ed="alabaster"><span class="swatch-dot" style="background:#38bdf8"></span><span data-i18n="ed3">Alabaster & Cyan</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Cantilever</div><div class="m-v">34 m Span</div></div><div><div class="m-k" data-i18n="m2k">Acoustic Rings</div><div class="m-v">3 Floating</div></div><div><div class="m-k" data-i18n="m3k">Milestone</div><div class="m-v">#245 Live</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Landmark 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle floating harmonic pendulum & sculptural stone editions</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"MILESTONE #245 · SCULPTURAL ACOUSTIC PAVILION","cam1":"Pavilion 3/4","cam2":"Harmonic Core","cam3":"Mirror Basin","eyebrow":"MILESTONE 245 · BESPOKE ARCHITECTURAL MONUMENT","headline":"Levitating <em>Marble Sound</em> Pavilion","lede":"Monumental milestone pavilion of three floating cantilevered Carrara marble & brushed champagne-gold ribbon rings hovering above a sapphire mirror pool around a glowing harmonic pendulum.","secOps":"Harmonic Field","btn1On":"Ribbon & Core Orbit: LIVE","btn1Off":"Ribbon & Core Orbit: STILL","btn2On":"Resonance Halos: SHOW","btn2Off":"Resonance Halos: DUSK","secEd":"Sculptural Stone","ed1":"Carrara & Gold","ed2":"Obsidian & Rose","ed3":"Alabaster & Cyan","m1k":"Cantilever","m2k":"Acoustic Rings","m3k":"Milestone","cta":"Commission Landmark 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle floating harmonic pendulum & sculptural stone editions"},"fa":{"dir":"rtl","brandTag":"رکورد ۲۴۵ · پاویون معلق مرمر و طلای آکوستیک","cam1":"نمای پاویون","cam2":"هسته هارمونیک","cam3":"حوض آینه‌ای","eyebrow":"رکورد ۲۴۵ · اثر مجسمه‌سازی معماری دیجیتال","headline":"پاویون معلق <em>مرمر و صوت</em>","lede":"پاویون نمادین رکورد ۲۴۵ با سه حلقه روبانی معلق از مرمر کارارا و طلای شامپاینی بر فراز حوض یاقوتی پیرامون آونگ هارمونیک درخشان و امواج صوتی زنده.","secOps":"میدان هارمونیک","btn1On":"مدار حلقه‌ها و هسته: زنده","btn1Off":"مدار حلقه‌ها و هسته: آرام","btn2On":"هاله‌های طنین: نمایش","btn2Off":"هاله‌های طنین: گرگ‌ومیش","secEd":"سنگ و فلز","ed1":"مرمر کارارا و طلا","ed2":"ابسیدین و رزگلد","ed3":"مرمر سفید و فیروزه","m1k":"دهانه معلق","m2k":"حلقه‌های صوتی","m3k":"رکورد","cta":"سفارش نماد معماری ۳D ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · چرخش هسته هارمونیک و سنگ مرمر پاویون را تغییر دهید"},"ar":{"dir":"rtl","brandTag":"المعلم 245 · جناح الرخام الصوتي العائم","cam1":"منظور الجناح","cam2":"القلب التوافقي","cam3":"البركة العاكسة","eyebrow":"المعلم 245 · أيقونة معمارية صوتية منحوتة","headline":"جناح <em>الرخام الصوتي</em> العائم","lede":"جناح معماري أيقوني للمعلم 245 يتألف من ثلاث حلقات شريطية طافية من رخام كارارا والذهب الشمباني فوق بركة ياقوتية حول بندول توافقي مضيء.","secOps":"المجال الصوتي","btn1On":"مدار الحلقات والقلب: حي","btn1Off":"مدار الحلقات والقلب: ساكن","btn2On":"هالات الرنين: عرض","btn2Off":"هالات الرنين: هادئ","secEd":"الرخام والمعدن","ed1":"كارارا وذهب","ed2":"أوبسيديان ووردي","ed3":"مرمر وسماوي","m1k":"الامتداد الطافي","m2k":"الحلقات الصوتية","m3k":"المعلم","cta":"اطلب معلمك المعماري 3D ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل مدار القلب التوافقي وألوان الرخام المنحوت"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(10.0, 5.4, 11.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-1.5, 2.3, 0);
+    controls.minDistance = 5.5;
+    controls.maxDistance = 24;
+    controls.maxPolarAngle = Math.PI * 0.48;
+
+    scene.add(new THREE.HemisphereLight(0xe0e7ff, 0x090d1a, 1.38));
+    const key = new THREE.DirectionalLight(0xfffbeb, 2.4);
+    key.position.set(10, 16, 9);
+    scene.add(key);
+    const corePt = new THREE.PointLight(0x6366f1, 4.8, 18);
+    corePt.position.set(-2.3, 2.8, 0);
+    scene.add(corePt);
+
+    const mon = new THREE.Group();
+    mon.position.set(-2.4, 0, 0);
+    scene.add(mon);
+
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.24, metalness: 0.14 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xe2be74, roughness: 0.18, metalness: 0.92 });
+    const poolMat = new THREE.MeshStandardMaterial({ color: 0x0f2547, roughness: 0.06, metalness: 0.82, emissive: 0x1e1b4b, emissiveIntensity: 0.45 });
+    const glowCyan = new THREE.MeshStandardMaterial({ color: 0x93c5fd, emissive: 0x6366f1, emissiveIntensity: 2.4 });
+    const glowGold = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 2.3 });
+
+    // Stepped Circular Sapphire Mirror Basin & Minimalist Amphitheater Pedestal
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(5.1, 5.4, 0.36, 48), stoneMat);
+    basin.position.y = 0.18;
+    mon.add(basin);
+    const water = new THREE.Mesh(new THREE.CylinderGeometry(4.7, 4.7, 0.08, 48), poolMat);
+    water.position.y = 0.37;
+    mon.add(water);
+    const poolTrim = new THREE.Mesh(new THREE.TorusGeometry(4.74, 0.055, 10, 64), goldMat);
+    poolTrim.rotation.x = Math.PI / 2;
+    poolTrim.position.y = 0.42;
+    mon.add(poolTrim);
+    const dais = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.35, 0.46, 36), stoneMat);
+    dais.position.y = 0.56;
+    mon.add(dais);
+
+    // 3 Sculpted Tilted Floating Marble & Gold Acoustic Ribbon Rings!
+    const rings = [];
+    [[3.35, 1.55, 0.14, 0.24], [2.75, 2.75, -0.18, 0.20], [2.05, 3.85, 0.16, 0.16]].forEach(([rad, ry, tilt, tube], idx) => {
+      const grp = new THREE.Group();
+      grp.position.y = ry;
+      grp.rotation.z = tilt;
+      const marbleBand = new THREE.Mesh(new THREE.TorusGeometry(rad, tube, 16, 64), stoneMat);
+      marbleBand.rotation.x = Math.PI / 2;
+      grp.add(marbleBand);
+      const goldEdge = new THREE.Mesh(new THREE.TorusGeometry(rad + tube * 0.92, 0.045, 10, 64), goldMat);
+      goldEdge.rotation.x = Math.PI / 2;
+      grp.add(goldEdge);
+      const innerLed = new THREE.Mesh(new THREE.TorusGeometry(rad - tube * 0.92, 0.032, 8, 64), glowCyan);
+      innerLed.rotation.x = Math.PI / 2;
+      grp.add(innerLed);
+      mon.add(grp);
+      rings.push({ grp, baseY: ry, tilt, speed: (idx % 2 === 0 ? 1 : -1) * (0.28 + idx * 0.12) });
+    });
+
+    // 6 Slender Champagne-Gold Tension Harp Columns Anchoring Outer Pavilion Rim
+    for (let c = 0; c < 6; c++) {
+      const a = (c / 6) * Math.PI * 2;
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.055, 3.85, 10), goldMat);
+      col.position.set(Math.cos(a) * 3.55, 2.3, Math.sin(a) * 3.55);
+      mon.add(col);
+    }
+
+    // Central Floating Golden Harmonic Pendulum Core & Concentric Orbiting Sound Halos
+    const core = new THREE.Group();
+    core.position.y = 2.65;
+    const sphere = new THREE.Mesh(new THREE.IcosahedronGeometry(0.68, 2), glowGold);
+    core.add(sphere);
+    const orbit1 = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.04, 10, 40), goldMat);
+    core.add(orbit1);
+    const orbit2 = new THREE.Mesh(new THREE.TorusGeometry(1.38, 0.03, 10, 40), glowCyan);
+    orbit2.rotation.x = Math.PI / 2.4;
+    core.add(orbit2);
+    mon.add(core);
+
+    function applyEdition(ed) {
+      stoneMat.color.setHex(ed.stone);
+      goldMat.color.setHex(ed.gold);
+    }
+    
+    const CAMS = {
+      hero: { pos: [10.0, 5.4, 11.2], look: [-1.5, 2.3, 0] },
+      core: { pos: [3.6, 3.6, 5.6], look: [-2.4, 2.65, 0] },
+      basin: { pos: [7.6, 2.2, 8.6], look: [-2.4, 1.4, 0] },
+    };
+    const EDS = {
+      carrara: { stone: 0xf1f5f9, gold: 0xe2be74 },
+      obsidian: { stone: 0x262938, gold: 0xf4845f },
+      alabaster: { stone: 0xf8fafc, gold: 0x38bdf8 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) {
+        rings.forEach((r, idx) => {
+          r.grp.rotation.y += dt * r.speed;
+          r.grp.position.y = r.baseY + Math.sin(t * 1.2 + idx * 1.4) * 0.09;
+        });
+        core.rotation.y += dt * 0.7;
+        orbit1.rotation.x += dt * 0.9;
+        orbit2.rotation.z -= dt * 0.75;
+      }
+      glowCyan.emissiveIntensity = mode2 ? 2.4 : 0.55;
+      glowGold.emissiveIntensity = mode2 ? 2.3 : 0.55;
+      corePt.intensity = mode2 ? 4.8 : 1.5;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
