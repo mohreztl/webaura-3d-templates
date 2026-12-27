@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lumina V8 — 15mK Gold Quantum Dilution Cryostat 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050712; --panel: rgba(9,13,26,0.82); --border: rgba(250,204,21,0.26); --text: #f8fafc; --muted: #94a3b8; --accent: #facc15; --cyan: #a855f7; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 36% 42%, #191334 0%, #090b1a 58%, #03040a 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(250,204,21,0.16); color: var(--text); border-color: rgba(250,204,21,0.52); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(250,204,21,0.16); border-color: rgba(250,204,21,0.52); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(250,204,21,0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg,#fde047 0%,#f59e0b 50%,#a855f7 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">LUMINA V8</span>
+      <span class="brand-tag" data-i18n="brandTag">15mK · 1024 QUBITS</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="c1">Cryostat Hero</button><button class="cam-btn" data-cam="qpu" data-i18n="c2">15mK QPU Core</button><button class="cam-btn" data-cam="top" data-i18n="c3">RF Flange</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">Quantum Dilution Hardware · Lab #168</div>
+    <h1 data-i18n-html="headline">15mK <em>Gold Cryostat</em></h1>
+    <p class="lede" data-i18n="lede">Four-stage 24K gold-plated dilution chandelier wired with 36 cryogenic coaxial RF harnesses cooling a 1,024-qubit sapphire processor.</p>
+    <div class="section-head"><span data-i18n="secOps">Cryogenic Control</span><span>TEMP 15 mK</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Qubit Pulse: LIVE</button>
+      <button class="op-btn active" id="btnMode2">Vacuum Bell: OPEN</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Thermal Plating</span><span id="edName">24K Gold</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="gld"><span class="swatch-dot" style="background:#facc15"></span><span data-i18n="ed1">24K Gold</span></button><button class="swatch" data-ed="slv"><span class="swatch-dot" style="background:#e2e8f0"></span><span data-i18n="ed2">Cryo-Silver</span></button><button class="swatch" data-ed="cob"><span class="swatch-dot" style="background:#60a5fa"></span><span data-i18n="ed3">Photonics</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">Mixing Temp</div><div class="m-v">15 mK</div></div><div><div class="m-k" data-i18n="m2">RF Lines</div><div class="m-v">36 Coax</div></div><div><div class="m-k" data-i18n="m3">Coherence</div><div class="m-v">420 us</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Deep-Tech 3D Lab -></a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to inspect 4 gold thermal stages · Toggle vacuum bell shield</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"15mK · 1024 QUBITS","c1":"Cryostat Hero","c2":"15mK QPU Core","c3":"RF Flange","eyebrow":"Quantum Dilution Hardware · Lab #168","headline":"15mK <em>Gold Cryostat</em>","lede":"Four-stage 24K gold-plated dilution chandelier wired with 36 cryogenic coaxial RF harnesses cooling a 1,024-qubit sapphire processor.","secOps":"Cryogenic Control","btn1On":"Qubit Pulse: LIVE","btn1Off":"Qubit Pulse: HOLD","btn2On":"Vacuum Bell: OPEN","btn2Off":"Vacuum Bell: SEALED","secEd":"Thermal Plating","ed1":"24K Gold","ed2":"Cryo-Silver","ed3":"Cobalt Photonics","m1":"Mixing Temp","m2":"RF Lines","m3":"Coherence","cta":"Commission Deep-Tech 3D Lab ->","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to inspect 4 gold thermal stages · Toggle vacuum bell shield"},"fa":{"dir":"rtl","brandTag":"۱۵mK · ۱۰۲۴ کیوبیت","c1":"نمای کرایواستات","c2":"هسته ۱۵mK","c3":"فلنج مایکروویو","eyebrow":"سخت‌افزار کوانتومی · دمو ۱۶۸","headline":"کرایواستات <em>طلای ۲۴ عیار</em>","lede":"لوستر تبرید کوانتومی چهارطبقه با روکش طلا، ۳۶ خط کواکسیال مایکروویو و پردازنده ۱۰۲۴ کیوبیتی در دمای ۱۵ میلی‌کلوین.","secOps":"کنترل کرایوژنیک","btn1On":"پالس کیوبیت: فعال","btn1Off":"پالس کیوبیت: توقف","btn2On":"محفظه وکیوم: باز","btn2Off":"محفظه وکیوم: بسته","secEd":"روکش حرارتی","ed1":"طلای ۲۴ عیار","ed2":"نقره کرایو","ed3":"فوتونیک کبالت","m1":"دمای هسته","m2":"خطوط RF","m3":"همدوسی","cta":"سفارش نمایشگاه ۳D دیپ‌تک ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"برای بررسی ۴ طبقه طلایی بکشید · استوانه وکیوم را باز و بسته کنید"},"ar":{"dir":"rtl","brandTag":"15mK · 1024 كيوبت","c1":"المبرد الكمي","c2":"نواة QPU","c3":"الشفة العلوية","eyebrow":"عتاد الحوسبة الكمية · مختبر 168","headline":"مبرد كمي <em>بذهب 24 قيراط</em>","lede":"مبرد تخفيف كمي رباعي المراحل مطلي بالذهب مع 36 كابل ميكروويف يبرّد معالج 1024 كيوبت إلى 15 ملي كلفن.","secOps":"التحكم الفائق","btn1On":"نبض الكيوبت: نشط","btn1Off":"نبض الكيوبت: متوقف","btn2On":"درع التفريغ: مفتوح","btn2Off":"درع التفريغ: مغلق","secEd":"الطلاء الحراري","ed1":"ذهب 24 قيراط","ed2":"فضي فائق","ed3":"فوتونيات كوبالت","m1":"حرارة النواة","m2":"خطوط RF","m3":"التماسك","cta":"اطلب مختبراً تقنياً 3D ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب لفحص المراحل الذهبية الأربع · بدّل درع التفريغ الزجاجي"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const container = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050712, 0.028);
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(5.2, 1.3, 6.8);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.4;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0.85, 0.15, 0);
+    controls.minDistance = 3.8;
+    controls.maxDistance = 14;
+
+    scene.add(new THREE.HemisphereLight(0xfef08a, 0x1e1b4b, 1.35));
+    const key = new THREE.DirectionalLight(0xfffbeb, 2.5);
+    key.position.set(6, 9, 7);
+    scene.add(key);
+    const qpuLight = new THREE.PointLight(0xa855f7, 26, 12);
+    qpuLight.position.set(-0.6, -2.0, 0.5);
+    scene.add(qpuLight);
+    const cyanRim = new THREE.PointLight(0x38bdf8, 16, 16);
+    cyanRim.position.set(-5, 2, -4);
+    scene.add(cyanRim);
+
+    const root = new THREE.Group();
+    root.position.set(-0.6, 0.35, 0);
+    scene.add(root);
+
+    const goldMat = new THREE.MeshPhysicalMaterial({ color: 0xfacc15, emissive: 0x713f12, emissiveIntensity: 0.25, metalness: 0.92, roughness: 0.16, clearcoat: 0.9 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9, roughness: 0.24 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.28 });
+    const qpuGlow = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0xa855f7, emissiveIntensity: 2.8, roughness: 0.1 });
+
+    // Top Brushed Steel Suspension Flange & Cryo-Cooler Turrets
+    const topFlange = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.05, 0.26, 48), steelMat);
+    topFlange.position.y = 2.65;
+    root.add(topFlange);
+    [-1.1, 1.1].forEach((x) => {
+      const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.72, 20), steelMat);
+      turret.position.set(x, 3.05, 0);
+      root.add(turret);
+    });
+
+    // 4 Tiered 24K Gold-Plated Thermal Plates (50K, 4K, 800mK, 15mK)
+    const stageSpec = [
+      { y: 1.85, r: 1.72 },
+      { y: 0.78, r: 1.48 },
+      { y: -0.28, r: 1.24 },
+      { y: -1.32, r: 1.02 },
+    ];
+    for (const s of stageSpec) {
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(s.r, s.r, 0.14, 48), goldMat);
+      plate.position.y = s.y;
+      root.add(plate);
+      const bevel = new THREE.Mesh(new THREE.TorusGeometry(s.r, 0.04, 10, 48), copperMat);
+      bevel.rotation.x = Math.PI / 2;
+      bevel.position.y = s.y;
+      root.add(bevel);
+    }
+
+    // 6 Structural Gold Suspension Rods
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 4.0, 10), goldMat);
+      rod.position.set(Math.cos(a) * 0.92, 0.65, Math.sin(a) * 0.92);
+      root.add(rod);
+    }
+
+    // 24 Gleaming Coaxial Cryogenic RF Harness Tubes + Attenuator Banks
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2 + 0.12;
+      const rTop = 1.42;
+      const rBot = 0.78;
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(Math.cos(a) * rTop, 2.55, Math.sin(a) * rTop),
+        new THREE.Vector3(Math.cos(a + 0.15) * 1.28, 1.32, Math.sin(a + 0.15) * 1.28),
+        new THREE.Vector3(Math.cos(a - 0.12) * 1.04, 0.25, Math.sin(a - 0.12) * 1.04),
+        new THREE.Vector3(Math.cos(a) * rBot, -1.32, Math.sin(a) * rBot),
+      ]);
+      const coax = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.018, 6, false), i % 3 === 0 ? steelMat : copperMat);
+      root.add(coax);
+    }
+
+    // 15mK Mixing Chamber Quantum Processor Core + Floating Coherence Rings
+    const qpuHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.42, 0.75, 24), goldMat);
+    qpuHousing.position.y = -1.78;
+    root.add(qpuHousing);
+    const qpuChip = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 1), qpuGlow);
+    qpuChip.position.y = -2.32;
+    root.add(qpuChip);
+
+    const pulseRings = [];
+    for (let i = 0; i < 3; i++) {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.65 + i * 0.28, 0.022, 8, 48),
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xc084fc, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = -2.32;
+      root.add(ring);
+      pulseRings.push(ring);
+    }
+
+    // Translucent Vacuum Bell Shield Cylinder (drops down when sealed)
+    const bell = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.96, 1.96, 5.2, 40, 1, true),
+      new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, roughness: 0.06, metalness: 0.15, transmission: 0.65, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+    );
+    bell.position.y = 0.0;
+    bell.visible = false;
+    root.add(bell);
+
+    function applyEdition(e) {
+      goldMat.color.setHex(e.metal);
+      goldMat.emissive.setHex(e.em);
+    }
+    
+    const CAMS = { hero: { pos: [5.2, 1.3, 6.8], look: [0.85, 0.15, 0] }, qpu: { pos: [2.8, -1.6, 3.6], look: [-0.45, -1.9, 0] }, top: { pos: [3.8, 4.2, 4.4], look: [-0.4, 1.6, 0] } };
+    const EDS = { gld: { metal: 0xfacc15, em: 0x713f12 }, slv: { metal: 0xe2e8f0, em: 0x1e293b }, cob: { metal: 0x60a5fa, em: 0x172554 } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+      root.rotation.y += dt * 0.16;
+      bell.visible = !mode2;
+      if (mode1) {
+        qpuChip.rotation.y -= dt * 1.8;
+        qpuChip.rotation.x = Math.sin(t * 2) * 0.35;
+        pulseRings.forEach((r, idx) => {
+          r.visible = true;
+          const s = 0.85 + Math.sin(t * 3.5 + idx * 1.4) * 0.18;
+          r.scale.set(s, s, 1);
+          r.position.y = -2.32 + Math.sin(t * 2.2 + idx) * 0.22;
+        });
+        qpuLight.intensity = 24 + Math.sin(t * 6) * 8;
+      } else {
+        pulseRings.forEach((r) => { r.visible = false; });
+        qpuLight.intensity = 10;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+      
+  </script>
+</body>
+</html>
