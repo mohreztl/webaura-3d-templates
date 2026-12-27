@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Titan X6 — Electric Autonomous Port Straddle Carrier | WebAura 3D Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #080b12; --panel: rgba(13, 18, 28, 0.85); --border: rgba(239, 68, 68, 0.36); --text: #f8fafc; --muted: #94a3b8; --accent: #ef4444; --cyan: #10b981; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 33% 35%, #231924 0%, #0d121d 56%, #05070c 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(239, 68, 68, 0.24); color: var(--text); border-color: rgba(239, 68, 68, 0.65); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(239, 68, 68, 0.24); border-color: rgba(239, 68, 68, 0.65); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(239, 68, 68, 0.24); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #ef4444 0%, #10b981 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">TITAN X6</span>
+      <span class="brand-tag" data-i18n="brandTag">AUTOMATED PORT · 50T ELECTRIC HOIST</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="camHero">Carrier 3/4</button><button class="cam-btn" data-cam="hoist" data-i18n="camHoist">Spreader</button><button class="cam-btn" data-cam="bogie" data-i18n="camBogie">Wheel Bogies</button><button class="cam-btn" data-cam="top" data-i18n="camTop">Yard Plan</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">SMART PORT AUTOMATION · ZERO-EMISSION FLEET</div>
+    <h1 data-i18n-html="headline">Autonomous <em>Straddle</em> Carrier</h1>
+    <p class="lede" data-i18n="lede">Battery-electric container terminal straddle carrier stacking 1-over-3 40-foot boxes at 28 km/h with millimeter-wave radar and fleet TOS sync.</p>
+    <div class="section-head"><span data-i18n="secOps">Hoist & Telemetry</span><span>50 TON · 60 FPS</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Hoist: LIFT</button>
+      <button class="op-btn" id="btnMode2">LiDAR Sweep: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Gantry Livery</span><span id="edName">Port Red</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="red"><span class="swatch-dot" style="background:#ef4444"></span><span data-i18n="ed1">Port Red</span></button><button class="swatch" data-ed="ochre"><span class="swatch-dot" style="background:#f59e0b"></span><span data-i18n="ed2">Safety Ochre</span></button><button class="swatch" data-ed="teal"><span class="swatch-dot" style="background:#0d9488"></span><span data-i18n="ed3">Marine Teal</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Lift Rating</div><div class="m-v">50 tons</div></div><div><div class="m-k" data-i18n="m2k">Stack Height</div><div class="m-v">1-over-3</div></div><div><div class="m-k" data-i18n="m3k">Fast Charge</div><div class="m-v">8 min</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Logistics 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle 50-ton container hoist & terminal liveries</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"AUTOMATED PORT · 50T ELECTRIC HOIST","camHero":"Carrier 3/4","camHoist":"Spreader","camBogie":"Wheel Bogies","camTop":"Yard Plan","eyebrow":"SMART PORT AUTOMATION · ZERO-EMISSION FLEET","headline":"Autonomous <em>Straddle</em> Carrier","lede":"Battery-electric container terminal straddle carrier stacking 1-over-3 40-foot boxes at 28 km/h with millimeter-wave radar and fleet TOS sync.","secOps":"Hoist & Telemetry","btn1On":"Hoist: LIFT","btn1Off":"Hoist: LOWER","btn2On":"LiDAR Sweep: ON","btn2Off":"LiDAR Sweep: OFF","secEd":"Gantry Livery","ed1":"Port Red","ed2":"Safety Ochre","ed3":"Marine Teal","m1k":"Lift Rating","m2k":"Stack Height","m3k":"Fast Charge","cta":"Commission Logistics 3D Twin →","hint":"Drag to orbit · Scroll to zoom · Toggle 50-ton container hoist & terminal liveries","ctaHref":"https://webaura.site/en/book?scope=3d-web"},"fa":{"dir":"rtl","brandTag":"بندر هوشمند · بالابر برقی ۵۰ تن","camHero":"نمای جرثقیل","camHoist":"اسپریدر کانتینر","camBogie":"چرخ‌های بوژی","camTop":"نمای ترمینال","eyebrow":"اتوماسیون بنادر هوشمند · ناوگان تمام‌برقی","headline":"استرادل کریر <em>خودران</em> کانتینری","lede":"جابه‌جایی خودکار کانتینرهای ۴۰ فوت با ظرفیت ۵۰ تن، چیدمان ۳ طبقه و شارژ سریع ۸ دقیقه‌ای در ترمینال هوشمند.","secOps":"بالابر و لیدار","btn1On":"بالابر: بالا","btn1Off":"بالابر: پایین","btn2On":"اسکنر لیدار: فعال","btn2Off":"لیدار: خاموش","secEd":"رنگ سازه","ed1":"قرمز بندری","ed2":"زرد ایمنی","ed3":"سبز دریایی","m1k":"ظرفیت لیفت","m2k":"ارتفاع چیدمان","m3k":"شارژ سریع","cta":"سفارش دوقلوی ۳D بندر و لجستیک ←","hint":"برای چرخش بکشید · اسکرول برای زوم · حرکت بالابر ۵۰ تنی کانتینر را کنترل کنید","ctaHref":"https://webaura.site/fa/book?scope=3d-web"},"ar":{"dir":"rtl","brandTag":"ميناء ذكي · رافعة كهربائية 50 طن","camHero":"منظور الناقلة","camHoist":"حامل الحاوية","camBogie":"العجلات","camTop":"منظور علوي","eyebrow":"أتمتة الموانئ الذكية · أسطول كهربائي","headline":"ناقلة حاويات <em>ذاتية</em> القيادة","lede":"ناقلة حاويات كهربائية ذاتية القيادة تكدّس حاويات 40 قدماً بارتفاع 3 طبقات وبشحن فائق خلال 8 دقائق.","secOps":"الرفع والليدار","btn1On":"الرافعة: رفع","btn1Off":"الرافعة: إنزال","btn2On":"الليدار: نشط","btn2Off":"الليدار: مطفأ","secEd":"طلاء الجسر","ed1":"أحمر الميناء","ed2":"أصفر صناعي","ed3":"فيروزي بحري","m1k":"قدرة الرفع","m2k":"ارتفاع التكديس","m3k":"شحن سريع","cta":"اطلب توأم 3D للموانئ واللوجستيات ←","hint":"اسحب للدوران · مرر للتكبير · اختبر حركة رفع الحاوية 50 طناً وألوان الميناء","ctaHref":"https://webaura.site/ar/book?scope=3d-web"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = false;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(10.6, 5.2, 11.4);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 5; controls.maxDistance = 26;
+    controls.target.set(1.5, 1.3, 0);
+
+    scene.add(new THREE.AmbientLight(0xe2e8f0, 0.85));
+    const key = new THREE.DirectionalLight(0xffffff, 2.8); key.position.set(12, 16, 10); scene.add(key);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.4); rim.position.set(-10, 8, -8); scene.add(rim);
+    const lidarGlow = new THREE.PointLight(0x10b981, 6.0, 18); lidarGlow.position.set(-1.1, 4.4, 2.8); scene.add(lidarGlow);
+
+    const grid = new THREE.GridHelper(32, 32, 0x10b981, 0x1b2333);
+    grid.position.y = -1.6; grid.material.opacity = 0.36; grid.material.transparent = true;
+    scene.add(grid);
+
+    const carrier = new THREE.Group();
+    carrier.position.set(-1.1, -1.6, 0);
+    scene.add(carrier);
+
+    const gantryMat = new THREE.MeshPhysicalMaterial({ color: 0xef4444, metalness: 0.48, roughness: 0.24, clearcoat: 0.85 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.84, roughness: 0.24 });
+    const alloyMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.9, roughness: 0.18 });
+    const goldMat = new THREE.MeshPhysicalMaterial({ color: 0xf59e0b, metalness: 0.65, roughness: 0.26, clearcoat: 0.7 });
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.2 });
+    const boxMat = new THREE.MeshPhysicalMaterial({ color: 0x1d4ed8, metalness: 0.42, roughness: 0.3, clearcoat: 0.45 });
+    const boxRibMat = new THREE.MeshPhysicalMaterial({ color: 0x2563eb, metalness: 0.48, roughness: 0.28 });
+    const greenMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 1.8 });
+    const amberLed = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 1.9 });
+
+    // Lower Dual Wheel Bogies + 8 Heavy Steered Tires with Brushed Steel Alloy Hubs + Safety Strip
+    [-1.65, 1.65].forEach((z) => {
+      const bogie = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.56, 0.54), darkMat);
+      bogie.position.set(0, 0.58, z);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(5.84, 0.09, 0.58), goldMat);
+      trim.position.set(0, 0.82, z);
+      carrier.add(bogie, trim);
+      [-2.1, -0.7, 0.7, 2.1].forEach((x) => {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.36, 24), tireMat);
+        wheel.rotation.x = Math.PI / 2; wheel.position.set(x, 0.48, z);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.4, 16), alloyMat);
+        hub.rotation.x = Math.PI / 2; hub.position.set(x, 0.48, z);
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 12), alloyMat);
+        strut.position.set(x, 0.92, z);
+        carrier.add(wheel, hub, strut);
+      });
+      // 4 Tall Portal Straddle Legs + Diagonal Bracing + Safety Beacons
+      [-1.95, 1.95].forEach((x) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.9, 0.32), gantryMat);
+        leg.position.set(x, 3.2, z);
+        const collar = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.24, 0.4), alloyMat);
+        collar.position.set(x, 1.15, z);
+        carrier.add(leg, collar);
+      });
+      const sideRail = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.16, 0.16), alloyMat);
+      sideRail.position.set(0, 4.95, z);
+      carrier.add(sideRail);
+    });
+
+    // Upper Cross-Frame Power Deck + Metallic Battery Module + Autonomous LiDAR Turret + Beacons
+    const topFrame = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.56, 3.9), gantryMat);
+    topFrame.position.set(0, 5.75, 0);
+    const batPack = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.52, 2.5), darkMat);
+    batPack.position.set(0, 6.26, 0);
+    const batCap = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 2.3), alloyMat);
+    batCap.position.set(0, 6.54, 0);
+    for (let i = -2; i <= 2; i++) {
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.3, 2.56), alloyMat);
+      vent.position.set(i * 0.48, 6.26, 0);
+      carrier.add(vent);
+    }
+    const lidar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.34, 24), greenMat);
+    lidar.position.set(2.25, 5.88, 0);
+    const lidarRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.035, 10, 32), greenMat);
+    lidarRing.rotation.x = Math.PI / 2; lidarRing.position.set(2.25, 5.88, 0);
+    [[-2.25, 6.08, 1.85], [2.25, 6.08, 1.85], [-2.25, 6.08, -1.85], [2.25, 6.08, -1.85]].forEach(([x, y, z]) => {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), amberLed);
+      b.position.set(x, y, z);
+      carrier.add(b);
+    });
+    carrier.add(topFrame, batPack, batCap, lidar, lidarRing);
+
+    // Hoist Group: Gold ISO Twistlock Spreader + Corrugated 40-ft Container + Corner Castings
+    const hoistGroup = new THREE.Group();
+    const spreader = new THREE.Mesh(new THREE.BoxGeometry(4.95, 0.24, 2.18), goldMat);
+    spreader.position.set(0, 2.38, 0);
+    const spreaderBar = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.36, 0.9), darkMat);
+    spreaderBar.position.set(0, 2.56, 0);
+    const container = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.95, 2.02), boxMat);
+    container.position.set(0, 1.25, 0);
+    hoistGroup.add(spreader, spreaderBar, container);
+    // 13 Corrugated Steel Side Ribs + End Frame + Brushed Silver ISO Corner Castings
+    for (let i = -6; i <= 6; i++) {
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.82, 2.12), boxRibMat);
+      rib.position.set(i * 0.35, 1.25, 0);
+      hoistGroup.add(rib);
+    }
+    [[-2.36, 2.2, 0.98], [2.36, 2.2, 0.98], [-2.36, 2.2, -0.98], [2.36, 2.2, -0.98], [-2.36, 0.32, 0.98], [2.36, 0.32, 0.98], [-2.36, 0.32, -0.98], [2.36, 0.32, -0.98]].forEach(([x, y, z]) => {
+      const cc = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), alloyMat);
+      cc.position.set(x, y, z);
+      hoistGroup.add(cc);
+    });
+    // 4 Brushed Steel Hoist Cables
+    [[-1.8, -0.85], [-1.8, 0.85], [1.8, -0.85], [1.8, 0.85]].forEach(([x, z]) => {
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 3.2, 10), alloyMat);
+      c.position.set(x, 4.0, z);
+      carrier.add(c);
+    });
+    carrier.add(hoistGroup);
+
+    function applyEdition(ed) { gantryMat.color.setHex(ed.col); }
+
+    const CAMS = {"hero":{"pos":[10.6,5.2,11.4],"look":[1.5,1.3,0]},"hoist":{"pos":[6.4,2.8,6.2],"look":[-0.8,1.8,0]},"bogie":{"pos":[6.4,0.4,5.8],"look":[-1,-0.9,1.2]},"top":{"pos":[0.4,13.5,3.4],"look":[1,1.4,0]}};
+    const EDS = {"red":{"col":15680580},"ochre":{"col":16096779},"teal":{"col":889992}};
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      const targetY = mode1 ? 1.55 : 0.15;
+      hoistGroup.position.y += (targetY - hoistGroup.position.y) * 0.06;
+      lidarRing.scale.setScalar(1 + Math.sin(t * 5) * 0.18);
+      lidarRing.visible = mode2;
+      greenMat.emissiveIntensity = mode2 ? 1.8 + Math.sin(t * 6) * 0.5 : 0.35;
+  
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
