@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Glashutte T2 — Perpetual Flying Tourbillon Horology Calibre | WebAura 3D Lab #267</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #09070c; --panel: rgba(18, 14, 24, 0.82); --border: rgba(232, 185, 128, 0.30); --text: #fbf5ec; --muted: #b7a69a; --accent: #e8b980; --cyan: #7dd3fc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 34% 28%, #221628 0%, #0d0912 52%, #050408 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(232, 185, 128, 0.18); color: var(--text); border-color: rgba(232, 185, 128, 0.58); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(232, 185, 128, 0.18); border-color: rgba(232, 185, 128, 0.58); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(232, 185, 128, 0.18); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #f3cd9a 0%, #c98c54 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">GLASHUTTE T2</span>
+      <span class="brand-tag" data-i18n="brandTag">HAUTE HORLOGERIE · 28,800 VPH CALIBRE</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Dial Hero</button><button class="cam-btn" data-cam="cage" data-i18n="cam2">Tourbillon</button><button class="cam-btn" data-cam="profile" data-i18n="cam3">Case Edge</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">LUXURY HOROLOGY 3D LAB</div>
+    <h1 data-i18n-html="headline">Perpetual <em>Tourbillon</em> Calibre</h1>
+    <p class="lede" data-i18n="lede">Skeletonized haute-horlogerie calibre showcasing counter-meshing brass gear trains, ruby bearings, blued-steel hands, and a 60-second flying tourbillon carriage.</p>
+    <div class="section-head"><span data-i18n="secOps">CALIBRE KINEMATICS</span><span>4 HZ · 38 JEWELS</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Escapement: 28.8K VPH</button>
+      <button class="op-btn active" id="btnMode2">Sapphire Dome: CLEAR</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">PRECIOUS ALLOY</span><span id="edName">18K ROSE GOLD</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="rosegold"><span class="swatch-dot" style="background:#dfa072"></span><span data-i18n="ed1">Rose Gold</span></button><button class="swatch" data-ed="platinum"><span class="swatch-dot" style="background:#cfd6e0"></span><span data-i18n="ed2">Platinum 950</span></button><button class="swatch" data-ed="obsidian"><span class="swatch-dot" style="background:#2f343e"></span><span data-i18n="ed3">Black DLC</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">POWER RES.</div><div class="m-v">96 Hours</div></div><div><div class="m-k" data-i18n="m2">JEWELS</div><div class="m-v">38 Rubies</div></div><div><div class="m-k" data-i18n="m3">CAGE</div><div class="m-v">0.29 g Ti</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Luxury 3D Configurator →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to inspect gear train · Scroll to zoom</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"brandTag":"HAUTE HORLOGERIE · 28,800 VPH CALIBRE","cam1":"Dial Hero","cam2":"Tourbillon","cam3":"Case Edge","eyebrow":"LUXURY HOROLOGY 3D LAB","headline":"Perpetual <em>Tourbillon</em> Calibre","lede":"Skeletonized haute-horlogerie calibre showcasing counter-meshing brass gear trains, ruby bearings, blued-steel hands, and a 60-second flying tourbillon carriage.","secOps":"CALIBRE KINEMATICS","b1On":"Escapement: 28.8K VPH","b1Off":"Escapement: SLOW-MO","b2On":"Sapphire Dome: CLEAR","b2Off":"Sapphire Dome: OPEN","secEd":"PRECIOUS ALLOY","ed1":"Rose Gold","ed2":"Platinum 950","ed3":"Black DLC","m1":"POWER RES.","m2":"JEWELS","m3":"CAGE","cta":"Commission Luxury 3D Configurator →","hint":"Drag to inspect gear train · Scroll to zoom"},"fa":{"brandTag":"ساعت‌سازی لوکس · کالیبر توربیون معلق","cam1":"نمای صفحه","cam2":"قفسه توربیون","cam3":"لبه بدنه","eyebrow":"لابراتوار سه‌بعدی ساعت‌سازی لوکس","headline":"کالیبر <em>توربیون معلق</em> گلاشوته","lede":"موتور ساعت اسکلتون با چرخ‌دنده‌های برنجی درگیر، یاتاقان‌های یاقوت سرخ، عقربه‌های فولاد آبی و قفسه توربیون تیتانیومی.","secOps":"کینماتیک کالیبر","b1On":"نوسان: ۲۸۸۰۰ در ساعت","b1Off":"نوسان: اسلوموشن","b2On":"کریستال یاقوت: بسته","b2Off":"کریستال یاقوت: باز","secEd":"آلیاژ بدنه","ed1":"رزگلد ۱۸ عیار","ed2":"پلاتین ۹۵۰","ed3":"کربن مشکی","m1":"ذخیره انرژی","m2":"یاقوت","m3":"وزن قفسه","cta":"سفارش پیکربندی سه‌بعدی لوکس ←","hint":"برای بررسی چرخ‌دنده‌ها بکشید · اسکرول برای بزرگ‌نمایی"},"ar":{"brandTag":"صناعة الساعات الفاخرة · توربيون طائر","cam1":"الميناء","cam2":"قفص التوربيون","cam3":"حافة العلبة","eyebrow":"مختبر الساعات الفاخرة ثلاثي الأبعاد","headline":"عيار <em>التوربيون الطائر</em> الدائم","lede":"عيار ميكانيكي مكشوف يضم تروساً نحاسية متشابكة وأحجار ياقوت أحمر وعقارب فولاذ أزرق وقفص توربيون من التيتانيوم.","secOps":"حركة العيار","b1On":"الميزان: ٢٨٨٠٠ ذبذبة","b1Off":"الميزان: حركة بطيئة","b2On":"كريستال الياقوت: مغلق","b2Off":"كريستال الياقوت: مفتوح","secEd":"السبيكة الثمينة","ed1":"ذهب وردي","ed2":"بلاتين ٩٥٠","ed3":"أسود DLC","m1":"احتياطي الطاقة","m2":"الأحجار","m3":"وزن القفص","cta":"اطلب مُخصِّص ساعات ثلاثي الأبعاد ←","hint":"اسحب لفحص التروس · مرر للتكبير"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(1.6, 8.2, 10.6);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    document.getElementById('stage').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0.85, 0.25, 0);
+    controls.minDistance = 4.5;
+    controls.maxDistance = 16;
+
+    scene.add(new THREE.AmbientLight(0xd8c8dc, 0.85));
+    const key = new THREE.DirectionalLight(0xffe6c4, 2.8);
+    key.position.set(6, 10, 7);
+    scene.add(key);
+    const coolRim = new THREE.DirectionalLight(0x7dd3fc, 1.5);
+    coolRim.position.set(-7, 5, -6);
+    scene.add(coolRim);
+    const rubyGlow = new THREE.PointLight(0xff4d79, 1.4, 8);
+    rubyGlow.position.set(-1.1, 1.2, 1.2);
+    scene.add(rubyGlow);
+
+    const root = new THREE.Group();
+    root.position.set(-1.1, 0.15, 0);
+    root.rotation.x = 0.42;
+    scene.add(root);
+
+    // Pedestal velvet vitrine ring
+    const plinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.4, 3.7, 0.42, 64),
+      new THREE.MeshStandardMaterial({ color: 0x110e17, roughness: 0.65, metalness: 0.22 })
+    );
+    plinth.position.y = -0.82;
+    root.add(plinth);
+    const plinthRing = new THREE.Mesh(
+      new THREE.TorusGeometry(3.42, 0.045, 16, 64),
+      new THREE.MeshStandardMaterial({ color: 0xe6b47e, metalness: 0.92, roughness: 0.18 })
+    );
+    plinthRing.rotation.x = Math.PI / 2;
+    plinthRing.position.y = -0.6;
+    root.add(plinthRing);
+
+    const caseMat = new THREE.MeshStandardMaterial({ color: 0xe0a172, metalness: 0.92, roughness: 0.18 });
+    const bridgeMat = new THREE.MeshStandardMaterial({ color: 0x242834, metalness: 0.84, roughness: 0.26 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xf0c97a, metalness: 0.94, roughness: 0.18 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xd8e2ee, metalness: 0.95, roughness: 0.14 });
+    const blueSteelMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.9, roughness: 0.16, emissive: 0x0b2566, emissiveIntensity: 0.35 });
+    const rubyMat = new THREE.MeshPhysicalMaterial({ color: 0xe11d48, metalness: 0.1, roughness: 0.08, emissive: 0x6b0724, emissiveIntensity: 0.6, clearcoat: 1 });
+
+    // Outer stepped watch bezel + case band + 4 sculpted lugs + fluted winding crown
+    const bezel = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.28, 24, 72), caseMat);
+    bezel.rotation.x = Math.PI / 2;
+    bezel.position.y = 0.25;
+    root.add(bezel);
+    const caseBand = new THREE.Mesh(new THREE.CylinderGeometry(2.85, 2.82, 0.72, 64, 1, true), caseMat);
+    caseBand.position.y = -0.05;
+    root.add(caseBand);
+    const mainplate = new THREE.Mesh(new THREE.CylinderGeometry(2.58, 2.58, 0.12, 64), new THREE.MeshStandardMaterial({ color: 0x151822, metalness: 0.82, roughness: 0.32 }));
+    mainplate.position.y = -0.32;
+    root.add(mainplate);
+
+    // 4 sculpted lugs
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const lug = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 1.05), caseMat);
+        lug.position.set(sx * 1.48, -0.08, sz * 2.95);
+        lug.rotation.y = sx * sz * -0.18;
+        root.add(lug);
+      }
+    }
+    // Winding crown at 3 o'clock
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.42, 24), caseMat);
+    crown.rotation.z = Math.PI / 2;
+    crown.position.set(3.08, -0.02, 0);
+    root.add(crown);
+
+    // 12 applied faceted hour indices on inner chapter ring
+    const chapterRing = new THREE.Mesh(new THREE.TorusGeometry(2.38, 0.06, 12, 64), caseMat);
+    chapterRing.rotation.x = Math.PI / 2;
+    chapterRing.position.y = 0.22;
+    root.add(chapterRing);
+    for (let h = 0; h < 12; h++) {
+      const ang = (h / 12) * Math.PI * 2;
+      const idx = new THREE.Mesh(new THREE.BoxGeometry(h % 3 === 0 ? 0.12 : 0.06, 0.08, h % 3 === 0 ? 0.38 : 0.24), caseMat);
+      idx.position.set(Math.sin(ang) * 2.18, 0.24, -Math.cos(ang) * 2.18);
+      idx.rotation.y = -ang;
+      root.add(idx);
+    }
+
+    // Helper: create authentic spoked horological gear with teeth & ruby bearing
+    function makeGear(radius, teeth, mat, yPos) {
+      const g = new THREE.Group();
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.055, 10, 40), mat);
+      rim.rotation.x = Math.PI / 2;
+      g.add(rim);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.22, radius * 0.22, 0.12, 18), mat);
+      g.add(hub);
+      for (let s = 0; s < 5; s++) {
+        const sp = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.85, 0.05, 0.055), mat);
+        sp.rotation.y = (s / 5) * Math.PI;
+        g.add(sp);
+      }
+      for (let i = 0; i < teeth; i++) {
+        const a = (i / teeth) * Math.PI * 2;
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.075, 0.11), mat);
+        tooth.position.set(Math.sin(a) * (radius + 0.06), 0, Math.cos(a) * (radius + 0.06));
+        tooth.rotation.y = a;
+        g.add(tooth);
+      }
+      const ruby = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.15, 16), rubyMat);
+      g.add(ruby);
+      g.position.y = yPos;
+      return g;
+    }
+
+    const gearSpecs = [
+      { x: -0.95, z: -0.82, r: 0.82, t: 28, mat: brassMat, y: -0.14, dir: 0.45 },
+      { x: 0.85, z: -0.88, r: 0.72, t: 24, mat: steelMat, y: -0.10, dir: -0.58 },
+      { x: 0.0, z: 0.0, r: 0.62, t: 22, mat: brassMat, y: -0.04, dir: 0.72 },
+      { x: -1.18, z: 0.45, r: 0.56, t: 20, mat: steelMat, y: -0.08, dir: -0.92 },
+      { x: 1.15, z: 0.35, r: 0.58, t: 20, mat: brassMat, y: -0.12, dir: 0.85 },
+    ];
+    const gears = gearSpecs.map(s => {
+      const m = makeGear(s.r, s.t, s.mat, s.y);
+      m.position.x = s.x;
+      m.position.z = s.z;
+      root.add(m);
+      return { mesh: m, dir: s.dir };
+    });
+
+    // Openworked skeletonized horological bridges
+    const bridgeArc = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.11, 10, 40, Math.PI * 1.15), bridgeMat);
+    bridgeArc.rotation.x = Math.PI / 2;
+    bridgeArc.rotation.z = -0.3;
+    bridgeArc.position.set(0, 0.08, -0.15);
+    root.add(bridgeArc);
+    const crossBridge = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.09, 0.24), bridgeMat);
+    crossBridge.position.set(0, 0.11, -0.45);
+    root.add(crossBridge);
+
+    // 60-second Flying Tourbillon Carriage at 6 o'clock (z = +1.18)
+    const tourbillon = new THREE.Group();
+    tourbillon.position.set(0, 0.16, 1.16);
+    root.add(tourbillon);
+    const cageRing = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.055, 14, 40), steelMat);
+    cageRing.rotation.x = Math.PI / 2;
+    tourbillon.add(cageRing);
+    for (let k = 0; k < 3; k++) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.045, 0.075), steelMat);
+      arm.rotation.y = (k * Math.PI) / 3;
+      tourbillon.add(arm);
+    }
+    const balanceWheel = new THREE.Group();
+    balanceWheel.position.y = 0.05;
+    const balRim = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.042, 12, 36), brassMat);
+    balRim.rotation.x = Math.PI / 2;
+    balanceWheel.add(balRim);
+    const balBar = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.035, 0.05), brassMat);
+    balanceWheel.add(balBar);
+    const hairSpring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.018, 8, 32), blueSteelMat);
+    hairSpring.rotation.x = Math.PI / 2;
+    hairSpring.position.y = 0.04;
+    balanceWheel.add(hairSpring);
+    tourbillon.add(balanceWheel);
+    const centerRuby = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.22, 18), rubyMat);
+    tourbillon.add(centerRuby);
+
+    // Blued-steel Breguet hour & minute hands
+    const handsPivot = new THREE.Group();
+    handsPivot.position.set(0, 0.30, 0);
+    root.add(handsPivot);
+    const hourHand = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 1.38), blueSteelMat);
+    hourHand.position.set(0, 0, -0.52);
+    const hourPivot = new THREE.Group();
+    hourPivot.add(hourHand);
+    hourPivot.rotation.y = 0.65;
+    handsPivot.add(hourPivot);
+
+    const minHand = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.03, 1.98), blueSteelMat);
+    minHand.position.set(0, 0.05, -0.82);
+    const minPivot = new THREE.Group();
+    minPivot.add(minHand);
+    minPivot.rotation.y = -0.85;
+    handsPivot.add(minPivot);
+
+    const pinion = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.16, 20), caseMat);
+    handsPivot.add(pinion);
+
+    // Domed anti-reflective sapphire exhibition crystal
+    const sapphire = new THREE.Mesh(
+      new THREE.SphereGeometry(2.65, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.22),
+      new THREE.MeshPhysicalMaterial({ color: 0xe6f6ff, roughness: 0.03, metalness: 0.05, transmission: 0.88, transparent: true, opacity: 0.26, clearcoat: 1 })
+    );
+    sapphire.scale.set(1, 0.35, 1);
+    sapphire.position.y = -0.45;
+    root.add(sapphire);
+
+    function applyEditionMaterials(e) {
+      caseMat.color.setHex(e.caseCol);
+      bridgeMat.color.setHex(e.bridge);
+      plinthRing.material.color.setHex(e.caseCol);
+    }
+
+    
+    const CAMS = { hero: { pos: [1.6, 8.2, 10.6], look: [0.6, 0.1, 0] }, cage: { pos: [-0.8, 3.6, 4.8], look: [-1.1, 0.2, 1.1] }, profile: { pos: [7.6, 2.5, 5.8], look: [-0.6, 0.1, 0] } };
+    const EDS = { rosegold: { name: '18K ROSE GOLD', caseCol: 0xe0a172, bridge: 0x242834 }, platinum: { name: 'PLATINUM 950', caseCol: 0xd6dee8, bridge: 0x1b2538 }, obsidian: { name: 'BLACK DLC', caseCol: 0x2d323c, bridge: 0x15171d } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTargetPos = null, camTargetLook = null;
+
+    function applyEd(id) {
+      currentEd = id;
+      const e = EDS[id];
+      if (!e) return;
+      applyEditionMaterials(e);
+      document.getElementById('edName').textContent = e.name;
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.ed === id));
+    }
+
+    function applyLang(l) {
+      lang = l;
+      const d = I18N[l] || I18N.en;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const k = el.dataset.i18nHtml;
+        if (d[k]) el.innerHTML = d[k];
+      });
+      document.getElementById('btnMode1').textContent = mode1 ? d.b1On : d.b1Off;
+      document.getElementById('btnMode2').textContent = mode2 ? d.b2On : d.b2Off;
+      document.getElementById('ctaLink').href = 'https://webaura.site/' + l + '/book?scope=3d-web';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CAMS[btn.dataset.cam];
+        if (!c) return;
+        camTargetPos = new THREE.Vector3(...c.pos);
+        camTargetLook = new THREE.Vector3(...c.look);
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyEd(btn.dataset.ed)));
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+    document.getElementById('btnMode1').addEventListener('click', () => {
+      mode1 = !mode1;
+      document.getElementById('btnMode1').classList.toggle('active', mode1);
+      applyLang(lang);
+    });
+    document.getElementById('btnMode2').addEventListener('click', () => {
+      mode2 = !mode2;
+      document.getElementById('btnMode2').classList.toggle('active', mode2);
+      applyLang(lang);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    applyEd(currentEd);
+    applyLang('en');
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.05) { camTargetPos = null; camTargetLook = null; }
+      }
+      
+      const speed = mode1 ? 1.0 : 0.22;
+      for (const g of gears) g.mesh.rotation.y = t * g.dir * speed;
+      tourbillon.rotation.y = t * 0.9 * speed;
+      balanceWheel.rotation.y = Math.sin(t * 14 * speed) * 0.82;
+      minPivot.rotation.y = -0.85 - t * 0.08 * speed;
+      hourPivot.rotation.y = 0.65 - t * 0.012 * speed;
+      sapphire.visible = mode2;
+      
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+  
+  
+  </script>
+</body>
+</html>
