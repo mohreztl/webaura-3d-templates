@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZEPHYR M235 · Twisting Wind-Harp Sky Tower — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #060b16; --panel: rgba(9, 16, 30, 0.85); --border: rgba(226, 179, 93, 0.34); --text: #fffbeb; --muted: #94a3b8; --accent: #fbbf24; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 20%, #162a4a 0%, #091529 54%, #040812 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(226, 179, 93, 0.16); color: var(--text); border-color: rgba(226, 179, 93, 0.58); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(226, 179, 93, 0.16); border-color: rgba(226, 179, 93, 0.58); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(226, 179, 93, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #fbbf24 0%, #38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">ZEPHYR M235</span>
+      <span class="brand-tag" data-i18n="brandTag">MILESTONE #235 · TWISTING WIND-HARP TOWER</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Tower 3/4</button><button class="cam-btn" data-cam="crown" data-i18n="cam2">Crown Turbine</button><button class="cam-btn" data-cam="plaza" data-i18n="cam3">Plaza Base</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MILESTONE 235 · NET-POSITIVE SUPERTALL LANDMARK</div>
+    <h1 data-i18n-html="headline">Twisting <em>Wind-Harp</em> Sky Tower</h1>
+    <p class="lede" data-i18n="lede">Sculptural 90-degree twisting glass and brushed-gold diagrid supertall tower crowned by an integrated vertical-axis kinetic wind turbine ring over a glowing reflection plaza.</p>
+    <div class="section-head"><span data-i18n="secOps">Tower Kinetics</span><span>340M TWISTING</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Crown Turbine: SPIN</button>
+      <button class="op-btn active" id="btnMode2">Helix Spire LEDs: SHOW</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Facade Alloy</span><span id="edName">Champagne Gold</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="gold"><span class="swatch-dot" style="background:#e2b35d"></span><span data-i18n="ed1">Champagne Gold</span></button><button class="swatch" data-ed="titanium"><span class="swatch-dot" style="background:#e2e8f0"></span><span data-i18n="ed2">Silver Titanium</span></button><button class="swatch" data-ed="obsidian"><span class="swatch-dot" style="background:#60a5fa"></span><span data-i18n="ed3">Cobalt Obsidian</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Spire Height</div><div class="m-v">340 m</div></div><div><div class="m-k" data-i18n="m2k">Twist Angle</div><div class="m-v">90° Helix</div></div><div><div class="m-k" data-i18n="m3k">Milestone</div><div class="m-v">#235 Live</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Supertall Landmark 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle crown wind-harp turbine & twisting spire illumination</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"MILESTONE #235 · TWISTING WIND-HARP TOWER","cam1":"Tower 3/4","cam2":"Crown Turbine","cam3":"Plaza Base","eyebrow":"MILESTONE 235 · NET-POSITIVE SUPERTALL LANDMARK","headline":"Twisting <em>Wind-Harp</em> Sky Tower","lede":"Sculptural 90-degree twisting glass and brushed-gold diagrid supertall tower crowned by an integrated vertical-axis kinetic wind turbine ring over a glowing reflection plaza.","secOps":"Tower Kinetics","btn1On":"Crown Turbine: SPIN","btn1Off":"Crown Turbine: BRAKE","btn2On":"Helix Spire LEDs: SHOW","btn2Off":"Helix Spire LEDs: DUSK","secEd":"Facade Alloy","ed1":"Champagne Gold","ed2":"Silver Titanium","ed3":"Cobalt Obsidian","m1k":"Spire Height","m2k":"Twist Angle","m3k":"Milestone","cta":"Commission Supertall Landmark 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle crown wind-harp turbine & twisting spire illumination"},"fa":{"dir":"rtl","brandTag":"رکورد ۲۳۵ · برج مارپیچ ۹۰ درجه توربین بادی","cam1":"نمای برج","cam2":"توربین تاج","cam3":"میدان پایه","eyebrow":"رکورد ۲۳۵ · آسمان‌خراش انرژی‌مثبت نمادین","headline":"برج مارپیچ <em>توربین بادی</em>","lede":"آسمان‌خراش نمادین با پیچش ۹۰ درجه شیشه و سازه طلایی، تاج توربین بادی عمودمحور چرخان و ربان‌های نوری مارپیچ بر فراز پلازای آینه‌ای.","secOps":"کنترل برج","btn1On":"توربین تاج برج: چرخش","btn1Off":"توربین تاج برج: ترمز","btn2On":"نور مارپیچ و مناره: نمایش","btn2Off":"نور مارپیچ و مناره: غروب","secEd":"آلیاژ نما","ed1":"طلای شامپاین","ed2":"تیتانیوم نقره‌ای","ed3":"کبالت ابسیدین","m1k":"ارتفاع مناره","m2k":"زاویه پیچش","m3k":"رکورد","cta":"سفارش برج و نماد معماری ۳D ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · چرخش توربین تاج برج و آلیاژ نمای مارپیچ را تغییر دهید"},"ar":{"dir":"rtl","brandTag":"المعلم 235 · برج الرياح الحلزوني الملتوي","cam1":"منظور البرج","cam2":"توربين التاج","cam3":"ساحة القاعدة","eyebrow":"المعلم 235 · ناطحة سحاب إيجابية الطاقة","headline":"برج <em>الرياح الحلزوني</em> الشاهق","lede":"ناطحة سحاب أيقونية ملتوية بزاوية 90 درجة من الزجاج والذهب المصقول، يتوّجها توربين رياح عمودي دوار وأشرطة ضوئية فوق ساحة مائية عاكسة.","secOps":"حركة البرج","btn1On":"توربين التاج: دوران","btn1Off":"توربين التاج: توقف","btn2On":"إضاءة اللولب والقمة: عرض","btn2Off":"إضاءة اللولب والقمة: غسق","secEd":"سبيكة الواجهة","ed1":"ذهب شامبانيا","ed2":"تيتانيوم فضي","ed3":"أزرق أوبسيديان","m1k":"ارتفاع القمة","m2k":"زاوية الالتواء","m3k":"المعلم","cta":"اطلب معلمك العمراني 3D ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل دوران توربين التاج وإضاءة البرج الحلزوني"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(10.6, 6.2, 12.8);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-1.3, 4.5, 0);
+    controls.minDistance = 5;
+    controls.maxDistance = 26;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    scene.add(new THREE.HemisphereLight(0xfef3c7, 0x0a1324, 1.38));
+    const key = new THREE.DirectionalLight(0xfffbeb, 2.35);
+    key.position.set(10, 16, 9);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.3);
+    rim.position.set(-10, 8, -8);
+    scene.add(rim);
+    const crownPt = new THREE.PointLight(0xfbbf24, 4.2, 18);
+    crownPt.position.set(-2.0, 7.6, 0);
+    scene.add(crownPt);
+
+    const tower = new THREE.Group();
+    tower.position.set(-2.1, 0, 0);
+    scene.add(tower);
+
+    const plazaMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.45 });
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: 0.08, metalness: 0.78, emissive: 0x082f49, emissiveIntensity: 0.4 });
+    const alloyMat = new THREE.MeshStandardMaterial({ color: 0xe2b35d, roughness: 0.22, metalness: 0.90 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x1e3a5f, roughness: 0.08, metalness: 0.35, clearcoat: 0.9 });
+    const warmLed = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 2.2 });
+    const cyanLed = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0ea5e9, emissiveIntensity: 2.1 });
+
+    // Circular Mirror Reflection Plaza Base
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.7, 0.34, 48), plazaMat);
+    base.position.y = 0.17;
+    tower.add(base);
+    const water = new THREE.Mesh(new THREE.CylinderGeometry(3.95, 3.95, 0.08, 48), waterMat);
+    water.position.y = 0.35;
+    tower.add(water);
+    const plazaHalo = new THREE.Mesh(new THREE.TorusGeometry(3.98, 0.045, 10, 64), cyanLed);
+    plazaHalo.rotation.x = Math.PI / 2;
+    plazaHalo.position.y = 0.40;
+    tower.add(plazaHalo);
+
+    // Sculpted 22-Floor 90-Degree Twisting Tapered Glass & Gold Floor-Plate Tower!
+    const floors = 22;
+    for (let i = 0; i < floors; i++) {
+      const u = i / (floors - 1);
+      const y = 0.56 + i * 0.29;
+      const w = 2.45 * (1 - u * 0.38);
+      const d = 1.65 * (1 - u * 0.32);
+      const twist = u * (Math.PI * 0.52);
+
+      const glassFloor = new THREE.Mesh(new THREE.BoxGeometry(w, 0.23, d), glassMat);
+      glassFloor.position.y = y;
+      glassFloor.rotation.y = twist;
+      tower.add(glassFloor);
+
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 0.055, d + 0.12), alloyMat);
+      slab.position.y = y + 0.14;
+      slab.rotation.y = twist;
+      tower.add(slab);
+    }
+
+    // 4 Continuous Sweeping Sculptural Helical Corner Exoskeleton Ribbons!
+    const cornerSigns = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+    cornerSigns.forEach(([sx, sz], idx) => {
+      const pts = [];
+      for (let i = 0; i <= 24; i++) {
+        const u = i / 24;
+        const y = 0.42 + u * 6.45;
+        const rx = 1.28 * (1 - u * 0.38) * sx;
+        const rz = 0.88 * (1 - u * 0.32) * sz;
+        const a = u * (Math.PI * 0.52);
+        const cx = rx * Math.cos(a) - rz * Math.sin(a);
+        const cz = rx * Math.sin(a) + rz * Math.cos(a);
+        pts.push(new THREE.Vector3(cx, y, cz));
+      }
+      const cv = new THREE.CatmullRomCurve3(pts);
+      tower.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 48, 0.075, 10, false), alloyMat));
+      if (idx % 2 === 0) {
+        const ledPts = pts.map((p) => new THREE.Vector3(p.x * 1.03, p.y, p.z * 1.03));
+        tower.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ledPts), 48, 0.028, 8, false), warmLed));
+      }
+    });
+
+    // Open Crown Ring Housing a Live Spinning 3-Blade Helical Vertical-Axis Wind-Harp Turbine!
+    const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.02, 0.24, 32), alloyMat);
+    crownBase.position.y = 6.96;
+    tower.add(crownBase);
+    const crownArchL = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.085, 12, 36, Math.PI), alloyMat);
+    crownArchL.position.y = 7.04;
+    tower.add(crownArchL);
+    const crownArchR = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.085, 12, 36, Math.PI), alloyMat);
+    crownArchR.rotation.y = Math.PI / 2;
+    crownArchR.position.y = 7.04;
+    tower.add(crownArchR);
+
+    const rotor = new THREE.Group();
+    rotor.position.y = 7.56;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.32, 14), alloyMat);
+    rotor.add(shaft);
+    for (let b = 0; b < 3; b++) {
+      const a0 = (b / 3) * Math.PI * 2;
+      const bPts = [];
+      for (let k = 0; k <= 12; k++) {
+        const u = k / 12;
+        const a = a0 + u * 1.5;
+        const r = 0.62 * Math.sin(u * Math.PI * 0.85 + 0.2);
+        bPts.push(new THREE.Vector3(Math.cos(a) * r, -0.52 + u * 1.04, Math.sin(a) * r));
+      }
+      rotor.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bPts), 24, 0.045, 8, false), cyanLed));
+    }
+    tower.add(rotor);
+
+    // Tapered Sculptural Golden Spire & Aviation Beacon
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(0.08, 1.45, 12), alloyMat);
+    spire.position.y = 8.82;
+    tower.add(spire);
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), warmLed);
+    beacon.position.y = 9.56;
+    tower.add(beacon);
+
+    function applyEdition(ed) {
+      alloyMat.color.setHex(ed.alloy);
+      glassMat.color.setHex(ed.glass);
+    }
+    
+    const CAMS = {
+      hero: { pos: [8.8, 5.4, 10.6], look: [-1.3, 4.1, 0] },
+      crown: { pos: [3.2, 8.2, 4.6], look: [-2.0, 7.5, 0] },
+      plaza: { pos: [5.4, 2.2, 6.2], look: [-2.0, 1.4, 0] },
+    };
+    const EDS = {
+      gold: { alloy: 0xe2b35d, glass: 0x1e3a5f },
+      titanium: { alloy: 0xe2e8f0, glass: 0x0f172a },
+      obsidian: { alloy: 0x60a5fa, glass: 0x111827 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) {
+        rotor.rotation.y += dt * 2.4;
+      }
+      warmLed.emissiveIntensity = mode2 ? 2.25 : 0.5;
+      cyanLed.emissiveIntensity = mode2 ? 2.1 : 0.5;
+      crownPt.intensity = mode2 ? 4.4 : 1.3;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
