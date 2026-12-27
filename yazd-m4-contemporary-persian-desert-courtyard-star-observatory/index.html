@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YAZD M4 · Contemporary Persian Desert Courtyard Observatory — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #0a0c18; --panel: rgba(14, 16, 30, 0.86); --border: rgba(226, 179, 93, 0.36); --text: #faf7f0; --muted: #b4aa9d; --accent: #e2b35d; --cyan: #2dd4bf; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 22%, #242140 0%, #111226 54%, #060711 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(226, 179, 93, 0.16); color: var(--text); border-color: rgba(226, 179, 93, 0.58); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(226, 179, 93, 0.16); border-color: rgba(226, 179, 93, 0.58); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(226, 179, 93, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #e2b35d 0%, #2dd4bf 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">YAZD M4</span>
+      <span class="brand-tag" data-i18n="brandTag">DESERT HOSPITALITY · PERSIAN STAR OBSERVATORY</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Courtyard 3/4</button><button class="cam-btn" data-cam="dome" data-i18n="cam2">Brass Dome</button><button class="cam-btn" data-cam="pool" data-i18n="cam3">Mirror Pool</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">CONTEMPORARY PERSIAN DESERT · ASTRO-TOURISM SANCTUARY</div>
+    <h1 data-i18n-html="headline">Desert Courtyard <em>Observatory</em></h1>
+    <p class="lede" data-i18n="lede">Minimalist rammed-earth and warm travertine Persian desert boutique sanctuary combining a sunken turquoise mirror courtyard, lit pointed colonnade, and rotating rooftop brass observatory.</p>
+    <div class="section-head"><span data-i18n="secOps">Night Sky</span><span>BORTLE CLASS 1</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Observatory Dome: SLEW</button>
+      <button class="op-btn active" id="btnMode2">Colonnade & Pool Wash: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Desert Earth</span><span id="edName">Yazd Kahgel</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="kahgel"><span class="swatch-dot" style="background:#c9a782"></span><span data-i18n="ed1">Yazd Kahgel</span></button><button class="swatch" data-ed="travertine"><span class="swatch-dot" style="background:#e7dcc8"></span><span data-i18n="ed2">Warm Travertine</span></button><button class="swatch" data-ed="terracotta"><span class="swatch-dot" style="background:#c47d64"></span><span data-i18n="ed3">Rose Terracotta</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Dark Sky</div><div class="m-v">Bortle 1</div></div><div><div class="m-k" data-i18n="m2k">Aperture</div><div class="m-v">24-Inch RC</div></div><div><div class="m-k" data-i18n="m3k">Suites</div><div class="m-v">18 Desert</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Boutique Hotel 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle rotating brass telescope dome & desert earth tones</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"DESERT HOSPITALITY · PERSIAN STAR OBSERVATORY","cam1":"Courtyard 3/4","cam2":"Brass Dome","cam3":"Mirror Pool","eyebrow":"CONTEMPORARY PERSIAN DESERT · ASTRO-TOURISM SANCTUARY","headline":"Desert Courtyard <em>Observatory</em>","lede":"Minimalist rammed-earth and warm travertine Persian desert boutique sanctuary combining a sunken turquoise mirror courtyard, lit pointed colonnade, and rotating rooftop brass observatory.","secOps":"Night Sky","btn1On":"Observatory Dome: SLEW","btn1Off":"Observatory Dome: PARK","btn2On":"Colonnade & Pool Wash: ON","btn2Off":"Colonnade & Pool Wash: DARK","secEd":"Desert Earth","ed1":"Yazd Kahgel","ed2":"Warm Travertine","ed3":"Rose Terracotta","m1k":"Dark Sky","m2k":"Aperture","m3k":"Suites","cta":"Commission Boutique Hotel 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle rotating brass telescope dome & desert earth tones"},"fa":{"dir":"rtl","brandTag":"معماری کویری یزد · اقامتگاه و رصدخانه ستارگان","cam1":"نمای حیاط","cam2":"گنبد تلسکوپ","cam3":"حوض فیروزه","eyebrow":"معماری معاصر کویر ایران · هتل بوتیک و رصدخانه","headline":"رصدخانه و <em>حیاط کویری یزد</em>","lede":"اقامتگاه بوتیک مدرن کاهگل و تراورتن ایرانی با حیاط آینه‌ای فیروزه‌ای گودال‌باغچه، رواق قوسی نورانی و گنبد برنجی چرخان رصدخانه روی بام.","secOps":"آسمان شب","btn1On":"گنبد رصدخانه: چرخش","btn1Off":"گنبد رصدخانه: توقف","btn2On":"نور رواق و حوض: روشن","btn2Off":"نور رواق و حوض: آسمان تاریک","secEd":"خاک و سنگ","ed1":"کاهگل یزد","ed2":"تراورتن گرم","ed3":"سفال رز کویر","m1k":"آسمان تاریک","m2k":"دهانه تلسکوپ","m3k":"سوئیت کویری","cta":"سفارش معماری ۳D هتل بوتیک ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · چرخش گنبد برنجی رصدخانه و حالت نور آسمان تاریک را تست کنید"},"ar":{"dir":"rtl","brandTag":"ضيافة صحراوية · فندق بوتيك ومرصد نجوم","cam1":"منظور الفناء","cam2":"قبة المرصد","cam3":"البركة الفيروزية","eyebrow":"عمارة صحراوية معاصرة · سياحة فلكية فاخرة","headline":"مرصد <em>الفناء الصحراوي</em> المعاصر","lede":"فندق بوتيك صحراوي من الطين المدكوك والترافرتين يجمع فناءً فيروزياً عاكساً ورواقاً مقوساً مضيئاً وقبة مرصد فلكي نحاسية دوارة فوق السطح.","secOps":"سماء الليل","btn1On":"قبة المرصد: دوران","btn1Off":"قبة المرصد: توقف","btn2On":"إضاءة الرواق: دافئة","btn2Off":"إضاءة الرواق: رصد مظلم","secEd":"لون الواجهة","ed1":"طين يزد","ed2":"ترافرتين دافئ","ed3":"تيراكوتا وردي","m1k":"السماء المظلمة","m2k":"قطر التلسكوب","m3k":"الأجنحة","cta":"اطلب توأماً 3D لفندقك الفاخر ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل دوران قبة التلسكوب النحاسية وإضاءة الرصد الليلي"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.22;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(11.4, 5.8, 12.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-2.0, 2.0, 0);
+    controls.minDistance = 6;
+    controls.maxDistance = 24;
+    controls.maxPolarAngle = Math.PI * 0.48;
+
+    scene.add(new THREE.HemisphereLight(0xfef3c7, 0x101324, 1.38));
+    const key = new THREE.DirectionalLight(0xffedd5, 2.25);
+    key.position.set(10, 15, 9);
+    scene.add(key);
+    const courtPt = new THREE.PointLight(0xf59e0b, 4.4, 16);
+    courtPt.position.set(-3.1, 2.2, 0.5);
+    scene.add(courtPt);
+
+    const hotel = new THREE.Group();
+    hotel.position.set(-3.2, 0, 0);
+    scene.add(hotel);
+
+    const adobeMat = new THREE.MeshStandardMaterial({ color: 0xc9a782, roughness: 0.78, metalness: 0.04 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xe2b35d, roughness: 0.20, metalness: 0.90 });
+    const poolMat = new THREE.MeshStandardMaterial({ color: 0x0ea5a4, roughness: 0.08, metalness: 0.72, emissive: 0x084c4f, emissiveIntensity: 0.48 });
+    const warmGlow = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 2.1 });
+    const starGlow = new THREE.MeshStandardMaterial({ color: 0x93c5fd, emissive: 0x38bdf8, emissiveIntensity: 2.5 });
+
+    // Desert Rammed-Earth Courtyard Base + Sunken Turquoise Mirror Pool + Coping Rim & Desert Lanterns
+    const base = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.55, 8.8), adobeMat);
+    base.position.y = 0.28;
+    hotel.add(base);
+    const poolRim = new THREE.Mesh(new THREE.BoxGeometry(5.86, 0.16, 3.66), brassMat);
+    poolRim.position.set(0.4, 0.55, 1.45);
+    hotel.add(poolRim);
+    const pool = new THREE.Mesh(new THREE.BoxGeometry(5.58, 0.18, 3.38), poolMat);
+    pool.position.set(0.4, 0.57, 1.45);
+    hotel.add(pool);
+    // Warm Brass Courtyard Bollard Lanterns Framing the Turquoise Pool
+    [[-2.2, 3.3], [3.0, 3.3], [3.55, -0.1]].forEach(([lx, lz]) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 0.62, 10), brassMat);
+      post.position.set(lx, 0.86, lz);
+      hotel.add(post);
+      const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.18, 10), warmGlow);
+      lamp.position.set(lx, 1.06, lz);
+      hotel.add(lamp);
+    });
+
+    // L-Shaped Rammed-Earth Boutique Suites Wing With Glowing Arched Colonnade + Brass Parapet Coping
+    const rearWing = new THREE.Mesh(new THREE.BoxGeometry(9.2, 2.85, 2.6), adobeMat);
+    rearWing.position.set(-0.2, 1.98, -2.55);
+    hotel.add(rearWing);
+    const rearCoping = new THREE.Mesh(new THREE.BoxGeometry(9.32, 0.08, 2.72), brassMat);
+    rearCoping.position.set(-0.2, 3.44, -2.55);
+    hotel.add(rearCoping);
+    const sideWing = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.85, 6.2), adobeMat);
+    sideWing.position.set(-3.55, 1.98, 0.55);
+    hotel.add(sideWing);
+    const sideCoping = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.08, 6.32), brassMat);
+    sideCoping.position.set(-3.55, 3.44, 0.55);
+    hotel.add(sideCoping);
+    // 4 Glowing Warm Arched Alcoves With Delicate Brass Girih Vertical Mullions
+    [-2.0, -0.4, 1.2, 2.8].forEach((ax) => {
+      const glow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.85, 0.12), warmGlow);
+      glow.position.set(ax, 1.52, -1.22);
+      hotel.add(glow);
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.07, 10, 20, Math.PI), brassMat);
+      arch.position.set(ax, 2.12, -1.16);
+      hotel.add(arch);
+      [-0.24, 0.24].forEach((ox) => {
+        const mull = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.82, 0.05), brassMat);
+        mull.position.set(ax + ox, 1.52, -1.15);
+        hotel.add(mull);
+      });
+    });
+
+    // Sleek Contemporary Rooftop Brass Astronomical Observatory Dome & Rotating Telescope Slit!
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.78, 0.72, 28), adobeMat);
+    drum.position.set(-1.6, 3.74, -2.45);
+    hotel.add(drum);
+    const domeGrp = new THREE.Group();
+    domeGrp.position.set(-1.6, 4.10, -2.45);
+    const domeShell = new THREE.Mesh(new THREE.SphereGeometry(1.58, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.52), brassMat);
+    domeGrp.add(domeShell);
+    const slitGlow = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.45, 0.35), starGlow);
+    slitGlow.rotation.x = 0.48;
+    slitGlow.position.set(0, 0.85, 1.15);
+    domeGrp.add(slitGlow);
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 1.45, 16), adobeMat);
+    tube.rotation.x = 0.72;
+    tube.position.set(0, 0.95, 1.38);
+    domeGrp.add(tube);
+    hotel.add(domeGrp);
+
+    // Traditional-Meets-Modern Minimalist Desert Windcatcher (Badgir) Silhouette on Corner
+    const badgir = new THREE.Mesh(new THREE.BoxGeometry(1.45, 2.35, 1.45), adobeMat);
+    badgir.position.set(3.25, 4.55, -2.55);
+    hotel.add(badgir);
+    for (let vx = 2.75; vx <= 3.75; vx += 0.33) {
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.25, 0.14), warmGlow);
+      vent.position.set(vx, 4.68, -1.80);
+      hotel.add(vent);
+    }
+
+    function applyEdition(ed) {
+      adobeMat.color.setHex(ed.adobe);
+    }
+    
+    const CAMS = {
+      hero: { pos: [11.4, 5.8, 12.2], look: [-2.0, 2.0, 0] },
+      dome: { pos: [3.2, 6.2, 5.2], look: [-4.8, 4.4, -2.4] },
+      pool: { pos: [6.4, 2.8, 8.6], look: [-2.8, 1.4, 1.4] },
+    };
+    const EDS = {
+      kahgel: { adobe: 0xc9a782 },
+      travertine: { adobe: 0xe7dcc8 },
+      terracotta: { adobe: 0xc47d64 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) domeGrp.rotation.y = Math.sin(t * 0.45) * 0.85;
+      warmGlow.emissiveIntensity = mode2 ? 2.1 : 0.45;
+      courtPt.intensity = mode2 ? 4.4 : 1.0;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
