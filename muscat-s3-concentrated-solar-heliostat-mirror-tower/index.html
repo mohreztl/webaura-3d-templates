@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Muscat S3 — Desert Concentrated Solar Heliostat Tower | WebAura 3D Lab #268</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #100a06; --panel: rgba(24, 15, 10, 0.82); --border: rgba(251, 191, 36, 0.30); --text: #fef7e8; --muted: #c6b097; --accent: #fbbf24; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 30% 20%, #3a2010 0%, #160c07 52%, #080504 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(251, 191, 36, 0.17); color: var(--text); border-color: rgba(251, 191, 36, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(251, 191, 36, 0.17); border-color: rgba(251, 191, 36, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(251, 191, 36, 0.17); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">MUSCAT S3</span>
+      <span class="brand-tag" data-i18n="brandTag">GCC CLEAN ENERGY · 565°C MOLTEN-SALT CSP</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Solar Field</button><button class="cam-btn" data-cam="crown" data-i18n="cam2">Receiver 565°C</button><button class="cam-btn" data-cam="mirrors" data-i18n="cam3">Heliostats</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">GCC SOLAR INFRASTRUCTURE 3D LAB</div>
+    <h1 data-i18n-html="headline">Desert <em>Heliostat</em> Solar Tower</h1>
+    <p class="lede" data-i18n="lede">Concentrated solar power receiver tower surrounded by dual-axis sun-tracking heliostat mirror arcs focusing thermal flux into a 565°C molten-salt crown.</p>
+    <div class="section-head"><span data-i18n="secOps">FLUX DISPATCH</span><span>150 MW · 15H STORAGE</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Solar Tracking: ACTIVE</button>
+      <button class="op-btn active" id="btnMode2">Thermal Flux: 565°C</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">TOWER FINISH</span><span id="edName">OMAN TRAVERTINE</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="sandstone"><span class="swatch-dot" style="background:#d6b189"></span><span data-i18n="ed1">Travertine</span></button><button class="swatch" data-ed="titanium"><span class="swatch-dot" style="background:#9aa9b8"></span><span data-i18n="ed2">Solar Alloy</span></button><button class="swatch" data-ed="terracotta"><span class="swatch-dot" style="background:#b86b4b"></span><span data-i18n="ed3">Desert Clay</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">OUTPUT</div><div class="m-v">150 MW Baseload</div></div><div><div class="m-k" data-i18n="m2">RECEIVER</div><div class="m-v">565°C Salt</div></div><div><div class="m-k" data-i18n="m3">STORAGE</div><div class="m-v">15 Hr Night</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Clean-Energy 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit heliostat field · Scroll to zoom</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"brandTag":"GCC CLEAN ENERGY · 565°C MOLTEN-SALT CSP","cam1":"Solar Field","cam2":"Receiver 565°C","cam3":"Heliostats","eyebrow":"GCC SOLAR INFRASTRUCTURE 3D LAB","headline":"Desert <em>Heliostat</em> Solar Tower","lede":"Concentrated solar power receiver tower surrounded by dual-axis sun-tracking heliostat mirror arcs focusing thermal flux into a 565°C molten-salt crown.","secOps":"FLUX DISPATCH","b1On":"Solar Tracking: ACTIVE","b1Off":"Solar Tracking: STOWED","b2On":"Thermal Flux: 565°C","b2Off":"Thermal Flux: STANDBY","secEd":"TOWER FINISH","ed1":"Travertine","ed2":"Solar Alloy","ed3":"Desert Clay","m1":"OUTPUT","m2":"RECEIVER","m3":"STORAGE","cta":"Commission Clean-Energy 3D Twin →","hint":"Drag to orbit heliostat field · Scroll to zoom"},"fa":{"brandTag":"انرژی پاک خلیج فارس · برج خورشیدی ۵۶۵ درجه","cam1":"میدان آینه‌ها","cam2":"تاج گیرنده","cam3":"هلیواستات‌ها","eyebrow":"لابراتوار سه‌بعدی زیرساخت انرژی","headline":"برج <em>آینه‌ای خورشیدی</em> مسقط","lede":"برج متمرکزکننده خورشیدی با حلقه‌های هلیواستات ردیاب دو‌محوره که شار نور را روی تاج نمک مذاب ۵۶۵ درجه متمرکز می‌کنند.","secOps":"دیسپاچ شار حرارتی","b1On":"ردیاب خورشید: فعال","b1Off":"ردیاب خورشید: پارک","b2On":"شار حرارتی: ۵۶۵ درجه","b2Off":"شار حرارتی: آماده","secEd":"نمای برج","ed1":"تراورتن عمان","ed2":"آلیاژ نقره‌ای","ed3":"سفال کویری","m1":"توان خروجی","m2":"گیرنده","m3":"ذخیره شبانه","cta":"سفارش دوقلوی دیجیتال سه‌بعدی ←","hint":"برای چرخش روی میدان بکشید · اسکرول برای بزرگ‌نمایی"},"ar":{"brandTag":"طاقة الخليج النظيفة · برج حراري ٥٦٥°م","cam1":"حقل المرايا","cam2":"برج الاستقبال","cam3":"الهليوستات","eyebrow":"مختبر البنية التحتية للطاقة النظيفة","headline":"برج <em>مرايا الهليوستات</em> الشمسي","lede":"برج طاقة شمسية مركّزة محاط بحلقات مرايا متتبعة للشمس تركّز الفيض الحراري على مستقبل الملح المنصهر بدرجة ٥٦٥ مئوية.","secOps":"توزيع الفيض الحراري","b1On":"التتبع الشمسي: نشط","b1Off":"التتبع الشمسي: ساكن","b2On":"الفيض الحراري: ٥٦٥°م","b2Off":"الفيض الحراري: انتظار","secEd":"تشطيب البرج","ed1":"ترافرتين عُماني","ed2":"سبيكة شمسية","ed3":"طين صحراوي","m1":"القدرة","m2":"المستقبل","m3":"التخزين الليلي","cta":"اطلب توأماً رقمياً ثلاثي الأبعاد ←","hint":"اسحب للدوران حول الحقل · مرر للتكبير"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x110a06, 0.025);
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(11.5, 6.8, 13.5);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    document.getElementById('stage').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(1.2, 2.5, 0);
+    controls.minDistance = 7;
+    controls.maxDistance = 28;
+    controls.maxPolarAngle = Math.PI * 0.48;
+
+    scene.add(new THREE.AmbientLight(0xd4a47a, 0.78));
+    const sunKey = new THREE.DirectionalLight(0xffe1a8, 2.4);
+    sunKey.position.set(12, 16, 9);
+    scene.add(sunKey);
+    const skyRim = new THREE.DirectionalLight(0x60a5fa, 0.95);
+    skyRim.position.set(-10, 8, -10);
+    scene.add(skyRim);
+    const crownLight = new THREE.PointLight(0xffb833, 8.5, 18);
+    crownLight.position.set(-1.3, 5.2, 0);
+    scene.add(crownLight);
+
+    const root = new THREE.Group();
+    root.position.set(-1.3, 0, 0);
+    scene.add(root);
+
+    // Sculpted desert dune plinth
+    const desertGeo = new THREE.CylinderGeometry(8.8, 9.6, 0.65, 64);
+    const desertMat = new THREE.MeshStandardMaterial({ color: 0x3b2618, roughness: 0.92, metalness: 0.05 });
+    const desert = new THREE.Mesh(desertGeo, desertMat);
+    desert.position.y = -0.32;
+    root.add(desert);
+
+    const ringBase = new THREE.Mesh(
+      new THREE.TorusGeometry(6.6, 0.06, 12, 72),
+      new THREE.MeshStandardMaterial({ color: 0xd99b42, metalness: 0.85, roughness: 0.25 })
+    );
+    ringBase.rotation.x = Math.PI / 2;
+    ringBase.position.y = 0.02;
+    root.add(ringBase);
+
+    const towerMat = new THREE.MeshStandardMaterial({ color: 0xd9b58e, roughness: 0.56, metalness: 0.22 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x2c3440, metalness: 0.86, roughness: 0.24 });
+    const mirrorMat = new THREE.MeshPhysicalMaterial({ color: 0xe6f4ff, metalness: 0.96, roughness: 0.05, clearcoat: 1 });
+    const receiverMat = new THREE.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffa617, emissiveIntensity: 3.4, roughness: 0.2 });
+
+    // Central fluted concrete CSP tower + twin molten-salt storage tanks at base
+    const towerPodium = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.95, 0.72, 16), steelMat);
+    towerPodium.position.y = 0.36;
+    root.add(towerPodium);
+
+    const towerShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 1.08, 4.3, 16), towerMat);
+    towerShaft.position.y = 2.6;
+    root.add(towerShaft);
+
+    // Vertical structural ribs on tower
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.11, 4.2, 0.16), steelMat);
+      rib.position.set(Math.cos(a) * 0.84, 2.55, Math.sin(a) * 0.84);
+      rib.rotation.y = -a;
+      rib.rotation.z = 0.095;
+      root.add(rib);
+    }
+
+    // Molten-salt hot & cold storage tanks beside base
+    for (const [tx, tz, col] of [[-2.05, -1.65, 0xd97706], [2.05, -1.65, 0x38bdf8]]) {
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.15, 24), steelMat);
+      tank.position.set(tx, 0.58, tz);
+      root.add(tank);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.63, 0.045, 10, 28), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.9 }));
+      band.rotation.x = Math.PI / 2;
+      band.position.set(tx, 0.92, tz);
+      root.add(band);
+    }
+
+    // Incandescent 565C ceramic molten-salt solar receiver crown + spire
+    const receiverCore = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.72, 1.25, 24), receiverMat);
+    receiverCore.position.y = 5.35;
+    root.add(receiverCore);
+    const crownCollarBot = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.78, 0.22, 24), steelMat);
+    crownCollarBot.position.y = 4.65;
+    root.add(crownCollarBot);
+    const crownCollarTop = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.92, 0.28, 24), steelMat);
+    crownCollarTop.position.y = 6.08;
+    root.add(crownCollarTop);
+    const haloRing = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.03, 12, 48), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.62 }));
+    haloRing.rotation.x = Math.PI / 2;
+    haloRing.position.y = 5.35;
+    root.add(haloRing);
+
+    // 3 concentric rings of 42 dual-axis heliostat mirrors + converging solar flux beams
+    const heliostats = [];
+    const beams = [];
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0xffd56a, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false });
+    const rings = [
+      { r: 3.1, count: 10 },
+      { r: 4.5, count: 14 },
+      { r: 5.9, count: 18 },
+    ];
+    const crownTarget = new THREE.Vector3(0, 5.35, 0);
+
+    for (const rg of rings) {
+      for (let i = 0; i < rg.count; i++) {
+        const a = (i / rg.count) * Math.PI * 2 + rg.r * 0.2;
+        const hx = Math.cos(a) * rg.r;
+        const hz = Math.sin(a) * rg.r;
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.55, 8), steelMat);
+        post.position.set(hx, 0.28, hz);
+        root.add(post);
+
+        const head = new THREE.Group();
+        head.position.set(hx, 0.58, hz);
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.045, 0.52), mirrorMat);
+        head.add(panel);
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.80, 0.03, 0.56), steelMat);
+        frame.position.y = -0.025;
+        head.add(frame);
+        head.lookAt(0, 4.6, 0);
+        head.rotateX(Math.PI / 2 - 0.32);
+        root.add(head);
+        heliostats.push({ head, a, r: rg.r });
+
+        // Converging volumetric solar flux ray (every 3rd heliostat for crisp clarity)
+        if (i % 3 === 0) {
+          const start = new THREE.Vector3(hx, 0.65, hz);
+          const dir = new THREE.Vector3().subVectors(crownTarget, start);
+          const len = dir.length();
+          const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.085, len, 8, 1, true), beamMat);
+          beam.position.copy(start).addScaledVector(dir, 0.5);
+          beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+          root.add(beam);
+          beams.push(beam);
+        }
+      }
+    }
+
+    function applyEditionMaterials(e) {
+      towerMat.color.setHex(e.tower);
+      towerMat.metalness = e.metal;
+      towerMat.roughness = e.rough;
+    }
+
+    
+    const CAMS = { hero: { pos: [11.5, 6.8, 13.5], look: [0.4, 2.5, 0] }, crown: { pos: [3.6, 6.2, 5.4], look: [-1.1, 5.2, 0] }, mirrors: { pos: [8.4, 2.6, 8.8], look: [-0.8, 1.4, 0] } };
+    const EDS = { sandstone: { name: 'OMAN TRAVERTINE', tower: 0xd9b58e, metal: 0.22, rough: 0.56 }, titanium: { name: 'SOLAR ALLOY', tower: 0xa4b4c4, metal: 0.78, rough: 0.24 }, terracotta: { name: 'DESERT CLAY', tower: 0xc27452, metal: 0.16, rough: 0.68 } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTargetPos = null, camTargetLook = null;
+
+    function applyEd(id) {
+      currentEd = id;
+      const e = EDS[id];
+      if (!e) return;
+      applyEditionMaterials(e);
+      document.getElementById('edName').textContent = e.name;
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.ed === id));
+    }
+
+    function applyLang(l) {
+      lang = l;
+      const d = I18N[l] || I18N.en;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const k = el.dataset.i18nHtml;
+        if (d[k]) el.innerHTML = d[k];
+      });
+      document.getElementById('btnMode1').textContent = mode1 ? d.b1On : d.b1Off;
+      document.getElementById('btnMode2').textContent = mode2 ? d.b2On : d.b2Off;
+      document.getElementById('ctaLink').href = 'https://webaura.site/' + l + '/book?scope=3d-web';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CAMS[btn.dataset.cam];
+        if (!c) return;
+        camTargetPos = new THREE.Vector3(...c.pos);
+        camTargetLook = new THREE.Vector3(...c.look);
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyEd(btn.dataset.ed)));
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+    document.getElementById('btnMode1').addEventListener('click', () => {
+      mode1 = !mode1;
+      document.getElementById('btnMode1').classList.toggle('active', mode1);
+      applyLang(lang);
+    });
+    document.getElementById('btnMode2').addEventListener('click', () => {
+      mode2 = !mode2;
+      document.getElementById('btnMode2').classList.toggle('active', mode2);
+      applyLang(lang);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    applyEd(currentEd);
+    applyLang('en');
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.05) { camTargetPos = null; camTargetLook = null; }
+      }
+      
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.2);
+      receiverMat.emissiveIntensity = mode2 ? 3.2 + pulse * 0.9 : 0.45;
+      crownLight.intensity = mode2 ? 8.2 + pulse * 2.2 : 1.5;
+      haloRing.scale.setScalar(mode2 ? 1 + pulse * 0.06 : 0.92);
+      haloRing.material.opacity = mode2 ? 0.52 + pulse * 0.25 : 0.12;
+      beamMat.opacity = mode2 && mode1 ? 0.15 + pulse * 0.05 : 0.0;
+      const trackSweep = mode1 ? Math.sin(t * 0.55) * 0.14 : -0.45;
+      for (const h of heliostats) {
+        h.head.rotation.z = trackSweep;
+      }
+      
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+  
+  
+  </script>
+</body>
+</html>
