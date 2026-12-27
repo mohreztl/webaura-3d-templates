@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOVEREIGN M220 · Kinetic Coastal Fresnel Lighthouse — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #040d1a; --panel: rgba(7, 17, 32, 0.84); --border: rgba(251, 191, 36, 0.30); --text: #fffbeb; --muted: #cbd5e1; --accent: #fbbf24; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 20%, #103254 0%, #07182c 54%, #030a14 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(251, 191, 36, 0.16); color: var(--text); border-color: rgba(251, 191, 36, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(251, 191, 36, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #fbbf24 0%, #38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">SOVEREIGN M220</span>
+      <span class="brand-tag" data-i18n="brandTag">MILESTONE #220 · KINETIC FRESNEL LIGHTHOUSE</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Tower 3/4</button><button class="cam-btn" data-cam="lens" data-i18n="cam2">Fresnel Lens</button><button class="cam-btn" data-cam="pier" data-i18n="cam3">Sea Breakwater</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MILESTONE 220 · MONUMENTAL MARITIME ARCHITECTURE</div>
+    <h1 data-i18n-html="headline">Kinetic <em>Fresnel</em> Sea Lighthouse</h1>
+    <p class="lede" data-i18n="lede">Monumental spiraled architectural concrete and brushed-brass coastal lighthouse rising from an octagonal granite breakwater pier with rotating crystal Fresnel lens and sweeping twin light beams.</p>
+    <div class="section-head"><span data-i18n="secOps">Beacon Control</span><span>28 NM BEACON</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Fresnel Beam: SWEEP</button>
+      <button class="op-btn active" id="btnMode2">Gallery & Pier LEDs: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Tower Cladding</span><span id="edName">Chalk & Brass</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="chalk"><span class="swatch-dot" style="background:#f8fafc"></span><span data-i18n="ed1">Chalk & Brass</span></button><button class="swatch" data-ed="crimson"><span class="swatch-dot" style="background:#dc2626"></span><span data-i18n="ed2">Crimson Maritime</span></button><button class="swatch" data-ed="slate"><span class="swatch-dot" style="background:#334155"></span><span data-i18n="ed3">Midnight Slate</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Range</div><div class="m-v">28 nm</div></div><div><div class="m-k" data-i18n="m2k">Height</div><div class="m-v">58 m</div></div><div><div class="m-k" data-i18n="m3k">Milestone</div><div class="m-v">#220 Live</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Landmark Maritime 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Explore Milestone #220 Kinetic Fresnel Lighthouse</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"MILESTONE #220 · KINETIC FRESNEL LIGHTHOUSE","cam1":"Tower 3/4","cam2":"Fresnel Lens","cam3":"Sea Breakwater","eyebrow":"MILESTONE 220 · MONUMENTAL MARITIME ARCHITECTURE","headline":"Kinetic <em>Fresnel</em> Sea Lighthouse","lede":"Monumental spiraled architectural concrete and brushed-brass coastal lighthouse rising from an octagonal granite breakwater pier with rotating crystal Fresnel lens and sweeping twin light beams.","secOps":"Beacon Control","btn1On":"Fresnel Beam: SWEEP","btn1Off":"Fresnel Beam: HOLD","btn2On":"Gallery & Pier LEDs: ON","btn2Off":"Gallery & Pier LEDs: DUSK","secEd":"Tower Cladding","ed1":"Chalk & Brass","ed2":"Crimson Maritime","ed3":"Midnight Slate","m1k":"Range","m2k":"Height","m3k":"Milestone","cta":"Commission Landmark Maritime 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Explore Milestone #220 Kinetic Fresnel Lighthouse"},"fa":{"dir":"rtl","brandTag":"رکورد ۲۲۰ · فانوس دریایی لنز فرنل کینتیک","cam1":"نمای فانوس","cam2":"لنز فرنل","cam3":"موج‌شکن سنگی","eyebrow":"رکورد ۲۲۰ · معماری شاخص دریایی","headline":"فانوس دریایی <em>فرنل</em> ساحلی","lede":"فانوس دریایی مدرن از بتن سفید و برنج برس‌خورده بر فراز موج‌شکن هشت‌ضلعی گرانیتی با لنز کریستالی فرنل گردان و دو پرتو نوری چرخان بر فراز دریا.","secOps":"کنترل فانوس","btn1On":"پرتو لنز فرنل: چرخش","btn1Off":"پرتو لنز فرنل: ثابت","btn2On":"نور گالری و اسکله: روشن","btn2Off":"نور گالری و اسکله: غروب","secEd":"پوسته برج","ed1":"سفید و برنج","ed2":"قرمز دریایی","ed3":"سنگ اسلیت شب","m1k":"برد نور","m2k":"ارتفاع برج","m3k":"شماره رکورد","cta":"سفارش دوقلوی سه‌بعدی معماری دریایی ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · رکورد ۲۲۰ فانوس دریایی فرنل!"},"ar":{"dir":"rtl","brandTag":"المعلم 220 · منارة بحرية بعدسة فرينل الحركية","cam1":"المنارة","cam2":"عدسة فرينل","cam3":"كاسر الأمواج","eyebrow":"المعلم 220 · العمارة البحرية الأيقونية","headline":"منارة <em>فرينل</em> البحرية الحركية","lede":"منارة ساحلية منحوتة من الخرسانة البيضاء والنحاس المصقول فوق رصيف غرانيتي مثمّن مع عدسة فرينل الكريستالية الدوارة وشعاعين ضوئيين يمسحان البحر.","secOps":"تحكم المنارة","btn1On":"شعاع فرينل: دوران","btn1Off":"شعاع فرينل: ثبات","btn2On":"إضاءة الشرفة والرصيف: نشطة","btn2Off":"إضاءة الشرفة والرصيف: غسق","secEd":"كسوة البرج","ed1":"أبيض ونحاس","ed2":"أحمر بحري","ed3":"رمادي ليلي","m1k":"مدى الضوء","m2k":"الارتفاع","m3k":"المعلم","cta":"اطلب معلماً بحرياً ثلاثي الأبعاد ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · استكشف المعلم 220 لمنارة فرينل البحرية!"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x040d1a, 0.016);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(11.4, 5.8, 13.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.55, 3.8, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 5.0;
+    controls.maxDistance = 28;
+
+    scene.add(new THREE.AmbientLight(0xbae6fd, 0.72));
+    const moon = new THREE.DirectionalLight(0xe0f2fe, 2.2);
+    moon.position.set(12, 16, 12);
+    scene.add(moon);
+    const beaconPt = new THREE.PointLight(0xfef08a, 5.5, 22);
+    beaconPt.position.set(-2.6, 6.8, 0);
+    scene.add(beaconPt);
+
+    const sea = new THREE.Mesh(
+      new THREE.CylinderGeometry(20, 20.5, 0.28, 64),
+      new THREE.MeshStandardMaterial({ color: 0x061b30, roughness: 0.35, metalness: 0.44 })
+    );
+    sea.position.y = -0.14;
+    scene.add(sea);
+
+    const lh = new THREE.Group();
+    lh.position.set(-2.65, 0, 0);
+    scene.add(lh);
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x334155, emissiveIntensity: 0.12, roughness: 0.34, metalness: 0.18 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0x78350f, emissiveIntensity: 0.28, metalness: 0.82, roughness: 0.2 });
+    const graniteMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72, metalness: 0.2 });
+    const lensGlow = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfbbf24, emissiveIntensity: 2.6 });
+    const cyanRing = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.8 });
+    const beamMatInner = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const beamMatOuter = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+
+    // Octagonal Granite Coastal Breakwater Pier + Glowing Sea-Wall Safety Ring
+    const pier1 = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.75, 0.65, 8), graniteMat);
+    pier1.position.y = 0.32;
+    lh.add(pier1);
+    const pier2 = new THREE.Mesh(new THREE.CylinderGeometry(3.25, 3.55, 0.45, 8), wallMat);
+    pier2.position.y = 0.85;
+    lh.add(pier2);
+    const pierGlow = new THREE.Mesh(new THREE.TorusGeometry(3.85, 0.06, 8, 48), cyanRing);
+    pierGlow.rotation.x = Math.PI / 2;
+    pierGlow.position.y = 0.68;
+    lh.add(pierGlow);
+
+    // Tapered Monumental Lighthouse Tower Shaft With Exact-Radius Brass Collar Rings (Zero Clipping!) & Framed Portholes!
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.88, 5.2, 36), wallMat);
+    shaft.position.y = 3.62;
+    lh.add(shaft);
+    [2.1, 3.6, 5.1].forEach((by) => {
+      const frac = (by - 1.02) / 5.2;
+      const rExact = 1.88 - frac * (1.88 - 1.08) + 0.055;
+      const band = new THREE.Mesh(new THREE.TorusGeometry(rExact, 0.072, 12, 48), brassMat);
+      band.rotation.x = Math.PI / 2;
+      band.position.y = by;
+      lh.add(band);
+      const rWin = 1.88 - ((by + 0.55 - 1.02) / 5.2) * (1.88 - 1.08);
+      const winFrame = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.035, 8, 20), brassMat);
+      winFrame.rotation.y = Math.PI / 2;
+      winFrame.position.set(rWin + 0.03, by + 0.55, 0);
+      lh.add(winFrame);
+      const win = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.14, 16), lensGlow);
+      win.rotation.z = Math.PI / 2;
+      win.position.set(rWin - 0.01, by + 0.55, 0);
+      lh.add(win);
+    });
+
+    // Cantilevered Observation Gallery Deck + Brass Lantern Room With Vertical Glazing Mullions & Copper Cupola!
+    const gallery = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.35, 0.32, 32), graniteMat);
+    gallery.position.y = 6.26;
+    lh.add(gallery);
+    const rail = new THREE.Mesh(new THREE.TorusGeometry(1.68, 0.045, 8, 40), brassMat);
+    rail.rotation.x = Math.PI / 2;
+    rail.position.y = 6.62;
+    lh.add(rail);
+    const lanternGlass = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 1.15, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.24, metalness: 0.6, roughness: 0.1 }));
+    lanternGlass.position.y = 6.98;
+    lh.add(lanternGlass);
+    for (let lm = 0; lm < 8; lm++) {
+      const a = (lm / 8) * Math.PI * 2;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.18, 8), brassMat);
+      post.position.set(Math.cos(a) * 1.04, 6.98, Math.sin(a) * 1.04);
+      lh.add(post);
+    }
+    const cupola = new THREE.Mesh(new THREE.SphereGeometry(1.08, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), brassMat);
+    cupola.position.y = 7.52;
+    lh.add(cupola);
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 0.85, 10), brassMat);
+    spire.position.y = 8.85;
+    lh.add(spire);
+
+    // Rotating Crystal Fresnel Prism Core + Soft Additive-Blended Twin Sweeping Light Beams!
+    const rotator = new THREE.Group();
+    rotator.position.y = 6.98;
+    lh.add(rotator);
+    const fresnelCore = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.84, 16), lensGlow);
+    rotator.add(fresnelCore);
+    [-1, 1].forEach((dir) => {
+      const innerCone = new THREE.Mesh(new THREE.ConeGeometry(0.95, 5.2, 24, 1, true), beamMatInner);
+      innerCone.rotation.z = dir * (Math.PI / 2);
+      innerCone.position.x = dir * 3.0;
+      rotator.add(innerCone);
+      const outerCone = new THREE.Mesh(new THREE.ConeGeometry(1.45, 5.6, 24, 1, true), beamMatOuter);
+      outerCone.rotation.z = dir * (Math.PI / 2);
+      outerCone.position.x = dir * 3.2;
+      rotator.add(outerCone);
+    });
+
+    function applyEdition(ed) {
+      wallMat.color.setHex(ed.wall);
+      brassMat.color.setHex(ed.brass);
+    }
+    
+    const CAMS = {
+      hero: { pos: [11.4, 5.8, 13.8], look: [-1.55, 3.8, 0] },
+      lens: { pos: [4.2, 7.6, 5.4], look: [-2.65, 7.0, 0] },
+      pier: { pos: [5.4, 2.4, 6.8], look: [-2.65, 1.2, 0] },
+    };
+    const EDS = {
+      chalk: { wall: 0xf8fafc, brass: 0xd97706 },
+      crimson: { wall: 0xdc2626, brass: 0xf8fafc },
+      slate: { wall: 0x334155, brass: 0x38bdf8 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) rotator.rotation.y += dt * 0.72;
+      pierGlow.visible = mode2;
+      beaconPt.intensity = mode2 ? 5.5 + Math.sin(t * 2.4) * 0.6 : 2.2;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
