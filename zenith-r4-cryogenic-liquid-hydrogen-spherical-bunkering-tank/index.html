@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZENITH R4 · -253°C Cryogenic LH2 Spherical Bunkering Terminal — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #060e18; --panel: rgba(9, 19, 32, 0.84); --border: rgba(56, 189, 248, 0.28); --text: #f0f9ff; --muted: #cbd5e1; --accent: #38bdf8; --cyan: #a5f3fc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 40% 22%, #132c46 0%, #081524 56%, #040b14 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(56, 189, 248, 0.16); color: var(--text); border-color: rgba(56, 189, 248, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(56, 189, 248, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #38bdf8 0%, #a5f3fc 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">ZENITH R4</span>
+      <span class="brand-tag" data-i18n="brandTag">-253°C · 40,000 m³ LH2</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Sphere</button><button class="cam-btn" data-cam="manifold" data-i18n="cam2">Cryo Manifold</button><button class="cam-btn" data-cam="crown" data-i18n="cam3">Vent Stack</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">CLEAN HYDROGEN INFRASTRUCTURE · 20 K</div>
+    <h1 data-i18n-html="headline">Cryogenic <em>Hydrogen</em> Sphere Terminal</h1>
+    <p class="lede" data-i18n="lede">Double-walled vacuum-perlite spherical liquid-hydrogen storage tank braced on 12 equatorial legs with frosted cryogenic transfer manifolds and boil-off re-liquefier.</p>
+    <div class="section-head"><span data-i18n="secOps">Cryo Telemetry</span><span>20 KELVIN</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Cryo Transfer Flow: ON</button>
+      <button class="op-btn active" id="btnMode2">Frost Vapor Vent: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Shell Finish</span><span id="edName">Cryo Pearl</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="pearl"><span class="swatch-dot" style="background:#f1f5f9"></span><span data-i18n="ed1">Cryo Pearl</span></button><button class="swatch" data-ed="ice"><span class="swatch-dot" style="background:#7dd3fc"></span><span data-i18n="ed2">Glacier Blue</span></button><button class="swatch" data-ed="titanium"><span class="swatch-dot" style="background:#94a3b8"></span><span data-i18n="ed3">Matte Alloy</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Temp</div><div class="m-v">-253 °C</div></div><div><div class="m-k" data-i18n="m2k">Volume</div><div class="m-v">40k m³</div></div><div><div class="m-k" data-i18n="m3k">Boil-Off</div><div class="m-v">< 0.04%</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Hydrogen 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle cryogenic LH2 transfer & vent</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"-253°C · 40,000 m³ LH2","cam1":"Sphere","cam2":"Cryo Manifold","cam3":"Vent Stack","eyebrow":"CLEAN HYDROGEN INFRASTRUCTURE · 20 K","headline":"Cryogenic <em>Hydrogen</em> Sphere Terminal","lede":"Double-walled vacuum-perlite spherical liquid-hydrogen storage tank braced on 12 equatorial legs with frosted cryogenic transfer manifolds and boil-off re-liquefier.","secOps":"Cryo Telemetry","btn1On":"Cryo Transfer Flow: ON","btn1Off":"Cryo Transfer Flow: HOLD","btn2On":"Frost Vapor Vent: ON","btn2Off":"Frost Vapor Vent: SEALED","secEd":"Shell Finish","ed1":"Cryo Pearl","ed2":"Glacier Blue","ed3":"Matte Alloy","m1k":"Temp","m2k":"Volume","m3k":"Boil-Off","cta":"Commission Hydrogen 3D Twin →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle cryogenic LH2 transfer & vent"},"fa":{"dir":"rtl","brandTag":"مخزن کروی هیدروژن مایع -۲۵۳° · ۴۰ هزار مترمکعب","cam1":"مخزن کروی","cam2":"منیفولد سرد","cam3":"تاج تخلیه","eyebrow":"زیرساخت هیدروژن پاک · ۲۰ کلوین","headline":"پایانه کروی <em>هیدروژن</em> کرایوژنیک","lede":"مخزن کروی دوجداره خلاء ذخیره‌سازی هیدروژن مایع با ۱۲ ستون استوایی، منیفولد یخ‌زده انتقال کرایوژنیک و واحد بازمایع‌سازی گاز تبخیری.","secOps":"تله‌متری کرایوژنیک","btn1On":"جریان هیدروژن مایع: فعال","btn1Off":"جریان هیدروژن مایع: بسته","btn2On":"بخار سرد تاج: فعال","btn2Off":"بخار سرد تاج: بسته","secEd":"پوشش پوسته","ed1":"سفید کرایو","ed2":"آبی یخی","ed3":"آلیاژ تیتانیوم","m1k":"دمای ذخیره","m2k":"حجم مخزن","m3k":"تبخیر روزانه","cta":"سفارش دوقلوی سه‌بعدی هیدروژن ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · جریان هیدروژن و بخار را تست کنید"},"ar":{"dir":"rtl","brandTag":"خزان هيدروجين سائل -253° · 40 ألف م³","cam1":"الخزان الكروي","cam2":"مجمع التبريد","cam3":"صمام التاج","eyebrow":"البنية التحتية للهيدروجين النظيف · 20 كلفن","headline":"محطة خزان <em>الهيدروجين</em> الكروي","lede":"خزان هيدروجين سائل كروي مزدوج الجدار مفرغ على 12 عموداً فولاذياً مع مجمعات نقل مبردة ووحدة إعادة تسييل للبخار.","secOps":"تليمترية التبريد","btn1On":"تدفق LH2: نشط","btn1Off":"تدفق LH2: متوقف","btn2On":"بخار التبريد: نشط","btn2Off":"بخار التبريد: مغلق","secEd":"طلاء الخزان","ed1":"لؤلؤي بارد","ed2":"أزرق جليدي","ed3":"سبيكة مطفية","m1k":"الحرارة","m2k":"السعة","m3k":"التبخر","cta":"اطلب توأماً لطاقة الهيدروجين ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · اختبر تدفق الهيدروجين السائل والبخار"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x06101c, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(8.6, 5.2, 10.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.1, 3.1, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 4.6;
+    controls.maxDistance = 24;
+
+    scene.add(new THREE.AmbientLight(0xbae6fd, 0.78));
+    const key = new THREE.DirectionalLight(0xffffff, 2.55);
+    key.position.set(10, 15, 10);
+    scene.add(key);
+    const cryoGlow = new THREE.PointLight(0x38bdf8, 3.0, 14);
+    cryoGlow.position.set(-1.4, 2.2, 3.0);
+    scene.add(cryoGlow);
+
+    const pad = new THREE.Mesh(
+      new THREE.CylinderGeometry(12, 12.4, 0.3, 64),
+      new THREE.MeshStandardMaterial({ color: 0x111f30, roughness: 0.65, metalness: 0.25 })
+    );
+    pad.position.y = -0.15;
+    scene.add(pad);
+
+    const grid = new THREE.GridHelper(22, 22, 0x1e405c, 0x0d1d2e);
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    const term = new THREE.Group();
+    term.position.set(-1.55, 0, 0);
+    scene.add(term);
+
+    const shellMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, emissive: 0x1e293b, emissiveIntensity: 0.14, metalness: 0.42, roughness: 0.22 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.58, roughness: 0.3 });
+    const cryoPipeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.75, metalness: 0.45, roughness: 0.2 });
+    const accentBandMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.9 });
+
+    // Concrete Ring Foundation Plinth
+    const ringFound = new THREE.Mesh(new THREE.CylinderGeometry(3.45, 3.65, 0.38, 36), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 }));
+    ringFound.position.y = 0.19;
+    term.add(ringFound);
+
+    // Monumental Double-Walled LH2 Sphere
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(2.65, 48, 36), shellMat);
+    sphere.position.y = 3.55;
+    term.add(sphere);
+
+    // Equatorial Cryogenic Telemetry Ring Band
+    const eqRing = new THREE.Mesh(new THREE.TorusGeometry(2.68, 0.075, 12, 64), accentBandMat);
+    eqRing.rotation.x = Math.PI / 2;
+    eqRing.position.y = 3.55;
+    term.add(eqRing);
+
+    // 10 Equatorial Braced Steel Columns + Diagonal Seismic X-Ties
+    const N_LEGS = 10;
+    const legTops = [];
+    const legBots = [];
+    for (let i = 0; i < N_LEGS; i++) {
+      const a = (i / N_LEGS) * Math.PI * 2;
+      const top = new THREE.Vector3(Math.cos(a) * 2.55, 3.55, Math.sin(a) * 2.55);
+      const bot = new THREE.Vector3(Math.cos(a) * 3.15, 0.35, Math.sin(a) * 3.15);
+      legTops.push(top);
+      legBots.push(bot);
+      const len = top.distanceTo(bot);
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, len, 12), steelMat);
+      col.position.copy(top).add(bot).multiplyScalar(0.5);
+      col.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(bot).normalize());
+      term.add(col);
+    }
+    // Seismic Cross-Tie Rods between Equatorial Support Columns
+    for (let i = 0; i < N_LEGS; i++) {
+      const next = (i + 1) % N_LEGS;
+      [[legTops[i], legBots[next]], [legBots[i], legTops[next]]].forEach(([p1, p2]) => {
+        const len = p1.distanceTo(p2);
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, len, 6), steelMat);
+        rod.position.copy(p1).add(p2).multiplyScalar(0.5);
+        rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+        term.add(rod);
+      });
+    }
+
+    // Top Crown Valve Platform, Safety Railing & Boil-Off Relief Stack
+    const crownPlat = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.95, 0.14, 24), steelMat);
+    crownPlat.position.y = 6.26;
+    term.add(crownPlat);
+    const crownRail = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.025, 8, 32), accentBandMat);
+    crownRail.rotation.x = Math.PI / 2;
+    crownRail.position.y = 6.62;
+    term.add(crownRail);
+
+    const ventStack = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 1.05, 16), cryoPipeMat);
+    ventStack.position.set(0, 6.82, 0);
+    term.add(ventStack);
+
+    // Frosted Cryogenic Re-Liquefier Manifold Skid, Twin Compressor Drums & Clean Overhead Flanged Loading Pipe
+    const manifoldSkid = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.95, 1.35), steelMat);
+    manifoldSkid.position.set(3.25, 0.58, 1.65);
+    term.add(manifoldSkid);
+
+    // Twin Cryo-Compressor Cylinders & Vertical Flanged Manifold Nozzle on Skid Roof
+    [-0.55, 0.55].forEach((dx) => {
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.85, 16), shellMat);
+      drum.rotation.z = Math.PI / 2;
+      drum.position.set(3.25 + dx, 1.28, 1.35);
+      term.add(drum);
+    });
+    const inletFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.32, 16), accentBandMat);
+    inletFlange.position.set(2.95, 1.18, 1.95);
+    term.add(inletFlange);
+
+    // Pipe cleanly exits bottom sphere nozzle, rises over skid clearance, and terminates cleanly into the vertical flanged nozzle!
+    const cryoCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.95, 0),
+      new THREE.Vector3(0.95, 0.95, 0.65),
+      new THREE.Vector3(1.95, 1.48, 1.45),
+      new THREE.Vector3(2.95, 1.56, 1.95),
+      new THREE.Vector3(2.95, 1.18, 1.95),
+    ]);
+    const mainPipe = new THREE.Mesh(new THREE.TubeGeometry(cryoCurve, 36, 0.13, 14, false), cryoPipeMat);
+    term.add(mainPipe);
+
+    // Glowing Cryogenic LH2 Flow Pulses Inside Transfer Pipe
+    const flowOrbs = [];
+    for (let f = 0; f < 6; f++) {
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.20, 10, 10), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
+      term.add(orb);
+      flowOrbs.push({ mesh: orb, phase: f / 6 });
+    }
+
+    // Gentle Cryogenic Frost Vapor Plume Rising from Crown Vent
+    const vapors = [];
+    for (let v = 0; v < 7; v++) {
+      const puff = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35 })
+      );
+      term.add(puff);
+      vapors.push({ mesh: puff, phase: v / 7 });
+    }
+
+    function applyEdition(ed) {
+      shellMat.color.setHex(ed.shell);
+      accentBandMat.color.setHex(ed.band);
+      accentBandMat.emissive.setHex(ed.band);
+    }
+    
+    const CAMS = {
+      hero: { pos: [8.6, 5.2, 10.6], look: [-1.1, 3.1, 0] },
+      manifold: { pos: [5.4, 2.6, 5.8], look: [1.1, 1.2, 1.4] },
+      crown: { pos: [4.2, 7.6, 5.6], look: [-1.55, 6.2, 0] },
+    };
+    const EDS = {
+      pearl: { shell: 0xf1f5f9, band: 0x0ea5e9 },
+      ice: { shell: 0x7dd3fc, band: 0x38bdf8 },
+      titanium: { shell: 0x94a3b8, band: 0x22d3ee },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      flowOrbs.forEach((fo) => {
+        fo.mesh.visible = mode1;
+        if (mode1) {
+          const u = (t * 0.42 + fo.phase) % 1;
+          fo.mesh.position.copy(cryoCurve.getPoint(u));
+        }
+      });
+      vapors.forEach((vp) => {
+        vp.mesh.visible = mode2;
+        if (mode2) {
+          const p = (t * 0.55 + vp.phase) % 1;
+          vp.mesh.position.set(Math.sin(t + vp.phase * 6) * 0.22 * p, 7.35 + p * 1.45, Math.cos(t + vp.phase * 5) * 0.15 * p);
+          vp.mesh.scale.setScalar(0.65 + p * 1.8);
+          vp.mesh.material.opacity = (1 - p) * 0.38;
+        }
+      });
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
