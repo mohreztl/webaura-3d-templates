@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BOREAL L4 · Arctic Green-Hydrogen H2-DRI Steel Tower — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050b14; --panel: rgba(9, 16, 28, 0.86); --border: rgba(56, 189, 248, 0.34); --text: #f8fafc; --muted: #94a3b8; --accent: #fb923c; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 22%, #132842 0%, #081526 54%, #030810 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(56, 189, 248, 0.16); color: var(--text); border-color: rgba(56, 189, 248, 0.58); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.58); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(56, 189, 248, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #fb923c 0%, #38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">BOREAL L4</span>
+      <span class="brand-tag" data-i18n="brandTag">CLEAN INDUSTRY · H2-DRI ZERO-COAL STEEL PLANT</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Plant 3/4</button><button class="cam-btn" data-cam="shaft" data-i18n="cam2">H2 Shaft</button><button class="cam-btn" data-cam="eaf" data-i18n="cam3">EAF Hearth</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">DECARBONIZED METALLURGY · GREEN HYDROGEN STEEL</div>
+    <h1 data-i18n-html="headline">Green-Hydrogen <em>DRI Steel</em> Tower</h1>
+    <p class="lede" data-i18n="lede">Zero-coal fossil-free direct-reduction steelmaking complex pairing a vertical H2 reduction shaft tower, twin spherical liquid-hydrogen buffers, and glowing electric-arc ladle furnace.</p>
+    <div class="section-head"><span data-i18n="secOps">Plant Process</span><span>95% LESS CO₂</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">H2 Flow & Steam: RUN</button>
+      <button class="op-btn active" id="btnMode2">EAF Arc Crucible: MELT</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Cladding Alloy</span><span id="edName">Nordic Steel</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="nordic"><span class="swatch-dot" style="background:#3b82f6"></span><span data-i18n="ed1">Nordic Steel</span></button><button class="swatch" data-ed="cobalt"><span class="swatch-dot" style="background:#1d4ed8"></span><span data-i18n="ed2">Arctic Cobalt</span></button><button class="swatch" data-ed="emerald"><span class="swatch-dot" style="background:#10b981"></span><span data-i18n="ed3">Emerald Clean</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">CO₂ Cut</div><div class="m-v">-95% Fossil</div></div><div><div class="m-k" data-i18n="m2k">H2 Purity</div><div class="m-v">99.95% H₂</div></div><div><div class="m-k" data-i18n="m3k">Capacity</div><div class="m-v">2.5 Mt/yr</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Industrial 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle green-hydrogen transfer flow & EAF crucible melt glow</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"CLEAN INDUSTRY · H2-DRI ZERO-COAL STEEL PLANT","cam1":"Plant 3/4","cam2":"H2 Shaft","cam3":"EAF Hearth","eyebrow":"DECARBONIZED METALLURGY · GREEN HYDROGEN STEEL","headline":"Green-Hydrogen <em>DRI Steel</em> Tower","lede":"Zero-coal fossil-free direct-reduction steelmaking complex pairing a vertical H2 reduction shaft tower, twin spherical liquid-hydrogen buffers, and glowing electric-arc ladle furnace.","secOps":"Plant Process","btn1On":"H2 Flow & Steam: RUN","btn1Off":"H2 Flow & Steam: HOLD","btn2On":"EAF Arc Crucible: MELT","btn2Off":"EAF Arc Crucible: IDLE","secEd":"Cladding Alloy","ed1":"Nordic Steel","ed2":"Arctic Cobalt","ed3":"Emerald Clean","m1k":"CO₂ Cut","m2k":"H2 Purity","m3k":"Capacity","cta":"Commission Industrial 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle green-hydrogen transfer flow & EAF crucible melt glow"},"fa":{"dir":"rtl","brandTag":"صنعت پاک · برج احیای مستقیم فولاد سبز هیدروژنی","cam1":"نمای کارخانه","cam2":"برج احیا H2","cam3":"کوره قوس EAF","eyebrow":"متالورژی بدون کربن · فولاد سبز H2-DRI","headline":"برج فولاد سبز <em>هیدروژنی DRI</em>","lede":"مجتمع تولید فولاد پاک بدون زغال‌سنگ با برج احیای مستقیم هیدروژنی، دو مخزن کروی ذخیره هیدروژن سبز و کوره قوس الکتریکی مذاب درخشان.","secOps":"فرآیند تولید","btn1On":"جریان H2 و بخار: فعال","btn1Off":"جریان H2 و بخار: توقف","btn2On":"کوره قوس EAF: ذوب","btn2Off":"کوره قوس EAF: توقف","secEd":"آلیاژ سازه","ed1":"فولاد نوردیک","ed2":"کبالت قطبی","ed3":"زمرد پاک","m1k":"کاهش CO₂","m2k":"خلوص H2","m3k":"ظرفیت سالانه","cta":"سفارش دوقلوی ۳D صنعتی ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · جریان لوله‌های هیدروژن سبز و درخشش ذوب کوره قوس را کنترل کنید"},"ar":{"dir":"rtl","brandTag":"صناعة نظيفة · برج اختزال الصلب بالهيدروجين","cam1":"منظور المصنع","cam2":"برج الاختزال","cam3":"فرن القوس EAF","eyebrow":"تعدين خالٍ من الكربون · صلب الهيدروجين الأخضر","headline":"برج <em>الصلب الأخضر</em> بالهيدروجين","lede":"مجمع صلب نظيف بلا فحم يجمع برج الاختزال المباشر بالهيدروجين وخزاني هيدروجين كرويين وفرن قوس كهربائي متوهج بمصهور الفولاذ.","secOps":"تشغيل المصنع","btn1On":"تدفق H2 والبخار: نشط","btn1Off":"تدفق H2 والبخار: متوقف","btn2On":"فرن القوس EAF: صهر","btn2Off":"فرن القوس EAF: خامل","secEd":"طلاء الهيكل","ed1":"فولاذ نورديك","ed2":"أزرق قطبي","ed3":"زمرد نظيف","m1k":"خفض CO₂","m2k":"نقاء H2","m3k":"الطاقة السنوية","cta":"اطلب توأماً 3D صناعياً ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل تدفق الهيدروجين الأخضر وتوهج صهر فرن القوس الكهربائي"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 150);
+    camera.position.set(11.4, 5.8, 12.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-1.9, 2.3, 0);
+    controls.minDistance = 6;
+    controls.maxDistance = 26;
+    controls.maxPolarAngle = Math.PI * 0.48;
+
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0b1524, 1.38));
+    const key = new THREE.DirectionalLight(0xffffff, 2.3);
+    key.position.set(10, 15, 9);
+    scene.add(key);
+    const meltPt = new THREE.PointLight(0xf97316, 4.8, 16);
+    meltPt.position.set(-1.0, 2.0, 0.8);
+    scene.add(meltPt);
+
+    const plant = new THREE.Group();
+    plant.position.set(-3.0, 0, 0);
+    scene.add(plant);
+
+    const padMat = new THREE.MeshStandardMaterial({ color: 0x1c2533, roughness: 0.72, metalness: 0.25 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.28, metalness: 0.85 });
+    const cladMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.34, metalness: 0.45 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.65 });
+    const h2Glow = new THREE.MeshStandardMaterial({ color: 0x67e8f9, emissive: 0x06b6d4, emissiveIntensity: 2.3 });
+    const meltGlow = new THREE.MeshStandardMaterial({ color: 0xfdba74, emissive: 0xf97316, emissiveIntensity: 2.8 });
+
+    // Industrial Arctic Concrete Pad
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.38, 7.6), padMat);
+    pad.position.y = 0.19;
+    plant.add(pad);
+
+    // Tall Vertical H2-DRI Direct-Reduction Shaft Furnace Tower + Open Steel Gantry Frame
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 5.2, 24), steelMat);
+    shaft.position.set(-0.6, 2.98, -0.4);
+    plant.add(shaft);
+    [1.6, 3.0, 4.4].forEach((gy) => {
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.08, 10, 28), cladMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.set(-0.6, gy, -0.4);
+      plant.add(collar);
+    });
+    // 4 Corner Structural Truss Columns Framing the Shaft Tower
+    [[-1.85, -1.65], [0.65, -1.65], [-1.85, 0.85], [0.65, 0.85]].forEach(([cx, cz]) => {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.14, 5.6, 0.14), darkMat);
+      col.position.set(cx, 3.15, cz);
+      plant.add(col);
+    });
+
+    // Twin Spherical Green-Hydrogen Storage Tanks on Left + Glowing Transfer Manifold Pipe
+    [-3.55, -3.55].forEach((tx, idx) => {
+      const tz = idx === 0 ? -1.45 : 1.25;
+      const sph = new THREE.Mesh(new THREE.SphereGeometry(1.02, 24, 18), steelMat);
+      sph.position.set(tx, 1.72, tz);
+      plant.add(sph);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(1.04, 0.06, 10, 32), h2Glow);
+      band.rotation.x = Math.PI / 2;
+      band.position.set(tx, 1.72, tz);
+      plant.add(band);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.55, 0.85, 12), darkMat);
+      leg.position.set(tx, 0.72, tz);
+      plant.add(leg);
+    });
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 3.1, 14), h2Glow);
+    pipe.rotation.z = Math.PI / 2;
+    pipe.position.set(-2.1, 2.35, -0.4);
+    plant.add(pipe);
+
+    // Right Electric-Arc Crucible Furnace (EAF) With Glowing Molten Green-Steel Bath & 3 Graphite Electrodes!
+    const eafShell = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.22, 1.48, 24), darkMat);
+    eafShell.position.set(2.85, 1.12, 0.45);
+    plant.add(eafShell);
+    const moltenBath = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.16, 0.16, 24), meltGlow);
+    moltenBath.position.set(2.85, 1.84, 0.45);
+    plant.add(moltenBath);
+    // 3 Vertical Graphite Arc Electrodes Lowering Into Molten Steel
+    const electrodes = [];
+    [[2.45, 0.18], [3.25, 0.18], [2.85, 0.86]].forEach(([ex, ez]) => {
+      const el = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.35, 14), steelMat);
+      el.position.set(ex, 2.92, ez);
+      plant.add(el);
+      electrodes.push(el);
+    });
+    const bridgeArm = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.24, 0.36), cladMat);
+    bridgeArm.position.set(2.85, 4.05, 0.45);
+    plant.add(bridgeArm);
+
+    // Animated Clean Water-Vapor Ring Rising From Top of H2-DRI Shaft (Zero CO2!)
+    const vaporRings = [];
+    for (let v = 0; v < 3; v++) {
+      const vr = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.055, 8, 24), h2Glow);
+      vr.rotation.x = Math.PI / 2;
+      vr.position.set(-0.6, 5.75, -0.4);
+      plant.add(vr);
+      vaporRings.push({ mesh: vr, phase: v / 3 });
+    }
+
+    function applyEdition(ed) {
+      cladMat.color.setHex(ed.clad);
+    }
+    
+    const CAMS = {
+      hero: { pos: [11.4, 5.8, 12.2], look: [-1.9, 2.3, 0] },
+      shaft: { pos: [3.6, 4.6, 6.8], look: [-3.6, 3.0, -0.4] },
+      eaf: { pos: [5.4, 3.4, 6.4], look: [-0.2, 2.1, 0.4] },
+    };
+    const EDS = {
+      nordic: { clad: 0x3b82f6 },
+      cobalt: { clad: 0x1d4ed8 },
+      emerald: { clad: 0x10b981 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      vaporRings.forEach((v) => {
+        v.mesh.visible = mode1;
+        if (mode1) {
+          const u = (t * 0.42 + v.phase) % 1;
+          v.mesh.position.y = 5.65 + u * 1.45;
+          const s = 0.7 + u * 1.1;
+          v.mesh.scale.set(s, s, 1);
+        }
+      });
+      h2Glow.emissiveIntensity = mode1 ? 2.25 + Math.sin(t * 3.0) * 0.35 : 0.45;
+      meltGlow.emissiveIntensity = mode2 ? 2.8 + Math.sin(t * 6.0) * 0.35 : 0.5;
+      meltPt.intensity = mode2 ? 4.8 : 1.2;
+      electrodes.forEach((e, i) => { e.position.y = mode2 ? 2.85 + Math.sin(t * 2.5 + i) * 0.08 : 3.18; });
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
