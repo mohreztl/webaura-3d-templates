@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CHRONO S2 · 5-Axis Aerospace CNC Machining Cell — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #0b0e16; --panel: rgba(15, 20, 32, 0.84); --border: rgba(249, 115, 22, 0.30); --text: #f8fafc; --muted: #cbd5e1; --accent: #f97316; --cyan: #22d3ee; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 22%, #242d42 0%, #0f1422 54%, #070910 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(249, 115, 22, 0.16); color: var(--text); border-color: rgba(249, 115, 22, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(249, 115, 22, 0.16); border-color: rgba(249, 115, 22, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(249, 115, 22, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #f97316 0%, #22d3ee 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">CHRONO S2</span>
+      <span class="brand-tag" data-i18n="brandTag">SWISS PRECISION · 5-AXIS CNC MILL</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Cell 3/4</button><button class="cam-btn" data-cam="spindle" data-i18n="cam2">5-Axis Spindle</button><button class="cam-btn" data-cam="table" data-i18n="cam3">Rotary Table</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MICRON AEROSPACE MILLING · 42,000 RPM</div>
+    <h1 data-i18n-html="headline">5-Axis <em>Aerospace</em> CNC Machining Cell</h1>
+    <p class="lede" data-i18n="lede">Open-view high-speed 5-axis precision CNC milling center machining a titanium jet-engine impeller on an articulated trunnion rotary table with glowing coolant and optical probe.</p>
+    <div class="section-head"><span data-i18n="secOps">Machining Ops</span><span>±1.5 MICRON</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">5-Axis Cycle: CUTTING</button>
+      <button class="op-btn active" id="btnMode2">Spindle Coolant Laser: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Workpiece Alloy</span><span id="edName">Titanium Ti-6Al-4V</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="titanium"><span class="swatch-dot" style="background:#cbd5e1"></span><span data-i18n="ed1">Titanium Ti-6Al-4V</span></button><button class="swatch" data-ed="inconel"><span class="swatch-dot" style="background:#fbbf24"></span><span data-i18n="ed2">Inconel Gold</span></button><button class="swatch" data-ed="cobalt"><span class="swatch-dot" style="background:#60a5fa"></span><span data-i18n="ed3">Billet Cobalt</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Tolerance</div><div class="m-v">±1.5 μm</div></div><div><div class="m-k" data-i18n="m2k">Spindle</div><div class="m-v">42k RPM</div></div><div><div class="m-k" data-i18n="m3k">Axes</div><div class="m-v">5-Axis</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Industrial 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle live 5-axis milling & workpiece alloy</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"SWISS PRECISION · 5-AXIS CNC MILL","cam1":"Cell 3/4","cam2":"5-Axis Spindle","cam3":"Rotary Table","eyebrow":"MICRON AEROSPACE MILLING · 42,000 RPM","headline":"5-Axis <em>Aerospace</em> CNC Machining Cell","lede":"Open-view high-speed 5-axis precision CNC milling center machining a titanium jet-engine impeller on an articulated trunnion rotary table with glowing coolant and optical probe.","secOps":"Machining Ops","btn1On":"5-Axis Cycle: CUTTING","btn1Off":"5-Axis Cycle: HOLD","btn2On":"Spindle Coolant Laser: ON","btn2Off":"Spindle Coolant Laser: OFF","secEd":"Workpiece Alloy","ed1":"Titanium Ti-6Al-4V","ed2":"Inconel Gold","ed3":"Billet Cobalt","m1k":"Tolerance","m2k":"Spindle","m3k":"Axes","cta":"Commission Industrial 3D Twin →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle live 5-axis milling & workpiece alloy"},"fa":{"dir":"rtl","brandTag":"تراشکاری دقیق سوئیسی · CNC پنج‌محور","cam1":"نمای دستگاه","cam2":"اسپیندل ۵ محور","cam3":"میز دوار","eyebrow":"ماشین‌کاری میکرونی هوافضا · ۴۲٬۰۰۰ دور","headline":"مرکز ماشین‌کاری <em>پنج‌محور</em> CNC","lede":"سلول ماشین‌کاری پنج‌محور فوق‌دقیق در حال تراش ایمپلر توربین تیتانیومی روی میز دوار گهواره‌ای همراه با اسپیندل پرسرعت و لیزر کالیبراسیون ابزار.","secOps":"عملیات براده‌برداری","btn1On":"چرخه پنج‌محور: فعال","btn1Off":"چرخه پنج‌محور: توقف","btn2On":"لیزر اندازه‌گیری ابزار: روشن","btn2Off":"لیزر اندازه‌گیری ابزار: خاموش","secEd":"آلیاژ قطعه","ed1":"تیتانیوم هوافضا","ed2":"اینکونل طلایی","ed3":"کبالت فورج","m1k":"تلرانس دقت","m2k":"دور اسپیندل","m3k":"محور هم‌زمان","cta":"سفارش دوقلوی سه‌بعدی ماشین‌سازی ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · حرکت ۵ محور و آلیاژ قطعه را تست کنید"},"ar":{"dir":"rtl","brandTag":"دقة سويسرية · مركز CNC خماسي المحاور","cam1":"الخلية","cam2":"المغزل الدوار","cam3":"طاولة التدوير","eyebrow":"تشغيل ميكروني للطيران · 42,000 دورة","headline":"خلية <em>التشغيل</em> CNC خماسية المحاور","lede":"مركز تشغيل CNC خماسي المحاور عالي الدقة يشكل مروحة توربين من التيتانيوم على طاولة دوارة مائلة مع مغزل فائق السرعة ومسبار ليزر حي.","secOps":"عمليات القطع","btn1On":"دورة المحاور الخمسة: نشطة","btn1Off":"دورة المحاور الخمسة: متوقفة","btn2On":"ليزر القياس: نشط","btn2Off":"ليزر القياس: متوقف","secEd":"سبيكة القطعة","ed1":"تيتانيوم طيران","ed2":"إنكونيل ذهبي","ed3":"كوبالت صلب","m1k":"الدقة","m2k":"المغزل","m3k":"المحاور","cta":"اطلب نموذجاً للصناعات الدقيقة ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · اختبر التشغيل الخماسي وتبديل سبيكة التوربين"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x0b0e16, 0.019);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(9.2, 5.2, 10.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.3, 2.75, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 4.2;
+    controls.maxDistance = 22;
+
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.78));
+    const key = new THREE.DirectionalLight(0xffffff, 2.5);
+    key.position.set(10, 15, 12);
+    scene.add(key);
+    const bayLight = new THREE.PointLight(0x38bdf8, 4.0, 14);
+    bayLight.position.set(-2.1, 3.8, 1.8);
+    scene.add(bayLight);
+
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(11, 11.4, 0.28, 64),
+      new THREE.MeshStandardMaterial({ color: 0x161c28, roughness: 0.64, metalness: 0.2 })
+    );
+    floor.position.y = -0.14;
+    scene.add(floor);
+
+    const cnc = new THREE.Group();
+    cnc.position.set(-2.1, 0, 0);
+    scene.add(cnc);
+
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.3, metalness: 0.25 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x263142, metalness: 0.65, roughness: 0.3 });
+    const orangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x9a3412, emissiveIntensity: 0.22, metalness: 0.5, roughness: 0.28 });
+    const partMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, emissive: 0x334155, emissiveIntensity: 0.18, metalness: 0.85, roughness: 0.16 });
+    const cyanLaser = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 2.0 });
+
+    // Heavy Granite Cast Machine Bed & Open-Window Portal Arch Gantry Frame
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(6.4, 1.15, 4.4), darkMat);
+    bed.position.y = 0.58;
+    cnc.add(bed);
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(6.4, 4.6, 0.48), frameMat);
+    backWall.position.set(0, 3.45, -1.96);
+    cnc.add(backWall);
+    // Open Corner Columns (Allows Unobstructed 3/4 View Into 5-Axis Bay!)
+    [[-2.98, 1.95], [-2.98, -1.85], [2.98, 1.95], [2.98, -1.85]].forEach(([px, pz]) => {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.6, 0.42), frameMat);
+      col.position.set(px, 3.45, pz);
+      cnc.add(col);
+    });
+    // Left-Wall 12-Pocket Automatic Tool Changer (ATC) Drum Magazine
+    const atcDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.32, 20), orangeMat);
+    atcDrum.rotation.z = Math.PI / 2;
+    atcDrum.position.set(-2.55, 3.6, -0.2);
+    cnc.add(atcDrum);
+    // Right-Pillar Swivel CNC Operator HMI Touchscreen Console
+    const hmiBox = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.15, 0.85), darkMat);
+    hmiBox.position.set(3.32, 3.35, 1.55);
+    hmiBox.rotation.y = 0.35;
+    cnc.add(hmiBox);
+    const hmiScreen = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.82, 0.68), cyanLaser);
+    hmiScreen.position.set(3.43, 3.42, 1.58);
+    hmiScreen.rotation.y = 0.35;
+    cnc.add(hmiScreen);
+    const topCanopy = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.52, 4.4), orangeMat);
+    topCanopy.position.set(0, 5.85, 0);
+    cnc.add(topCanopy);
+    // Illuminated Status Strip Above Machining Bay
+    const statusBar = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.10, 0.10), cyanLaser);
+    statusBar.position.set(0, 5.56, 2.18);
+    cnc.add(statusBar);
+
+    // Tilting 2-Axis Trunnion Cradle & Rotary Chuck Table Carrying Sculpted Titanium Turbine Impeller!
+    const trunnion = new THREE.Group();
+    trunnion.position.set(0, 1.85, 0);
+    cnc.add(trunnion);
+    const cradle = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.26, 2.1), darkMat);
+    cradle.position.y = -0.35;
+    trunnion.add(cradle);
+    const rotaryPlatter = new THREE.Group();
+    trunnion.add(rotaryPlatter);
+    rotaryPlatter.add(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.25, 0.34, 32), darkMat));
+    // Sculpted 12-Blade Aerospace Impeller Workpiece!
+    const impHub = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.72, 0.72, 24), partMat);
+    impHub.position.y = 0.52;
+    rotaryPlatter.add(impHub);
+    for (let b = 0; b < 12; b++) {
+      const a = (b / 12) * Math.PI * 2;
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.56, 0.48), partMat);
+      blade.position.set(Math.cos(a) * 0.62, 0.48, Math.sin(a) * 0.62);
+      blade.rotation.y = -a + 0.45;
+      blade.rotation.z = 0.28;
+      rotaryPlatter.add(blade);
+    }
+
+    // Overhead X/Y/Z Gantry Bridge + High-Speed 42,000 RPM Orange-Trim Spindle Head!
+    const gantry = new THREE.Group();
+    gantry.position.set(0, 4.7, 0);
+    cnc.add(gantry);
+    gantry.add(new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.38, 0.52), darkMat));
+    const head = new THREE.Group();
+    gantry.add(head);
+    const spindleHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.32, 1.45, 20), orangeMat);
+    spindleHousing.position.y = -0.75;
+    head.add(spindleHousing);
+    const cutter = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.04, 0.85, 12), partMat);
+    cutter.position.y = -1.78;
+    head.add(cutter);
+    const laserRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.035, 8, 28), cyanLaser);
+    laserRing.rotation.x = Math.PI / 2;
+    laserRing.position.y = -1.48;
+    head.add(laserRing);
+    const spark = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), new THREE.MeshBasicMaterial({ color: 0x67e8f9 }));
+    spark.position.y = -2.22;
+    head.add(spark);
+
+    function applyEdition(ed) {
+      partMat.color.setHex(ed.part);
+      partMat.emissive.setHex(ed.glow);
+    }
+    
+    const CAMS = {
+      hero: { pos: [9.2, 5.2, 10.6], look: [-1.3, 2.75, 0] },
+      spindle: { pos: [3.2, 3.8, 5.4], look: [-2.1, 2.8, 0] },
+      table: { pos: [2.4, 3.2, 4.8], look: [-2.1, 2.1, 0] },
+    };
+    const EDS = {
+      titanium: { part: 0xcbd5e1, glow: 0x334155 },
+      inconel: { part: 0xfbbf24, glow: 0x92400e },
+      cobalt: { part: 0x60a5fa, glow: 0x1e3a8a },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) {
+        rotaryPlatter.rotation.y += dt * 1.1;
+        trunnion.rotation.z = Math.sin(t * 0.9) * 0.24;
+        head.position.x = Math.sin(t * 1.4) * 0.72;
+        head.position.y = Math.cos(t * 1.4) * 0.14;
+      }
+      laserRing.visible = mode2;
+      spark.visible = mode2;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
