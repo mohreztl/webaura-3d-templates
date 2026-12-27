@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Basel M2 — 7-Tesla Superconducting Neuro-MRI Suite | WebAura 3D Lab #272</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050a14; --panel: rgba(9, 17, 32, 0.82); --border: rgba(56, 189, 248, 0.30); --text: #f0f7ff; --muted: #8eaac6; --accent: #38bdf8; --cyan: #a78bfa; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 32% 24%, #112445 0%, #071022 52%, #03060f 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(56, 189, 248, 0.16); color: var(--text); border-color: rgba(56, 189, 248, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(56, 189, 248, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #38bdf8 0%, #a78bfa 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">BASEL M2</span>
+      <span class="brand-tag" data-i18n="brandTag">MEDTECH 7-TESLA · LIQUID-HELIUM NEURO MRI</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Suite 3/4</button><button class="cam-btn" data-cam="bore" data-i18n="cam2">7T Bore</button><button class="cam-btn" data-cam="cryo" data-i18n="cam3">Cryo Turret</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">PRECISION MEDTECH 3D LAB</div>
+    <h1 data-i18n-html="headline">7-Tesla <em>Superconducting</em> Neuro-MRI</h1>
+    <p class="lede" data-i18n="lede">Ultra-high-field 4.2K liquid-helium MRI magnet gantry with glowing sapphire gradient coils, motorized carbon cradle, and active magnetic flux visualization.</p>
+    <div class="section-head"><span data-i18n="secOps">MAGNET TELEMETRY</span><span>7.0 TESLA · 4.2 KELVIN</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Cradle Feed: SCANNING</button>
+      <button class="op-btn active" id="btnMode2">B0 Flux Field: VISIBLE</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">GANTRY SHELL</span><span id="edName">CLINICAL CERAMIC</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="ceramic"><span class="swatch-dot" style="background:#e8eff6"></span><span data-i18n="ed1">Ceramic White</span></button><button class="swatch" data-ed="titanium"><span class="swatch-dot" style="background:#94a6b8"></span><span data-i18n="ed2">Brushed Alloy</span></button><button class="swatch" data-ed="graphite"><span class="swatch-dot" style="background:#2f3b4c"></span><span data-i18n="ed3">Lab Graphite</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">FIELD</div><div class="m-v">7.0 Tesla</div></div><div><div class="m-k" data-i18n="m2">CRYO</div><div class="m-v">4.2 K He</div></div><div><div class="m-k" data-i18n="m3">VOXEL</div><div class="m-v">0.15 mm</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission MedTech 3D Visualizer →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to inspect 7T gantry · Scroll to zoom</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"brandTag":"MEDTECH 7-TESLA · LIQUID-HELIUM NEURO MRI","cam1":"Suite 3/4","cam2":"7T Bore","cam3":"Cryo Turret","eyebrow":"PRECISION MEDTECH 3D LAB","headline":"7-Tesla <em>Superconducting</em> Neuro-MRI","lede":"Ultra-high-field 4.2K liquid-helium MRI magnet gantry with glowing sapphire gradient coils, motorized carbon cradle, and active magnetic flux visualization.","secOps":"MAGNET TELEMETRY","b1On":"Cradle Feed: SCANNING","b1Off":"Cradle Feed: HOME","b2On":"B0 Flux Field: VISIBLE","b2Off":"B0 Flux Field: HIDDEN","secEd":"GANTRY SHELL","ed1":"Ceramic White","ed2":"Brushed Alloy","ed3":"Lab Graphite","m1":"FIELD","m2":"CRYO","m3":"VOXEL","cta":"Commission MedTech 3D Visualizer →","hint":"Drag to inspect 7T gantry · Scroll to zoom"},"fa":{"brandTag":"فناوری پزشکی ۷ تسلا · ام‌آر‌آی ابررسانای مغز","cam1":"نمای کامل","cam2":"تونل ۷ تسلا","cam3":"برج کرایو","eyebrow":"لابراتوار سه‌بعدی فناوری پزشکی","headline":"اسکنر <em>ام‌آر‌آی ۷ تسلا</em> ابررسانا","lede":"گانتری مغناطیسی هلیوم مایع ۴.۲ کلوین با سیم‌پیچ‌های گرادیان یاقوتی، تخت کربنی موتوری و نمایش خطوط شار مغناطیسی.","secOps":"تله‌متری مگنت","b1On":"حرکت تخت: اسکن فعال","b1Off":"حرکت تخت: آماده","b2On":"شار مغناطیسی: روشن","b2Off":"شار مغناطیسی: خاموش","secEd":"پوشش گانتری","ed1":"سرامیک سفید","ed2":"آلیاژ برس‌خورده","ed3":"گرافیت آزمایشگاه","m1":"میدان","m2":"دما","m3":"تفکیک","cta":"سفارش شبیه‌ساز سه‌بعدی مد‌تک ←","hint":"برای بررسی گانتری بکشید · اسکرول برای بزرگ‌نمایی"},"ar":{"brandTag":"تقنية طبية ٧ تسلا · رنين فائق التوصيل","cam1":"الغرفة كاملة","cam2":"نفق ٧ تسلا","cam3":"برج التبريد","eyebrow":"مختبر التقنية الطبية ثلاثي الأبعاد","headline":"ماسح <em>الرنين ٧ تسلا</em> فائق التوصيل","lede":"جهاز رنين مغناطيسي بالهيليوم السائل ٤.٢ كلفن مع ملفات تدرج مضيئة وطاولة كربونية آلية وتمثيل لخطوط الفيض المغناطيسي.","secOps":"قياس المغناطيس","b1On":"الطاولة: مسح نشط","b1Off":"الطاولة: وضع البدء","b2On":"خطوط الفيض: مرئية","b2Off":"خطوط الفيض: مخفية","secEd":"غلاف الجهاز","ed1":"سيراميك أبيض","ed2":"سبيكة مصقولة","ed3":"غرافيت مخبري","m1":"المجال","m2":"التبريد","m3":"الدقة","cta":"اطلب محاكاة طبية ثلاثية الأبعاد ←","hint":"اسحب لفحص الجهاز · مرر للتكبير"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(8.2, 4.4, 9.4);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.22;
+    document.getElementById('stage').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0.9, 1.55, 0);
+    controls.minDistance = 5;
+    controls.maxDistance = 18;
+    controls.maxPolarAngle = Math.PI * 0.485;
+
+    scene.add(new THREE.AmbientLight(0x9ec5e8, 0.92));
+    const key = new THREE.DirectionalLight(0xffffff, 2.3);
+    key.position.set(8, 12, 9);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x8b5cf6, 1.4);
+    rim.position.set(-8, 6, -7);
+    scene.add(rim);
+    const boreLight = new THREE.PointLight(0x38bdf8, 4.5, 10);
+    boreLight.position.set(-1.3, 1.85, 0);
+    scene.add(boreLight);
+
+    const root = new THREE.Group();
+    root.position.set(-1.3, 0, 0);
+    scene.add(root);
+
+    // Shielded RF Faraday floor disc with glowing perimeter ring
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(5.2, 5.4, 0.25, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0f1a2c, roughness: 0.45, metalness: 0.35 })
+    );
+    floor.position.y = -0.12;
+    root.add(floor);
+    const floorRing = new THREE.Mesh(
+      new THREE.TorusGeometry(4.65, 0.035, 10, 72),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.3 })
+    );
+    floorRing.rotation.x = Math.PI / 2;
+    floorRing.position.y = 0.02;
+    root.add(floorRing);
+
+    const shellMat = new THREE.MeshPhysicalMaterial({ color: 0xeaf1f8, roughness: 0.18, metalness: 0.15, clearcoat: 0.9 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.78 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xc2d0de, roughness: 0.2, metalness: 0.9 });
+    const glowCyan = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 2.2 });
+    const glowViolet = new THREE.MeshStandardMaterial({ color: 0xc4b5fd, emissive: 0x8b5cf6, emissiveIntensity: 1.8 });
+
+    // Sculpted 7T Superconducting Toroidal Gantry Housing (using Lathe/Extrude ring with real open bore)
+    const gantry = new THREE.Group();
+    gantry.position.set(-0.7, 1.85, 0);
+    root.add(gantry);
+
+    const outerRingShape = new THREE.Shape();
+    outerRingShape.absarc(0, 0, 1.92, 0, Math.PI * 2, false);
+    const boreHole = new THREE.Path();
+    boreHole.absarc(0, 0, 0.88, 0, Math.PI * 2, true);
+    outerRingShape.holes.push(boreHole);
+    const gantryGeo = new THREE.ExtrudeGeometry(outerRingShape, { depth: 2.1, bevelEnabled: true, bevelThickness: 0.18, bevelSize: 0.14, bevelSegments: 5 });
+    gantryGeo.center();
+    const gantryMesh = new THREE.Mesh(gantryGeo, shellMat);
+    gantryMesh.rotation.y = Math.PI / 2;
+    gantry.add(gantryMesh);
+
+    // Gantry plinth anchor base sitting cleanly on Faraday floor
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.72, 2.95), darkMat);
+    plinth.position.set(-0.7, 0.36, 0);
+    root.add(plinth);
+
+    // Illuminated sapphire bore halo rings + inner gradient coil stripes
+    for (const dx of [-1.22, 0, 1.22]) {
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.045, 14, 48), dx === 0 ? glowViolet : glowCyan);
+      coil.rotation.y = Math.PI / 2;
+      coil.position.x = dx;
+      gantry.add(coil);
+    }
+
+    // Overhead Cryogenic Liquid-Helium Cold-Head Turret + Vacuum Gauge
+    const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.56, 1.05, 24), steelMat);
+    turret.position.set(-0.7, 4.18, 0);
+    root.add(turret);
+    const cryoCollar = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.05, 12, 32), glowCyan);
+    cryoCollar.rotation.x = Math.PI / 2;
+    cryoCollar.position.set(-0.7, 4.52, 0);
+    root.add(cryoCollar);
+
+    // Motorized Patient Table Pedestal + Sliding Carbon-Fiber Cradle + Head Coil
+    const tablePedestal = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.12, 0.88), shellMat);
+    tablePedestal.position.set(2.1, 0.56, 0);
+    root.add(tablePedestal);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.10, 0.96), steelMat);
+    rail.position.set(1.9, 1.18, 0);
+    root.add(rail);
+
+    const cradle = new THREE.Group();
+    cradle.position.set(1.85, 1.32, 0);
+    root.add(cradle);
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.14, 0.86), darkMat);
+    cradle.add(bed);
+    const mattress = new THREE.Mesh(new THREE.BoxGeometry(3.15, 0.08, 0.78), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 }));
+    mattress.position.y = 0.11;
+    cradle.add(mattress);
+    // Neuro RF Head Cage Coil
+    const headCage = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.58, 12, 1, true), glowCyan);
+    headCage.rotation.z = Math.PI / 2;
+    headCage.position.set(-1.18, 0.34, 0);
+    cradle.add(headCage);
+
+    // Toroidal B0 superconducting magnetic flux rings passing through the bore
+    const fluxGroup = new THREE.Group();
+    fluxGroup.position.set(-0.7, 1.85, 0);
+    root.add(fluxGroup);
+    const fluxRings = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const curvePts = [];
+      for (let s = 0; s <= 24; s++) {
+        const th = (s / 24) * Math.PI * 2;
+        const x = Math.cos(th) * 2.55;
+        const rOff = 0.52 + (1 - Math.cos(th) * Math.cos(th)) * 2.1;
+        curvePts.push(new THREE.Vector3(x, Math.sin(th) * rOff * Math.cos(a), Math.sin(th) * rOff * Math.sin(a)));
+      }
+      const tube = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curvePts, true), 48, 0.022, 6, true),
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xa78bfa, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending })
+      );
+      fluxGroup.add(tube);
+      fluxRings.push(tube);
+    }
+
+    function applyEditionMaterials(e) {
+      shellMat.color.setHex(e.shell);
+      shellMat.metalness = e.metal;
+      shellMat.roughness = e.rough;
+    }
+
+    
+    const CAMS = { hero: { pos: [8.2, 4.4, 9.4], look: [0.3, 1.55, 0] }, bore: { pos: [4.8, 2.2, 3.6], look: [-1.4, 1.85, 0] }, cryo: { pos: [3.2, 5.2, 5.8], look: [-1.5, 3.4, 0] } };
+    const EDS = { ceramic: { name: 'CLINICAL CERAMIC', shell: 0xeaf1f8, metal: 0.15, rough: 0.18 }, titanium: { name: 'BRUSHED ALLOY', shell: 0x9ab0c4, metal: 0.72, rough: 0.24 }, graphite: { name: 'LAB GRAPHITE', shell: 0x2f3b4c, metal: 0.55, rough: 0.28 } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTargetPos = null, camTargetLook = null;
+
+    function applyEd(id) {
+      currentEd = id;
+      const e = EDS[id];
+      if (!e) return;
+      applyEditionMaterials(e);
+      document.getElementById('edName').textContent = e.name;
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.ed === id));
+    }
+
+    function applyLang(l) {
+      lang = l;
+      const d = I18N[l] || I18N.en;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const k = el.dataset.i18nHtml;
+        if (d[k]) el.innerHTML = d[k];
+      });
+      document.getElementById('btnMode1').textContent = mode1 ? d.b1On : d.b1Off;
+      document.getElementById('btnMode2').textContent = mode2 ? d.b2On : d.b2Off;
+      document.getElementById('ctaLink').href = 'https://webaura.site/' + l + '/book?scope=3d-web';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CAMS[btn.dataset.cam];
+        if (!c) return;
+        camTargetPos = new THREE.Vector3(...c.pos);
+        camTargetLook = new THREE.Vector3(...c.look);
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyEd(btn.dataset.ed)));
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+    document.getElementById('btnMode1').addEventListener('click', () => {
+      mode1 = !mode1;
+      document.getElementById('btnMode1').classList.toggle('active', mode1);
+      applyLang(lang);
+    });
+    document.getElementById('btnMode2').addEventListener('click', () => {
+      mode2 = !mode2;
+      document.getElementById('btnMode2').classList.toggle('active', mode2);
+      applyLang(lang);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    applyEd(currentEd);
+    applyLang('en');
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.05) { camTargetPos = null; camTargetLook = null; }
+      }
+      
+      const targetX = mode1 ? 1.15 - Math.sin(t * 0.85) * 0.72 : 2.15;
+      cradle.position.x += (targetX - cradle.position.x) * 0.08;
+      fluxGroup.visible = mode2;
+      fluxGroup.rotation.x = t * 0.35;
+      boreLight.intensity = 4.2 + Math.sin(t * 2.8) * 0.8;
+      
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+  
+  
+  </script>
+</body>
+</html>
