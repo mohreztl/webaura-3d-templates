@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VALENCIA S1 · Rib-Vaulted Concrete Ocean Shell Pavilion — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #04111c; --panel: rgba(7, 21, 34, 0.86); --border: rgba(34, 211, 238, 0.34); --text: #f0f9ff; --muted: #94b5c6; --accent: #22d3ee; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 22%, #103a52 0%, #071f30 54%, #030b14 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(34, 211, 238, 0.15); color: var(--text); border-color: rgba(34, 211, 238, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(34, 211, 238, 0.15); border-color: rgba(34, 211, 238, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(34, 211, 238, 0.15); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #22d3ee 0%, #f8fafc 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">VALENCIA S1</span>
+      <span class="brand-tag" data-i18n="brandTag">CULTURAL ARCHITECTURE · OCEAN SHELL PAVILION</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Pavilion 3/4</button><button class="cam-btn" data-cam="vault" data-i18n="cam2">Shell Vault</button><button class="cam-btn" data-cam="pool" data-i18n="cam3">Aquarium Pool</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">STRUCTURAL SCULPTURE · HYPERBOLIC CONCRETE SHELL</div>
+    <h1 data-i18n-html="headline">Rib-Vaulted <em>Ocean Shell</em> Pavilion</h1>
+    <p class="lede" data-i18n="lede">Sweeping white sculptural concrete ribs arching over a turquoise reflecting lagoon, enclosing an illuminated underwater coral dome and curved skybridge promenade.</p>
+    <div class="section-head"><span data-i18n="secOps">Lagoon Ops</span><span>72M CLEAR SPAN</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Water Caustic Pulse: LIVE</button>
+      <button class="op-btn active" id="btnMode2">Night Arch Uplight: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Shell Material</span><span id="edName">Carrara Concrete</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="carrara"><span class="swatch-dot" style="background:#f1f5f9"></span><span data-i18n="ed1">Carrara Concrete</span></button><button class="swatch" data-ed="limestone"><span class="swatch-dot" style="background:#e7dcc6"></span><span data-i18n="ed2">Warm Limestone</span></button><button class="swatch" data-ed="titanium"><span class="swatch-dot" style="background:#94a3b8"></span><span data-i18n="ed3">Titanium Silver</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Clear Span</div><div class="m-v">72 m Vault</div></div><div><div class="m-k" data-i18n="m2k">Shell Thickness</div><div class="m-v">18 cm Rib</div></div><div><div class="m-k" data-i18n="m3k">Lagoon Pool</div><div class="m-v">4,200 m²</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Architectural 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle sculptural rib lighting & shell finishes</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"CULTURAL ARCHITECTURE · OCEAN SHELL PAVILION","cam1":"Pavilion 3/4","cam2":"Shell Vault","cam3":"Aquarium Pool","eyebrow":"STRUCTURAL SCULPTURE · HYPERBOLIC CONCRETE SHELL","headline":"Rib-Vaulted <em>Ocean Shell</em> Pavilion","lede":"Sweeping white sculptural concrete ribs arching over a turquoise reflecting lagoon, enclosing an illuminated underwater coral dome and curved skybridge promenade.","secOps":"Lagoon Ops","btn1On":"Water Caustic Pulse: LIVE","btn1Off":"Water Caustic Pulse: STILL","btn2On":"Night Arch Uplight: ON","btn2Off":"Night Arch Uplight: DIM","secEd":"Shell Material","ed1":"Carrara Concrete","ed2":"Warm Limestone","ed3":"Titanium Silver","m1k":"Clear Span","m2k":"Shell Thickness","m3k":"Lagoon Pool","cta":"Commission Architectural 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle sculptural rib lighting & shell finishes"},"fa":{"dir":"rtl","brandTag":"معماری فرهنگی · پاویون صدفی اقیانوسی والنسیا","cam1":"نمای پاویون","cam2":"طاق دنده‌ای","cam3":"حوض فیروزه","eyebrow":"معماری پارامتریک · پوسته بتنی هیپربولیک","headline":"پاویون صدفی <em>اقیانوسی والنسیا</em>","lede":"قوس‌های بتنی سفید دنده‌ای بر فراز تالاب آینه‌ای فیروزه‌ای، دربرگیرنده گنبد نورانی آکواریوم مرجانی و پل پیاده‌روی منحنی.","secOps":"نور و آب","btn1On":"تابش موج آب: زنده","btn1Off":"تابش موج آب: آرام","btn2On":"نورپردازی قوس شب: روشن","btn2Off":"نورپردازی قوس شب: ملایم","secEd":"جنس پوسته","ed1":"بتن سفید کارارا","ed2":"آهک گرم","ed3":"نقره تیتانیوم","m1k":"دهانه آزاد","m2k":"ضخامت پوسته","m3k":"مساحت تالاب","cta":"سفارش نمایشگاه ۳D معماری ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · نورپردازی شبانه طاق‌ها و متریال پوسته بتنی را تغییر دهید"},"ar":{"dir":"rtl","brandTag":"عمارة ثقافية · جناح الصدفة المحيطية المعماري","cam1":"منظور الجناح","cam2":"الأقواس المضلعة","cam3":"البحيرة الفيروزية","eyebrow":"نحت إنشائي · قشرة خرسانية بارامترية","headline":"جناح <em>الصدفة المحيطية</em> المعماري","lede":"أقواس خرسانية بيضاء مضلعة تمتد فوق بحيرة فيروزية عاكسة وتحتضن قبة حوض مرجاني مضيء وممشى جسري منحنٍ.","secOps":"أجواء البحيرة","btn1On":"تموج ضوء الماء: حي","btn1Off":"تموج ضوء الماء: ساكن","btn2On":"إضاءة الأقواس ليلاً: مضاءة","btn2Off":"إضاءة الأقواس ليلاً: خافتة","secEd":"مادة القشرة","ed1":"خرسانة كارارا","ed2":"حجر جيري دافئ","ed3":"فضة تيتانيوم","m1k":"الامتداد الحر","m2k":"سمك القشرة","m3k":"البحيرة","cta":"اطلب عرضاً 3D لمشروعك المعماري ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل إضاءة الأقواس الليلية وخامات القشرة الخرسانية"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(11.4, 5.2, 12.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-2.0, 2.2, 0);
+    controls.minDistance = 6;
+    controls.maxDistance = 24;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x061b29, 1.52));
+    const key = new THREE.DirectionalLight(0xffffff, 2.45);
+    key.position.set(10, 16, 9);
+    scene.add(key);
+    const poolPt = new THREE.PointLight(0x22d3ee, 4.8, 18);
+    poolPt.position.set(-3.1, 2.4, 0.4);
+    scene.add(poolPt);
+
+    const pav = new THREE.Group();
+    pav.position.set(-3.1, 0, 0);
+    scene.add(pav);
+
+    const shellMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.34, metalness: 0.14 });
+    const lagoonMat = new THREE.MeshStandardMaterial({ color: 0x0891b2, roughness: 0.06, metalness: 0.78, emissive: 0x064e63, emissiveIntensity: 0.55 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.2, depthWrite: false });
+    const aquaGlow = new THREE.MeshStandardMaterial({ color: 0x67e8f9, emissive: 0x06b6d4, emissiveIntensity: 2.3 });
+    const warmGlow = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 2.0 });
+
+    // Circular Turquoise Reflecting Lagoon Basin + Concrete Coping Rim
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.5, 0.36, 56), shellMat);
+    basin.position.y = 0.18;
+    pav.add(basin);
+    const water = new THREE.Mesh(new THREE.CylinderGeometry(4.85, 4.85, 0.08, 56), lagoonMat);
+    water.position.y = 0.38;
+    pav.add(water);
+
+    // 7 Sweeping Sculptural Hyperbolic Concrete Ribs Forming the Iconic Calatrava-Style Ocean Shell!
+    for (let i = -3; i <= 3; i++) {
+      const z = i * 0.72;
+      const span = 3.9 - Math.abs(i) * 0.32;
+      const peak = 4.25 - Math.abs(i) * 0.36;
+      const ribCv = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-span, 0.38, z),
+        new THREE.Vector3(-span * 0.55, peak * 0.84, z),
+        new THREE.Vector3(0, peak, z),
+        new THREE.Vector3(span * 0.55, peak * 0.84, z),
+        new THREE.Vector3(span, 0.38, z),
+      ]);
+      pav.add(new THREE.Mesh(new THREE.TubeGeometry(ribCv, 36, 0.14, 12, false), shellMat));
+    }
+    // Curved Longitudinal Spine Rib Following Dome Contour + Luminous Sapphire Glass Atrium Dome
+    const spineCv = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 3.16, -2.2),
+      new THREE.Vector3(0, 4.02, -1.1),
+      new THREE.Vector3(0, 4.26, 0),
+      new THREE.Vector3(0, 4.02, 1.1),
+      new THREE.Vector3(0, 3.16, 2.2),
+    ]);
+    pav.add(new THREE.Mesh(new THREE.TubeGeometry(spineCv, 32, 0.12, 12, false), shellMat));
+    const domeGlass = new THREE.Mesh(new THREE.SphereGeometry(2.55, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.48), glassMat);
+    domeGlass.position.y = 0.40;
+    pav.add(domeGlass);
+    const coralCore = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.85, 1.35, 24), aquaGlow);
+    coralCore.position.y = 1.08;
+    pav.add(coralCore);
+    const coreRing = new THREE.Mesh(new THREE.TorusGeometry(2.62, 0.06, 10, 48), warmGlow);
+    coreRing.rotation.x = Math.PI / 2;
+    coreRing.position.y = 0.46;
+    pav.add(coreRing);
+
+    // Sweeping Promenade Footbridge Anchored Cleanly Onto Concrete Abutment Piers at Basin Rim
+    const bridgeCv = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-4.15, 0.42, 2.55),
+      new THREE.Vector3(-2.1, 0.92, 3.35),
+      new THREE.Vector3(0, 1.12, 3.60),
+      new THREE.Vector3(2.1, 0.92, 3.35),
+      new THREE.Vector3(4.15, 0.42, 2.55),
+    ]);
+    pav.add(new THREE.Mesh(new THREE.TubeGeometry(bridgeCv, 36, 0.15, 10, false), shellMat));
+    [-4.15, 4.15].forEach((px) => {
+      const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.45, 14), shellMat);
+      pier.position.set(px, 0.42, 2.55);
+      pav.add(pier);
+    });
+
+    function applyEdition(ed) {
+      shellMat.color.setHex(ed.shell);
+    }
+    
+    const CAMS = {
+      hero: { pos: [11.4, 5.2, 12.2], look: [-2.0, 2.2, 0] },
+      vault: { pos: [4.8, 5.6, 7.2], look: [-3.1, 2.8, 0] },
+      pool: { pos: [2.4, 2.4, 8.0], look: [-3.1, 1.2, 1.4] },
+    };
+    const EDS = {
+      carrara: { shell: 0xf1f5f9 },
+      limestone: { shell: 0xe7dcc6 },
+      titanium: { shell: 0x94a3b8 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) {
+        aquaGlow.emissiveIntensity = 2.1 + Math.sin(t * 2.2) * 0.4;
+        water.position.y = 0.38 + Math.sin(t * 1.6) * 0.02;
+      }
+      warmGlow.emissiveIntensity = mode2 ? 2.1 : 0.45;
+      poolPt.intensity = mode2 ? 4.8 : 1.6;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
