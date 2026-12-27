@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Helios M1 — Supercritical Geothermal Coaxial Wellhead | WebAura 3D Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #0e0706; --panel: rgba(24, 13, 10, 0.85); --border: rgba(249, 115, 22, 0.4); --text: #fff7ed; --muted: #cbd5e1; --accent: #f97316; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 33% 35%, #38180d 0%, #160a07 56%, #070302 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(249, 115, 22, 0.24); color: var(--text); border-color: rgba(249, 115, 22, 0.65); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(249, 115, 22, 0.24); border-color: rgba(249, 115, 22, 0.65); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(249, 115, 22, 0.24); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #f97316 0%, #facc15 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">HELIOS M1</span>
+      <span class="brand-tag" data-i18n="brandTag">SUPERCRITICAL EGS · 420 C BASELOAD</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="camHero">Wellhead 3/4</button><button class="cam-btn" data-cam="valves" data-i18n="camValves">Wing Valves</button><button class="cam-btn" data-cam="coils" data-i18n="camCoils">Heat Exchanger</button><button class="cam-btn" data-cam="top" data-i18n="camTop">Bore Axis</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">ENHANCED GEOTHERMAL · 24/7 CLEAN BASELOAD</div>
+    <h1 data-i18n-html="headline">Supercritical <em>Geothermal</em> Wellhead</h1>
+    <p class="lede" data-i18n="lede">5,200-meter closed-loop coaxial geothermal manifold extracting 420 C supercritical fluid into zero-emission binary steam turbines around the clock.</p>
+    <div class="section-head"><span data-i18n="secOps">Thermal Loop</span><span>45 MW · 60 FPS</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Thermal Flow: LIVE</button>
+      <button class="op-btn" id="btnMode2">Valve Wheels: SPIN</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Casing Alloy</span><span id="edName">Inconel Ti</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="inconel"><span class="swatch-dot" style="background:#cbd5e1"></span><span data-i18n="ed1">Inconel Ti</span></button><button class="swatch" data-ed="amber"><span class="swatch-dot" style="background:#f59e0b"></span><span data-i18n="ed2">Safety Amber</span></button><button class="swatch" data-ed="cobalt"><span class="swatch-dot" style="background:#2563eb"></span><span data-i18n="ed3">Deep Cobalt</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Well Depth</div><div class="m-v">5.2 km</div></div><div><div class="m-k" data-i18n="m2k">Core Temp</div><div class="m-v">420 C</div></div><div><div class="m-k" data-i18n="m3k">Output</div><div class="m-v">45 MW</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Energy 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle supercritical thermal pulse & API valve wheels</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"SUPERCRITICAL EGS · 420 C BASELOAD","camHero":"Wellhead 3/4","camValves":"Wing Valves","camCoils":"Heat Exchanger","camTop":"Bore Axis","eyebrow":"ENHANCED GEOTHERMAL · 24/7 CLEAN BASELOAD","headline":"Supercritical <em>Geothermal</em> Wellhead","lede":"5,200-meter closed-loop coaxial geothermal manifold extracting 420 C supercritical fluid into zero-emission binary steam turbines around the clock.","secOps":"Thermal Loop","btn1On":"Thermal Flow: LIVE","btn1Off":"Thermal Flow: IDLE","btn2On":"Valve Wheels: SPIN","btn2Off":"Valve Wheels: LOCK","secEd":"Casing Alloy","ed1":"Inconel Ti","ed2":"Safety Amber","ed3":"Deep Cobalt","m1k":"Well Depth","m2k":"Core Temp","m3k":"Output","cta":"Commission Energy 3D Twin →","hint":"Drag to orbit · Scroll to zoom · Toggle supercritical thermal pulse & API valve wheels","ctaHref":"https://webaura.site/en/book?scope=3d-web"},"fa":{"dir":"rtl","brandTag":"زمین‌گرمایی فوق‌بحرانی · ۴۲۰ درجه","camHero":"نمای سرچاه","camValves":"شیرهای جانبی","camCoils":"مبدل حرارتی","camTop":"محور چاه","eyebrow":"انرژی پاک پایدار ۲۴/۷ · زمین‌گرمایی عمیق","headline":"سرچاه <em>زمین‌گرمایی</em> فوق‌بحرانی","lede":"منیفولد کوآکسیال ۵.۲ کیلومتری با استخراج سیال ۴۲۰ درجه برای تولید ۴۵ مگاوات برق پاک بدون آلایندگی.","secOps":"جریان و شیرآلات","btn1On":"جریان حرارت: فعال","btn1Off":"جریان: متوقف","btn2On":"شیرآلات: چرخش","btn2Off":"شیرآلات: قفل","secEd":"آلیاژ بدنه","ed1":"اینکونل تیتانیوم","ed2":"کهربایی ایمنی","ed3":"کبالت عمیق","m1k":"عمق چاه","m2k":"دمای هسته","m3k":"توان خروجی","cta":"سفارش دوقلوی ۳D انرژی و نیروگاه ←","hint":"برای چرخش بکشید · اسکرول برای زوم · جریان حرارتی و شیرهای کنترلی را تست کنید","ctaHref":"https://webaura.site/fa/book?scope=3d-web"},"ar":{"dir":"rtl","brandTag":"طاقة أرضية فوق حرجة · 420 مئوية","camHero":"منظور الرأس","camValves":"صمامات الجناح","camCoils":"المبادل الحراري","camTop":"محور البئر","eyebrow":"طاقة نظيفة مستمرة 24/7 · حفر عميق","headline":"رأس بئر <em>حراري</em> فوق حرج","lede":"منظومة حرارية أرضية بعمق 5.2 كم تستخرج طاقة 420 درجة مئوية لتوليد 45 ميجاواط كهرباء نظيفة بلا انبعاثات.","secOps":"التدفق والصمامات","btn1On":"التدفق الحراري: نشط","btn1Off":"التدفق: سكون","btn2On":"عجلات الصمام: دوران","btn2Off":"الصمامات: قفل","secEd":"سبيكة الهيكل","ed1":"إنكونيل تيتانيوم","ed2":"عنبري صناعي","ed3":"كوبالت عميق","m1k":"عمق البئر","m2k":"الحرارة","m3k":"القدرة","cta":"اطلب توأم 3D لمشاريع الطاقة ←","hint":"اسحب للدوران · مرر للتكبير · اختبر نبض التدفق الحراري وحركة الصمامات","ctaHref":"https://webaura.site/ar/book?scope=3d-web"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = false;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(8.8, 3.8, 9.6);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.3;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 4.6; controls.maxDistance = 22;
+    controls.target.set(1.4, 0.3, 0);
+
+    scene.add(new THREE.AmbientLight(0xffedd5, 0.72));
+    const key = new THREE.DirectionalLight(0xffffff, 2.8); key.position.set(12, 16, 10); scene.add(key);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.4); rim.position.set(-10, 6, -8); scene.add(rim);
+    const magmaLight = new THREE.PointLight(0xf97316, 9.0, 18); magmaLight.position.set(-1.1, -0.5, 0.8); scene.add(magmaLight);
+
+    const grid = new THREE.GridHelper(28, 28, 0xf97316, 0x261812);
+    grid.position.y = -2.2; grid.material.opacity = 0.32; grid.material.transparent = true;
+    scene.add(grid);
+
+    const rig = new THREE.Group();
+    rig.position.set(-1.1, 0, 0);
+    scene.add(rig);
+
+    const alloyMat = new THREE.MeshPhysicalMaterial({ color: 0xcbd5e1, metalness: 0.86, roughness: 0.2, clearcoat: 0.85 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.84, roughness: 0.26 });
+    const copperMat = new THREE.MeshPhysicalMaterial({ color: 0xea580c, metalness: 0.9, roughness: 0.2 });
+    const magmaMat = new THREE.MeshStandardMaterial({ color: 0xfb923c, emissive: 0xea580c, emissiveIntensity: 2.1 });
+    const cyanMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.6 });
+
+    // Wellhead Base Plinth + Glowing Magma Bore Conduit
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.35, 0.45, 24), darkMat);
+    plinth.position.y = -2.0;
+    const corePipe = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 5.2, 24), magmaMat);
+    corePipe.position.y = 0.3;
+    rig.add(plinth, corePipe);
+
+    // 3 Bolted API High-Pressure Flanges + Stacked Valve Spools
+    [-1.4, -0.2, 1.15, 2.3].forEach((y, idx) => {
+      const r = 1.15 - idx * 0.1;
+      const flange = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.24, 28), alloyMat);
+      flange.position.y = y;
+      rig.add(flange);
+      for (let b = 0; b < 10; b++) {
+        const a = (b / 10) * Math.PI * 2;
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.38, 6), darkMat);
+        bolt.position.set(Math.cos(a) * (r - 0.16), y, Math.sin(a) * (r - 0.16));
+        rig.add(bolt);
+      }
+    });
+    // Outer Caged Jacket Spools with Viewing Cutouts
+    [-0.8, 0.48, 1.72].forEach((y) => {
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.1, 0.22), alloyMat);
+        rib.position.set(Math.cos(a) * 0.68, y, Math.sin(a) * 0.68);
+        rib.rotation.y = -a;
+        rig.add(rib);
+      }
+    });
+    // Top Crown Cap + Telemetry Gauge
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.72, 0.65, 20), alloyMat);
+    crown.position.y = 2.75;
+    const gauge = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.06, 12, 28), cyanMat);
+    gauge.position.set(0, 3.25, 0);
+    rig.add(crown, gauge);
+
+    // Dual Horizontal Wing Valve Arms + Spinning Handwheels + Copper Heat-Exchanger Coil Fin Rings
+    const wheels = [];
+    [-1, 1].forEach((dir) => {
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 2.2, 20), alloyMat);
+      arm.rotation.z = Math.PI / 2; arm.position.set(dir * 1.45, 0.48, 0);
+      rig.add(arm);
+      for (let f = 0; f < 5; f++) {
+        const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.07, 24), copperMat);
+        fin.rotation.z = Math.PI / 2; fin.position.set(dir * (1.0 + f * 0.22), 0.48, 0);
+        rig.add(fin);
+      }
+      const wheel = new THREE.Group();
+      wheel.position.set(dir * 2.65, 0.48, 0);
+      const rimT = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.065, 12, 32), copperMat);
+      rimT.rotation.y = Math.PI / 2;
+      wheel.add(rimT);
+      for (let s = 0; s < 3; s++) {
+        const sp = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.05, 0.06), alloyMat);
+        sp.rotation.x = (s / 3) * Math.PI;
+        wheel.add(sp);
+      }
+      rig.add(wheel);
+      wheels.push(wheel);
+    });
+
+    // Rising Supercritical Thermal Flow Rings
+    const pulses = [];
+    for (let i = 0; i < 4; i++) {
+      const p = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.045, 10, 32), magmaMat);
+      p.rotation.x = Math.PI / 2; p.position.y = -1.6 + i * 1.1;
+      rig.add(p);
+      pulses.push(p);
+    }
+
+    function applyEdition(ed) { alloyMat.color.setHex(ed.col); }
+
+    const CAMS = {"hero":{"pos":[8.8,3.8,9.6],"look":[1.4,0.3,0]},"valves":{"pos":[5.4,1.4,5.8],"look":[0.4,0.5,0]},"coils":{"pos":[5,2.2,4.8],"look":[-1.1,0.5,0]},"top":{"pos":[0.4,10.6,2.6],"look":[0.8,0.4,0]}};
+    const EDS = {"inconel":{"col":13358561},"amber":{"col":16096779},"cobalt":{"col":2450411}};
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      pulses.forEach((p) => {
+        p.visible = mode1;
+        p.position.y += dt * 1.4;
+        if (p.position.y > 2.6) p.position.y = -1.8;
+      });
+      magmaMat.emissiveIntensity = mode1 ? 2.0 + Math.sin(t * 5) * 0.4 : 0.4;
+      if (mode2) wheels.forEach((w, idx) => { w.rotation.x += dt * (idx === 0 ? 3.2 : -3.2); });
+  
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
