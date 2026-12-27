@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VALKYRIE X1 · Hydrogen-Electric Regional Airliner — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #060e1a; --panel: rgba(9, 19, 34, 0.84); --border: rgba(56, 189, 248, 0.28); --text: #f8fafc; --muted: #cbd5e1; --accent: #38bdf8; --cyan: #34d399; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 24%, #152e4d 0%, #091728 56%, #050b14 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(56, 189, 248, 0.16); color: var(--text); border-color: rgba(56, 189, 248, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(56, 189, 248, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #38bdf8 0%, #34d399 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">VALKYRIE X1</span>
+      <span class="brand-tag" data-i18n="brandTag">ZERO-EMISSION AVIATION · 80-SEAT LH2</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Hangar 3/4</button><button class="cam-btn" data-cam="nacelle" data-i18n="cam2">LH2 Nacelles</button><button class="cam-btn" data-cam="tail" data-i18n="cam3">T-Tail View</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">CLEAN AEROSPACE · 1,600 KM RANGE</div>
+    <h1 data-i18n-html="headline">Hydrogen <em>Regional</em> Airliner</h1>
+    <p class="lede" data-i18n="lede">Next-generation 80-seat liquid-hydrogen electric regional aircraft featuring high-mounted laminar wings, twin 6-blade electric propulsors, cryogenic rear pods, and lit cabin.</p>
+    <div class="section-head"><span data-i18n="secOps">Flight Systems</span><span>0 g CO2 / PAX</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Electric Props: SPIN</button>
+      <button class="op-btn active" id="btnMode2">Nav Strobes: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Airline Livery</span><span id="edName">Aero Cyan</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="cyan"><span class="swatch-dot" style="background:#0ea5e9"></span><span data-i18n="ed1">Aero Cyan</span></button><button class="swatch" data-ed="silver"><span class="swatch-dot" style="background:#94a3b8"></span><span data-i18n="ed2">Nordic Silver</span></button><button class="swatch" data-ed="emerald"><span class="swatch-dot" style="background:#10b981"></span><span data-i18n="ed3">Emerald Clean</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Seats</div><div class="m-v">80 Pax</div></div><div><div class="m-k" data-i18n="m2k">Range</div><div class="m-v">1,600 km</div></div><div><div class="m-k" data-i18n="m3k">Emissions</div><div class="m-v">H2O Only</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Aviation 3D Configurator →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle twin 6-blade props & airline livery</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"ZERO-EMISSION AVIATION · 80-SEAT LH2","cam1":"Hangar 3/4","cam2":"LH2 Nacelles","cam3":"T-Tail View","eyebrow":"CLEAN AEROSPACE · 1,600 KM RANGE","headline":"Hydrogen <em>Regional</em> Airliner","lede":"Next-generation 80-seat liquid-hydrogen electric regional aircraft featuring high-mounted laminar wings, twin 6-blade electric propulsors, cryogenic rear pods, and lit cabin.","secOps":"Flight Systems","btn1On":"Electric Props: SPIN","btn1Off":"Electric Props: FEATHER","btn2On":"Nav Strobes: ON","btn2Off":"Nav Strobes: TAXI","secEd":"Airline Livery","ed1":"Aero Cyan","ed2":"Nordic Silver","ed3":"Emerald Clean","m1k":"Seats","m2k":"Range","m3k":"Emissions","cta":"Commission Aviation 3D Configurator →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle twin 6-blade props & airline livery"},"fa":{"dir":"rtl","brandTag":"هوانوردی پاک هیدروژنی · ۸۰ نفره منطقه‌ای","cam1":"نمای آشیانه","cam2":"موتور برقی","cam3":"دم T شکل","eyebrow":"هوافضای بدون آلایندگی · برد ۱۶۰۰ کیلومتر","headline":"هواپیمای منطقه‌ای <em>هیدروژنی</em>","lede":"هواپیمای مسافربری ۸۰ نفره هیدروژن-الکتریک نسل جدید با بال‌های بلند آیرودینامیک، دو موتور ۶پره برقی، پادهای کرایوژنیک LH2 و کابین نورپردازی‌شده.","secOps":"سیستم پرواز","btn1On":"چرخش ملخ‌ها: فعال","btn1Off":"چرخش ملخ‌ها: توقف","btn2On":"چراغ‌های ناوبری: روشن","btn2Off":"چراغ‌های ناوبری: تاکسی","secEd":"رنگ خطوط هوایی","ed1":"آبی هوانوردی","ed2":"نقره‌ای نوردیک","ed3":"سبز پاک","m1k":"ظرفیت","m2k":"برد پروازی","m3k":"آلایندگی","cta":"سفارش شبیه‌ساز سه‌بعدی هوانوردی ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · موتور برقی و رنگ بدنه را تغییر دهید"},"ar":{"dir":"rtl","brandTag":"طيران هيدروجيني نظيف · 80 مقعداً","cam1":"الحظيرة","cam2":"المحركات","cam3":"الذيل","eyebrow":"طيران صفري الانبعاثات · مدى 1,600 كم","headline":"طائرة إقليمية <em>بالهيدروجين</em>","lede":"طائرة ركاب إقليمية هيدروجينية كهربائية بسعة 80 مقعداً بأجنحة عالية ومراوح كهربائية سداسية الشفرات وخزانات هيدروجين سائل.","secOps":"أنظمة الطيران","btn1On":"المراوح الكهربائية: نشطة","btn1Off":"المراوح الكهربائية: متوقفة","btn2On":"أضواء الملاحة: نشطة","btn2Off":"أضواء الملاحة: خافتة","secEd":"هوية الطلاء","ed1":"سماوي جوي","ed2":"فضي نورديك","ed3":"زمردي نظيف","m1k":"المقاعد","m2k":"المدى","m3k":"الانبعاثات","cta":"اطلب نموذجاً ثلاثي الأبعاد للطيران ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · اختبر المراوح الكهربائية وألوان الطلاء"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x07101c, 0.018);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(10.8, 4.8, 12.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.3, 1.9, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 5.0;
+    controls.maxDistance = 26;
+
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.8));
+    const key = new THREE.DirectionalLight(0xffffff, 2.55);
+    key.position.set(12, 16, 12);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.35);
+    rim.position.set(-12, 8, -10);
+    scene.add(rim);
+
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(14, 14.4, 0.28, 64),
+      new THREE.MeshStandardMaterial({ color: 0x141f2e, roughness: 0.64, metalness: 0.2 })
+    );
+    floor.position.y = -0.14;
+    scene.add(floor);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(5.6, 5.75, 64),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(-2.1, 0.02, 0);
+    scene.add(ring);
+
+    const plane = new THREE.Group();
+    plane.position.set(-2.1, 1.75, 0);
+    plane.rotation.y = 0.32;
+    scene.add(plane);
+
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x334155, emissiveIntensity: 0.14, metalness: 0.35, roughness: 0.24 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.32, metalness: 0.48, roughness: 0.24 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.56, roughness: 0.26 });
+    const winMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x38bdf8, emissiveIntensity: 1.4 });
+    const strobeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 2.2 });
+
+    // Sleek Aerodynamic Fuselage + Tapered Nose Cone + Tail Cone (aligned along X axis: nose at +X)
+    const fuse = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 6.2, 28), bodyMat);
+    fuse.rotation.z = Math.PI / 2;
+    plane.add(fuse);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.68, 28, 18), bodyMat);
+    nose.scale.set(2.1, 0.96, 0.96);
+    nose.position.x = 3.1;
+    plane.add(nose);
+    const tailCone = new THREE.Mesh(new THREE.ConeGeometry(0.68, 2.4, 28), accentMat);
+    tailCone.rotation.z = Math.PI / 2;
+    tailCone.position.x = -4.28;
+    plane.add(tailCone);
+
+    // Sleek Panoramic Cockpit Visor Wrapping Nose Cone + Airline Cheatline + Cabin Windows
+    const cockpitWrap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.54, 0.62, 0.32, 24, 1, false, -Math.PI * 0.42, Math.PI * 0.84),
+      darkMat
+    );
+    cockpitWrap.rotation.z = -0.32;
+    cockpitWrap.rotation.y = Math.PI / 2;
+    cockpitWrap.position.set(3.45, 0.24, 0);
+    plane.add(cockpitWrap);
+    // Crisp Airline Livery Cheatline Stripe Along Fuselage Flanks
+    [-0.68, 0.68].forEach((sz) => {
+      const cheat = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.10, 0.03), accentMat);
+      cheat.position.set(-0.05, -0.04, sz);
+      plane.add(cheat);
+    });
+    for (let wx = -2.2; wx <= 2.2; wx += 0.44) {
+      [-0.67, 0.67].forEach((wz) => {
+        const w = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.15, 0.05), winMat);
+        w.position.set(wx, 0.16, wz);
+        plane.add(w);
+      });
+    }
+
+    // High-Mounted Laminar Main Wings + Swept Winglets + Navigation Strobes
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.14, 9.6), bodyMat);
+    wing.position.set(0.35, 0.62, 0);
+    plane.add(wing);
+    [-4.82, 4.82].forEach((wz) => {
+      const wl = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.72, 0.10), accentMat);
+      wl.position.set(0.15, 0.95, wz);
+      wl.rotation.x = wz > 0 ? -0.22 : 0.22;
+      plane.add(wl);
+      const st = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), strobeMat);
+      st.position.set(0.52, 1.32, wz);
+      plane.add(st);
+    });
+
+    // Iconic Swept T-Tail Stabilizer
+    const vFin = new THREE.Mesh(new THREE.BoxGeometry(1.45, 2.15, 0.14), accentMat);
+    vFin.position.set(-4.35, 1.48, 0);
+    vFin.rotation.z = 0.26;
+    plane.add(vFin);
+    const hStab = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.10, 3.45), bodyMat);
+    hStab.position.set(-4.72, 2.52, 0);
+    plane.add(hStab);
+
+    // Twin Under-Wing Hydrogen-Electric Nacelles + 6-Blade Spinning Composite Propellers
+    const props = [];
+    [-2.15, 2.15].forEach((nz, idx) => {
+      const nac = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 1.85, 18), bodyMat);
+      nac.rotation.z = Math.PI / 2;
+      nac.position.set(0.95, 0.38, nz);
+      plane.add(nac);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.32, 0.35, 18), accentMat);
+      band.rotation.z = Math.PI / 2;
+      band.position.set(1.35, 0.38, nz);
+      plane.add(band);
+
+      const propGroup = new THREE.Group();
+      propGroup.position.set(1.94, 0.38, nz);
+      plane.add(propGroup);
+      const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.48, 16), accentMat);
+      spinner.rotation.z = -Math.PI / 2;
+      spinner.position.x = 0.2;
+      propGroup.add(spinner);
+      for (let b = 0; b < 6; b++) {
+        const ba = (b / 6) * Math.PI * 2;
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.12, 0.13), darkMat);
+        blade.position.set(0, Math.cos(ba) * 0.56, Math.sin(ba) * 0.56);
+        blade.rotation.x = ba;
+        propGroup.add(blade);
+      }
+      props.push({ group: propGroup, dir: idx === 0 ? 1 : -1 });
+    });
+
+    // Tricycle Retractable Landing Gear Struts Resting Cleanly on Floor
+    [[2.55, 0], [-0.25, -0.82], [-0.25, 0.82]].forEach(([gx, gz]) => {
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.25, 10), darkMat);
+      strut.position.set(gx, -1.05, gz);
+      plane.add(strut);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.16, 16), darkMat);
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(gx, -1.52, gz);
+      plane.add(wheel);
+    });
+
+    function applyEdition(ed) {
+      accentMat.color.setHex(ed.accent);
+      accentMat.emissive.setHex(ed.glow);
+    }
+    
+    const CAMS = {
+      hero: { pos: [10.8, 4.8, 12.6], look: [-1.3, 1.9, 0] },
+      nacelle: { pos: [4.6, 3.0, 6.2], look: [-1.4, 2.1, 1.6] },
+      tail: { pos: [-9.2, 4.6, 7.6], look: [-4.6, 2.6, 0] },
+    };
+    const EDS = {
+      cyan: { accent: 0x0ea5e9, glow: 0x0369a1 },
+      silver: { accent: 0x94a3b8, glow: 0x334155 },
+      emerald: { accent: 0x10b981, glow: 0x047857 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) {
+        props.forEach((p) => { p.group.rotation.x += dt * 7.5 * p.dir; });
+      }
+      strobeMat.emissiveIntensity = mode2 ? 1.8 + Math.sin(t * 7) * 1.1 : 0.25;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
