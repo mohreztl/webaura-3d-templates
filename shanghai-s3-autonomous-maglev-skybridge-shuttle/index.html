@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shanghai S3 — Suspended Maglev Skybridge Pod | WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #090f1a; --panel: rgba(11, 18, 32, 0.80); --border: rgba(118, 224, 240, 0.26); --text: #eff6fc; --muted: #95adc6; --accent: #6ee0f0; --cyan: #f0c26b; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 30% 22%, #1d2c44 0%, #0d1626 52%, #050911 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(110, 224, 240, 0.16); color: var(--text); border-color: rgba(110, 224, 240, 0.65); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(110, 224, 240, 0.16); border-color: rgba(110, 224, 240, 0.65); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(110, 224, 240, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #6ee0f0, #f0c26b); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">SHANGHAI S3</span>
+      <span class="brand-tag" data-i18n="brandTag">SUSPENDED MAGLEV · 160 KM/H</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cHero">Skybridge</button><button class="cam-btn" data-cam="cabin" data-i18n="cCabin">Pod Cabin</button><button class="cam-btn" data-cam="coil" data-i18n="cCoil">Linear Rail</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">URBAN AERIAL TRANSIT · ZERO FRICTION</div>
+    <h1 data-i18n-html="headline">Suspended <em>Maglev</em> Skybridge</h1>
+    <p class="lede" data-i18n="lede">Champagne-titanium autonomous transit pod gliding silently beneath a sculptural parabolic skybridge arch lined with active cyan linear-induction coils.</p>
+    <div class="section-head"><span data-i18n="secOps">PROPULSION STATE</span><span>12MM AIR GAP</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Glide: 160 km/h</button>
+      <button class="op-btn active" id="btnMode2">Linear Coils: On</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">SHELL LIVERY</span><span id="edName">CHAMPAGNE SILK</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="champagne"><span class="swatch-dot" style="background:#e2c89d"></span><span data-i18n="e1">Champagne</span></button><button class="swatch" data-ed="pearl"><span class="swatch-dot" style="background:#d6e2ec"></span><span data-i18n="e2">Aero Pearl</span></button><button class="swatch" data-ed="graphite"><span class="swatch-dot" style="background:#4a586b"></span><span data-i18n="e3">Graphite</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">CRUISE</div><div class="m-v">160 km/h</div></div><div><div class="m-k" data-i18n="m2">NOISE</div><div class="m-v">51 dBA</div></div><div><div class="m-k" data-i18n="m3">AIR GAP</div><div class="m-v">12 mm</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Build Mobility 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit skybridge · Scroll to inspect panoramic glass cabin</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"brandTag":"SUSPENDED MAGLEV · 160 KM/H","cHero":"Skybridge","cCabin":"Pod Cabin","cCoil":"Linear Rail","eyebrow":"URBAN AERIAL TRANSIT · ZERO FRICTION","headline":"Suspended <em>Maglev</em> Skybridge","lede":"Champagne-titanium autonomous transit pod gliding silently beneath a sculptural parabolic skybridge arch lined with active cyan linear-induction coils.","secOps":"PROPULSION STATE","b1On":"Glide: 160 km/h","b1Off":"Glide: Docked","b2On":"Linear Coils: On","b2Off":"Linear Coils: Eco","secEd":"SHELL LIVERY","e1":"Champagne","e2":"Aero Pearl","e3":"Graphite","m1":"CRUISE","m2":"NOISE","m3":"AIR GAP","cta":"Build Mobility 3D Twin →","hint":"Drag to orbit skybridge · Scroll to inspect panoramic glass cabin"},"fa":{"brandTag":"مگلو معلق شهری · ۱۶۰ کیلومتربرساعت","cHero":"پل هوایی","cCabin":"کابین پود","cCoil":"ریل خطی","eyebrow":"حمل‌ونقل معلق خودران · اصطکاک صفر","headline":"شاتل <em>مگلو</em> پل هوایی","lede":"کپسول مسافری تیتانیوم شامپاینی معلق در زیر پل قوسی پارامتریک با سیم‌پیچ‌های القایی خطی و کابین شیشه‌ای پانورامیک.","secOps":"وضعیت پیشرانش","b1On":"حرکت: ۱۶۰ ک‌م/س","b1Off":"حرکت: توقف","b2On":"کویل خطی: فعال","b2Off":"کویل خطی: اقتصادی","secEd":"رنگ بدنه","e1":"شامپاینی","e2":"مرواریدی","e3":"گرافیت","m1":"سرعت کروز","m2":"صدای کابین","m3":"فاصله تعلیق","cta":"طراحی دوقلوی حمل‌ونقل ←","hint":"برای چرخش بکشید · اسکرول برای بررسی کابین"},"ar":{"brandTag":"ماغليف معلق · ١٦٠ كم/س","cHero":"الجسر","cCabin":"المقصورة","cCoil":"السكة","eyebrow":"النقل الجوي الحضري · دون احتكاك","headline":"مكوك <em>ماغليف</em> الجسر المعلق","lede":"كبسولة نقل ذاتية من التيتانيوم الشمباني تنزلق بصمت أسفل جسر قوسي بملفات حث خطي ومقصورة زجاجية بانورامية.","secOps":"حالة الدفع","b1On":"الانزلاق: ١٦٠ كم/س","b1Off":"الانزلاق: متوقف","b2On":"الملفات: نشطة","b2Off":"الملفات: موفرة","secEd":"طلاء الهيكل","e1":"شمباني","e2":"لؤلؤي","e3":"جرافيت","m1":"السرعة","m2":"الضجيج","m3":"الفجوة","cta":"بناء توأم رقمي للنقل ←","hint":"اسحب للدوران · مرّر لفحص المقصورة"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x090f1a, 0.015);
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 150);
+    camera.position.set(11.6, 4.9, 13.8);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    document.getElementById('stage').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0.5, 2.9, 0);
+    controls.enableDamping = true;
+
+    scene.add(new THREE.HemisphereLight(0xd9eeff, 0x162234, 1.35));
+    const key = new THREE.DirectionalLight(0xfff6e8, 2.6);
+    key.position.set(14, 18, 12);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x6ee0f0, 1.65);
+    rim.position.set(-12, 8, -10);
+    scene.add(rim);
+    const cabinPt = new THREE.PointLight(0xffcb7c, 4.5, 16);
+    cabinPt.position.set(-1.3, 3.0, 1.2);
+    scene.add(cabinPt);
+
+    const root = new THREE.Group();
+    root.position.set(-1.3, 0, 0);
+    scene.add(root);
+
+    const deckMat = new THREE.MeshStandardMaterial({ color: 0x172233, roughness: 0.65, metalness: 0.35 });
+    const archMat = new THREE.MeshStandardMaterial({ color: 0xbac8d8, metalness: 0.84, roughness: 0.25 });
+    const podMat = new THREE.MeshStandardMaterial({ color: 0xe2c89d, metalness: 0.78, roughness: 0.22 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x0b1624, metalness: 0.3, roughness: 0.08, clearcoat: 1.0, emissive: 0x4a3418, emissiveIntensity: 0.45 });
+    const coilGlow = new THREE.MeshStandardMaterial({ color: 0x6ee0f0, emissive: 0x45d6eb, emissiveIntensity: 2.2, roughness: 0.15 });
+
+    // Urban plaza avenue base
+    const base = new THREE.Mesh(new THREE.BoxGeometry(14.0, 0.42, 4.8), deckMat);
+    base.position.y = -0.21;
+    root.add(base);
+
+    // Sculptural twin architectural pylons & overhead guideway girder
+    for (const px of [-5.2, 5.2]) {
+      const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.68, 5.9, 1.15), archMat);
+      pylon.position.set(px, 2.95, 0);
+      root.add(pylon);
+      const brace = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.4, 0.48), deckMat);
+      brace.position.set(px * 0.88, 1.0, 0);
+      brace.rotation.z = px < 0 ? -0.32 : 0.32;
+      root.add(brace);
+    }
+
+    // Parabolic suspended skybridge arch rib
+    const archPts = [];
+    for (let i = 0; i <= 28; i++) {
+      const u = (i / 28) * 2 - 1;
+      archPts.push(new THREE.Vector3(u * 5.6, 5.65 + (1 - u * u) * 2.15, 0));
+    }
+    const archCurve = new THREE.CatmullRomCurve3(archPts);
+    const archMesh = new THREE.Mesh(new THREE.TubeGeometry(archCurve, 44, 0.24, 16, false), archMat);
+    root.add(archMesh);
+
+    // Overhead twin-box maglev rail beam + linear induction stator strips
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.68, 0.92), archMat);
+    rail.position.set(0, 5.55, 0);
+    root.add(rail);
+    const statorCoils = [];
+    for (let x = -5.6; x <= 5.6; x += 0.8) {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.12, 0.98), coilGlow);
+      strip.position.set(x, 5.18, 0);
+      root.add(strip);
+      statorCoils.push(strip);
+    }
+    // Vertical tension hangers connecting parabolic arch to guideway
+    for (let x = -4.0; x <= 4.0; x += 1.0) {
+      const u = x / 5.6;
+      const topY = 5.65 + (1 - u * u) * 2.15;
+      const h = topY - 5.55;
+      if (h > 0.2) {
+        const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, h, 8), archMat);
+        cable.position.set(x, 5.55 + h / 2, 0);
+        root.add(cable);
+      }
+    }
+
+    // Suspended Maglev Pod Assembly
+    const podGroup = new THREE.Group();
+    podGroup.position.set(0, 3.25, 0);
+
+    // Twin overhead bogie hangers embracing the rail
+    for (const bx of [-1.75, 1.75]) {
+      const neck = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.05, 0.56), deckMat);
+      neck.position.set(bx, 1.48, 0);
+      podGroup.add(neck);
+      const bogie = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.36, 1.12), podMat);
+      bogie.position.set(bx, 1.95, 0);
+      podGroup.add(bogie);
+    }
+
+    // Aerodynamic capsule cabin
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.95, 4.1, 14, 28), podMat);
+    body.rotation.z = Math.PI / 2;
+    body.scale.set(1.0, 1.0, 0.82);
+    podGroup.add(body);
+
+    // Panoramic wrap-around dark glass ribbon with warm interior glow
+    const windowBand = new THREE.Mesh(new THREE.CapsuleGeometry(0.97, 3.3, 12, 24), glassMat);
+    windowBand.rotation.z = Math.PI / 2;
+    windowBand.scale.set(0.56, 1.0, 0.85);
+    windowBand.position.y = 0.06;
+    podGroup.add(windowBand);
+
+    // Signature front & rear LED light blades
+    for (const ex of [-2.95, 2.95]) {
+      const led = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.045, 10, 24), coilGlow);
+      led.rotation.y = Math.PI / 2;
+      led.position.set(ex, 0.05, 0);
+      podGroup.add(led);
+    }
+    root.add(podGroup);
+
+    function applyEditionMaterials(e) {
+      podMat.color.setHex(e.pod);
+      archMat.color.setHex(e.arch);
+    }
+
+    
+    const CAMS = { hero: { pos: [11.6, 4.9, 13.8], look: [0.5, 2.9, 0] }, cabin: { pos: [4.4, 3.5, 6.2], look: [-1.3, 3.25, 0] }, coil: { pos: [6.0, 6.4, 7.0], look: [-1.3, 5.4, 0] } };
+    const EDS = { champagne: { name: 'CHAMPAGNE SILK', pod: 0xe2c89d, arch: 0xbac8d8 }, pearl: { name: 'AERO PEARL', pod: 0xd8e4ef, arch: 0x9ab0c7 }, graphite: { name: 'TITANIUM GRAPHITE', pod: 0x526275, arch: 0xd4be92 } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTargetPos = null, camTargetLook = null;
+
+    function applyEd(id) {
+      currentEd = id;
+      const e = EDS[id];
+      if (!e) return;
+      applyEditionMaterials(e);
+      document.getElementById('edName').textContent = e.name;
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.ed === id));
+    }
+
+    function applyLang(l) {
+      lang = l;
+      const d = I18N[l] || I18N.en;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const k = el.dataset.i18nHtml;
+        if (d[k]) el.innerHTML = d[k];
+      });
+      document.getElementById('btnMode1').textContent = mode1 ? d.b1On : d.b1Off;
+      document.getElementById('btnMode2').textContent = mode2 ? d.b2On : d.b2Off;
+      document.getElementById('ctaLink').href = 'https://webaura.site/' + l + '/book?scope=3d-web';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CAMS[btn.dataset.cam];
+        if (!c) return;
+        camTargetPos = new THREE.Vector3(...c.pos);
+        camTargetLook = new THREE.Vector3(...c.look);
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyEd(btn.dataset.ed)));
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+    document.getElementById('btnMode1').addEventListener('click', () => {
+      mode1 = !mode1;
+      document.getElementById('btnMode1').classList.toggle('active', mode1);
+      applyLang(lang);
+    });
+    document.getElementById('btnMode2').addEventListener('click', () => {
+      mode2 = !mode2;
+      document.getElementById('btnMode2').classList.toggle('active', mode2);
+      applyLang(lang);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    applyEd(currentEd);
+    applyLang('en');
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.05) { camTargetPos = null; camTargetLook = null; }
+      }
+      
+      if (mode1) {
+        podGroup.position.x = Math.sin(t * 0.85) * 1.85;
+        podGroup.position.y = 3.25 + Math.sin(t * 2.8) * 0.04;
+      }
+      const pulse = 0.5 + 0.5 * Math.sin(t * 3.0);
+      coilGlow.emissiveIntensity = mode2 ? 1.8 + pulse * 1.1 : 0.35;
+      cabinPt.position.x = -1.3 + podGroup.position.x;
+      
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+  
+  
+  </script>
+</body>
+</html>
