@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Celestia M275 — Armillary Astrolabe Kinetic Pavilion | WebAura 3D Lab #275</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #070512; --panel: rgba(13, 10, 28, 0.82); --border: rgba(245, 208, 102, 0.34); --text: #fbf7ee; --muted: #aca5c4; --accent: #f5d066; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 32% 24%, #25194a 0%, #0d0921 52%, #04030c 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(245, 208, 102, 0.18); color: var(--text); border-color: rgba(245, 208, 102, 0.58); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(245, 208, 102, 0.18); border-color: rgba(245, 208, 102, 0.58); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(245, 208, 102, 0.18); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #fde047 0%, #a78bfa 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">CELESTIA M275</span>
+      <span class="brand-tag" data-i18n="brandTag">MILESTONE #275 · ARMILLARY ASTROLABE PAVILION</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Astrolabe Hero</button><button class="cam-btn" data-cam="orrery" data-i18n="cam2">Solar Core</button><button class="cam-btn" data-cam="plaza" data-i18n="cam3">Zodiac Plaza</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MILESTONE #275 CROWN MONUMENT</div>
+    <h1 data-i18n-html="headline">Armillary <em>Astrolabe</em> Pavilion</h1>
+    <p class="lede" data-i18n="lede">Milestone 275 astronomical landmark: four nested counter-rotating engraved brass meridian rings orbiting a radiant solar core above a midnight-marble zodiac plaza.</p>
+    <div class="section-head"><span data-i18n="secOps">CELESTIAL MECHANICS</span><span>275TH LIVE LAB · J2000</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Meridian Rings: ORBITING</button>
+      <button class="op-btn active" id="btnMode2">Solar Core: RADIANT</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">CELESTIAL METAL</span><span id="edName">IMPERIAL BRASS</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="brass"><span class="swatch-dot" style="background:#ecc266"></span><span data-i18n="ed1">Imperial Brass</span></button><button class="swatch" data-ed="platinum"><span class="swatch-dot" style="background:#d0dce8"></span><span data-i18n="ed2">Celestial Silver</span></button><button class="swatch" data-ed="rose"><span class="swatch-dot" style="background:#d99272"></span><span data-i18n="ed3">Obsidian Rose</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">RINGS</div><div class="m-v">4 Nested Axes</div></div><div><div class="m-k" data-i18n="m2">EPOCH</div><div class="m-v">J2000.0 Live</div></div><div><div class="m-k" data-i18n="m3">MILESTONE</div><div class="m-v">#275 Live</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Iconic 3D Landmark →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit celestial astrolabe · Scroll to zoom</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"brandTag":"MILESTONE #275 · ARMILLARY ASTROLABE PAVILION","cam1":"Astrolabe Hero","cam2":"Solar Core","cam3":"Zodiac Plaza","eyebrow":"MILESTONE #275 CROWN MONUMENT","headline":"Armillary <em>Astrolabe</em> Pavilion","lede":"Milestone 275 astronomical landmark: four nested counter-rotating engraved brass meridian rings orbiting a radiant solar core above a midnight-marble zodiac plaza.","secOps":"CELESTIAL MECHANICS","b1On":"Meridian Rings: ORBITING","b1Off":"Meridian Rings: LOCKED","b2On":"Solar Core: RADIANT","b2Off":"Solar Core: ECLIPSE","secEd":"CELESTIAL METAL","ed1":"Imperial Brass","ed2":"Celestial Silver","ed3":"Obsidian Rose","m1":"RINGS","m2":"EPOCH","m3":"MILESTONE","cta":"Commission Iconic 3D Landmark →","hint":"Drag to orbit celestial astrolabe · Scroll to zoom"},"fa":{"brandTag":"نقطه‌عطف ۲۷۵ · پاویون اسطرلاب حلقوی کیهانی","cam1":"نمای اسطرلاب","cam2":"هسته خورشیدی","cam3":"پلازای نجومی","eyebrow":"شاهکار نقطه‌عطف ۲۷۵","headline":"پاویون <em>اسطرلاب حلقوی</em> سلستیا","lede":"اثر شاخص نجومی ۲۷۵ با چهار حلقه نصف‌النهار برنجی تودرتو پیرامون هسته خورشیدی درخشان بر فراز پلازای مرمر شبانه.","secOps":"مکانیک سماوی","b1On":"حلقه‌های مداری: دوار","b1Off":"حلقه‌های مداری: ثابت","b2On":"هسته خورشید: تابان","b2Off":"هسته خورشید: کسوف","secEd":"فلز سماوی","ed1":"برنج امپریال","ed2":"نقره ستاره‌ای","ed3":"رز ابسیدین","m1":"حلقه‌ها","m2":"مبدا نجومی","m3":"نقطه‌عطف","cta":"سفارش اثر سه‌بعدی شاخص ←","hint":"برای چرخش پیرامون اسطرلاب بکشید · اسکرول برای بزرگ‌نمایی"},"ar":{"brandTag":"محطة ٢٧٥ · جناح الإسطرلاب الحلقي السماوي","cam1":"الإسطرلاب","cam2":"النواة الشمسية","cam3":"ساحة الأبراج","eyebrow":"تحفة المحطة ٢٧٥ التاجية","headline":"جناح <em>الإسطرلاب الحلقي</em> سلستيا","lede":"معلم فلكي للمحطة ٢٧٥ بأربع حلقات زوال نحاسية متداخلة تدور حول نواة شمسية متوهجة فوق ساحة رخام منتصف الليل.","secOps":"الميكانيكا السماوية","b1On":"حلقات الزوال: دائرة","b1Off":"حلقات الزوال: ثابتة","b2On":"النواة الشمسية: مشعة","b2Off":"النواة الشمسية: كسوف","secEd":"المعدن السماوي","ed1":"نحاس إمبراطوري","ed2":"فضة سماوية","ed3":"وردي أوبسيديان","m1":"الحلقات","m2":"الحقبة","m3":"المحطة","cta":"اطلب معلماً ثلاثي الأبعاد أيقونياً ←","hint":"اسحب للدوران حول الإسطرلاب · مرر للتكبير"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(9.8, 5.2, 11.6);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    document.getElementById('stage').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(1.1, 2.7, 0);
+    controls.minDistance = 6.2;
+    controls.maxDistance = 24;
+    controls.maxPolarAngle = Math.PI * 0.485;
+
+    // Starry planetarium dome starfield
+    const sGeo = new THREE.BufferGeometry();
+    const sPts = [];
+    for (let i = 0; i < 500; i++) {
+      const r = 44 + Math.random() * 24;
+      const th = Math.random() * Math.PI * 2;
+      const ph = Math.random() * Math.PI * 0.45;
+      sPts.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) + 2, r * Math.sin(ph) * Math.sin(th));
+    }
+    sGeo.setAttribute('position', new THREE.Float32BufferAttribute(sPts, 3));
+    scene.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xe6e0ff, size: 0.18, transparent: true, opacity: 0.8 })));
+
+    scene.add(new THREE.AmbientLight(0x7c72a8, 0.88));
+    const key = new THREE.DirectionalLight(0xffe6b3, 2.3);
+    key.position.set(10, 14, 10);
+    scene.add(key);
+    const coolRim = new THREE.DirectionalLight(0x38bdf8, 1.35);
+    coolRim.position.set(-10, 7, -9);
+    scene.add(coolRim);
+    const sunLight = new THREE.PointLight(0xffcb57, 7.5, 20);
+    sunLight.position.set(-1.3, 3.65, 0);
+    scene.add(sunLight);
+
+    const root = new THREE.Group();
+    root.position.set(-1.3, 0, 0);
+    scene.add(root);
+
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xecc266, metalness: 0.93, roughness: 0.17 });
+    const marbleMat = new THREE.MeshStandardMaterial({ color: 0x151226, roughness: 0.35, metalness: 0.25 });
+    const sunMat = new THREE.MeshStandardMaterial({ color: 0xfff5cc, emissive: 0xffb82e, emissiveIntensity: 3.2, roughness: 0.2 });
+    const sapphireMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 1.6 });
+
+    // Stepped midnight-marble zodiac plaza with 12 inlaid brass radial compass rays
+    for (let t = 0; t < 3; t++) {
+      const r = 4.4 - t * 0.85;
+      const step = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.18, 0.28, 48), marbleMat);
+      step.position.y = -0.14 + t * 0.28;
+      root.add(step);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r + 0.02, 0.038, 12, 64), metalMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.0 + t * 0.28;
+      root.add(ring);
+    }
+    for (let z = 0; z < 12; z++) {
+      const a = (z / 12) * Math.PI * 2;
+      const ray = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, 1.6), metalMat);
+      ray.position.set(Math.sin(a) * 3.45, 0.02, Math.cos(a) * 3.45);
+      ray.rotation.y = a;
+      root.add(ray);
+    }
+
+    // Four sculpted meridian cradle arches anchoring the sphere to the marble plinth
+    for (let c = 0; c < 4; c++) {
+      const a = (c / 4) * Math.PI * 2;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 1.45, 14), metalMat);
+      leg.position.set(Math.cos(a) * 1.45, 1.12, Math.sin(a) * 1.45);
+      leg.rotation.z = Math.cos(a) * 0.34;
+      leg.rotation.x = -Math.sin(a) * 0.34;
+      root.add(leg);
+    }
+    const horizonRing = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.095, 16, 72), metalMat);
+    horizonRing.rotation.x = Math.PI / 2;
+    horizonRing.position.y = 3.65;
+    root.add(horizonRing);
+    for (let deg = 0; deg < 24; deg++) {
+      const a = (deg / 24) * Math.PI * 2;
+      const tick = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.18), deg % 6 === 0 ? sapphireMat : metalMat);
+      tick.position.set(Math.sin(a) * 2.65, 3.74, Math.cos(a) * 2.65);
+      tick.rotation.y = a;
+      root.add(tick);
+    }
+
+    // 4 nested counter-rotating brass armillary meridian rings + glowing ecliptic nodes
+    const center = new THREE.Group();
+    center.position.y = 3.65;
+    root.add(center);
+
+    const ringSpecs = [
+      { r: 2.38, tube: 0.085, tilt: [0.35, 0.1, 0], speed: [0.22, 0.42, 0.08] },
+      { r: 2.02, tube: 0.072, tilt: [1.15, 0.4, 0.2], speed: [-0.34, 0.18, 0.25] },
+      { r: 1.66, tube: 0.062, tilt: [0.65, 1.2, 0.4], speed: [0.28, -0.48, -0.15] },
+      { r: 1.30, tube: 0.052, tilt: [1.45, 0.2, 0.8], speed: [-0.45, -0.25, 0.38] },
+    ];
+    const rings = ringSpecs.map((sp, idx) => {
+      const g = new THREE.Group();
+      const tor = new THREE.Mesh(new THREE.TorusGeometry(sp.r, sp.tube, 16, 64), metalMat);
+      g.add(tor);
+      // Glowing orbital planet/star bead mounted on each meridian ring
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.14 - idx * 0.015, 16, 16), idx % 2 === 0 ? sapphireMat : sunMat);
+      orb.position.set(sp.r, 0, 0);
+      g.add(orb);
+      g.rotation.set(...sp.tilt);
+      center.add(g);
+      return { g, speed: sp.speed, tilt: sp.tilt };
+    });
+
+    // Tilted polar axis celestial spear & radiant faceted solar core
+    const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 5.4, 12), metalMat);
+    axis.rotation.z = 0.41;
+    center.add(axis);
+
+    const solarCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.68, 2), sunMat);
+    center.add(solarCore);
+    const solarHalo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.95, 0.025, 10, 48),
+      new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.65 })
+    );
+    solarHalo.rotation.x = Math.PI / 2;
+    center.add(solarHalo);
+
+    function applyEditionMaterials(e) {
+      metalMat.color.setHex(e.metal);
+      marbleMat.color.setHex(e.marble);
+    }
+
+    
+    const CAMS = { hero: { pos: [9.8, 5.2, 11.6], look: [0.3, 2.9, 0] }, orrery: { pos: [4.2, 4.4, 5.4], look: [-1.1, 3.6, 0] }, plaza: { pos: [8.8, 2.2, 9.2], look: [-0.8, 1.4, 0] } };
+    const EDS = { brass: { name: 'IMPERIAL BRASS', metal: 0xecc266, marble: 0x151226 }, platinum: { name: 'CELESTIAL SILVER', metal: 0xd2dfec, marble: 0x101728 }, rose: { name: 'OBSIDIAN ROSE', metal: 0xde9778, marble: 0x1b121c } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTargetPos = null, camTargetLook = null;
+
+    function applyEd(id) {
+      currentEd = id;
+      const e = EDS[id];
+      if (!e) return;
+      applyEditionMaterials(e);
+      document.getElementById('edName').textContent = e.name;
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.ed === id));
+    }
+
+    function applyLang(l) {
+      lang = l;
+      const d = I18N[l] || I18N.en;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const k = el.dataset.i18nHtml;
+        if (d[k]) el.innerHTML = d[k];
+      });
+      document.getElementById('btnMode1').textContent = mode1 ? d.b1On : d.b1Off;
+      document.getElementById('btnMode2').textContent = mode2 ? d.b2On : d.b2Off;
+      document.getElementById('ctaLink').href = 'https://webaura.site/' + l + '/book?scope=3d-web';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CAMS[btn.dataset.cam];
+        if (!c) return;
+        camTargetPos = new THREE.Vector3(...c.pos);
+        camTargetLook = new THREE.Vector3(...c.look);
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyEd(btn.dataset.ed)));
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+    document.getElementById('btnMode1').addEventListener('click', () => {
+      mode1 = !mode1;
+      document.getElementById('btnMode1').classList.toggle('active', mode1);
+      applyLang(lang);
+    });
+    document.getElementById('btnMode2').addEventListener('click', () => {
+      mode2 = !mode2;
+      document.getElementById('btnMode2').classList.toggle('active', mode2);
+      applyLang(lang);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    applyEd(currentEd);
+    applyLang('en');
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.05) { camTargetPos = null; camTargetLook = null; }
+      }
+      
+      if (mode1) {
+        for (const r of rings) {
+          r.g.rotation.x = r.tilt[0] + t * r.speed[0];
+          r.g.rotation.y = r.tilt[1] + t * r.speed[1];
+          r.g.rotation.z = r.tilt[2] + t * r.speed[2];
+        }
+      }
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.5);
+      solarCore.rotation.y = t * 0.9;
+      solarHalo.rotation.z = -t * 1.1;
+      sunMat.emissiveIntensity = mode2 ? 3.0 + pulse * 0.9 : 0.55;
+      sunLight.intensity = mode2 ? 7.4 + pulse * 1.8 : 1.6;
+      
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+  
+  
+  </script>
+</body>
+</html>
