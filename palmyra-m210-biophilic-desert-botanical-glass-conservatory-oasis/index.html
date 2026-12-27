@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PALMYRA M210 · Biophilic Desert Botanical Conservatory — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #071316; --panel: rgba(10, 22, 26, 0.84); --border: rgba(52, 211, 153, 0.30); --text: #ecfdf5; --muted: #cbd5e1; --accent: #34d399; --cyan: #fbbf24; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 20%, #153c38 0%, #091c20 54%, #040d10 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(52, 211, 153, 0.16); color: var(--text); border-color: rgba(52, 211, 153, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(52, 211, 153, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #34d399 0%, #fbbf24 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">PALMYRA M210</span>
+      <span class="brand-tag" data-i18n="brandTag">MILESTONE #210 · BIOPHILIC CONSERVATORY</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Oasis 3/4</button><button class="cam-btn" data-cam="canopy" data-i18n="cam2">Canopy Dome</button><button class="cam-btn" data-cam="skywalk" data-i18n="cam3">Skywalk Ring</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MILESTONE 210 · DESERT BOTANICAL OASIS</div>
+    <h1 data-i18n-html="headline">Biophilic <em>Botanical</em> Glass Oasis</h1>
+    <p class="lede" data-i18n="lede">Monumental fluted bronze-ribbed crystal conservatory dome enclosing a lush multi-level emerald desert palm forest, elevated golden skywalk ring, and shimmering reflecting moat.</p>
+    <div class="section-head"><span data-i18n="secOps">Biome Climate</span><span>SPAN 84M DOME</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Canopy Mist Uplights: ON</button>
+      <button class="op-btn active" id="btnMode2">Skywalk Beacon Ring: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Dome Ribs</span><span id="edName">Desert Bronze</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="bronze"><span class="swatch-dot" style="background:#d97706"></span><span data-i18n="ed1">Desert Bronze</span></button><button class="swatch" data-ed="gold"><span class="swatch-dot" style="background:#fbbf24"></span><span data-i18n="ed2">Champagne Gold</span></button><button class="swatch" data-ed="pearl"><span class="swatch-dot" style="background:#f1f5f9"></span><span data-i18n="ed3">Botanical Pearl</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Dome Span</div><div class="m-v">84 m</div></div><div><div class="m-k" data-i18n="m2k">Species</div><div class="m-v">1,400+</div></div><div><div class="m-k" data-i18n="m3k">Milestone</div><div class="m-v">#210 Live</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Landmark Architecture 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Explore Milestone #210 Desert Botanical Conservatory</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"MILESTONE #210 · BIOPHILIC CONSERVATORY","cam1":"Oasis 3/4","cam2":"Canopy Dome","cam3":"Skywalk Ring","eyebrow":"MILESTONE 210 · DESERT BOTANICAL OASIS","headline":"Biophilic <em>Botanical</em> Glass Oasis","lede":"Monumental fluted bronze-ribbed crystal conservatory dome enclosing a lush multi-level emerald desert palm forest, elevated golden skywalk ring, and shimmering reflecting moat.","secOps":"Biome Climate","btn1On":"Canopy Mist Uplights: ON","btn1Off":"Canopy Mist Uplights: SUN","btn2On":"Skywalk Beacon Ring: ON","btn2Off":"Skywalk Beacon Ring: DIM","secEd":"Dome Ribs","ed1":"Desert Bronze","ed2":"Champagne Gold","ed3":"Botanical Pearl","m1k":"Dome Span","m2k":"Species","m3k":"Milestone","cta":"Commission Landmark Architecture 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Explore Milestone #210 Desert Botanical Conservatory"},"fa":{"dir":"rtl","brandTag":"رکورد ۲۱۰ · باغ گیاه‌شناسی شیشه‌ای بیوفیلیک","cam1":"نمای واحه","cam2":"گنبد کریستالی","cam3":"گذرگاه معلق","eyebrow":"رکورد ۲۱۰ · معماری بیوفیلیک و واحه کویری","headline":"باغ گیاه‌شناسی <em>شیشه‌ای</em> پالمیرا","lede":"گنبد کریستالی با تیرهای قوسی برنزی احاطه‌کننده جنگل سرسبز نخل‌های واحه، حلقه پیاده‌روی معلق طلایی و استخر آینه‌ای پیرامونی در دل کویر.","secOps":"اقلیم گلخانه","btn1On":"نورپردازی مه سبز: روشن","btn1Off":"نورپردازی مه سبز: روز","btn2On":"حلقه گذرگاه معلق: روشن","btn2Off":"حلقه گذرگاه معلق: ملایم","secEd":"آلیاژ گنبد","ed1":"برنز کویر","ed2":"طلای شامپاین","ed3":"مروارید گیاهی","m1k":"دهانه گنبد","m2k":"گونه‌های گیاهی","m3k":"شماره رکورد","cta":"سفارش دوقلوی سه‌بعدی معماری شاخص ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · رکورد ۲۱۰ باغ گیاه‌شناسی پالمیرا!"},"ar":{"dir":"rtl","brandTag":"المعلم 210 · الحديقة النباتية الزجاجية الصحراوية","cam1":"الواحة","cam2":"القبة الزجاجية","cam3":"الممشى المعلق","eyebrow":"المعلم 210 · العمارة الحيوية والواحات","headline":"واحة القبة <em>النباتية</em> الزجاجية","lede":"قبة نباتية زجاجية مضلعة بالبرونز تحتضن غابة نخيل واحية زمردية متعددة المستويات وممشى سماوياً ذهبياً معلقاً فوق حوض ماء عاكس.","secOps":"مناخ القبة","btn1On":"إضاءة الضباب الأخضر: نشطة","btn1Off":"إضاءة الضباب الأخضر: نهاري","btn2On":"حلقة الممشى: مضاءة","btn2Off":"حلقة الممشى: خافتة","secEd":"أضلاع القبة","ed1":"برونز صحراوي","ed2":"ذهب شامبانيا","ed3":"لؤلؤ نباتي","m1k":"قطر القبة","m2k":"الأنواع","m3k":"المعلم","cta":"اطلب معلماً معمارياً فاخراً 3D ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · استكشف المعلم 210 للحديقة النباتية الصحراوية!"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x071316, 0.017);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(10.8, 5.6, 13.4);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.35, 2.9, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 5.0;
+    controls.maxDistance = 26;
+
+    scene.add(new THREE.AmbientLight(0xd1fae5, 0.78));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 2.45);
+    sun.position.set(12, 16, 12);
+    scene.add(sun);
+    const biomeLight = new THREE.PointLight(0x10b981, 4.6, 20);
+    biomeLight.position.set(-2.2, 3.2, 0);
+    scene.add(biomeLight);
+
+    const pool = new THREE.Mesh(
+      new THREE.CylinderGeometry(16, 16.4, 0.28, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0b2a34, roughness: 0.46, metalness: 0.34 })
+    );
+    pool.position.y = -0.14;
+    scene.add(pool);
+
+    const oasis = new THREE.Group();
+    oasis.position.set(-2.2, 0, 0);
+    scene.add(oasis);
+
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xe7d3b7, roughness: 0.46, metalness: 0.12 });
+    const ribMat = new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0x78350f, emissiveIntensity: 0.24, metalness: 0.72, roughness: 0.2 });
+    const glassDomeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.14, roughness: 0.1, metalness: 0.25, side: THREE.DoubleSide });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x047857, emissiveIntensity: 0.42, roughness: 0.5 });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.75 });
+    const skywalkMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.5 });
+
+    // Tiered Sandstone Oasis Island Plinth & Glowing Perimeter Water Ring
+    const p1 = new THREE.Mesh(new THREE.CylinderGeometry(4.9, 5.2, 0.42, 48), stoneMat);
+    p1.position.y = 0.21;
+    oasis.add(p1);
+    const p2 = new THREE.Mesh(new THREE.CylinderGeometry(4.35, 4.5, 0.35, 48), stoneMat);
+    p2.position.y = 0.58;
+    oasis.add(p2);
+    const moatGlow = new THREE.Mesh(new THREE.TorusGeometry(4.65, 0.055, 8, 64), new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 1.6 }));
+    moatGlow.rotation.x = Math.PI / 2;
+    moatGlow.position.y = 0.45;
+    oasis.add(moatGlow);
+
+    // Interior Lush Multi-Level Emerald Palm & Botanical Forest Canopy (100% Nested Inside Tall Conservatory Dome!)
+    const treeSpecs = [
+      { x: 0, z: 0, h: 2.35, r: 0.92 },
+      { x: -1.65, z: 0.95, h: 1.65, r: 0.72 },
+      { x: 1.65, z: 0.85, h: 1.75, r: 0.75 },
+      { x: -1.1, z: -1.45, h: 1.85, r: 0.74 },
+      { x: 1.2, z: -1.35, h: 1.55, r: 0.68 },
+    ];
+    treeSpecs.forEach((tr) => {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.17, tr.h, 10), trunkMat);
+      trunk.position.set(tr.x, 0.75 + tr.h / 2, tr.z);
+      oasis.add(trunk);
+      for (let f = 0; f < 3; f++) {
+        const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(tr.r * (1 - f * 0.22), 1), leafMat);
+        crown.scale.set(1.22, 0.58, 1.22);
+        crown.position.set(tr.x, 0.75 + tr.h + f * 0.24, tr.z);
+        oasis.add(crown);
+      }
+    });
+
+    // Elevated Illuminated Golden Interior Canopy Skywalk Ring!
+    const skywalk = new THREE.Mesh(new THREE.TorusGeometry(2.75, 0.13, 10, 48), skywalkMat);
+    skywalk.rotation.x = Math.PI / 2;
+    skywalk.position.y = 2.35;
+    oasis.add(skywalk);
+
+    // Monumental 12-Rib Tall Fluted Bronze Arch Conservatory Exoskeleton + Latitude Rings + Crystal Dome!
+    const domeGroup = new THREE.Group();
+    domeGroup.position.y = 0.75;
+    domeGroup.scale.set(1, 1.18, 1);
+    oasis.add(domeGroup);
+    for (let r = 0; r < 6; r++) {
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(4.25, 0.085, 10, 56, Math.PI), ribMat);
+      arch.rotation.y = (r / 6) * Math.PI;
+      domeGroup.add(arch);
+    }
+    // Horizontal Bronze Structural Latitude Tension Rings
+    [0.35, 0.72].forEach((frac) => {
+      const latR = Math.cos(frac * Math.PI * 0.5) * 4.25;
+      const latY = Math.sin(frac * Math.PI * 0.5) * 4.25;
+      const latRing = new THREE.Mesh(new THREE.TorusGeometry(latR, 0.06, 8, 56), ribMat);
+      latRing.rotation.x = Math.PI / 2;
+      latRing.position.y = latY;
+      domeGroup.add(latRing);
+    });
+    const oculus = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.10, 10, 32), ribMat);
+    oculus.rotation.x = Math.PI / 2;
+    oculus.position.y = 4.18;
+    domeGroup.add(oculus);
+    const domeGlass = new THREE.Mesh(new THREE.SphereGeometry(4.18, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.5), glassDomeMat);
+    domeGroup.add(domeGlass);
+
+    function applyEdition(ed) {
+      ribMat.color.setHex(ed.rib);
+      ribMat.emissive.setHex(ed.glow);
+    }
+    
+    const CAMS = {
+      hero: { pos: [10.8, 5.6, 13.4], look: [-1.35, 2.9, 0] },
+      canopy: { pos: [4.2, 4.4, 6.2], look: [-2.2, 3.0, 0] },
+      skywalk: { pos: [5.4, 7.6, 7.2], look: [-2.2, 2.6, 0] },
+    };
+    const EDS = {
+      bronze: { rib: 0xd97706, glow: 0x78350f },
+      gold: { rib: 0xfbbf24, glow: 0xb45309 },
+      pearl: { rib: 0xf1f5f9, glow: 0x334155 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      biomeLight.intensity = mode1 ? 4.6 + Math.sin(t * 2.4) * 0.55 : 1.4;
+      skywalkMat.emissiveIntensity = mode2 ? 1.55 : 0.35;
+      skywalk.rotation.z += dt * 0.12;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
