@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BOREALIS X6 · All-Electric 85-Ton Bollard-Pull Harbor Tug — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #07101c; --panel: rgba(10, 20, 34, 0.82); --border: rgba(239, 68, 68, 0.28); --text: #f8fafc; --muted: #cbd5e1; --accent: #ef4444; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 24%, #152b47 0%, #091526 56%, #050a12 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(239, 68, 68, 0.16); color: var(--text); border-color: rgba(239, 68, 68, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(239, 68, 68, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #ef4444 0%, #f97316 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">BOREALIS X6</span>
+      <span class="brand-tag" data-i18n="brandTag">85T BOLLARD · ZERO-EMISSION</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Bow 3/4</button><button class="cam-btn" data-cam="bridge" data-i18n="cam2">Wheelhouse</button><button class="cam-btn" data-cam="winch" data-i18n="cam3">Aft Winch</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">GREEN PORT MARITIME · 6.2 MWh LFP</div>
+    <h1 data-i18n-html="headline">All-Electric <em>Harbor</em> Escort Tugboat</h1>
+    <p class="lede" data-i18n="lede">Zero-emission ASD port tugboat with reinforced crimson bow fenders, 360° panoramic bridge, dual radar masts, heavy aft hawser winch, and glowing azimuth thrusters.</p>
+    <div class="section-head"><span data-i18n="secOps">Port Propulsion</span><span>85 TON PULL</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Radar Sweep: ON</button>
+      <button class="op-btn active" id="btnMode2">Azimuth Wake: ACTIVE</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Fleet Livery</span><span id="edName">Port Crimson</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="crimson"><span class="swatch-dot" style="background:#dc2626"></span><span data-i18n="ed1">Port Crimson</span></button><button class="swatch" data-ed="amber"><span class="swatch-dot" style="background:#f59e0b"></span><span data-i18n="ed2">Rescue Amber</span></button><button class="swatch" data-ed="navy"><span class="swatch-dot" style="background:#0284c7"></span><span data-i18n="ed3">Arctic Navy</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Bollard Pull</div><div class="m-v">85 Ton</div></div><div><div class="m-k" data-i18n="m2k">Battery</div><div class="m-v">6.2 MWh</div></div><div><div class="m-k" data-i18n="m3k">Thrusters</div><div class="m-v">2× 360°</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Maritime 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle radar sweep & azimuth thrust</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"85T BOLLARD · ZERO-EMISSION","cam1":"Bow 3/4","cam2":"Wheelhouse","cam3":"Aft Winch","eyebrow":"GREEN PORT MARITIME · 6.2 MWh LFP","headline":"All-Electric <em>Harbor</em> Escort Tugboat","lede":"Zero-emission ASD port tugboat with reinforced crimson bow fenders, 360° panoramic bridge, dual radar masts, heavy aft hawser winch, and glowing azimuth thrusters.","secOps":"Port Propulsion","btn1On":"Radar Sweep: ON","btn1Off":"Radar Sweep: HOLD","btn2On":"Azimuth Wake: ACTIVE","btn2Off":"Azimuth Wake: IDLE","secEd":"Fleet Livery","ed1":"Port Crimson","ed2":"Rescue Amber","ed3":"Arctic Navy","m1k":"Bollard Pull","m2k":"Battery","m3k":"Thrusters","cta":"Commission Maritime 3D Twin →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle radar sweep & azimuth thrust"},"fa":{"dir":"rtl","brandTag":"یدک‌کش تمام‌برقی ۸۵ تن کشش بندری","cam1":"نمای سینه","cam2":"پل فرماندهی","cam3":"وینچ عقب","eyebrow":"بنادر سبز دریایی · باتری ۶.۲ مگاوات‌ساعت","headline":"یدک‌کش تمام‌برقی <em>بندر</em> بوریالیس","lede":"یدک‌کش بدون آلایندگی بندری با ضربه‌گیر لاستیکی سینه، پل فرماندهی ۳۶۰ درجه، دکل رادار، وینچ سنگین بکسل و رانشگرهای ۳۶۰ درجه آزیموت.","secOps":"رانش بندری","btn1On":"چرخش رادار: روشن","btn1Off":"چرخش رادار: توقف","btn2On":"رانش آزیموت: فعال","btn2Off":"رانش آزیموت: آماده","secEd":"رنگ ناوگان","ed1":"قرمز بندری","ed2":"نارنجی امداد","ed3":"آبی اقیانوسی","m1k":"نیروی کشش","m2k":"ظرفیت باتری","m3k":"رانشگرها","cta":"سفارش دوقلوی سه‌بعدی دریایی ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · رادار و رانشگر آزیموت را تست کنید"},"ar":{"dir":"rtl","brandTag":"قاطرة ميناء كهربائية بقوة 85 طناً","cam1":"المقدمة","cam2":"غرفة القيادة","cam3":"الونش الخلفي","eyebrow":"الموانئ البحرية الخضراء · 6.2 MWh","headline":"قاطرة <em>ميناء</em> كهربائية بالكامل","lede":"قاطرة ميناء صفرية الانبعاثات بمصدات مطاطية مقواة وجسر قيادة بانورامي 360° وسارية رادار وونش قطر ثقيل ودفاعات أزيموث حية.","secOps":"الدفع البحري","btn1On":"دوران الرادار: نشط","btn1Off":"دوران الرادار: ثابت","btn2On":"دفع الأزيموث: نشط","btn2Off":"دفع الأزيموث: استعداد","secEd":"لون الأسطول","ed1":"أحمر الميناء","ed2":"عنبر الإنقاذ","ed3":"أزرق قطبي","m1k":"قوة الشد","m2k":"البطارية","m3k":"الدفاعات","cta":"اطلب توأماً بحرياً ثلاثي الأبعاد ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · اختبر الرادار ودفاعات الأزيموث"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x071324, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(41, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(8.6, 4.35, 9.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-0.9, 1.45, 0);
+    controls.maxPolarAngle = Math.PI * 0.485;
+    controls.minDistance = 4.2;
+    controls.maxDistance = 22;
+
+    scene.add(new THREE.AmbientLight(0x93c5fd, 0.78));
+    const sun = new THREE.DirectionalLight(0xfff7ed, 2.75);
+    sun.position.set(11, 15, 9);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    scene.add(sun);
+
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.45);
+    rim.position.set(-12, 8, -8);
+    scene.add(rim);
+
+    // Harbor water surface
+    const sea = new THREE.Mesh(
+      new THREE.CylinderGeometry(19, 19, 0.25, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0b2948, roughness: 0.36, metalness: 0.42 })
+    );
+    sea.position.y = -0.14;
+    sea.receiveShadow = true;
+    scene.add(sea);
+
+    const tug = new THREE.Group();
+    tug.position.set(-1.75, 0.02, 0);
+    scene.add(tug);
+
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.32, roughness: 0.34 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.18, roughness: 0.28 });
+    const deckMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.35, roughness: 0.58 });
+    const fenderMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.15, roughness: 0.82 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.55, metalness: 0.75, roughness: 0.12 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.62, roughness: 0.24 });
+    const amberMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.45, metalness: 0.4, roughness: 0.26 });
+
+    // Sculpted Tugboat Hull using rounded ExtrudeGeometry (wide beam, bold rounded pushing bow at +X)
+    const hullShape = new THREE.Shape();
+    hullShape.moveTo(-3.4, -1.55);
+    hullShape.lineTo(1.75, -1.62);
+    hullShape.quadraticCurveTo(3.45, -1.45, 3.85, 0);
+    hullShape.quadraticCurveTo(3.45, 1.45, 1.75, 1.62);
+    hullShape.lineTo(-3.4, 1.55);
+    hullShape.quadraticCurveTo(-3.75, 1.35, -3.75, 0);
+    hullShape.quadraticCurveTo(-3.75, -1.35, -3.4, -1.55);
+    const hullGeo = new THREE.ExtrudeGeometry(hullShape, { depth: 1.15, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.12, bevelSegments: 3 });
+    hullGeo.rotateX(Math.PI / 2);
+    const hull = new THREE.Mesh(hullGeo, hullMat);
+    hull.position.y = 1.12;
+    hull.castShadow = true; hull.receiveShadow = true;
+    tug.add(hull);
+
+    // Working Steel Deck Surface + Bulwark Rim
+    const deckGeo = new THREE.ExtrudeGeometry(hullShape, { depth: 0.12, bevelEnabled: false });
+    deckGeo.rotateX(Math.PI / 2);
+    const deck = new THREE.Mesh(deckGeo, deckMat);
+    deck.scale.set(0.95, 1, 0.94);
+    deck.position.y = 1.28;
+    tug.add(deck);
+
+    // Heavy Cylindrical Rubber Bow Pushing Fender + Side Tire Array
+    const bowFender = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.22, 14, 28, Math.PI * 0.92), fenderMat);
+    bowFender.rotation.x = Math.PI / 2;
+    bowFender.rotation.z = -Math.PI * 0.46;
+    bowFender.position.set(2.38, 1.05, 0);
+    tug.add(bowFender);
+
+    [-2.4, -1.3, -0.2, 0.9].forEach((tx) => {
+      [-1.72, 1.72].forEach((tz) => {
+        const tire = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.11, 10, 18), fenderMat);
+        tire.position.set(tx, 0.72, tz);
+        tug.add(tire);
+      });
+    });
+
+    // Lower Accommodation Superstructure Deckhouse (White with portholes & orange life rings)
+    const lowerHouse = new THREE.Mesh(new THREE.BoxGeometry(3.35, 1.15, 2.25), whiteMat);
+    lowerHouse.position.set(0.25, 1.84, 0);
+    lowerHouse.castShadow = true;
+    tug.add(lowerHouse);
+
+    [-0.75, 0.25, 1.25].forEach((px) => {
+      [-1.14, 1.14].forEach((pz) => {
+        const portFrame = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 16), fenderMat);
+        portFrame.rotation.x = Math.PI / 2;
+        portFrame.position.set(px, 1.92, pz);
+        tug.add(portFrame);
+        const portGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 16), glassMat);
+        portGlass.rotation.x = Math.PI / 2;
+        portGlass.position.set(px, 1.92, pz);
+        tug.add(portGlass);
+      });
+    });
+    [-1.15, 1.15].forEach((lz) => {
+      const buoy = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.055, 10, 20), amberMat);
+      buoy.position.set(-0.25, 1.88, lz);
+      tug.add(buoy);
+    });
+
+    // 360-Degree Panoramic Elevated Wheelhouse Bridge with angled blue-tinted wrap windows
+    const bridgeCore = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.95, 1.95), whiteMat);
+    bridgeCore.position.set(0.45, 2.86, 0);
+    bridgeCore.castShadow = true;
+    tug.add(bridgeCore);
+
+    const bridgeGlass = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.46, 2.02), glassMat);
+    bridgeGlass.position.set(0.45, 2.94, 0);
+    tug.add(bridgeGlass);
+
+    // Bridge Window Vertical Mullions
+    [-0.7, 0, 0.7].forEach((mx) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.5, 2.05), fenderMat);
+      m.position.set(0.45 + mx, 2.94, 0);
+      tug.add(m);
+    });
+
+    const bridgeRoof = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.14, 2.15), whiteMat);
+    bridgeRoof.position.set(0.45, 3.38, 0);
+    tug.add(bridgeRoof);
+
+    // Twin Electric Exhaust-Free Cooling Stacks + Central Mast + Rotating X-Band Radar Scanner
+    [-0.68, 0.68].forEach((sz) => {
+      const stack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.35, 0.34), hullMat);
+      stack.position.set(-1.05, 2.95, sz);
+      stack.castShadow = true;
+      tug.add(stack);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.38), fenderMat);
+      cap.position.set(-1.05, 3.65, sz);
+      tug.add(cap);
+    });
+
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.11, 1.65, 12), whiteMat);
+    mast.position.set(0.55, 4.2, 0);
+    tug.add(mast);
+
+    const radarCrossbar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 1.25), whiteMat);
+    radarCrossbar.position.set(0.55, 4.52, 0);
+    tug.add(radarCrossbar);
+
+    const radarBar = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.10, 0.16), amberMat);
+    radarBar.position.set(0.55, 5.05, 0);
+    tug.add(radarBar);
+
+    // Port (Red) & Starboard (Green) Bridge Nav Lights + Dual Fi-Fi Monitors
+    const portLight = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+    portLight.position.set(0.55, 4.52, 0.65);
+    tug.add(portLight);
+    const stbdLight = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+    stbdLight.position.set(0.55, 4.52, -0.65);
+    tug.add(stbdLight);
+
+    // Heavy Aft Hydraulic Towing Winch Drum & Bow Hawser Staple
+    const winchBase = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.45, 1.25), fenderMat);
+    winchBase.position.set(-2.35, 1.48, 0);
+    tug.add(winchBase);
+
+    const winchDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.92, 24), amberMat);
+    winchDrum.rotation.x = Math.PI / 2;
+    winchDrum.position.set(-2.35, 1.76, 0);
+    tug.add(winchDrum);
+
+    const staple = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.075, 10, 20, Math.PI), steelMat);
+    staple.position.set(2.55, 1.32, 0);
+    tug.add(staple);
+
+    // Animated Turquoise Azimuth Thruster Foam Wake Trails at Stern
+    const wakes = [];
+    [-0.78, 0.78].forEach((wz) => {
+      const wMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
+      const wake = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 0.68), wMat);
+      wake.rotation.x = -Math.PI / 2;
+      wake.position.set(-5.35, 0.03, wz);
+      tug.add(wake);
+      wakes.push(wake);
+    });
+
+    function applyEdition(ed) {
+      hullMat.color.setHex(ed.hull);
+    }
+    
+    const CAMS = {
+      hero: { pos: [7.8, 4.1, 8.9], look: [-0.9, 1.45, 0] },
+      bridge: { pos: [3.6, 4.2, 4.4], look: [-0.7, 2.9, 0] },
+      winch: { pos: [-6.8, 3.6, 5.2], look: [-2.8, 1.6, 0] },
+    };
+    const EDS = {
+      crimson: { hull: 0xdc2626 },
+      amber: { hull: 0xd97706 },
+      navy: { hull: 0x0284c7 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) radarBar.rotation.y += dt * 3.8;
+      tug.position.y = 0.02 + Math.sin(t * 1.4) * 0.06;
+      tug.rotation.z = Math.sin(t * 1.1) * 0.022;
+      wakes.forEach((w, i) => {
+        w.visible = mode2;
+        if (mode2) {
+          w.scale.x = 0.92 + Math.sin(t * 6 + i) * 0.14;
+          w.material.opacity = 0.34 + Math.sin(t * 5 + i) * 0.12;
+        }
+      });
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
