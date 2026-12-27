@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KESTREL M4 · Active Magnetic Bearing Centrifugal Compressor — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #070b11; --panel: rgba(11, 18, 28, 0.84); --border: rgba(20, 184, 166, 0.26); --text: #f0fdfa; --muted: #cbd5e1; --accent: #14b8a6; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 28%, #122634 0%, #09131c 56%, #05090e 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(20, 184, 166, 0.16); color: var(--text); border-color: rgba(20, 184, 166, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(20, 184, 166, 0.16); border-color: rgba(20, 184, 166, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(20, 184, 166, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #14b8a6 0%, #38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">KESTREL M4</span>
+      <span class="brand-tag" data-i18n="brandTag">18,500 RPM · OIL-FREE AMB</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Skid View</button><button class="cam-btn" data-cam="rotor" data-i18n="cam2">Cutaway Rotor</button><button class="cam-btn" data-cam="flange" data-i18n="cam3">Gas Nozzles</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">OIL & GAS TURBOMACHINERY · 24 MW TRAIN</div>
+    <h1 data-i18n-html="headline">Magnetic-Bearing <em>Centrifugal</em> Compressor</h1>
+    <p class="lede" data-i18n="lede">Barrel-type LNG centrifugal compressor with axial cutaway exposing forged titanium impellers, glowing copper magnetic-bearing stators, and live enthalpy gas flow.</p>
+    <div class="section-head"><span data-i18n="secOps">Turbomachinery</span><span>18,500 RPM</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Impeller Spin: 18.5k</button>
+      <button class="op-btn active" id="btnMode2">Enthalpy Flow: ACTIVE</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Casing Spec</span><span id="edName">Offshore Gunmetal</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="gunmetal"><span class="swatch-dot" style="background:#475569"></span><span data-i18n="ed1">Gunmetal</span></button><button class="swatch" data-ed="teal"><span class="swatch-dot" style="background:#0f766e"></span><span data-i18n="ed2">Process Teal</span></button><button class="swatch" data-ed="steel"><span class="swatch-dot" style="background:#94a3b8"></span><span data-i18n="ed3">Raw Forged</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Rotor Speed</div><div class="m-v">18.5k RPM</div></div><div><div class="m-k" data-i18n="m2k">Discharge</div><div class="m-v">92 bar</div></div><div><div class="m-k" data-i18n="m3k">Lubrication</div><div class="m-v">0% Oil</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Industrial 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Inspect cutaway impellers & AMB coils</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"18,500 RPM · OIL-FREE AMB","cam1":"Skid View","cam2":"Cutaway Rotor","cam3":"Gas Nozzles","eyebrow":"OIL & GAS TURBOMACHINERY · 24 MW TRAIN","headline":"Magnetic-Bearing <em>Centrifugal</em> Compressor","lede":"Barrel-type LNG centrifugal compressor with axial cutaway exposing forged titanium impellers, glowing copper magnetic-bearing stators, and live enthalpy gas flow.","secOps":"Turbomachinery","btn1On":"Impeller Spin: 18.5k","btn1Off":"Impeller Spin: STOP","btn2On":"Enthalpy Flow: ACTIVE","btn2Off":"Enthalpy Flow: IDLE","secEd":"Casing Spec","ed1":"Offshore Gunmetal","ed2":"Process Teal","ed3":"Raw Forged","m1k":"Rotor Speed","m2k":"Discharge","m3k":"Lubrication","cta":"Commission Industrial 3D Twin →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Inspect cutaway impellers & AMB coils"},"fa":{"dir":"rtl","brandTag":"توربوکمپرسور یاتاقان مغناطیسی ۱۸٬۵۰۰ RPM","cam1":"نمای اسکید","cam2":"برش روتور","cam3":"فلنج گاز","eyebrow":"توربوماشین نفت، گاز و LNG · ۲۴ مگاوات","headline":"کمپرسور گریز از مرکز <em>مغناطیسی</em>","lede":"کمپرسور بشکه‌ای بدون روغن LNG با برش محوری پوسته برای نمایش پروانه‌های تیتانیومی فورج، سیم‌پیچ مسی یاتاقان مغناطیسی و جریان گاز پرفشار.","secOps":"کنترل توربوماشین","btn1On":"چرخش پروانه: ۱۸.۵k","btn1Off":"چرخش پروانه: توقف","btn2On":"جریان آنتالپی گاز: فعال","btn2Off":"جریان آنتالپی گاز: خاموش","secEd":"پوسته کمپرسور","ed1":"گان‌متال دریایی","ed2":"فیروزه‌ای پالایشگاه","ed3":"فولاد فورج","m1k":"دور روتور","m2k":"فشار خروجی","m3k":"روغن‌کاری","cta":"سفارش دوقلوی سه‌بعدی صنعتی ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · پروانه‌ها و یاتاقان مغناطیسی را ببینید"},"ar":{"dir":"rtl","brandTag":"ضاغط غاز بمحامل مغناطيسية 18,500 RPM","cam1":"المنصة","cam2":"مقطع الدوار","cam3":"فوهات الغاز","eyebrow":"التوربوماشين للنفط والغاز المسال · 24 ميغاواط","headline":"ضاغط طرد مركزي <em>مغناطيسي</em>","lede":"ضاغط غاز مسال خالٍ من الزيت بمقطع محوري يكشف الدفاعات التيتانيوم وملفات المحامل المغناطيسية النحاسية وتدفق ضغط الغاز الحي.","secOps":"تشغيل التوربين","btn1On":"دوران الدفاعات: 18.5k","btn1Off":"دوران الدفاعات: إيقاف","btn2On":"تدفق الغاز: نشط","btn2Off":"تدفق الغاز: متوقف","secEd":"طلاء الهيكل","ed1":"معدني بحري","ed2":"أخضر صناعي","ed3":"فولاذ مطروق","m1k":"سرعة الدوار","m2k":"ضغط التصريف","m3k":"التشحيم","cta":"اطلب توأماً صناعياً ثلاثي الأبعاد ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · افحص الدفاعات والملفات المغناطيسية"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x070d14, 0.026);
+
+    const camera = new THREE.PerspectiveCamera(41, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(7.8, 4.2, 9.4);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-0.65, 1.75, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 4.2;
+    controls.maxDistance = 22;
+
+    scene.add(new THREE.AmbientLight(0x94a3b8, 0.72));
+    const key = new THREE.DirectionalLight(0xf8fafc, 2.7);
+    key.position.set(9, 13, 10);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    scene.add(key);
+
+    const ambGlow = new THREE.PointLight(0x14b8a6, 3.2, 12);
+    ambGlow.position.set(-0.8, 2.3, 3.2);
+    scene.add(ambGlow);
+
+    const interiorLight = new THREE.PointLight(0xfff7ed, 3.6, 10);
+    interiorLight.position.set(-0.85, 2.45, 2.25);
+    scene.add(interiorLight);
+
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.6);
+    rim.position.set(-10, 7, -8);
+    scene.add(rim);
+
+    // Industrial steel floor plinth
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(12, 12.4, 0.3, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.55, metalness: 0.45 })
+    );
+    floor.position.y = -0.15;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(22, 22, 0x1e3a4c, 0x111c29);
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    const comp = new THREE.Group();
+    comp.position.set(-1.1, 0, 0);
+    scene.add(comp);
+
+    const casingMat = new THREE.MeshStandardMaterial({ color: 0x64748b, emissive: 0x1e293b, emissiveIntensity: 0.22, metalness: 0.56, roughness: 0.24, side: THREE.DoubleSide });
+    const cutFaceMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.85, metalness: 0.45, roughness: 0.22 });
+    const titaniumMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, emissive: 0x475569, emissiveIntensity: 0.22, metalness: 0.64, roughness: 0.16 });
+    const copperCoilMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.95, metalness: 0.62, roughness: 0.2 });
+    const darkSkidMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.52, roughness: 0.36 });
+    const amberPipeMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.45, metalness: 0.55, roughness: 0.24 });
+
+    // Heavy structural I-Beam Oil & Gas Skid Base
+    const skid = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.46, 3.3), darkSkidMat);
+    skid.position.y = 0.23;
+    skid.castShadow = true; skid.receiveShadow = true;
+    comp.add(skid);
+
+    // Safety yellow skid lifting lugs
+    [[-3.4, -1.55], [3.4, -1.55], [-3.4, 1.55], [3.4, 1.55]].forEach(([x, z]) => {
+      const lug = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.18), amberPipeMat);
+      lug.position.set(x, 0.54, z);
+      comp.add(lug);
+    });
+
+    // Twin Forged Saddle Pedestals supporting barrel casing
+    [-2.0, 2.0].forEach((px) => {
+      const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.25, 2.2), darkSkidMat);
+      saddle.position.set(px, 1.05, 0);
+      saddle.castShadow = true;
+      comp.add(saddle);
+    });
+
+    // Cutaway Forged Barrel Casing (210-deg arc keeping front +Z/+Y window WIDE OPEN to camera!)
+    const barrel = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.42, 1.42, 5.2, 44, 1, true, Math.PI * 0.62, Math.PI * 1.18),
+      casingMat
+    );
+    barrel.rotation.z = Math.PI / 2;
+    barrel.position.set(0, 1.95, 0);
+    barrel.castShadow = true;
+    comp.add(barrel);
+
+    // Glowing cyan machined cutaway section bars framing the open inspection window
+    [0.62, 1.80].forEach((frac) => {
+      const th = Math.PI * frac;
+      // After rotation.z = +PI/2 on CylinderGeometry: local (sin th, 0, cos th) -> world (0, sin th, cos th)
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.08, 0.12), cutFaceMat);
+      lip.position.set(0, 1.95 + Math.sin(th) * 1.42, Math.cos(th) * 1.42);
+      comp.add(lip);
+    });
+
+    // Heavy bolted end-flange head plates (left & right)
+    [-2.62, 2.62].forEach((ex) => {
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(1.56, 1.56, 0.26, 36), casingMat);
+      head.rotation.z = Math.PI / 2;
+      head.position.set(ex, 1.95, 0);
+      head.castShadow = true;
+      comp.add(head);
+
+      // 16 perimeter flange stud bolts
+      for (let b = 0; b < 16; b++) {
+        const a = (b / 16) * Math.PI * 2;
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.38, 8), titaniumMat);
+        bolt.rotation.z = Math.PI / 2;
+        bolt.position.set(ex, 1.95 + Math.cos(a) * 1.42, Math.sin(a) * 1.42);
+        comp.add(bolt);
+      }
+    });
+
+    // Top High-Pressure Suction (Blue) & Discharge (Amber) ANSI Nozzles
+    [
+      { x: -1.65, mat: cutFaceMat, r: 0.44 },
+      { x: 1.65, mat: amberPipeMat, r: 0.36 },
+    ].forEach((nz) => {
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(nz.r, nz.r * 1.08, 1.15, 28), casingMat);
+      neck.position.set(nz.x, 3.45, -0.1);
+      neck.castShadow = true;
+      comp.add(neck);
+
+      const flange = new THREE.Mesh(new THREE.CylinderGeometry(nz.r * 1.42, nz.r * 1.42, 0.16, 28), casingMat);
+      flange.position.set(nz.x, 4.02, -0.1);
+      comp.add(flange);
+
+      const boreRing = new THREE.Mesh(new THREE.TorusGeometry(nz.r * 0.96, 0.045, 10, 32), nz.mat);
+      boreRing.rotation.x = Math.PI / 2;
+      boreRing.position.set(nz.x, 4.11, -0.1);
+      comp.add(boreRing);
+    });
+
+    // Glowing Active Magnetic Bearing (AMB) Radial Copper Stator Rings
+    [-2.05, 2.05].forEach((bx) => {
+      const statorRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.18, 16, 36), copperCoilMat);
+      statorRing.rotation.y = Math.PI / 2;
+      statorRing.position.set(bx, 1.95, 0);
+      comp.add(statorRing);
+
+      // 8 pole shoes around stator
+      for (let p = 0; p < 8; p++) {
+        const a = (p / 8) * Math.PI * 2;
+        const pole = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.14), copperCoilMat);
+        pole.position.set(bx, 1.95 + Math.cos(a) * 0.68, Math.sin(a) * 0.68);
+        pole.rotation.x = a;
+        comp.add(pole);
+      }
+    });
+
+    // High-Speed Rotating Forged Titanium Shaft + 4 Multi-Stage Centrifugal Impellers
+    const rotor = new THREE.Group();
+    rotor.position.set(0, 1.95, 0);
+    comp.add(rotor);
+
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 6.2, 24), titaniumMat);
+    shaft.rotation.z = Math.PI / 2;
+    rotor.add(shaft);
+
+    [-1.2, -0.4, 0.4, 1.2].forEach((ix, sIdx) => {
+      const imp = new THREE.Group();
+      imp.position.x = ix;
+      rotor.add(imp);
+
+      const radius = 1.06 - sIdx * 0.06;
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.92, 0.16, 32), titaniumMat);
+      hub.rotation.z = Math.PI / 2;
+      imp.add(hub);
+
+      // 12 swept 3D impeller blades per stage
+      for (let b = 0; b < 12; b++) {
+        const a = (b / 12) * Math.PI * 2;
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.28, radius * 0.68, 0.055), titaniumMat);
+        blade.position.set(0.14, Math.cos(a) * (radius * 0.56), Math.sin(a) * (radius * 0.56));
+        blade.rotation.x = a + 0.38;
+        imp.add(blade);
+      }
+    });
+
+    // Skid-mounted Dry-Gas Seal & AMB Digital Control Cabinet
+    const cabinet = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.05, 0.78), darkSkidMat);
+    cabinet.position.set(-2.95, 1.48, -1.15);
+    cabinet.castShadow = true;
+    comp.add(cabinet);
+
+    const screen = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.76, 0.48),
+      new THREE.MeshBasicMaterial({ color: 0x14b8a6 })
+    );
+    screen.position.set(-2.95, 1.95, -0.75);
+    comp.add(screen);
+
+    // Live Gas Enthalpy Flow Particles (Cold Blue Suction -> Hot Amber Discharge)
+    const flowParticles = [];
+    for (let i = 0; i < 36; i++) {
+      const pMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      const pt = new THREE.Mesh(new THREE.SphereGeometry(0.062, 8, 8), pMat);
+      comp.add(pt);
+      flowParticles.push({ mesh: pt, mat: pMat, offset: i / 36, rad: 0.72 + (i % 3) * 0.14 });
+    }
+
+    const colCold = new THREE.Color(0x38bdf8);
+    const colHot = new THREE.Color(0xf59e0b);
+
+    function applyEdition(ed) {
+      casingMat.color.setHex(ed.casing);
+      casingMat.roughness = ed.rough;
+    }
+    
+    const CAMS = {
+      hero: { pos: [7.8, 4.2, 9.4], look: [-0.65, 1.75, 0] },
+      rotor: { pos: [1.8, 2.6, 5.2], look: [-0.85, 1.95, 0] },
+      flange: { pos: [-4.6, 4.8, 5.4], look: [-0.85, 3.0, 0] },
+    };
+    const EDS = {
+      gunmetal: { casing: 0x475569, rough: 0.26 },
+      teal: { casing: 0x0f766e, rough: 0.30 },
+      steel: { casing: 0x94a3b8, rough: 0.18 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) {
+        rotor.rotation.x += dt * 7.5;
+      }
+      copperCoilMat.emissiveIntensity = mode1 ? 0.65 + Math.sin(t * 5) * 0.25 : 0.15;
+      flowParticles.forEach((fp) => {
+        fp.mesh.visible = mode2;
+        if (mode2) {
+          const p = (t * 0.42 + fp.offset) % 1;
+          const x = -1.75 + p * 3.5;
+          const ang = p * Math.PI * 10 + fp.offset * Math.PI * 2;
+          fp.mesh.position.set(x, 1.95 + Math.cos(ang) * fp.rad, Math.sin(ang) * fp.rad);
+          fp.mat.color.copy(colCold).lerp(colHot, p);
+        }
+      });
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
