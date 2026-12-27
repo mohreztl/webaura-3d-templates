@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KHORASAN P3 · Turquoise Geometric Dome Pavilion — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #05111c; --panel: rgba(8, 20, 32, 0.84); --border: rgba(6, 182, 212, 0.30); --text: #f0f9ff; --muted: #cbd5e1; --accent: #22d3ee; --cyan: #fbbf24; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 20%, #103a52 0%, #071c2c 54%, #030c14 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(34, 211, 238, 0.16); color: var(--text); border-color: rgba(34, 211, 238, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(34, 211, 238, 0.16); border-color: rgba(34, 211, 238, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(34, 211, 238, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #22d3ee 0%, #fbbf24 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">KHORASAN P3</span>
+      <span class="brand-tag" data-i18n="brandTag">HERITAGE MODERNISM · TURQUOISE PAVILION</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Pavilion 3/4</button><button class="cam-btn" data-cam="dome" data-i18n="cam2">Turquoise Dome</button><button class="cam-btn" data-cam="pool" data-i18n="cam3">Chaharbagh Pool</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">PERSIAN & GULF ARCHITECTURE · SACRED GEOMETRY</div>
+    <h1 data-i18n-html="headline">Turquoise <em>Geometric</em> Dome Pavilion</h1>
+    <p class="lede" data-i18n="lede">Contemporary white-limestone and glazed turquoise ceramic ribbed cultural pavilion hovering above a four-way Chaharbagh reflecting water courtyard with golden geometric uplighting.</p>
+    <div class="section-head"><span data-i18n="secOps">Lighting Mood</span><span>CHAHARBAGH OASIS</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Golden Muqarnas Glow: ON</button>
+      <button class="op-btn active" id="btnMode2">Crown Finial Star: ORBIT</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Glaze Palette</span><span id="edName">Persian Turquoise</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="turquoise"><span class="swatch-dot" style="background:#06b6d4"></span><span data-i18n="ed1">Persian Turquoise</span></button><button class="swatch" data-ed="lapis"><span class="swatch-dot" style="background:#1d4ed8"></span><span data-i18n="ed2">Lapis Cobalt</span></button><button class="swatch" data-ed="emerald"><span class="swatch-dot" style="background:#10b981"></span><span data-i18n="ed3">Emerald Jade</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Dome Span</div><div class="m-v">32 m</div></div><div><div class="m-k" data-i18n="m2k">Arches</div><div class="m-v">8-Axis</div></div><div><div class="m-k" data-i18n="m3k">Heritage</div><div class="m-v">Glazed</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Cultural Architecture 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle golden dome uplights & ceramic glaze</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"HERITAGE MODERNISM · TURQUOISE PAVILION","cam1":"Pavilion 3/4","cam2":"Turquoise Dome","cam3":"Chaharbagh Pool","eyebrow":"PERSIAN & GULF ARCHITECTURE · SACRED GEOMETRY","headline":"Turquoise <em>Geometric</em> Dome Pavilion","lede":"Contemporary white-limestone and glazed turquoise ceramic ribbed cultural pavilion hovering above a four-way Chaharbagh reflecting water courtyard with golden geometric uplighting.","secOps":"Lighting Mood","btn1On":"Golden Muqarnas Glow: ON","btn1Off":"Golden Muqarnas Glow: DUSK","btn2On":"Crown Finial Star: ORBIT","btn2Off":"Crown Finial Star: STILL","secEd":"Glaze Palette","ed1":"Persian Turquoise","ed2":"Lapis Cobalt","ed3":"Emerald Jade","m1k":"Dome Span","m2k":"Arches","m3k":"Heritage","cta":"Commission Cultural Architecture 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle golden dome uplights & ceramic glaze"},"fa":{"dir":"rtl","brandTag":"معماری معاصر ایرانی · پاویون گنبد فیروزه‌ای","cam1":"نمای پاویون","cam2":"گنبد فیروزه‌ای","cam3":"حوض چهارباغ","eyebrow":"هندسه مقدس ایرانی و خلیج فارس · معماری فرهنگی","headline":"پاویون گنبد <em>فیروزه‌ای</em> خراسان","lede":"پاویون فرهنگی معاصر با سنگ آهک سفید و کاشی‌های فیروزه‌ای لعاب‌دار بر فراز حوض آینه‌ای چهارباغ با نورپردازی طلایی مقرنس داخلی.","secOps":"نورپردازی معماری","btn1On":"نور طلایی گنبد: روشن","btn1Off":"نور طلایی گنبد: غروب","btn2On":"ستاره تاج گنبد: چرخش","btn2Off":"ستاره تاج گنبد: ایست","secEd":"لعاب کاشی","ed1":"فیروزه نیشابور","ed2":"لاجورد سلطنتی","ed3":"زمرد جواهری","m1k":"دهانه گنبد","m2k":"قوس‌های هندسی","m3k":"الهام","cta":"سفارش دوقلوی سه‌بعدی معماری فاخر ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · نور طلایی و لعاب کاشی را تست کنید"},"ar":{"dir":"rtl","brandTag":"عمارة ثقافية معاصرة · جناح القبة الفيروزية","cam1":"الجناح","cam2":"القبة الفيروزية","cam3":"حوض الماء","eyebrow":"الهندسة الإسلامية المعاصرة · عمارة التراث","headline":"جناح القبة <em>الفيروزية</em> الهندسية","lede":"جناح ثقافي معاصر من الحجر الجيري الأبيض والخزف الفيروزي المزجج فوق بركة عاكسة رباعية المحاور مع إضاءة ذهبية دافئة للمقرنصات.","secOps":"إضاءة العمارة","btn1On":"إضاءة القبة الذهبية: نشطة","btn1Off":"إضاءة القبة الذهبية: غسق","btn2On":"نجمة القمة: دوران","btn2Off":"نجمة القمة: ثبات","secEd":"طلاء الخزف","ed1":"فيروزي أصيل","ed2":"لازورد ملكي","ed3":"زمرد فاخر","m1k":"قطر القبة","m2k":"الأقواس","m3k":"الهوية","cta":"اطلب عرضاً معمارياً ثقافياً 3D ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · اختبر الإضاءة الذهبية وتبديل ألوان الخزف"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x05111c, 0.017);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(10.8, 5.6, 13.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.45, 3.0, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 5.0;
+    controls.maxDistance = 26;
+
+    scene.add(new THREE.AmbientLight(0xbae6fd, 0.76));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 2.45);
+    sun.position.set(12, 16, 12);
+    scene.add(sun);
+    const domeWarm = new THREE.PointLight(0xfbbf24, 4.8, 18);
+    domeWarm.position.set(-3.1, 3.2, 0);
+    scene.add(domeWarm);
+
+    const water = new THREE.Mesh(
+      new THREE.CylinderGeometry(16, 16.4, 0.28, 64),
+      new THREE.MeshStandardMaterial({ color: 0x082a3b, roughness: 0.36, metalness: 0.42 })
+    );
+    water.position.y = -0.14;
+    scene.add(water);
+
+    const pav = new THREE.Group();
+    pav.position.set(-3.1, 0, 0);
+    scene.add(pav);
+
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xf1ebe0, roughness: 0.42, metalness: 0.1 });
+    const turqMat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x0e7490, emissiveIntensity: 0.34, metalness: 0.48, roughness: 0.16 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xb45309, emissiveIntensity: 0.35, metalness: 0.78, roughness: 0.16 });
+    const glowMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.9 });
+
+    // Octagonal White-Limestone Island Plinth + Four-Way Chaharbagh Inlaid Turquoise Water Walkways!
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(4.35, 4.65, 0.52, 8), stoneMat);
+    plinth.position.y = 0.26;
+    pav.add(plinth);
+    for (let w = 0; w < 4; w++) {
+      const a = (w / 4) * Math.PI * 2;
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.24, 2.65), stoneMat);
+      bridge.position.set(Math.cos(a) * 5.05, 0.12, Math.sin(a) * 5.05);
+      bridge.rotation.y = -a + Math.PI / 2;
+      pav.add(bridge);
+      const rill = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 2.45), turqMat);
+      rill.position.set(Math.cos(a) * 5.05, 0.25, Math.sin(a) * 5.05);
+      rill.rotation.y = -a + Math.PI / 2;
+      pav.add(rill);
+    }
+
+    // 8 Graceful Limestone Perimeter Columns + Spanning Golden Persian Arch Rings!
+    for (let c = 0; c < 8; c++) {
+      const a = (c / 8) * Math.PI * 2;
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.21, 2.75, 16), stoneMat);
+      col.position.set(Math.cos(a) * 3.45, 1.88, Math.sin(a) * 3.45);
+      pav.add(col);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.19, 0.22, 8), goldMat);
+      cap.position.set(Math.cos(a) * 3.45, 3.25, Math.sin(a) * 3.45);
+      pav.add(cap);
+      // Graceful Golden Arch Span Between Adjacent Columns
+      const aMid = a + Math.PI / 8;
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.055, 8, 20, Math.PI), goldMat);
+      arch.position.set(Math.cos(aMid) * 3.22, 2.38, Math.sin(aMid) * 3.22);
+      arch.rotation.y = -aMid + Math.PI / 2;
+      pav.add(arch);
+    }
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(3.65, 3.72, 0.56, 32), stoneMat);
+    drum.position.y = 3.58;
+    pav.add(drum);
+    const drumBand = new THREE.Mesh(new THREE.TorusGeometry(3.68, 0.08, 8, 48), goldMat);
+    drumBand.rotation.x = Math.PI / 2;
+    drumBand.position.y = 3.84;
+    pav.add(drumBand);
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.45, 0.34, 8), stoneMat);
+    basin.position.y = 0.68;
+    pav.add(basin);
+    const basinGlow = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.12, 8), glowMat);
+    basinGlow.position.y = 0.84;
+    pav.add(basinGlow);
+
+    // Sculpted Fluted Ribbed Turquoise Persian-Geometric Onion/Pointed Dome + Golden Geometric Ribs!
+    const domeCore = new THREE.Mesh(new THREE.SphereGeometry(3.35, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.5), turqMat);
+    domeCore.scale.set(1, 1.16, 1);
+    domeCore.position.y = 3.82;
+    pav.add(domeCore);
+    for (let r = 0; r < 8; r++) {
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(3.38, 0.065, 10, 48, Math.PI), goldMat);
+      rib.scale.set(1, 1.16, 1);
+      rib.rotation.y = (r / 8) * Math.PI;
+      rib.position.y = 3.82;
+      pav.add(rib);
+    }
+    // Crown Golden Finial & Floating 8-Pointed Geometric Star!
+    const finial = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.14, 1.25, 12), goldMat);
+    finial.position.y = 8.22;
+    pav.add(finial);
+    const star = new THREE.Group();
+    star.position.y = 9.02;
+    const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.12), glowMat);
+    const s2 = s1.clone();
+    s2.rotation.z = Math.PI / 4;
+    star.add(s1, s2);
+    pav.add(star);
+
+    function applyEdition(ed) {
+      turqMat.color.setHex(ed.glaze);
+      turqMat.emissive.setHex(ed.glow);
+    }
+    
+    const CAMS = {
+      hero: { pos: [10.8, 5.6, 13.2], look: [-1.35, 3.0, 0] },
+      dome: { pos: [5.4, 7.6, 6.8], look: [-2.2, 5.6, 0] },
+      pool: { pos: [5.8, 2.8, 7.4], look: [-2.2, 1.4, 0] },
+    };
+    const EDS = {
+      turquoise: { glaze: 0x06b6d4, glow: 0x0e7490 },
+      lapis: { glaze: 0x1d4ed8, glow: 0x1e3a8a },
+      emerald: { glaze: 0x10b981, glow: 0x047857 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode2) star.rotation.y += dt * 0.85;
+      domeWarm.intensity = mode1 ? 4.8 + Math.sin(t * 2.2) * 0.45 : 1.1;
+      glowMat.emissiveIntensity = mode1 ? 1.9 : 0.45;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
