@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Valkyrie V6 — Hydrogen-Electric Hydrofoil Ferry | WebAura 3D Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #040c16; --panel: rgba(8, 20, 36, 0.85); --border: rgba(45, 212, 191, 0.38); --text: #f0fdfa; --muted: #94a3b8; --accent: #2dd4bf; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 33% 35%, #103b4f 0%, #071b2b 56%, #030912 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(45, 212, 191, 0.24); color: var(--text); border-color: rgba(45, 212, 191, 0.65); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(45, 212, 191, 0.24); border-color: rgba(45, 212, 191, 0.65); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(45, 212, 191, 0.24); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #2dd4bf 0%, #38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">VALKYRIE V6</span>
+      <span class="brand-tag" data-i18n="brandTag">H2 HYDROFOIL · 45 KNOTS ZERO-WAKE</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="camHero">Ferry 3/4</button><button class="cam-btn" data-cam="foils" data-i18n="camFoils">Carbon T-Foils</button><button class="cam-btn" data-cam="cabin" data-i18n="camCabin">Glass Salon</button><button class="cam-btn" data-cam="top" data-i18n="camTop">Deck Plan</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MARITIME TRANSIT · ZERO-EMISSION HYDROFOIL</div>
+    <h1 data-i18n-html="headline">Hydrogen <em>Hydrofoil</em> Ferry</h1>
+    <p class="lede" data-i18n="lede">150-passenger hydrogen-fuel-cell fast ferry gliding 1.8 meters above chop on active computer-controlled titanium T-foils with 80% lower drag.</p>
+    <div class="section-head"><span data-i18n="secOps">Foil Flight</span><span>45 KNOTS · 60 FPS</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Mode: FOILING</button>
+      <button class="op-btn" id="btnMode2">Wake Glow: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Hull Livery</span><span id="edName">Arctic Pearl</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="pearl"><span class="swatch-dot" style="background:#e2e8f0"></span><span data-i18n="ed1">Arctic Pearl</span></button><button class="swatch" data-ed="cobalt"><span class="swatch-dot" style="background:#2563eb"></span><span data-i18n="ed2">Gulf Cobalt</span></button><button class="swatch" data-ed="coral"><span class="swatch-dot" style="background:#f43f5e"></span><span data-i18n="ed3">Signal Coral</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Cruise</div><div class="m-v">45 knots</div></div><div><div class="m-k" data-i18n="m2k">Drag Cut</div><div class="m-v">-80%</div></div><div><div class="m-k" data-i18n="m3k">Range</div><div class="m-v">140 nm</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Maritime 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle active hydrofoil flight & hull liveries</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"H2 HYDROFOIL · 45 KNOTS ZERO-WAKE","camHero":"Ferry 3/4","camFoils":"Carbon T-Foils","camCabin":"Glass Salon","camTop":"Deck Plan","eyebrow":"MARITIME TRANSIT · ZERO-EMISSION HYDROFOIL","headline":"Hydrogen <em>Hydrofoil</em> Ferry","lede":"150-passenger hydrogen-fuel-cell fast ferry gliding 1.8 meters above chop on active computer-controlled titanium T-foils with 80% lower drag.","secOps":"Foil Flight","btn1On":"Mode: FOILING","btn1Off":"Mode: DOCKING","btn2On":"Wake Glow: ON","btn2Off":"Wake Glow: CALM","secEd":"Hull Livery","ed1":"Arctic Pearl","ed2":"Gulf Cobalt","ed3":"Signal Coral","m1k":"Cruise","m2k":"Drag Cut","m3k":"Range","cta":"Commission Maritime 3D Twin →","hint":"Drag to orbit · Scroll to zoom · Toggle active hydrofoil flight & hull liveries","ctaHref":"https://webaura.site/en/book?scope=3d-web"},"fa":{"dir":"rtl","brandTag":"هیدروفویل هیدروژنی · ۴۵ گره دریایی","camHero":"نمای شناور","camFoils":"بال‌های زیرآب","camCabin":"کابین شیشه‌ای","camTop":"پلان عرشه","eyebrow":"حمل‌ونقل دریایی پاک · پرواز روی موج","headline":"کشتی <em>هیدروفویل</em> هیدروژنی","lede":"شناور تندرو ۱۵۰ نفره با پیل سوختی هیدروژن که ۱.۸ متر بالاتر از سطح موج با کاهش ۸۰٪ مقاومت آب پرواز می‌کند.","secOps":"پرواز هیدروفویل","btn1On":"حالت: پرواز موج","btn1Off":"حالت: پهلوگیری","btn2On":"رد آب: فعال","btn2Off":"رد آب: آرام","secEd":"رنگ بدنه","ed1":"سفید قطبی","ed2":"آبی خلیج","ed3":"مرجانی بندری","m1k":"سرعت کروز","m2k":"کاهش درگ","m3k":"برد سفر","cta":"سفارش دوقلوی ۳D دریایی و حمل‌ونقل ←","hint":"برای چرخش بکشید · اسکرول برای زوم · حالت پرواز روی بال هیدروفویل را امتحان کنید","ctaHref":"https://webaura.site/fa/book?scope=3d-web"},"ar":{"dir":"rtl","brandTag":"هيدروفويل هيدروجيني · 45 عقدة","camHero":"منظور العبارة","camFoils":"أجنحة الكربون","camCabin":"المقصورة","camTop":"منظور علوي","eyebrow":"النقل البحري المستدام · تحليق فوق الأمواج","headline":"عبّارة <em>هيدروفويل</em> هيدروجينية","lede":"عبّارة ركاب لـ 150 راكباً بخلية وقود هيدروجين تحلق 1.8 متر فوق الموج مع خفض مقاومة الماء بنسبة 80%.","secOps":"التحليق والأمواج","btn1On":"الوضع: تحليق","btn1Off":"الوضع: رسو","btn2On":"أثر الماء: نشط","btn2Off":"الأثر: هادئ","secEd":"لون الهيكل","ed1":"أبيض قطبي","ed2":"أزرق الخليج","ed3":"مرجاني بحري","m1k":"السرعة","m2k":"خفض الجر","m3k":"المدى","cta":"اطلب توأم 3D للنقل البحري ←","hint":"اسحب للدوران · مرر للتكبير · اختبر ارتفاع الهيدروفويل وألوان الهيكل البحري","ctaHref":"https://webaura.site/ar/book?scope=3d-web"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = false;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(8.8, 3.8, 9.6);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.28;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 4.6; controls.maxDistance = 24;
+    controls.target.set(1.4, 0.3, 0);
+
+    scene.add(new THREE.AmbientLight(0xccfbf1, 0.72));
+    const key = new THREE.DirectionalLight(0xffffff, 2.7); key.position.set(12, 16, 10); scene.add(key);
+    const waterGlow = new THREE.PointLight(0x2dd4bf, 7.5, 20); waterGlow.position.set(-1.1, -0.8, 1.2); scene.add(waterGlow);
+
+    // Translucent Turquoise Ocean Plane + Grid
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshPhysicalMaterial({ color: 0x0f766e, emissive: 0x0d9488, emissiveIntensity: 0.32, transparent: true, opacity: 0.45, roughness: 0.1 }));
+    water.rotation.x = -Math.PI / 2; water.position.y = -1.35;
+    const grid = new THREE.GridHelper(30, 30, 0x2dd4bf, 0x0e3342);
+    grid.position.y = -1.34; grid.material.opacity = 0.36; grid.material.transparent = true;
+    scene.add(water, grid);
+
+    const ferry = new THREE.Group();
+    ferry.position.set(-1.1, 0.25, 0);
+    scene.add(ferry);
+
+    const hullMat = new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, metalness: 0.35, roughness: 0.2, clearcoat: 0.9 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x0f172a, emissive: 0x0284c7, emissiveIntensity: 0.55, metalness: 0.9, roughness: 0.08, clearcoat: 1.0 });
+    const foilMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.88, roughness: 0.22 });
+    const cyanMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x14b8a6, emissiveIntensity: 1.9 });
+
+    // Twin Catamaran Demi-Hulls + Bridged Main Deck + Aerodynamic Panoramic Glass Salon with Mullions
+    [-1.1, 1.1].forEach((z) => {
+      const demi = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.52, 0.62), hullMat);
+      demi.position.set(0, 0, z);
+      const bow = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.35, 4), hullMat);
+      bow.rotation.z = -Math.PI / 2; bow.rotation.x = Math.PI / 4; bow.position.set(3.45, -0.02, z);
+      ferry.add(demi, bow);
+    });
+    const mainDeck = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.28, 2.85), hullMat);
+    mainDeck.position.set(-0.1, 0.42, 0);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.78, 2.24), glassMat);
+    cabin.position.set(-0.25, 0.96, 0);
+    // Angled Aerodynamic Forward Windshield & Sloped Aft Fairing
+    const noseSlope = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.72, 2.18), glassMat);
+    noseSlope.position.set(1.82, 0.9, 0); noseSlope.rotation.z = -0.45;
+    // White Architectural Window Mullions + Warm Illuminated Interior Deck Strip
+    for (let m = -3; m <= 3; m++) {
+      const mul = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.82, 2.3), hullMat);
+      mul.position.set(-0.25 + m * 0.56, 0.96, 0);
+      ferry.add(mul);
+    }
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(4.35, 0.14, 2.38), hullMat);
+    roof.position.set(-0.35, 1.4, 0);
+    const solarTop = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.05, 1.8), new THREE.MeshPhysicalMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.14, clearcoat: 1.0 }));
+    solarTop.position.set(-0.4, 1.49, 0);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.36, 1.55), glassMat);
+    bridge.position.set(0.75, 1.65, 0);
+    const bridgeCap = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 1.65), hullMat);
+    bridgeCap.position.set(0.68, 1.86, 0);
+    const radar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.85), cyanMat);
+    radar.position.set(0.7, 2.02, 0);
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(5.65, 0.08, 2.92), cyanMat);
+    trim.position.set(-0.1, 0.52, 0);
+    ferry.add(mainDeck, cabin, noseSlope, roof, solarTop, bridge, bridgeCap, radar, trim);
+
+    // Swept Carbon T-Foil Struts & Submerged Main Lift Wing + Aft Stabilizer Wing
+    [-1.1, 1.1].forEach((z) => {
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.85, 0.12), foilMat);
+      strut.position.set(0.75, -1.05, z);
+      const aftStrut = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.8, 0.1), foilMat);
+      aftStrut.position.set(-2.1, -1.05, z);
+      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.95, 16), cyanMat);
+      pod.rotation.z = Math.PI / 2; pod.position.set(-2.2, -1.9, z);
+      ferry.add(strut, aftStrut, pod);
+    });
+    const mainFoil = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.1, 4.4), foilMat);
+    mainFoil.position.set(0.75, -1.9, 0);
+    const aftFoil = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.08, 3.0), foilMat);
+    aftFoil.position.set(-2.1, -1.9, 0);
+    ferry.add(mainFoil, aftFoil);
+
+    // Glowing Underwater Wake Ribbons
+    const wakes = [];
+    [-1.1, 1.1].forEach((z) => {
+      const w = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.05, 0.32), new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending }));
+      w.position.set(-4.4, -1.32, z);
+      scene.add(w);
+      wakes.push(w);
+    });
+
+    function applyEdition(ed) { hullMat.color.setHex(ed.col); }
+
+    const CAMS = {"hero":{"pos":[8.8,3.8,9.6],"look":[1.4,0.3,0]},"foils":{"pos":[5.4,-0.4,6.2],"look":[-0.8,-0.9,0]},"cabin":{"pos":[5.2,2.2,5.2],"look":[-0.8,1.1,0]},"top":{"pos":[0.4,11.4,2.4],"look":[0.9,0.2,0]}};
+    const EDS = {"pearl":{"col":14870768},"cobalt":{"col":2450411},"coral":{"col":16007006}};
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      const targetY = mode1 ? 0.55 + Math.sin(t * 2.1) * 0.08 : -0.75;
+      ferry.position.y += (targetY - ferry.position.y) * 0.07;
+      wakes.forEach((w) => { w.visible = mode2; w.scale.x = 0.8 + Math.sin(t * 6) * 0.2; });
+  
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
