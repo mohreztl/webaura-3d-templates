@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KRYPTON F1 · Cryogenic Biobank Robotic Vault — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #040b16; --panel: rgba(7, 15, 29, 0.85); --border: rgba(56, 189, 248, 0.32); --text: #f0f9ff; --muted: #94a3b8; --accent: #38bdf8; --cyan: #34d399; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 22%, #0e2847 0%, #071528 54%, #030812 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(56, 189, 248, 0.16); color: var(--text); border-color: rgba(56, 189, 248, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(56, 189, 248, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #38bdf8 0%, #34d399 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">KRYPTON F1</span>
+      <span class="brand-tag" data-i18n="brandTag">GENOMIC BIOBANK · -196°C LN2 VAULT</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Vault 3/4</button><button class="cam-btn" data-cam="gantry" data-i18n="cam2">Picker Gantry</button><button class="cam-btn" data-cam="dewars" data-i18n="cam3">Dewar Ring</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">LIFE SCIENCES · ROBOTIC CRYOGENIC STORAGE</div>
+    <h1 data-i18n-html="headline">Cryogenic <em>Biobank</em> Carousel</h1>
+    <p class="lede" data-i18n="lede">Automated -196°C liquid-nitrogen genomic biobank housing eight vacuum-insulated stainless dewars around a central radial robotic vial picker inside a frosted glass ring.</p>
+    <div class="section-head"><span data-i18n="secOps">Cryo Operations</span><span>-196°C LN2</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Robotic Picker: AUTO</button>
+      <button class="op-btn active" id="btnMode2">LN2 Frost Halo: ACTIVE</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Dewar Alloy</span><span id="edName">Cryo Stainless</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="stainless"><span class="swatch-dot" style="background:#dbeafe"></span><span data-i18n="ed1">Cryo Stainless</span></button><button class="swatch" data-ed="titanium"><span class="swatch-dot" style="background:#94a3b8"></span><span data-i18n="ed2">Arctic Titanium</span></button><button class="swatch" data-ed="ceramic"><span class="swatch-dot" style="background:#f8fafc"></span><span data-i18n="ed3">Lab Ceramic</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Storage Temp</div><div class="m-v">-196 °C</div></div><div><div class="m-k" data-i18n="m2k">Vial Capacity</div><div class="m-v">1.2M Vials</div></div><div><div class="m-k" data-i18n="m3k">Pick Speed</div><div class="m-v">14 sec</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission MedTech 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle robotic LN2 sample retrieval & cryo telemetry</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"GENOMIC BIOBANK · -196°C LN2 VAULT","cam1":"Vault 3/4","cam2":"Picker Gantry","cam3":"Dewar Ring","eyebrow":"LIFE SCIENCES · ROBOTIC CRYOGENIC STORAGE","headline":"Cryogenic <em>Biobank</em> Carousel","lede":"Automated -196°C liquid-nitrogen genomic biobank housing eight vacuum-insulated stainless dewars around a central radial robotic vial picker inside a frosted glass ring.","secOps":"Cryo Operations","btn1On":"Robotic Picker: AUTO","btn1Off":"Robotic Picker: HOLD","btn2On":"LN2 Frost Halo: ACTIVE","btn2Off":"LN2 Frost Halo: STANDBY","secEd":"Dewar Alloy","ed1":"Cryo Stainless","ed2":"Arctic Titanium","ed3":"Lab Ceramic","m1k":"Storage Temp","m2k":"Vial Capacity","m3k":"Pick Speed","cta":"Commission MedTech 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle robotic LN2 sample retrieval & cryo telemetry"},"fa":{"dir":"rtl","brandTag":"بیوبانک ژنومیک · خزانه نیتروژن مایع -۱۹۶°C","cam1":"نمای خزانه","cam2":"بازوی رباتیک","cam3":"حلقه دیوئر","eyebrow":"علوم زیستی · انبارش کرایوژنیک خودکار","headline":"خزانه <em>بیوبانک کرایوژنیک</em> رباتیک","lede":"بیوبانک خودکار نیتروژن مایع در دمای منفی ۱۹۶ درجه با هشت مخزن دیوئر استیل خلاء پیرامون بازوی رباتیک برداشت نمونه در محفظه شیشه‌ای.","secOps":"کنترل کرایو","btn1On":"بازوی رباتیک: خودکار","btn1Off":"بازوی رباتیک: توقف","btn2On":"هاله نیتروژن مایع: فعال","btn2Off":"هاله نیتروژن مایع: آماده","secEd":"آلیاژ مخازن","ed1":"استیل کرایو","ed2":"تیتانیوم قطبی","ed3":"سرامیک آزمایشگاه","m1k":"دمای خزانه","m2k":"ظرفیت ویال","m3k":"سرعت برداشت","cta":"سفارش دوقلوی ۳D زیست‌فناوری ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · عملکرد بازوی رباتیک و نور کرایوژنیک را تغییر دهید"},"ar":{"dir":"rtl","brandTag":"بنك حيوي جيني · خزانة نيتروجين -196°م","cam1":"منظور الخزانة","cam2":"ذراع الالتقاط","cam3":"حلقة الديوار","eyebrow":"العلوم الحيوية · التخزين المبرد الآلي","headline":"خزانة <em>البنك الحيوي</em> المبرد الآلي","lede":"بنك حيوي آلي بالنيتروجين السائل بدرجة -196°م يضم ثماني حاويات فولاذية معزولة حول ذراع روبوتية دائرية لالتقاط العينات داخل حلقة زجاجية.","secOps":"تشغيل التبريد","btn1On":"الذراع الروبوتية: تعمل","btn1Off":"الذراع الروبوتية: متوقفة","btn2On":"هالة التبريد: نشطة","btn2Off":"هالة التبريد: استعداد","secEd":"سبيكة الحاويات","ed1":"فولاذ مبرد","ed2":"تيتانيوم قطبي","ed3":"سيراميك مخبري","m1k":"حرارة الحفظ","m2k":"سعة العينات","m3k":"سرعة الالتقاط","cta":"اطلب توأماً 3D للتقنية الحيوية ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل حركة الذراع الروبوتية وهالة النيتروجين السائل"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.22;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(9.4, 5.8, 10.6);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-1.3, 1.9, 0);
+    controls.minDistance = 5.5;
+    controls.maxDistance = 22;
+    controls.maxPolarAngle = Math.PI * 0.48;
+
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0b1526, 1.4));
+    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    key.position.set(9, 14, 9);
+    scene.add(key);
+    const cryoPt = new THREE.PointLight(0x38bdf8, 4.4, 18);
+    cryoPt.position.set(-2.0, 2.8, 0);
+    scene.add(cryoPt);
+
+    const vault = new THREE.Group();
+    vault.position.set(-2.1, 0, 0);
+    scene.add(vault);
+
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.32, metalness: 0.55 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.22, metalness: 0.86 });
+    const darkTrim = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.38, metalness: 0.72 });
+    const cryoGlow = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0ea5e9, emissiveIntensity: 2.2 });
+    const vialGlow = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 2.1 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.16, roughness: 0.08, metalness: 0.1, depthWrite: false });
+
+    // Cleanroom Circular Floor Plinth + Glowing Cryo Perimeter Ring
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(4.85, 5.15, 0.34, 48), floorMat);
+    base.position.y = 0.17;
+    vault.add(base);
+    const ringLed = new THREE.Mesh(new THREE.TorusGeometry(4.65, 0.055, 10, 64), cryoGlow);
+    ringLed.rotation.x = Math.PI / 2;
+    ringLed.position.y = 0.36;
+    vault.add(ringLed);
+
+    // 8 Vacuum-Insulated Stainless Liquid-Nitrogen Biobank Dewars in Carousel Formation!
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const rx = Math.cos(a) * 2.85;
+      const rz = Math.sin(a) * 2.85;
+      const dewar = new THREE.Group();
+      dewar.position.set(rx, 0.34, rz);
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.68, 2.25, 24), steelMat);
+      tank.position.y = 1.15;
+      dewar.add(tank);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.69, 0.69, 0.22, 24), darkTrim);
+      collar.position.y = 2.18;
+      dewar.add(collar);
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.66, 0.32, 24), steelMat);
+      lid.position.y = 2.44;
+      dewar.add(lid);
+      const statusRing = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.032, 10, 24), cryoGlow);
+      statusRing.rotation.x = Math.PI / 2;
+      statusRing.position.y = 2.60;
+      dewar.add(statusRing);
+      // Insulated LN2 supply manifold pipe linking to central column
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.15, 10), darkTrim);
+      pipe.rotation.z = Math.PI / 2;
+      pipe.rotation.y = -a;
+      pipe.position.set(-Math.cos(a) * 1.15, 0.55, -Math.sin(a) * 1.15);
+      dewar.add(pipe);
+      vault.add(dewar);
+    }
+
+    // Outer Architectural Containment Glass Ring + Overhead Circular Rail
+    const upperRail = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.14, 12, 56), darkTrim);
+    upperRail.rotation.x = Math.PI / 2;
+    upperRail.position.y = 4.35;
+    vault.add(upperRail);
+    const upperLed = new THREE.Mesh(new THREE.TorusGeometry(4.06, 0.04, 10, 56), cryoGlow);
+    upperLed.rotation.x = Math.PI / 2;
+    upperLed.position.y = 4.22;
+    vault.add(upperLed);
+    for (let p = 0; p < 4; p++) {
+      const a = (p / 4) * Math.PI * 2 + Math.PI / 4;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 4.05, 14), darkTrim);
+      post.position.set(Math.cos(a) * 4.2, 2.34, Math.sin(a) * 4.2);
+      vault.add(post);
+    }
+    const glassWall = new THREE.Mesh(new THREE.CylinderGeometry(4.18, 4.18, 3.85, 48, 1, true), glassMat);
+    glassWall.position.y = 2.28;
+    vault.add(glassWall);
+
+    // Central Rotating Cryogenic Robotic Sample-Picker Turret & Telescoping Vial Claw!
+    const coreCol = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.66, 4.15, 24), darkTrim);
+    coreCol.position.y = 2.4;
+    vault.add(coreCol);
+    const pickerPivot = new THREE.Group();
+    pickerPivot.position.y = 3.72;
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.42, 24), steelMat);
+    pickerPivot.add(hub);
+    const boom = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.24, 0.34), steelMat);
+    boom.position.set(1.45, 0, 0);
+    pickerPivot.add(boom);
+    const head = new THREE.Group();
+    head.position.set(2.85, -0.35, 0);
+    const headBox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.42), darkTrim);
+    head.add(headBox);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.35, 12), steelMat);
+    rod.position.y = -0.68;
+    head.add(rod);
+    const cassette = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.42, 14), vialGlow);
+    cassette.position.y = -1.35;
+    head.add(cassette);
+    pickerPivot.add(head);
+    vault.add(pickerPivot);
+
+    function applyEdition(ed) {
+      steelMat.color.setHex(ed.steel);
+    }
+    
+    const CAMS = {
+      hero: { pos: [9.4, 5.8, 10.6], look: [-1.3, 1.9, 0] },
+      gantry: { pos: [3.2, 4.8, 5.4], look: [-1.8, 3.0, 0] },
+      dewars: { pos: [5.4, 2.8, 6.2], look: [-1.8, 1.5, 0] },
+    };
+    const EDS = {
+      stainless: { steel: 0xdbeafe },
+      titanium: { steel: 0x94a3b8 },
+      ceramic: { steel: 0xf8fafc },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) {
+        pickerPivot.rotation.y += dt * 0.48;
+        const dip = 0.65 + Math.sin(t * 2.2) * 0.38;
+        rod.scale.y = dip;
+        rod.position.y = -dip * 0.68;
+        cassette.position.y = -dip * 1.35;
+      }
+      cryoGlow.emissiveIntensity = mode2 ? 2.25 : 0.45;
+      cryoPt.intensity = mode2 ? 4.4 : 1.3;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
