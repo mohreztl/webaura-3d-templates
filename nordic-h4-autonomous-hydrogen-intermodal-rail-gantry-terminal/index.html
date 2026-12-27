@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NORDIC H4 · Autonomous Hydrogen Rail Gantry Terminal — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #070c14; --panel: rgba(10, 17, 28, 0.85); --border: rgba(245, 158, 11, 0.30); --text: #f8fafc; --muted: #94a3b8; --accent: #fbbf24; --cyan: #34d399; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 20%, #16263d 0%, #0b1422 54%, #050910 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(245, 158, 11, 0.16); color: var(--text); border-color: rgba(245, 158, 11, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(245, 158, 11, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #fbbf24 0%, #34d399 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">NORDIC H4</span>
+      <span class="brand-tag" data-i18n="brandTag">ZERO-EMISSION RAIL · H2 RMG TERMINAL</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Yard 3/4</button><button class="cam-btn" data-cam="trolley" data-i18n="cam2">RMG Trolley</button><button class="cam-btn" data-cam="h2" data-i18n="cam3">H2 Cryo Bay</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">INTERMODAL LOGISTICS · AUTONOMOUS RAIL PORT</div>
+    <h1 data-i18n-html="headline">Hydrogen <em>Rail Gantry</em> Terminal</h1>
+    <p class="lede" data-i18n="lede">Zero-emission autonomous rail-mounted gantry crane yard spanning twin freight tracks, lifting ISO intermodal containers onto hydrogen-electric well cars beside a cryogenic H2 fueling bay.</p>
+    <div class="section-head"><span data-i18n="secOps">Yard Automation</span><span>ZERO CO2 YARD</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">RMG Cranes: AUTO</button>
+      <button class="op-btn active" id="btnMode2">LiDAR & Bay LEDs: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Crane Livery</span><span id="edName">Nordic Safety Gold</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="gold"><span class="swatch-dot" style="background:#f59e0b"></span><span data-i18n="ed1">Nordic Safety Gold</span></button><button class="swatch" data-ed="cobalt"><span class="swatch-dot" style="background:#3b82f6"></span><span data-i18n="ed2">Port Cobalt</span></button><button class="swatch" data-ed="emerald"><span class="swatch-dot" style="background:#10b981"></span><span data-i18n="ed3">Hydrogen Emerald</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Lift Capacity</div><div class="m-v">50 Tonnes</div></div><div><div class="m-k" data-i18n="m2k">Cycle Rate</div><div class="m-v">34 Moves/h</div></div><div><div class="m-k" data-i18n="m3k">Emissions</div><div class="m-v">0.0 g CO₂</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Rail Logistics 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle autonomous RMG crane cycling & yard telemetry</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"ZERO-EMISSION RAIL · H2 RMG TERMINAL","cam1":"Yard 3/4","cam2":"RMG Trolley","cam3":"H2 Cryo Bay","eyebrow":"INTERMODAL LOGISTICS · AUTONOMOUS RAIL PORT","headline":"Hydrogen <em>Rail Gantry</em> Terminal","lede":"Zero-emission autonomous rail-mounted gantry crane yard spanning twin freight tracks, lifting ISO intermodal containers onto hydrogen-electric well cars beside a cryogenic H2 fueling bay.","secOps":"Yard Automation","btn1On":"RMG Cranes: AUTO","btn1Off":"RMG Cranes: PARK","btn2On":"LiDAR & Bay LEDs: ON","btn2Off":"LiDAR & Bay LEDs: DIM","secEd":"Crane Livery","ed1":"Nordic Safety Gold","ed2":"Port Cobalt","ed3":"Hydrogen Emerald","m1k":"Lift Capacity","m2k":"Cycle Rate","m3k":"Emissions","cta":"Commission Rail Logistics 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle autonomous RMG crane cycling & yard telemetry"},"fa":{"dir":"rtl","brandTag":"لجستیک ریلی پاک · ترمینال گنتری هیدروژنی","cam1":"نمای ترمینال","cam2":"واگن جرثقیل","cam3":"ایستگاه H2","eyebrow":"لجستیک ترکیبی · پایانه ریلی خودکار","headline":"ترمینال <em>گنتری ریلی</em> هیدروژنی","lede":"پایانه کانتینری ریلی خودکار بدون آلایندگی با دو جرثقیل گنتری RMG روی خطوط ریل دوتایی، جابه‌جایی کانتینرهای ISO روی واگن‌های باری و ایستگاه سوخت‌گیری هیدروژن مایع.","secOps":"اتوماسیون پایانه","btn1On":"جرثقیل‌های RMG: خودکار","btn1Off":"جرثقیل‌های RMG: پارک","btn2On":"لیزر لیدار و نور: فعال","btn2Off":"لیزر لیدار و نور: کم","secEd":"رنگ جرثقیل","ed1":"طلایی ایمنی نوردیک","ed2":"کبالت بندری","ed3":"زمرد هیدروژنی","m1k":"ظرفیت بالابر","m2k":"سرعت سیکل","m3k":"آلایندگی","cta":"سفارش دوقلوی ۳D لجستیک و بندر ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · حرکت خودکار جرثقیل‌های RMG و نورپردازی را کنترل کنید"},"ar":{"dir":"rtl","brandTag":"لوجستيات سكك حديدية · محطة هيدروجين","cam1":"منظور المحطة","cam2":"عربة الرافعة","cam3":"خزانات H2","eyebrow":"لوجستيات متعددة الوسائط · ميناء جاف ذكي","headline":"محطة <em>رافعات السكك</em> الهيدروجينية","lede":"محطة سكك حديدية ذكية خالية من الانبعاثات تضم رافعتين قنطريتين آليتين فوق مسارين للقطارات لمناولة حاويات ISO بجانب وحدة تزويد بالهيدروجين السائل.","secOps":"أتمتة الساحة","btn1On":"الرافعات الآلية: تعمل","btn1Off":"الرافعات الآلية: متوقفة","btn2On":"ليدار وإضاءة الساحة: نشط","btn2Off":"ليدار وإضاءة الساحة: خافت","secEd":"ألوان الرافعة","ed1":"ذهبي نورديك","ed2":"أزرق مينائي","ed3":"زمرد هيدروجيني","m1k":"سعة الرفع","m2k":"معدل الدورة","m3k":"الانبعاثات","cta":"اطلب توأماً 3D للوجستيات والموانئ ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل تشغيل الرافعات الآلية وتليمتري الساحة"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(12.2, 6.6, 12.8);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-1.3, 1.7, 0);
+    controls.minDistance = 6;
+    controls.maxDistance = 26;
+    controls.maxPolarAngle = Math.PI * 0.48;
+
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.38));
+    const key = new THREE.DirectionalLight(0xfffbeb, 2.2);
+    key.position.set(11, 16, 9);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.15);
+    rim.position.set(-11, 7, -8);
+    scene.add(rim);
+    const yardPt = new THREE.PointLight(0x22d3ee, 2.8, 16);
+    yardPt.position.set(-2.2, 4.5, 0);
+    scene.add(yardPt);
+
+    const yard = new THREE.Group();
+    yard.position.set(-2.5, 0, 0);
+    scene.add(yard);
+
+    const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.82, metalness: 0.12 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.28, metalness: 0.85 });
+    const craneMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.34, metalness: 0.42 });
+    const darkSteel = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.72 });
+    const h2TankMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.24, metalness: 0.65 });
+    const cyanLed = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x06b6d4, emissiveIntensity: 2.0 });
+    const greenLed = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 1.9 });
+
+    // Concrete Intermodal Pad + Twin Steel Rail Tracks + Crane Runway Rails
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(13.8, 0.26, 9.6), asphaltMat);
+    pad.position.y = 0.13;
+    yard.add(pad);
+
+    [-1.4, 1.0].forEach((tz) => {
+      [-0.42, 0.42].forEach((off) => {
+        const r = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.08, 0.07), railMat);
+        r.position.set(0, 0.30, tz + off);
+        yard.add(r);
+      });
+      for (let x = -6.0; x <= 6.0; x += 0.65) {
+        const tie = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 1.15), darkSteel);
+        tie.position.set(x, 0.27, tz);
+        yard.add(tie);
+      }
+    });
+    // Outer RMG crane runway rails
+    [-3.35, 3.15].forEach((rz) => {
+      const rr = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.14, 0.14), railMat);
+      rr.position.set(0, 0.33, rz);
+      yard.add(rr);
+    });
+
+    // Intermodal Freight Train Consist (Hydrogen-Electric Locomotive + 3 Flat/Well Cars with Containers)
+    const train = new THREE.Group();
+    const loco = new THREE.Group();
+    loco.position.set(-4.6, 0.92, -1.4);
+    const locoBody = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.02, 0.96), h2TankMat);
+    loco.add(locoBody);
+    const locoStripe = new THREE.Mesh(new THREE.BoxGeometry(2.84, 0.24, 0.98), greenLed);
+    locoStripe.position.y = -0.05;
+    loco.add(locoStripe);
+    const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.36, 0.88), darkSteel);
+    cabGlass.position.set(-1.22, 0.24, 0);
+    loco.add(cabGlass);
+    train.add(loco);
+
+    const boxPalette = [0x0284c7, 0xd97706, 0x059669, 0x475569, 0x2563eb];
+    function addContainer(parent, x, y, z, colHex) {
+      const mat = new THREE.MeshStandardMaterial({ color: colHex, roughness: 0.45, metalness: 0.32 });
+      const box = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.82, 0.88), mat);
+      box.position.set(x, y, z);
+      parent.add(box);
+      // Corrugation ribs
+      for (let i = -0.8; i <= 0.8; i += 0.4) {
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.78, 0.92), mat);
+        rib.position.set(x + i, y, z);
+        parent.add(rib);
+      }
+    }
+    [-1.6, 1.0, 3.6].forEach((cx, idx) => {
+      const flat = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.22, 0.94), darkSteel);
+      flat.position.set(cx, 0.52, -1.4);
+      train.add(flat);
+      addContainer(train, cx, 1.05, -1.4, boxPalette[idx % boxPalette.length]);
+    });
+    // Second track staging stack
+    [-3.2, -0.6, 2.0].forEach((cx, idx) => {
+      const flat = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.22, 0.94), darkSteel);
+      flat.position.set(cx, 0.52, 1.0);
+      train.add(flat);
+      if (idx !== 1) addContainer(train, cx, 1.05, 1.0, boxPalette[(idx + 2) % boxPalette.length]);
+    });
+    yard.add(train);
+
+    // Cryogenic Liquid Hydrogen (LH2) Twin Parallel Horizontal Vessels on Structural Cradles + Vent Stack!
+    const h2Bay = new THREE.Group();
+    h2Bay.position.set(3.2, 0.26, 4.05);
+    const bayPad = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.16, 2.05), darkSteel);
+    h2Bay.add(bayPad);
+    [-0.46, 0.46].forEach((tz) => {
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 2.25, 22), h2TankMat);
+      tank.rotation.z = Math.PI / 2;
+      tank.position.set(-0.2, 0.68, tz);
+      h2Bay.add(tank);
+      const cap1 = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 12), h2TankMat);
+      cap1.position.set(-1.32, 0.68, tz);
+      h2Bay.add(cap1);
+      const cap2 = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 12), h2TankMat);
+      cap2.position.set(0.92, 0.68, tz);
+      h2Bay.add(cap2);
+      // Structural steel support cradles
+      [-0.85, 0.45].forEach((sx) => {
+        const cradle = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.42, 0.68), darkSteel);
+        cradle.position.set(sx, 0.29, tz);
+        h2Bay.add(cradle);
+      });
+      const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.375, 0.028, 10, 22), greenLed);
+      glowRing.rotation.y = Math.PI / 2;
+      glowRing.position.set(-0.2, 0.68, tz);
+      h2Bay.add(glowRing);
+    });
+    // Vertical H2 cryo manifold & vaporizer tower
+    const ventTower = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 1.95, 12), railMat);
+    ventTower.position.set(1.55, 1.05, 0);
+    h2Bay.add(ventTower);
+    const ventCap = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), greenLed);
+    ventCap.position.set(1.55, 2.06, 0);
+    h2Bay.add(ventCap);
+    yard.add(h2Bay);
+
+    // Build 2 Sculpted Autonomous Rail-Mounted Gantry (RMG) Cranes!
+    function buildRmgCrane(xInit, hasContainer) {
+      const g = new THREE.Group();
+      g.position.set(xInit, 0.36, 0);
+      // 4 A-frame legs standing cleanly on outer runway rails (-3.35 and +3.15)
+      [-3.35, 3.15].forEach((lz) => {
+        const bogie = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.34, 0.42), darkSteel);
+        bogie.position.set(0, 0.17, lz);
+        g.add(bogie);
+        [-0.78, 0.78].forEach((lx) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 4.35, 0.24), craneMat);
+          leg.position.set(lx * 0.72, 2.38, lz);
+          leg.rotation.z = lx > 0 ? 0.13 : -0.13;
+          g.add(leg);
+        });
+      });
+      // Twin top box-girder bridge beams spanning across both rail tracks
+      [-0.48, 0.48].forEach((bx) => {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.48, 7.6), craneMat);
+        beam.position.set(bx, 4.68, -0.1);
+        g.add(beam);
+      });
+      const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 6.8), cyanLed);
+      ledStrip.position.set(0.66, 4.44, -0.1);
+      g.add(ledStrip);
+
+      // Moving Hoist Trolley + Spreader + Hoisted ISO Container
+      const trolley = new THREE.Group();
+      trolley.position.set(0, 4.42, 0.8);
+      const carriage = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.28, 1.05), darkSteel);
+      trolley.add(carriage);
+      const spreader = new THREE.Group();
+      spreader.position.y = -1.65;
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.16, 0.96), craneMat);
+      spreader.add(frame);
+      if (hasContainer) addContainer(spreader, 0, -0.49, 0, 0x0ea5e9);
+      trolley.add(spreader);
+      // 4 Hoist Steel Cables
+      const cables = [];
+      [[-0.95, -0.38], [0.95, -0.38], [-0.95, 0.38], [0.95, 0.38]].forEach(([cx, cz]) => {
+        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.65, 6), railMat);
+        c.position.set(cx, -0.82, cz);
+        trolley.add(c);
+        cables.push(c);
+      });
+      g.add(trolley);
+      yard.add(g);
+      return { group: g, trolley, spreader, cables, xInit };
+    }
+
+    const rmg1 = buildRmgCrane(-0.6, true);
+    const rmg2 = buildRmgCrane(3.1, false);
+
+    function applyEdition(ed) {
+      craneMat.color.setHex(ed.crane);
+    }
+    
+    const CAMS = {
+      hero: { pos: [11.4, 6.2, 11.8], look: [-1.3, 1.6, 0] },
+      trolley: { pos: [3.2, 5.2, 6.4], look: [-1.8, 2.8, 0] },
+      h2: { pos: [5.4, 2.9, 8.6], look: [2.2, 1.0, 3.4] },
+    };
+    const EDS = {
+      gold: { crane: 0xf59e0b },
+      cobalt: { crane: 0x3b82f6 },
+      emerald: { crane: 0x10b981 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) {
+        rmg1.group.position.x = rmg1.xInit + Math.sin(t * 0.45) * 1.1;
+        rmg1.trolley.position.z = Math.sin(t * 0.72) * 1.35;
+        const drop1 = 1.45 + Math.sin(t * 0.9) * 0.42;
+        rmg1.spreader.position.y = -drop1;
+        rmg1.cables.forEach((c) => { c.scale.y = drop1 / 1.65; c.position.y = -drop1 * 0.5; });
+
+        rmg2.group.position.x = rmg2.xInit + Math.cos(t * 0.38) * 0.85;
+        rmg2.trolley.position.z = Math.cos(t * 0.64) * 1.25;
+      }
+      cyanLed.emissiveIntensity = mode2 ? 2.1 : 0.4;
+      greenLed.emissiveIntensity = mode2 ? 1.9 : 0.45;
+      yardPt.intensity = mode2 ? 2.9 : 1.0;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
