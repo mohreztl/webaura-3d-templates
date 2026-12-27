@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reykjavik G1 — Geothermal Binary Turbine & Basalt Dome | WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #051218; --panel: rgba(6, 20, 28, 0.80); --border: rgba(64, 224, 208, 0.28); --text: #ebf9fb; --muted: #8bb7c2; --accent: #40e0d0; --cyan: #f2a65a; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 32% 24%, #103846 0%, #071b24 52%, #02090d 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(64, 224, 208, 0.16); color: var(--text); border-color: rgba(64, 224, 208, 0.65); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(64, 224, 208, 0.16); border-color: rgba(64, 224, 208, 0.65); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(64, 224, 208, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #40e0d0, #f2a65a); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">REYKJAVIK G1</span>
+      <span class="brand-tag" data-i18n="brandTag">BINARY GEOTHERMAL · 48 MW</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cHero">Wellhead</button><button class="cam-btn" data-cam="turbine" data-i18n="cTurb">ORC Rotor</button><button class="cam-btn" data-cam="coils" data-i18n="cCoil">Brine Loop</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">ICELANDIC BASELOAD ENERGY · 240°C</div>
+    <h1 data-i18n-html="headline">Binary <em>Geothermal</em> Dome</h1>
+    <p class="lede" data-i18n="lede">Hexagonal volcanic-basalt powerhouse housing a luminous turquoise brine heat-exchanger loop, axial ORC steam turbine, and zero-emission reinjection well.</p>
+    <div class="section-head"><span data-i18n="secOps">ORC TELEMETRY</span><span>240°C · 18 BAR</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Turbine: 3,000 RPM</button>
+      <button class="op-btn active" id="btnMode2">Brine Loop: Active</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">CLADDING FINISH</span><span id="edName">BASALT & COPPER</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="copper"><span class="swatch-dot" style="background:#d6824e"></span><span data-i18n="e1">Copper</span></button><button class="swatch" data-ed="titanium"><span class="swatch-dot" style="background:#96b3c6"></span><span data-i18n="e2">Titanium</span></button><button class="swatch" data-ed="gold"><span class="swatch-dot" style="background:#e5be62"></span><span data-i18n="e3">Nordic Brass</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">BASELOAD</div><div class="m-v">48 MW</div></div><div><div class="m-k" data-i18n="m2">TEMP</div><div class="m-v">240 °C</div></div><div><div class="m-k" data-i18n="m3">CO₂</div><div class="m-v">0 g/kWh</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Build Clean Energy 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit basalt powerhouse · Scroll to inspect brine exchanger</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"brandTag":"BINARY GEOTHERMAL · 48 MW","cHero":"Wellhead","cTurb":"ORC Rotor","cCoil":"Brine Loop","eyebrow":"ICELANDIC BASELOAD ENERGY · 240°C","headline":"Binary <em>Geothermal</em> Dome","lede":"Hexagonal volcanic-basalt powerhouse housing a luminous turquoise brine heat-exchanger loop, axial ORC steam turbine, and zero-emission reinjection well.","secOps":"ORC TELEMETRY","b1On":"Turbine: 3,000 RPM","b1Off":"Turbine: Idle","b2On":"Brine Loop: Active","b2Off":"Brine Loop: Bypass","secEd":"CLADDING FINISH","e1":"Copper","e2":"Titanium","e3":"Nordic Brass","m1":"BASELOAD","m2":"TEMP","m3":"CO₂","cta":"Build Clean Energy 3D Twin →","hint":"Drag to orbit basalt powerhouse · Scroll to inspect brine exchanger"},"fa":{"brandTag":"نیروگاه زمین‌گرمایی باینری · ۴۸ مگاوات","cHero":"سرچاه","cTurb":"توربین ORC","cCoil":"مبدل حرارتی","eyebrow":"انرژی بار پایه ایسلند · ۲۴۰ درجه","headline":"گنبد <em>زمین‌گرمایی</em> باینری","lede":"نیروگاه شش‌ضلعی بازالتی با مبدل حرارتی فیروزه‌ای سیال داغ، توربین بخار چرخه ارگانیک رنکین و چاه تزریق مجدد بدون آلایندگی.","secOps":"تله‌متری ORC","b1On":"توربین: ۳۰۰۰ دور","b1Off":"توربین: توقف","b2On":"چرخه سیال: فعال","b2Off":"چرخه سیال: بای‌پس","secEd":"آلیاژ مبدل","e1":"مس خالص","e2":"تیتانیوم","e3":"برنج نوردیک","m1":"توان پایه","m2":"دمای چاه","m3":"آلایندگی","cta":"ساخت دوقلوی نیروگاه پاک ←","hint":"برای چرخش بکشید · اسکرول برای بررسی مبدل حرارتی"},"ar":{"brandTag":"طاقة حرارية أرضية · ٤٨ ميجاواط","cHero":"المحطة","cTurb":"التوربين","cCoil":"المبادل","eyebrow":"طاقة نظيفة مستمرة · ٢٤٠ درجة","headline":"قبة <em>الطاقة الحرارية</em> الأرضية","lede":"محطة بازلتية سداسية تضم مبادلاً حرارياً متوهجاً وتوربين دورة رانكين العضوية وبئر إعادة حقن بلا انبعاثات.","secOps":"قياسات الدورة","b1On":"التوربين: ٣٠٠٠ دورة","b1Off":"التوربين: متوقف","b2On":"الدورة: نشطة","b2Off":"الدورة: مسار بديل","secEd":"معدن الأنابيب","e1":"نحاس","e2":"تيتانيوم","e3":"برونز","m1":"القدرة","m2":"الحرارة","m3":"الكربون","cta":"بناء توأم طاقة نظيفة ←","hint":"اسحب للدوران · مرّر لفحص المبادل الحراري"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(10.6, 5.4, 13.4);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    document.getElementById('stage').appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0.4, 2.3, 0);
+    controls.enableDamping = true;
+    scene.add(new THREE.HemisphereLight(0xaef4f0, 0x102028, 1.35));
+    const key = new THREE.DirectionalLight(0xfff4e0, 2.6); key.position.set(12, 16, 10); scene.add(key);
+    const rim = new THREE.DirectionalLight(0x40e0d0, 1.8); rim.position.set(-12, 8, -8); scene.add(rim);
+    const pt = new THREE.PointLight(0x40e0d0, 6.0, 22); pt.position.set(-1.3, 3.2, 1.5); scene.add(pt);
+
+    const root = new THREE.Group(); root.position.set(-1.3, 0, 0); scene.add(root);
+    const basaltMat = new THREE.MeshStandardMaterial({ color: 0x1a252c, roughness: 0.65, metalness: 0.35 });
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xd6824e, metalness: 0.88, roughness: 0.22 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xc2d4e2, metalness: 0.86, roughness: 0.22 });
+    const brineMat = new THREE.MeshStandardMaterial({ color: 0x40e0d0, emissive: 0x20d6c6, emissiveIntensity: 2.2, roughness: 0.15 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x8be9e0, transparent: true, opacity: 0.22, roughness: 0.1 });
+
+    // Hexagonal basalt platform + turquoise geothermal pool ring
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(5.0, 5.5, 0.55, 6), basaltMat); plinth.position.y = 0.275; root.add(plinth);
+    const pool = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.28, 12, 6), brineMat); pool.rotation.x = Math.PI / 2; pool.position.y = 0.52; root.add(pool);
+
+    // 6 Basalt geodesic dome ribs arching over the turbine hall
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const pts = [new THREE.Vector3(Math.cos(a) * 4.4, 0.55, Math.sin(a) * 4.4), new THREE.Vector3(Math.cos(a) * 3.2, 4.1, Math.sin(a) * 3.2), new THREE.Vector3(Math.cos(a) * 0.8, 5.8, Math.sin(a) * 0.8)];
+      const rib = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.16, 12, false), basaltMat);
+      root.add(rib);
+    }
+    const oculus = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.14, 14, 36), metalMat); oculus.rotation.x = Math.PI / 2; oculus.position.y = 5.75; root.add(oculus);
+    const glassDome = new THREE.Mesh(new THREE.SphereGeometry(4.25, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.44), glassMat); glassDome.position.y = 1.6; root.add(glassDome);
+
+    // Helical glowing geothermal brine heat-exchanger coil
+    const coilPts = [];
+    for (let i = 0; i <= 72; i++) {
+      const u = i / 72;
+      const a = u * Math.PI * 10;
+      coilPts.push(new THREE.Vector3(Math.cos(a) * 1.45, 1.0 + u * 3.5, Math.sin(a) * 1.45));
+    }
+    const coil = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coilPts), 96, 0.11, 10, false), brineMat);
+    root.add(coil);
+
+    // Central axial ORC turbine shaft & 3 multi-blade rotor stages
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 4.6, 24), metalMat); core.position.y = 2.8; root.add(core);
+    const rotorGroup = new THREE.Group(); rotorGroup.position.y = 2.8;
+    for (const ry of [-1.0, 0.0, 1.0]) {
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.25, 24), steelMat); hub.position.y = ry; rotorGroup.add(hub);
+      for (let b = 0; b < 8; b++) {
+        const ba = (b / 8) * Math.PI * 2;
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.09, 1.25), steelMat);
+        blade.position.set(Math.cos(ba) * 1.15, ry, Math.sin(ba) * 1.15);
+        blade.rotation.y = -ba + 0.4;
+        rotorGroup.add(blade);
+      }
+    }
+    root.add(rotorGroup);
+
+    // Rising clean steam vapor halo rings above oculus
+    const vaporRings = [];
+    for (let v = 0; v < 3; v++) {
+      const r = new THREE.Mesh(new THREE.TorusGeometry(0.9 + v * 0.4, 0.04, 10, 36), new THREE.MeshBasicMaterial({ color: 0xbff7f4, transparent: true, opacity: 0.45 }));
+      r.rotation.x = Math.PI / 2; r.position.y = 6.0 + v * 0.6; root.add(r);
+      vaporRings.push({ mesh: r, phase: v / 3 });
+    }
+
+    function applyEditionMaterials(e) { metalMat.color.setHex(e.metal); }
+    
+    const CAMS = { hero: { pos: [10.6, 5.4, 13.4], look: [0.4, 2.3, 0] }, turbine: { pos: [4.2, 3.6, 5.4], look: [-1.3, 2.8, 0] }, coils: { pos: [5.4, 4.8, 6.2], look: [-1.3, 2.6, 0] } };
+    const EDS = { copper: { name: 'BASALT & COPPER', metal: 0xd6824e }, titanium: { name: 'GLACIER TITANIUM', metal: 0x96b3c6 }, gold: { name: 'NORDIC BRASS', metal: 0xe5be62 } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTargetPos = null, camTargetLook = null;
+
+    function applyEd(id) {
+      currentEd = id;
+      const e = EDS[id];
+      if (!e) return;
+      applyEditionMaterials(e);
+      document.getElementById('edName').textContent = e.name;
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.ed === id));
+    }
+
+    function applyLang(l) {
+      lang = l;
+      const d = I18N[l] || I18N.en;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      document.getElementById('btnMode1').textContent = mode1 ? d.b1On : d.b1Off;
+      document.getElementById('btnMode2').textContent = mode2 ? d.b2On : d.b2Off;
+      document.getElementById('ctaLink').href = 'https://webaura.site/' + l + '/book?scope=3d-web';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CAMS[btn.dataset.cam];
+        if (!c) return;
+        camTargetPos = new THREE.Vector3(...c.pos);
+        camTargetLook = new THREE.Vector3(...c.look);
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyEd(btn.dataset.ed)));
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+    document.getElementById('btnMode1').addEventListener('click', () => { mode1 = !mode1; document.getElementById('btnMode1').classList.toggle('active', mode1); applyLang(lang); });
+    document.getElementById('btnMode2').addEventListener('click', () => { mode2 = !mode2; document.getElementById('btnMode2').classList.toggle('active', mode2); applyLang(lang); });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    applyEd(currentEd);
+    applyLang('en');
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.05) { camTargetPos = null; camTargetLook = null; }
+      }
+      
+      if (mode1) rotorGroup.rotation.y += 0.055;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.5);
+      brineMat.emissiveIntensity = mode2 ? 1.8 + pulse * 1.0 : 0.3;
+      pt.intensity = mode2 ? 5.8 + pulse * 1.5 : 2.0;
+      for (const v of vaporRings) {
+        const p = (t * 0.45 + v.phase) % 1;
+        v.mesh.position.y = 5.8 + p * 1.9;
+        v.mesh.scale.setScalar(0.8 + p * 0.9);
+        v.mesh.material.opacity = mode2 ? (1 - p) * 0.55 : 0.08;
+      }
+      
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+  
+  
+  </script>
+</body>
+</html>
