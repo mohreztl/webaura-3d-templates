@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Svalbard A1 — Arctic Aurora Cantilever Research Pod | WebAura 3D Lab #266</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #040a14; --panel: rgba(7, 16, 30, 0.80); --border: rgba(52, 211, 153, 0.28); --text: #ecf8f5; --muted: #8eb0b8; --accent: #34d399; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 32% 18%, #0c2838 0%, #051120 50%, #02060d 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(52, 211, 153, 0.16); color: var(--text); border-color: rgba(52, 211, 153, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(52, 211, 153, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #34d399 0%, #38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">SVALBARD A1</span>
+      <span class="brand-tag" data-i18n="brandTag">78°N · ARCTIC AURORA CANTILEVER POD</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Fjord Hero</button><button class="cam-btn" data-cam="cantilever" data-i18n="cam2">Glass Deck</button><button class="cam-btn" data-cam="aurora" data-i18n="cam3">Aurora Sky</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">POLAR ARCHITECTURAL 3D LAB</div>
+    <h1 data-i18n-html="headline">Arctic Aurora <em>Cantilever</em> Pod</h1>
+    <p class="lede" data-i18n="lede">Heated brushed-titanium glaciology outpost cantilevered off a crystalline ice promontory over a dark fjord beneath volumetric boreal aurora curtains.</p>
+    <div class="section-head"><span data-i18n="secOps">POLAR TELEMETRY</span><span>-28°C · 78.2°N</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Aurora Ribbon: LIVE</button>
+      <button class="op-btn active" id="btnMode2">Thermal Hearth: WARM</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">CLADDING EDITION</span><span id="edName">BRUSHED TITANIUM</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="titanium"><span class="swatch-dot" style="background:#9fb5c4"></span><span data-i18n="ed1">Titanium</span></button><button class="swatch" data-ed="obsidian"><span class="swatch-dot" style="background:#283342"></span><span data-i18n="ed2">Basalt Dark</span></button><button class="swatch" data-ed="copper"><span class="swatch-dot" style="background:#b87654"></span><span data-i18n="ed3">Polar Copper</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">CANTILEVER</div><div class="m-v">14.5 m Span</div></div><div><div class="m-k" data-i18n="m2">GLAZING</div><div class="m-v">Triple Low-E</div></div><div><div class="m-k" data-i18n="m3">ENERGY</div><div class="m-v">Zero-Egress</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Architectural 3D Lab →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit Arctic fjord · Scroll to zoom</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"brandTag":"78°N · ARCTIC AURORA CANTILEVER POD","cam1":"Fjord Hero","cam2":"Glass Deck","cam3":"Aurora Sky","eyebrow":"POLAR ARCHITECTURAL 3D LAB","headline":"Arctic Aurora <em>Cantilever</em> Pod","lede":"Heated brushed-titanium glaciology outpost cantilevered off a crystalline ice promontory over a dark fjord beneath volumetric boreal aurora curtains.","secOps":"POLAR TELEMETRY","b1On":"Aurora Ribbon: LIVE","b1Off":"Aurora Ribbon: CALM","b2On":"Thermal Hearth: WARM","b2Off":"Thermal Hearth: NIGHT","secEd":"CLADDING EDITION","ed1":"Titanium","ed2":"Basalt Dark","ed3":"Polar Copper","m1":"CANTILEVER","m2":"GLAZING","m3":"ENERGY","cta":"Commission Architectural 3D Lab →","hint":"Drag to orbit Arctic fjord · Scroll to zoom"},"fa":{"brandTag":"مدار ۷۸ درجه · ایستگاه پژوهشی شفق قطبی","cam1":"نمای فیورد","cam2":"عرشه شیشه‌ای","cam3":"آسمان شفق","eyebrow":"لابراتوار معماری سه‌بعدی قطبی","headline":"پاویون معلق <em>شفق قطبی</em> سوالبارد","lede":"ایستگاه پژوهشی تیتانیومی با کنسول ۱۴.۵ متری روی یخچال طبیعی و شیشه‌های سه‌جداره زیر نوارهای زنده شفق قطبی.","secOps":"تله‌متری قطبی","b1On":"شفق قطبی: زنده","b1Off":"شفق قطبی: آرام","b2On":"گرمایش داخلی: روشن","b2Off":"گرمایش داخلی: شبانه","secEd":"پوشش بدنه","ed1":"تیتانیوم","ed2":"بازالت تیره","ed3":"مس قطبی","m1":"کنسول","m2":"شیشه","m3":"انرژی","cta":"سفارش لابراتوار معماری سه‌بعدی ←","hint":"برای چرخش روی فیورد بکشید · اسکرول برای بزرگ‌نمایی"},"ar":{"brandTag":"٧٨° شمالاً · وحدة أبحاث الشفق القطبي","cam1":"واجهة الفيورد","cam2":"الشرفة الزجاجية","cam3":"سماء الشفق","eyebrow":"مختبر العمارة القطبية ثلاثية الأبعاد","headline":"وحدة <em>الشفق القطبي</em> المعلقة","lede":"محطة أبحاث من التيتانيوم المصقول تمتد بكابولي فوق جرف جليدي ومياه الفيورد تحت ستائر الشفق القطبي المتوهجة.","secOps":"القياس القطبي","b1On":"الشفق القطبي: نشط","b1Off":"الشفق القطبي: هادئ","b2On":"التدفئة الداخلية: دافئ","b2Off":"التدفئة الداخلية: ليلي","secEd":"كسوة الهيكل","ed1":"تيتانيوم","ed2":"بازلت داكن","ed3":"نحاس قطبي","m1":"الكابولي","m2":"الزجاج","m3":"الطاقة","cta":"اطلب مختبر عمارة ثلاثي الأبعاد ←","hint":"اسحب للدوران حول الفيورد · مرر للتكبير"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x040b16, 0.032);
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(10.8, 5.2, 13.8);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    document.getElementById('stage').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(1.2, 1.8, 0);
+    controls.minDistance = 6;
+    controls.maxDistance = 26;
+    controls.maxPolarAngle = Math.PI * 0.485;
+
+    // Arctic starfield + lighting
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = [];
+    for (let i = 0; i < 420; i++) {
+      const r = 45 + Math.random() * 25;
+      const th = Math.random() * Math.PI * 2;
+      const ph = Math.random() * Math.PI * 0.42;
+      starPos.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) + 4, r * Math.sin(ph) * Math.sin(th));
+    }
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xd9f9ff, size: 0.18, transparent: true, opacity: 0.78 })));
+
+    scene.add(new THREE.AmbientLight(0x5280a8, 0.9));
+    const auroraLight = new THREE.DirectionalLight(0x34d399, 2.2);
+    auroraLight.position.set(-8, 16, -6);
+    scene.add(auroraLight);
+    const moonKey = new THREE.DirectionalLight(0xbce7ff, 1.5);
+    moonKey.position.set(12, 11, 10);
+    scene.add(moonKey);
+    const warmInterior = new THREE.PointLight(0xffb454, 4.8, 12);
+    warmInterior.position.set(-0.2, 2.35, 0.2);
+    scene.add(warmInterior);
+
+    const root = new THREE.Group();
+    root.position.set(-1.35, 0, 0);
+    scene.add(root);
+
+    // Dark Arctic fjord water plane + floating ice floes
+    const waterGeo = new THREE.CircleGeometry(36, 72);
+    waterGeo.rotateX(-Math.PI / 2);
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x051526, metalness: 0.88, roughness: 0.16 });
+    const water = new THREE.Mesh(waterGeo, waterMat);
+    water.position.y = -0.35;
+    root.add(water);
+
+    const iceMat = new THREE.MeshPhysicalMaterial({ color: 0x9cd8f0, roughness: 0.18, metalness: 0.05, transmission: 0.32, thickness: 1.5, clearcoat: 0.8 });
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x1a2636, roughness: 0.82, metalness: 0.14 });
+
+    // Faceted glacier cliff promontory on left
+    const cliff = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 4.2, 2.8, 7), rockMat);
+    cliff.position.set(-2.9, 0.75, -0.3);
+    cliff.rotation.y = 0.4;
+    root.add(cliff);
+    const iceCap = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.95, 0.75, 7), iceMat);
+    iceCap.position.set(-2.9, 2.25, -0.3);
+    iceCap.rotation.y = 0.4;
+    root.add(iceCap);
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2 + 0.3;
+      const floe = new THREE.Mesh(new THREE.CylinderGeometry(0.6 + (i % 3) * 0.45, 0.85 + (i % 3) * 0.5, 0.22, 6), iceMat);
+      floe.position.set(Math.cos(ang) * (5.2 + (i % 2) * 1.8), -0.26, Math.sin(ang) * (4.6 + (i % 2) * 1.5));
+      floe.rotation.y = i * 1.1;
+      root.add(floe);
+    }
+
+    // Steel truss support piers anchored into glacier rock
+    const trussMat = new THREE.MeshStandardMaterial({ color: 0x2a394a, metalness: 0.84, roughness: 0.28 });
+    for (const z of [-1.05, 1.05]) {
+      const mainLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.19, 2.3, 12), trussMat);
+      mainLeg.position.set(-2.4, 1.45, z);
+      root.add(mainLeg);
+      const brace = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 3.6, 12), trussMat);
+      brace.position.set(-1.1, 1.75, z);
+      brace.rotation.z = -0.92;
+      root.add(brace);
+    }
+
+    // Main cantilevered aerodynamic hexagonal research pod shell
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0xa6bccb, metalness: 0.78, roughness: 0.24 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x162231, metalness: 0.85, roughness: 0.22 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xdff7ff, metalness: 0.08, roughness: 0.06, transmission: 0.72, transparent: true, opacity: 0.78, clearcoat: 1 });
+    const hearthMat = new THREE.MeshStandardMaterial({ color: 0xffd08a, emissive: 0xff9b38, emissiveIntensity: 1.8, roughness: 0.3 });
+
+    const podGroup = new THREE.Group();
+    podGroup.position.set(-0.25, 2.55, 0);
+    root.add(podGroup);
+
+    // Tapered architectural pod body (ExtrudeGeometry silhouette)
+    const podShape = new THREE.Shape();
+    podShape.moveTo(-3.1, -0.72);
+    podShape.lineTo(2.4, -0.62);
+    podShape.lineTo(3.45, -0.15);
+    podShape.lineTo(2.95, 0.92);
+    podShape.lineTo(-2.65, 1.02);
+    podShape.lineTo(-3.25, 0.25);
+    podShape.closePath();
+    const podGeo = new THREE.ExtrudeGeometry(podShape, { depth: 2.75, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.1, bevelSegments: 3 });
+    podGeo.center();
+    const podShell = new THREE.Mesh(podGeo, hullMat);
+    podGroup.add(podShell);
+
+    // Recessed panoramic observation glazing with warm illuminated Nordic interior
+    const cabinBack = new THREE.Mesh(new THREE.BoxGeometry(4.3, 1.08, 2.25), new THREE.MeshStandardMaterial({ color: 0x5c3c22, emissive: 0x4a2508, emissiveIntensity: 0.75, roughness: 0.6 }));
+    cabinBack.position.set(0.62, 0.08, 0);
+    podGroup.add(cabinBack);
+    const windowGlowMat = new THREE.MeshStandardMaterial({ color: 0xffe4ad, emissive: 0xffa63d, emissiveIntensity: 2.35, roughness: 0.22 });
+    for (const sz of [-1.51, 1.51]) {
+      const warmWindow = new THREE.Mesh(new THREE.BoxGeometry(3.75, 0.92, 0.08), windowGlowMat);
+      warmWindow.position.set(0.75, 0.12, sz);
+      podGroup.add(warmWindow);
+    }
+    const noseGlow = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.88, 2.32), windowGlowMat);
+    noseGlow.position.set(3.24, 0.14, 0);
+    noseGlow.rotation.z = 0.26;
+    podGroup.add(noseGlow);
+
+    const glassOuterMat = new THREE.MeshPhysicalMaterial({ color: 0xdff7ff, metalness: 0.15, roughness: 0.05, transparent: true, opacity: 0.24, clearcoat: 1 });
+    const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(3.88, 1.02, 3.16), glassOuterMat);
+    frontGlass.position.set(0.72, 0.10, 0);
+    podGroup.add(frontGlass);
+    const noseGlass = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.98, 2.48), glassOuterMat);
+    noseGlass.position.set(3.32, 0.14, 0);
+    noseGlass.rotation.z = 0.26;
+    podGroup.add(noseGlass);
+
+    // Structural rib frames + cantilevered steel observation balcony railing
+    for (const x of [-1.15, 0.08, 1.32, 2.55]) {
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.84, 3.26), trimMat);
+      rib.position.set(x, 0.12, 0);
+      podGroup.add(rib);
+    }
+    const underDeck = new THREE.Mesh(new THREE.BoxGeometry(6.1, 0.14, 3.25), trimMat);
+    underDeck.position.set(0.25, -0.78, 0);
+    podGroup.add(underDeck);
+    const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.05, 3.30), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.8 }));
+    ledStrip.position.set(0.35, -0.84, 0);
+    podGroup.add(ledStrip);
+
+    // Rooftop polar observatory dome + spinning anemometer mast
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.58, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), glassOuterMat);
+    dome.position.set(-1.35, 0.98, 0);
+    podGroup.add(dome);
+    const domeCore = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), windowGlowMat);
+    domeCore.position.set(-1.35, 1.04, 0);
+    podGroup.add(domeCore);
+    const domeRing = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.06, 12, 32), trimMat);
+    domeRing.rotation.x = Math.PI / 2;
+    domeRing.position.set(-1.35, 1.0, 0);
+    podGroup.add(domeRing);
+
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 1.35, 10), trimMat);
+    mast.position.set(-2.35, 1.62, -0.65);
+    podGroup.add(mast);
+    const rotorHub = new THREE.Group();
+    rotorHub.position.set(-2.35, 2.28, -0.65);
+    for (let i = 0; i < 3; i++) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.03, 0.03), hullMat);
+      arm.rotation.y = (i * Math.PI * 2) / 3;
+      rotorHub.add(arm);
+    }
+    podGroup.add(rotorHub);
+
+    // Volumetric soft-feathered Aurora Borealis curtain texture (no hard rectangle edges!)
+    const aurCanvas = document.createElement('canvas');
+    aurCanvas.width = 512; aurCanvas.height = 256;
+    const actx = aurCanvas.getContext('2d');
+    const vg = actx.createLinearGradient(0, 0, 0, 256);
+    vg.addColorStop(0.0, 'rgba(0,0,0,0)');
+    vg.addColorStop(0.32, 'rgba(139,92,246,0.55)');
+    vg.addColorStop(0.68, 'rgba(52,211,153,0.95)');
+    vg.addColorStop(0.86, 'rgba(56,189,248,0.85)');
+    vg.addColorStop(1.0, 'rgba(0,0,0,0)');
+    actx.fillStyle = vg;
+    actx.fillRect(0, 0, 512, 256);
+    // Horizontal edge feathering + vertical curtain rays
+    actx.globalCompositeOperation = 'destination-in';
+    const hg = actx.createLinearGradient(0, 0, 512, 0);
+    hg.addColorStop(0.0, 'rgba(0,0,0,0)');
+    hg.addColorStop(0.18, 'rgba(255,255,255,1)');
+    hg.addColorStop(0.82, 'rgba(255,255,255,1)');
+    hg.addColorStop(1.0, 'rgba(0,0,0,0)');
+    actx.fillStyle = hg;
+    actx.fillRect(0, 0, 512, 256);
+    const aurTex = new THREE.CanvasTexture(aurCanvas);
+
+    const auroraGroup = new THREE.Group();
+    auroraGroup.position.set(0.2, 6.1, -4.8);
+    root.add(auroraGroup);
+    const ribbons = [];
+    const auroraColors = [0x6ee7b7, 0x38bdf8, 0xa78bfa];
+    for (let r = 0; r < 3; r++) {
+      const geo = new THREE.PlaneGeometry(26, 4.4, 56, 8);
+      const mat = new THREE.MeshBasicMaterial({
+        map: aurTex, color: auroraColors[r], transparent: true, opacity: 0.72 - r * 0.14,
+        side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(r * 1.2 - 1.2, r * 0.55, -r * 1.7);
+      mesh.rotation.x = 0.14;
+      auroraGroup.add(mesh);
+      ribbons.push({ mesh, geo, base: geo.attributes.position.array.slice(), phase: r * 1.4 });
+    }
+
+    function applyEditionMaterials(e) {
+      hullMat.color.setHex(e.hull);
+      hullMat.metalness = e.metal;
+      hullMat.roughness = e.rough;
+      trimMat.color.setHex(e.trim);
+    }
+
+    
+    const CAMS = { hero: { pos: [10.8, 5.2, 13.8], look: [0.4, 2.2, 0] }, cantilever: { pos: [5.6, 3.3, 6.2], look: [0.6, 2.5, 0] }, aurora: { pos: [9.5, 2.8, 12.2], look: [-0.4, 4.4, -2.0] } };
+    const EDS = { titanium: { name: 'BRUSHED TITANIUM', hull: 0xa6bccb, trim: 0x162231, metal: 0.78, rough: 0.24 }, obsidian: { name: 'BASALT DARK', hull: 0x2b3646, trim: 0x0f1722, metal: 0.65, rough: 0.32 }, copper: { name: 'POLAR COPPER', hull: 0xbe7e5a, trim: 0x221b18, metal: 0.84, rough: 0.26 } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTargetPos = null, camTargetLook = null;
+
+    function applyEd(id) {
+      currentEd = id;
+      const e = EDS[id];
+      if (!e) return;
+      applyEditionMaterials(e);
+      document.getElementById('edName').textContent = e.name;
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.ed === id));
+    }
+
+    function applyLang(l) {
+      lang = l;
+      const d = I18N[l] || I18N.en;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const k = el.dataset.i18nHtml;
+        if (d[k]) el.innerHTML = d[k];
+      });
+      document.getElementById('btnMode1').textContent = mode1 ? d.b1On : d.b1Off;
+      document.getElementById('btnMode2').textContent = mode2 ? d.b2On : d.b2Off;
+      document.getElementById('ctaLink').href = 'https://webaura.site/' + l + '/book?scope=3d-web';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CAMS[btn.dataset.cam];
+        if (!c) return;
+        camTargetPos = new THREE.Vector3(...c.pos);
+        camTargetLook = new THREE.Vector3(...c.look);
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyEd(btn.dataset.ed)));
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+    document.getElementById('btnMode1').addEventListener('click', () => {
+      mode1 = !mode1;
+      document.getElementById('btnMode1').classList.toggle('active', mode1);
+      applyLang(lang);
+    });
+    document.getElementById('btnMode2').addEventListener('click', () => {
+      mode2 = !mode2;
+      document.getElementById('btnMode2').classList.toggle('active', mode2);
+      applyLang(lang);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    applyEd(currentEd);
+    applyLang('en');
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.05) { camTargetPos = null; camTargetLook = null; }
+      }
+      
+      rotorHub.rotation.y = t * 3.8;
+      warmInterior.intensity = mode2 ? 4.8 + Math.sin(t * 2.1) * 0.35 : 0.9;
+      windowGlowMat.emissiveIntensity = mode2 ? 2.35 : 0.4;
+      auroraLight.intensity = mode1 ? 2.2 + Math.sin(t * 1.4) * 0.45 : 0.7;
+      for (const rb of ribbons) {
+        rb.mesh.visible = true;
+        rb.mesh.material.opacity = mode1 ? 0.68 : 0.18;
+        const pos = rb.geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const bx = rb.base[i * 3];
+          const by = rb.base[i * 3 + 1];
+          const speed = mode1 ? 1.2 : 0.25;
+          const waveZ = Math.sin(bx * 0.38 + t * speed + rb.phase) * 1.35 + Math.cos(bx * 0.19 - t * speed * 0.7) * 0.7;
+          const waveY = by + Math.sin(bx * 0.25 + t * speed * 0.8 + rb.phase) * 0.35;
+          pos.setXYZ(i, bx, waveY, waveZ);
+        }
+        pos.needsUpdate = true;
+      }
+      
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+  
+  
+  </script>
+</body>
+</html>
