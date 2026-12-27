@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOLARIS W1 · Offshore Wave-Energy Floating Array — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #040d18; --panel: rgba(6, 17, 30, 0.84); --border: rgba(249, 115, 22, 0.30); --text: #f8fafc; --muted: #94a3b8; --accent: #fb923c; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 24%, #0d2b45 0%, #061526 55%, #030912 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(249, 115, 22, 0.16); color: var(--text); border-color: rgba(249, 115, 22, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(249, 115, 22, 0.16); border-color: rgba(249, 115, 22, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(249, 115, 22, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #fb923c 0%, #38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">SOLARIS W1</span>
+      <span class="brand-tag" data-i18n="brandTag">MARINE ENERGY · 12MW WAVE CONVERTER</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Array 3/4</button><button class="cam-btn" data-cam="pto" data-i18n="cam2">Hydraulic PTO</button><button class="cam-btn" data-cam="hub" data-i18n="cam3">Subsea Hub</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">OFFSHORE RENEWABLE · ARTICULATED WAVE FARM</div>
+    <h1 data-i18n-html="headline">Articulated <em>Wave Energy</em> Array</h1>
+    <p class="lede" data-i18n="lede">Three-unit semi-submerged marine wave attenuator array with articulated hydraulic power-take-off joints, rolling North Sea swells, collector buoy, and glowing HV export tether.</p>
+    <div class="section-head"><span data-i18n="secOps">Marine Telemetry</span><span>12 MW ARRAY</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Ocean Swell: LIVE</button>
+      <button class="op-btn active" id="btnMode2">HV Export Pulse: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Hull Coating</span><span id="edName">Safety Vermilion</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="vermilion"><span class="swatch-dot" style="background:#ea580c"></span><span data-i18n="ed1">Safety Vermilion</span></button><button class="swatch" data-ed="amber"><span class="swatch-dot" style="background:#f59e0b"></span><span data-i18n="ed2">Offshore Amber</span></button><button class="swatch" data-ed="titanium"><span class="swatch-dot" style="background:#cbd5e1"></span><span data-i18n="ed3">Arctic Titanium</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Peak Output</div><div class="m-v">12.0 MW</div></div><div><div class="m-k" data-i18n="m2k">PTO Joints</div><div class="m-v">9 Hydraulic</div></div><div><div class="m-k" data-i18n="m3k">Water Depth</div><div class="m-v">65 m</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Marine Energy 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle ocean swell & subsea export telemetry</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"MARINE ENERGY · 12MW WAVE CONVERTER","cam1":"Array 3/4","cam2":"Hydraulic PTO","cam3":"Subsea Hub","eyebrow":"OFFSHORE RENEWABLE · ARTICULATED WAVE FARM","headline":"Articulated <em>Wave Energy</em> Array","lede":"Three-unit semi-submerged marine wave attenuator array with articulated hydraulic power-take-off joints, rolling North Sea swells, collector buoy, and glowing HV export tether.","secOps":"Marine Telemetry","btn1On":"Ocean Swell: LIVE","btn1Off":"Ocean Swell: CALM","btn2On":"HV Export Pulse: ON","btn2Off":"HV Export Pulse: IDLE","secEd":"Hull Coating","ed1":"Safety Vermilion","ed2":"Offshore Amber","ed3":"Arctic Titanium","m1k":"Peak Output","m2k":"PTO Joints","m3k":"Water Depth","cta":"Commission Marine Energy 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle ocean swell & subsea export telemetry"},"fa":{"dir":"rtl","brandTag":"انرژی دریایی · مبدل موج ۱۲ مگاواتی","cam1":"نمای آرایه","cam2":"مفصل هیدرولیک","cam3":"هاب زیردریایی","eyebrow":"انرژی تجدیدپذیر فراساحلی · مزرعه موج","headline":"آرایه <em>تولید برق موج</em> فراساحلی","lede":"مجموعه سه واحدی مبدل شناور مفصل‌دار انرژی امواج با سیلندرهای هیدرولیک تولید توان، موج‌های زنده دریا، بویه کلکتور و کابل صادرات فشارقوی.","secOps":"تله‌متری دریایی","btn1On":"امواج دریا: زنده","btn1Off":"امواج دریا: آرام","btn2On":"پالس برق صادراتی: فعال","btn2Off":"پالس برق صادراتی: آماده","secEd":"پوشش بدنه","ed1":"نارنجی ایمنی","ed2":"کهربایی فراساحل","ed3":"تیتانیوم قطبی","m1k":"توان پیک","m2k":"مفصل PTO","m3k":"عمق دریا","cta":"سفارش دوقلوی ۳D انرژی دریایی ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · حرکت امواج و پالس کابل زیردریایی را تغییر دهید"},"ar":{"dir":"rtl","brandTag":"طاقة بحرية · محوّل أمواج 12 ميجاواط","cam1":"منظور المصفوفة","cam2":"المفصل الهيدروليكي","cam3":"محطة التجميع","eyebrow":"طاقة متجددة بحرية · مزرعة أمواج","headline":"مصفوفة <em>طاقة الأمواج</em> العائمة","lede":"مصفوفة من ثلاث وحدات عائمة مفصلية لتحويل طاقة أمواج البحر بمكابس هيدروليكية وعوامة تجميع وكابل تصدير بحري مضيء.","secOps":"التحكم البحري","btn1On":"أمواج البحر: نشطة","btn1Off":"أمواج البحر: هادئة","btn2On":"نبض التصدير: شغال","btn2Off":"نبض التصدير: وضع الاستعداد","secEd":"طلاء البدن","ed1":"برتقالي بحري","ed2":"كهرماني","ed3":"تيتانيوم قطبي","m1k":"القدرة القصوى","m2k":"مفاصل PTO","m3k":"عمق المياه","cta":"اطلب توأماً 3D للطاقة البحرية ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل حركة الأمواج ونبض الكابل البحري"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(11.6, 5.9, 13.4);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-1.1, 0.4, 0);
+    controls.minDistance = 6;
+    controls.maxDistance = 26;
+    controls.maxPolarAngle = Math.PI * 0.48;
+
+    scene.add(new THREE.HemisphereLight(0x93c5fd, 0x061529, 1.35));
+    const key = new THREE.DirectionalLight(0xfff4e0, 2.3);
+    key.position.set(10, 15, 8);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.2);
+    rim.position.set(-12, 6, -8);
+    scene.add(rim);
+    const hubPt = new THREE.PointLight(0x22d3ee, 3.2, 16);
+    hubPt.position.set(-6.6, 1.8, 0.4);
+    scene.add(hubPt);
+
+    const root = new THREE.Group();
+    root.position.set(-2.6, 0, 0);
+    scene.add(root);
+
+    // Dynamic Ocean Swell Surface
+    const oceanGeo = new THREE.PlaneGeometry(34, 28, 72, 56);
+    oceanGeo.rotateX(-Math.PI / 2);
+    const oceanBaseY = new Float32Array(oceanGeo.attributes.position.count);
+    for (let i = 0; i < oceanGeo.attributes.position.count; i++) oceanBaseY[i] = 0;
+    const oceanMat = new THREE.MeshStandardMaterial({
+      color: 0x0a2e4d, roughness: 0.22, metalness: 0.45, transparent: true, opacity: 0.92, flatShading: false
+    });
+    const ocean = new THREE.Mesh(oceanGeo, oceanMat);
+    ocean.position.y = -0.15;
+    root.add(ocean);
+
+    // Seabed contour grid subtle depth
+    const grid = new THREE.GridHelper(32, 32, 0x1e4e79, 0x0b2239);
+    grid.position.y = -1.65;
+    root.add(grid);
+
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.34, metalness: 0.28 });
+    const collarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.36, metalness: 0.78 });
+    const pistonMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.16, metalness: 0.92 });
+    const beaconMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 2.2 });
+    const cyanLed = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x06b6d4, emissiveIntensity: 2.0 });
+    const cableMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.5 });
+
+    // Build 3 Parallel Articulated 4-Segment Pelamis Wave Attenuator Snakes!
+    const snakes = [];
+    const laneZ = [-3.2, 0.0, 3.2];
+    laneZ.forEach((zPos, laneIdx) => {
+      const segs = [];
+      for (let s = 0; s < 4; s++) {
+        const seg = new THREE.Group();
+        const xBase = -2.2 + s * 2.55;
+        seg.position.set(xBase, 0.18, zPos);
+
+        // Main cylindrical buoyant tube
+        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 2.02, 24), hullMat);
+        tube.rotation.z = Math.PI / 2;
+        seg.add(tube);
+
+        // Rounded nose/tail dome on ends
+        if (s === 0) {
+          const nose = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 14), hullMat);
+          nose.position.x = -1.01;
+          seg.add(nose);
+          // Navigation mast + amber beacon on lead nose
+          const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.95, 10), pistonMat);
+          mast.position.set(-0.35, 0.82, 0);
+          seg.add(mast);
+          const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), beaconMat);
+          lamp.position.set(-0.35, 1.32, 0);
+          seg.add(lamp);
+        }
+        if (s === 3) {
+          const tail = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 14), hullMat);
+          tail.position.x = 1.01;
+          seg.add(tail);
+        }
+
+        // Ribbed marine stiffening rings
+        [-0.65, 0, 0.65].forEach((rx) => {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.435, 0.032, 10, 24), collarMat);
+          ring.rotation.y = Math.PI / 2;
+          ring.position.x = rx;
+          seg.add(ring);
+        });
+
+        // Articulated Hydraulic PTO Hinge Assembly between segments
+        if (s < 3) {
+          const joint = new THREE.Group();
+          joint.position.set(1.275, 0, 0);
+          const core = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.56, 18), collarMat);
+          core.rotation.z = Math.PI / 2;
+          joint.add(core);
+          const ledBand = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.025, 10, 20), cyanLed);
+          ledBand.rotation.y = Math.PI / 2;
+          joint.add(ledBand);
+          // 4 Hydraulic RAM pistons bridging the hinge
+          [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach((ang) => {
+            const ram = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.72, 10), pistonMat);
+            ram.rotation.z = Math.PI / 2;
+            ram.position.set(0, Math.cos(ang) * 0.34, Math.sin(ang) * 0.34);
+            joint.add(ram);
+          });
+          seg.add(joint);
+        }
+
+        root.add(seg);
+        segs.push({ group: seg, xBase, zPos, segIdx: s, laneIdx });
+      }
+      snakes.push(segs);
+    });
+
+    // Offshore Hexagonal Substation Collector Buoy (Left Anchor Point)
+    const buoy = new THREE.Group();
+    buoy.position.set(-5.2, 0.2, 0);
+    const buoyHull = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 0.92, 1.35, 6), collarMat);
+    buoyHull.position.y = 0.25;
+    buoy.add(buoyHull);
+    const buoyBand = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 0.28, 6), hullMat);
+    buoyBand.position.y = 0.55;
+    buoy.add(buoyBand);
+    const dome = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.85, 0.75, 6), pistonMat);
+    dome.position.y = 1.25;
+    buoy.add(dome);
+    const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.35, 12), collarMat);
+    turret.position.y = 2.15;
+    buoy.add(turret);
+    const topBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), beaconMat);
+    topBeacon.position.y = 2.86;
+    buoy.add(topBeacon);
+    const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.04, 10, 24), cyanLed);
+    haloRing.rotation.x = Math.PI / 2;
+    haloRing.position.y = 0.96;
+    buoy.add(haloRing);
+    root.add(buoy);
+
+    // Subsea Dynamic Umbilical Cables + Animated HV Export Energy Pulses!
+    const tetherCurves = [];
+    const pulses = [];
+    laneZ.forEach((zPos, idx) => {
+      const cv = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-3.3, 0.05, zPos),
+        new THREE.Vector3(-4.1, -0.85, zPos * 0.65),
+        new THREE.Vector3(-5.0, -0.35, zPos * 0.18),
+      ]);
+      root.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 28, 0.055, 8, false), cableMat));
+      tetherCurves.push(cv);
+      for (let p = 0; p < 2; p++) {
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), cyanLed);
+        root.add(orb);
+        pulses.push({ mesh: orb, curve: cv, phase: p * 0.5 + idx * 0.17 });
+      }
+    });
+    // Main seabed export cable descending from collector buoy
+    const exportCv = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-5.2, -0.35, 0),
+      new THREE.Vector3(-6.4, -1.55, 0.3),
+      new THREE.Vector3(-9.5, -1.62, 1.0),
+    ]);
+    root.add(new THREE.Mesh(new THREE.TubeGeometry(exportCv, 28, 0.08, 10, false), cableMat));
+    for (let p = 0; p < 3; p++) {
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), cyanLed);
+      root.add(orb);
+      pulses.push({ mesh: orb, curve: exportCv, phase: p / 3 });
+    }
+
+    function applyEdition(ed) {
+      hullMat.color.setHex(ed.hull);
+      collarMat.color.setHex(ed.collar);
+    }
+    
+    const CAMS = {
+      hero: { pos: [10.6, 5.4, 12.2], look: [-1.3, 0.5, 0] },
+      pto: { pos: [3.2, 2.7, 5.8], look: [-0.8, 0.25, 0] },
+      hub: { pos: [-2.4, 3.6, 7.6], look: [-6.4, 0.7, 0] },
+    };
+    const EDS = {
+      vermilion: { hull: 0xea580c, collar: 0x1e293b },
+      amber: { hull: 0xf59e0b, collar: 0x0f172a },
+      titanium: { hull: 0xcbd5e1, collar: 0x1d4ed8 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      const amp = mode1 ? 0.34 : 0.05;
+      const posAttr = oceanGeo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i);
+        const vz = posAttr.getZ(i);
+        const wy = Math.sin(vx * 0.55 - t * 1.75) * amp + Math.cos(vz * 0.32 + t * 0.9) * (amp * 0.25);
+        posAttr.setY(i, wy);
+      }
+      posAttr.needsUpdate = true;
+      oceanGeo.computeVertexNormals();
+
+      snakes.forEach((segs) => {
+        segs.forEach((s) => {
+          const ph = s.xBase * 0.55 - t * 1.75;
+          s.group.position.y = 0.14 + Math.sin(ph) * amp;
+          s.group.rotation.z = Math.cos(ph) * (amp * 0.55);
+          s.group.rotation.x = Math.sin(t * 0.9 + s.laneIdx) * (amp * 0.18);
+        });
+      });
+      buoy.position.y = 0.2 + Math.sin(-5.2 * 0.55 - t * 1.75) * (amp * 0.65);
+      buoy.rotation.z = Math.cos(-5.2 * 0.55 - t * 1.75) * (amp * 0.16);
+      beaconMat.emissiveIntensity = 1.6 + Math.sin(t * 4.5) * 0.8;
+
+      pulses.forEach((p) => {
+        p.mesh.visible = mode2;
+        if (mode2) {
+          const u = (t * 0.42 + p.phase) % 1;
+          p.mesh.position.copy(p.curve.getPoint(u));
+        }
+      });
+      cyanLed.emissiveIntensity = mode2 ? 2.1 : 0.4;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
