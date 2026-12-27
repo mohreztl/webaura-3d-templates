@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FLORENCE P3 · Bespoke Gilded Concert Grand Harp — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #0c0907; --panel: rgba(22, 16, 12, 0.86); --border: rgba(230, 190, 104, 0.36); --text: #fffbeb; --muted: #bcae97; --accent: #e6be68; --cyan: #f59e0b; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 22%, #332312 0%, #19120a 54%, #090604 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(230, 190, 104, 0.16); color: var(--text); border-color: rgba(230, 190, 104, 0.58); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(230, 190, 104, 0.16); border-color: rgba(230, 190, 104, 0.58); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(230, 190, 104, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #e6be68 0%, #f59e0b 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">FLORENCE P3</span>
+      <span class="brand-tag" data-i18n="brandTag">SYMPHONIC LUTHIER · 47-STRING CONCERT HARP</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Harp 3/4</button><button class="cam-btn" data-cam="crown" data-i18n="cam2">Gold Crown</button><button class="cam-btn" data-cam="strings" data-i18n="cam3">Harmonic Strings</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">HAUTE ACOUSTIC INSTRUMENT · ITALIAN LUTHIER CRAFT</div>
+    <h1 data-i18n-html="headline">Gilded <em>Concert Grand</em> Harp</h1>
+    <p class="lede" data-i18n="lede">Hand-carved Florentine gilded-column concert grand harp on a tiered onyx stage, featuring sweeping harmonic neck, Sitka-spruce soundboard, and 26 luminous bronze strings.</p>
+    <div class="section-head"><span data-i18n="secOps">Acoustic Stage</span><span>24K GILDED COLUMN</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Harmonic String Wave: PLAY</button>
+      <button class="op-btn active" id="btnMode2">Recital Spotlight: WARM</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Soundboard Finish</span><span id="edName">Florentine Gold</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="gold"><span class="swatch-dot" style="background:#e6be68"></span><span data-i18n="ed1">Florentine Gold</span></button><button class="swatch" data-ed="ebony"><span class="swatch-dot" style="background:#e2e8f0"></span><span data-i18n="ed2">Ebony & Pearl</span></button><button class="swatch" data-ed="rosewood"><span class="swatch-dot" style="background:#7c2d12"></span><span data-i18n="ed3">Rosewood Amber</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">String Count</div><div class="m-v">47 Concert</div></div><div><div class="m-k" data-i18n="m2k">Soundboard</div><div class="m-v">Sitka Spruce</div></div><div><div class="m-k" data-i18n="m3k">Action</div><div class="m-v">7-Pedal Dual</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Luxury Craft 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle harmonic string shimmer & luthier wood finishes</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"SYMPHONIC LUTHIER · 47-STRING CONCERT HARP","cam1":"Harp 3/4","cam2":"Gold Crown","cam3":"Harmonic Strings","eyebrow":"HAUTE ACOUSTIC INSTRUMENT · ITALIAN LUTHIER CRAFT","headline":"Gilded <em>Concert Grand</em> Harp","lede":"Hand-carved Florentine gilded-column concert grand harp on a tiered onyx stage, featuring sweeping harmonic neck, Sitka-spruce soundboard, and 26 luminous bronze strings.","secOps":"Acoustic Stage","btn1On":"Harmonic String Wave: PLAY","btn1Off":"Harmonic String Wave: REST","btn2On":"Recital Spotlight: WARM","btn2Off":"Recital Spotlight: INTIMATE","secEd":"Soundboard Finish","ed1":"Florentine Gold","ed2":"Ebony & Pearl","ed3":"Rosewood Amber","m1k":"String Count","m2k":"Soundboard","m3k":"Action","cta":"Commission Luxury Craft 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle harmonic string shimmer & luthier wood finishes"},"fa":{"dir":"rtl","brandTag":"سازسازی لوکس ایتالیایی · چنگ کنسرت ۴۷ سیم طلاکاری","cam1":"نمای چنگ","cam2":"تاج طلایی","cam3":"سیم‌های هارمونیک","eyebrow":"ساز آکوستیک کلکسیونی · هنر دست استادکاران فلورانس","headline":"چنگ کنسرت <em>طلاکاری فلورانس</em>","lede":"چنگ بزرگ کنسرت با ستون شیاردار طلاکاری‌شده روی صحنه مرمر انیکس، گردنه منحنی هارمونیک، صفحه صدای صنوبر و ۲۶ سیم برنزی با پالس صوتی زنده.","secOps":"صحنه کنسرت","btn1On":"موج هارمونیک سیم‌ها: نواخت","btn1Off":"موج هارمونیک سیم‌ها: سکوت","btn2On":"نور صحنه رسیتال: گرم","btn2Off":"نور صحنه رسیتال: ملایم","secEd":"چوب و طلاکاری","ed1":"طلای فلورانس","ed2":"آبنوس و مروارید","ed3":"چوب رز کهربایی","m1k":"تعداد سیم","m2k":"صفحه صدا","m3k":"پدال کنسرت","cta":"سفارش نمایشگاه ۳D برند لوکس ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · ارتعاش هارمونیک سیم‌ها و چوب‌های دست‌ساز فلورانس را بررسی کنید"},"ar":{"dir":"rtl","brandTag":"صناعة آلات فاخرة · قيثارة حفلات مذهبة 47 وتراً","cam1":"منظور القيثارة","cam2":"التاج الذهبي","cam3":"الأوتار المتناغمة","eyebrow":"آلة موسيقية فاخرة · حرفية فلورنسا الإيطالية","headline":"قيثارة <em>الحفلات المذهبة</em>","lede":"قيثارة حفلات كبرى بعمود مذهب محفور فوق منصة أونيكس متدرجة، برقبة هارمونيكية منحنية ولوح صوتي من التنوب و26 وتراً برونزياً تنبض بالضوء.","secOps":"مسرح العزف","btn1On":"موجة الأوتار: عزف حي","btn1Off":"موجة الأوتار: سكون","btn2On":"إضاءة المسرح: دافئة","btn2Off":"إضاءة المسرح: هادئة","secEd":"الخشب والتذهيب","ed1":"ذهب فلورنسا","ed2":"أبنوس ولؤلؤ","ed3":"خشب الورد","m1k":"الأوتار","m2k":"اللوح الصوتي","m3k":"آلية الدواسة","cta":"اطلب عرضاً 3D لعلامتك الفاخرة ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل نبض الأوتار الهارمونيكي وتشطيبات الخشب والتذهيب"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(9.8, 4.8, 10.6);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-1.8, 2.7, 0);
+    controls.minDistance = 5;
+    controls.maxDistance = 22;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    scene.add(new THREE.HemisphereLight(0xfef3c7, 0x120d0a, 1.44));
+    const key = new THREE.DirectionalLight(0xfffbeb, 2.55);
+    key.position.set(8, 15, 10);
+    scene.add(key);
+    const spotPt = new THREE.PointLight(0xf59e0b, 4.6, 16);
+    spotPt.position.set(-2.6, 5.2, 2.0);
+    scene.add(spotPt);
+
+    const dais = new THREE.Group();
+    dais.position.set(-2.9, 0, 0);
+    scene.add(dais);
+
+    const onyxMat = new THREE.MeshStandardMaterial({ color: 0x16141a, roughness: 0.22, metalness: 0.56 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xe6be68, roughness: 0.18, metalness: 0.92 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x5c341f, roughness: 0.36, metalness: 0.18 });
+    const stringMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xd97706, emissiveIntensity: 0.95, roughness: 0.2, metalness: 0.85 });
+    const haloGlow = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 2.2 });
+
+    // Tiered Circular Onyx Concert Stage Dais + Gold Edge Inlay
+    const step1 = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 4.1, 0.34, 48), onyxMat);
+    step1.position.y = 0.17;
+    dais.add(step1);
+    const step2 = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.2, 0.22, 48), onyxMat);
+    step2.position.y = 0.45;
+    dais.add(step2);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.05, 0.045, 10, 56), haloGlow);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 0.56;
+    dais.add(rim);
+
+    // Sculptural Concert Grand Harp Assembly
+    const harp = new THREE.Group();
+    harp.position.set(0, 0.56, 0);
+    dais.add(harp);
+
+    // Pedal Box Base With 7 Brass Concert Action Pedals
+    const pedalBox = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.88, 0.42, 16), goldMat);
+    pedalBox.position.set(-0.45, 0.21, 0);
+    harp.add(pedalBox);
+    // Tall Fluted Gilded Vertical Pillar Column + Crown Capital
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 4.75, 16), goldMat);
+    pillar.position.set(-1.35, 2.65, 0);
+    pillar.rotation.z = 0.06;
+    harp.add(pillar);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.20, 0.56, 16), goldMat);
+    crown.position.set(-1.48, 5.15, 0);
+    harp.add(crown);
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), haloGlow);
+    finial.position.set(-1.48, 5.52, 0);
+    harp.add(finial);
+
+    // Tapered Angled Sitka-Spruce & Walnut Acoustic Soundbox Rising Diagonally!
+    const soundbox = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.48, 4.15, 12), woodMat);
+    soundbox.rotation.z = -0.52;
+    soundbox.position.set(0.55, 2.02, 0);
+    harp.add(soundbox);
+    const soundTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.49, 0.16, 12), goldMat);
+    soundTrim.rotation.z = -0.52;
+    soundTrim.position.set(1.52, 3.72, 0);
+    harp.add(soundTrim);
+
+    // Iconic S-Curved Harmonic Arch Neck Connecting Crown to Soundbox Knee!
+    const neckCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.42, 5.05, 0),
+      new THREE.Vector3(-0.35, 4.55, 0),
+      new THREE.Vector3(0.65, 3.65, 0),
+      new THREE.Vector3(1.56, 3.78, 0),
+    ]);
+    harp.add(new THREE.Mesh(new THREE.TubeGeometry(neckCurve, 36, 0.13, 12, false), goldMat));
+
+    // 22 Shimmering Acoustic Strings Spanning From Harmonic Neck Down to Soundboard!
+    const strings = [];
+    for (let s = 0; s < 22; s++) {
+      const u = 0.08 + (s / 21) * 0.84;
+      const topPt = neckCurve.getPoint(u);
+      const botX = -0.35 + u * 1.68;
+      const botY = 0.62 + u * 2.68;
+      const len = Math.hypot(topPt.x - botX, topPt.y - botY);
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, len, 6), stringMat);
+      st.position.set((topPt.x + botX) / 2, (topPt.y + botY) / 2, 0);
+      st.rotation.z = Math.atan2(botX - topPt.x, topPt.y - botY);
+      harp.add(st);
+      strings.push({ mesh: st, idx: s });
+    }
+
+    function applyEdition(ed) {
+      goldMat.color.setHex(ed.gold);
+      woodMat.color.setHex(ed.wood);
+    }
+    
+    const CAMS = {
+      hero: { pos: [9.8, 4.8, 10.6], look: [-1.8, 2.7, 0] },
+      crown: { pos: [2.4, 5.6, 5.2], look: [-3.8, 4.8, 0] },
+      strings: { pos: [3.4, 3.4, 5.4], look: [-2.8, 2.9, 0] },
+    };
+    const EDS = {
+      gold: { gold: 0xe6be68, wood: 0x5c341f },
+      ebony: { gold: 0xe2e8f0, wood: 0x18181b },
+      rosewood: { gold: 0xf59e0b, wood: 0x7c2d12 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) {
+        harp.rotation.y = Math.sin(t * 0.45) * 0.25;
+        strings.forEach((s) => {
+          s.mesh.position.z = Math.sin(t * 8.0 - s.idx * 0.42) * 0.025;
+        });
+      }
+      haloGlow.emissiveIntensity = mode2 ? 2.2 : 0.55;
+      spotPt.intensity = mode2 ? 4.6 : 1.5;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
