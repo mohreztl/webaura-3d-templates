@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ATLAS R4 · Reusable Orbital Launch Tower — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #080c14; --panel: rgba(12, 18, 30, 0.84); --border: rgba(249, 115, 22, 0.28); --text: #f8fafc; --muted: #cbd5e1; --accent: #f97316; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 22%, #1d2c44 0%, #0b1220 56%, #050810 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(249, 115, 22, 0.16); color: var(--text); border-color: rgba(249, 115, 22, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(249, 115, 22, 0.16); border-color: rgba(249, 115, 22, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(249, 115, 22, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #f97316 0%, #38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">ATLAS R4</span>
+      <span class="brand-tag" data-i18n="brandTag">HEAVY-LIFT LAUNCH · 150T TO LEO</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Pad 3/4</button><button class="cam-btn" data-cam="arms" data-i18n="cam2">Catch Arms</button><button class="cam-btn" data-cam="base" data-i18n="cam3">Raptor Base</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">ORBITAL INFRASTRUCTURE · FULL REUSE</div>
+    <h1 data-i18n-html="headline">Reusable <em>Orbital</em> Launch Tower</h1>
+    <p class="lede" data-i18n="lede">Stainless-steel two-stage reusable methalox heavy-lift launch vehicle mounted on an orbital launch ring beside a lattice steel catch tower with mechanical arms and LOX vents.</p>
+    <div class="section-head"><span data-i18n="secOps">Countdown Control</span><span>T-00:08:40</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">LOX Cryo Venting: ON</button>
+      <button class="op-btn active" id="btnMode2">Catch Arms Clamp: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Vehicle Hull</span><span id="edName">304L Stainless</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="stainless"><span class="swatch-dot" style="background:#e2e8f0"></span><span data-i18n="ed1">304L Stainless</span></button><button class="swatch" data-ed="lunar"><span class="swatch-dot" style="background:#fef3c7"></span><span data-i18n="ed2">Lunar Ceramic</span></button><button class="swatch" data-ed="carbon"><span class="swatch-dot" style="background:#475569"></span><span data-i18n="ed3">Stealth Carbon</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Payload LEO</div><div class="m-v">150 Ton</div></div><div><div class="m-k" data-i18n="m2k">Height</div><div class="m-v">121 m</div></div><div><div class="m-k" data-i18n="m3k">Propellant</div><div class="m-v">Methalox</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Aerospace 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle LOX cryo venting & tower catch arms</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"HEAVY-LIFT LAUNCH · 150T TO LEO","cam1":"Pad 3/4","cam2":"Catch Arms","cam3":"Raptor Base","eyebrow":"ORBITAL INFRASTRUCTURE · FULL REUSE","headline":"Reusable <em>Orbital</em> Launch Tower","lede":"Stainless-steel two-stage reusable methalox heavy-lift launch vehicle mounted on an orbital launch ring beside a lattice steel catch tower with mechanical arms and LOX vents.","secOps":"Countdown Control","btn1On":"LOX Cryo Venting: ON","btn1Off":"LOX Cryo Venting: T-0","btn2On":"Catch Arms Clamp: ON","btn2Off":"Catch Arms Clamp: OPEN","secEd":"Vehicle Hull","ed1":"304L Stainless","ed2":"Lunar Ceramic","ed3":"Stealth Carbon","m1k":"Payload LEO","m2k":"Height","m3k":"Propellant","cta":"Commission Aerospace 3D Twin →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle LOX cryo venting & tower catch arms"},"fa":{"dir":"rtl","brandTag":"پرتابگر سنگین چندبارمصرف · ۱۵۰ تن به مدار","cam1":"سکوی پرتاب","cam2":"بازوی گیرنده","cam3":"موتور متان","eyebrow":"زیرساخت فضایی · بازگشت کامل بوستر","headline":"سکوی پرتاب <em>مداری</em> چندبارمصرف","lede":"پرتابگر فوق‌سنگین دمرحله‌ای استیل ضدزنگ با سوخت متالوکس روی سکوی پرتاب در کنار برج شبکه‌ای مجهز به بازوهای مکانیکی گیرنده بوستر و بخار اکسیژن مایع.","secOps":"کنترل شمارش معکوس","btn1On":"تخلیه بخار LOX: فعال","btn1Off":"تخلیه بخار LOX: پرتاب","btn2On":"بازوهای گیرنده: بسته","btn2Off":"بازوهای گیرنده: باز","secEd":"بدنه پرتابگر","ed1":"استیل 304L","ed2":"سرامیک ماه","ed3":"کربن تیره","m1k":"محموله LEO","m2k":"ارتفاع کل","m3k":"پیشران","cta":"سفارش دوقلوی سه‌بعدی هوافضا ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · بخار کرایو و بازوی برج را تست کنید"},"ar":{"dir":"rtl","brandTag":"صاروخ مداري ثقيل قابل لإعادة الاستخدام 150 طناً","cam1":"منصة الإطلاق","cam2":"أذرع الالتقاط","cam3":"المحركات","eyebrow":"البنية التحتية الفضائية · إعادة استخدام كاملة","headline":"برج الإطلاق <em>المداري</em> الثقيل","lede":"صاروخ مداري ثقيل من مرحلتين من الفولاذ المقاوم للصدأ على حلقة إطلاق بجوار برج التقاط شبكي بأذرع ميكانيكية متحركة وأبخرة الأكسجين السائل.","secOps":"تحكم الإطلاق","btn1On":"بخار الأكسجين LOX: نشط","btn1Off":"بخار الأكسجين LOX: إغلاق","btn2On":"أذرع الالتقاط: مغلقة","btn2Off":"أذرع الالتقاط: مفتوحة","secEd":"بدن الصاروخ","ed1":"فولاذ 304L","ed2":"خزف قمري","ed3":"كربون داكن","m1k":"الحمولة LEO","m2k":"الارتفاع","m3k":"الوقود","cta":"اطلب نموذجاً لقطاع الفضاء ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · اختبر بخار الأكسجين السائل وأذرع الالتقاط"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x090d16, 0.017);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(11.6, 6.6, 15.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.35, 4.6, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 5.6;
+    controls.maxDistance = 30;
+
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.78));
+    const sun = new THREE.DirectionalLight(0xfff7ed, 2.55);
+    sun.position.set(12, 18, 12);
+    scene.add(sun);
+    const engineWarm = new THREE.PointLight(0xf97316, 3.0, 14);
+    engineWarm.position.set(-1.2, 1.4, 2.0);
+    scene.add(engineWarm);
+
+    const apron = new THREE.Mesh(
+      new THREE.CylinderGeometry(14, 14.4, 0.3, 64),
+      new THREE.MeshStandardMaterial({ color: 0x1c212b, roughness: 0.78, metalness: 0.14 })
+    );
+    apron.position.y = -0.15;
+    scene.add(apron);
+
+    const pad = new THREE.Group();
+    pad.position.set(-2.25, 0, 0);
+    scene.add(pad);
+
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, emissive: 0x334155, emissiveIntensity: 0.16, metalness: 0.65, roughness: 0.22 });
+    const heatShieldMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.35, roughness: 0.55 });
+    const towerMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.56, roughness: 0.36 });
+    const armMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x9a3412, emissiveIntensity: 0.2, metalness: 0.48, roughness: 0.3 });
+
+    // Elevated Orbital Launch Mount Table on 6 Heavy Concrete Legs + 7 Glowing Raptor Engine Bells (+X)
+    const tableRing = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.26, 12, 36), towerMat);
+    tableRing.rotation.x = Math.PI / 2;
+    tableRing.position.set(1.25, 1.55, 0);
+    pad.add(tableRing);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 1.6, 10), towerMat);
+      leg.position.set(1.25 + Math.cos(a) * 1.42, 0.78, Math.sin(a) * 1.42);
+      pad.add(leg);
+    }
+    const bellMat = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0xf97316, emissiveIntensity: 0.75, metalness: 0.75, roughness: 0.28 });
+    for (let e = 0; e < 7; e++) {
+      const r = e === 0 ? 0 : 0.42;
+      const ea = (e / 6) * Math.PI * 2;
+      const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.17, 0.42, 12), bellMat);
+      bell.position.set(1.25 + Math.cos(ea) * r, 1.48, Math.sin(ea) * r);
+      pad.add(bell);
+    }
+    const flameCore = new THREE.Mesh(
+      new THREE.ConeGeometry(0.62, 1.15, 20),
+      new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.34 })
+    );
+    flameCore.rotation.x = Math.PI;
+    flameCore.position.set(1.25, 0.82, 0);
+    pad.add(flameCore);
+
+    // Two-Stage Reusable Heavy-Lift Methalox Rocket Standing on Orbital Mount!
+    const booster = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 4.95, 32), steelMat);
+    booster.position.set(1.25, 4.18, 0);
+    pad.add(booster);
+    // Hot-staging interstage ring & 4 Grid Fins
+    const interstage = new THREE.Mesh(new THREE.CylinderGeometry(0.71, 0.71, 0.34, 24), heatShieldMat);
+    interstage.position.set(1.25, 6.72, 0);
+    pad.add(interstage);
+    for (let g = 0; g < 4; g++) {
+      const a = (g / 4) * Math.PI * 2 + Math.PI / 4;
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.42), heatShieldMat);
+      fin.position.set(1.25 + Math.cos(a) * 0.85, 6.32, Math.sin(a) * 0.85);
+      fin.rotation.y = -a;
+      pad.add(fin);
+    }
+    // Upper Reusable Spacecraft + Ogive Nose + Forward & Aft Aero Flaps
+    const shipBody = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.68, 2.35, 32), steelMat);
+    shipBody.position.set(1.25, 8.05, 0);
+    pad.add(shipBody);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.66, 1.45, 32), steelMat);
+    nose.position.set(1.25, 9.95, 0);
+    pad.add(nose);
+    [-0.78, 0.78].forEach((fz) => {
+      const aftFlap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.96, 0.38), heatShieldMat);
+      aftFlap.position.set(1.25, 7.52, fz);
+      pad.add(aftFlap);
+      const fwdFlap = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.56, 0.30), heatShieldMat);
+      fwdFlap.position.set(1.25, 9.48, fz * 0.82);
+      pad.add(fwdFlap);
+    });
+
+    // Monumental Open-Lattice Steel Catch Tower With Diagonal X-Truss Bracing (-X side) + Articulated Catch Arms!
+    const tCols = [[-2.45, -0.88], [-0.95, -0.88], [-2.45, 0.88], [-0.95, 0.88]];
+    tCols.forEach(([tx, tz]) => {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.18, 10.8, 0.18), towerMat);
+      col.position.set(tx, 5.4, tz);
+      pad.add(col);
+    });
+    const trussMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.62, roughness: 0.34 });
+    for (let ly = 1.2; ly <= 10.2; ly += 1.5) {
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.10, 1.88), towerMat);
+      frame.position.set(-1.7, ly, 0);
+      pad.add(frame);
+      if (ly < 10.0) {
+        // Front & Back Diagonal X-Bracing Members
+        [-0.88, 0.88].forEach((tz) => {
+          const d1 = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.065, 0.065), trussMat);
+          d1.position.set(-1.7, ly + 0.75, tz);
+          d1.rotation.z = 0.76;
+          pad.add(d1);
+          const d2 = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.065, 0.065), trussMat);
+          d2.position.set(-1.7, ly + 0.75, tz);
+          d2.rotation.z = -0.76;
+          pad.add(d2);
+        });
+      }
+    }
+    // Glowing Cyan Ship Quick-Disconnect (QD) Umbilical Arm
+    const qdArm = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.14, 0.18), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.75 }));
+    qdArm.position.set(-0.22, 8.05, 0);
+    pad.add(qdArm);
+    // Articulated Orange Mechanical Catch Arms Cleanly Cradling Booster Exterior (z = +/- 0.94)
+    const armL = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.24, 0.20), armMat);
+    armL.position.set(0.35, 6.45, 0.94);
+    pad.add(armL);
+    const armR = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.24, 0.20), armMat);
+    armR.position.set(0.35, 6.45, -0.94);
+    pad.add(armR);
+
+    // Cryogenic LOX Vapor Plumes Venting Gently From Booster
+    const vapors = [];
+    for (let v = 0; v < 8; v++) {
+      const puff = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.35 })
+      );
+      pad.add(puff);
+      vapors.push({ mesh: puff, phase: v / 8 });
+    }
+
+    function applyEdition(ed) {
+      steelMat.color.setHex(ed.hull);
+    }
+    
+    const CAMS = {
+      hero: { pos: [11.6, 6.6, 15.2], look: [-1.35, 4.6, 0] },
+      arms: { pos: [4.8, 7.6, 6.6], look: [-1.5, 6.5, 0] },
+      base: { pos: [5.4, 2.4, 6.2], look: [-1.0, 2.0, 0] },
+    };
+    const EDS = {
+      stainless: { hull: 0xe2e8f0 },
+      lunar: { hull: 0xfef3c7 },
+      carbon: { hull: 0x475569 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      const aSpread = mode2 ? 0.0 : 0.32;
+      armL.rotation.y += (-aSpread - armL.rotation.y) * 0.06;
+      armR.rotation.y += (aSpread - armR.rotation.y) * 0.06;
+      vapors.forEach((vp) => {
+        vp.mesh.visible = mode1;
+        if (mode1) {
+          const p = (t * 0.55 + vp.phase) % 1;
+          vp.mesh.position.set(1.95 + p * 1.9, 5.15 - p * 0.55, Math.sin(t + vp.phase * 6) * 0.22);
+          vp.mesh.scale.setScalar(0.6 + p * 1.8);
+          vp.mesh.material.opacity = (1 - p) * 0.38;
+        }
+      });
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
