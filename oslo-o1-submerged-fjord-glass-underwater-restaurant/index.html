@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oslo O1 — Submerged Fjord Underwater Restaurant | WebAura 3D Lab #271</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #041118; --panel: rgba(6, 20, 29, 0.82); --border: rgba(45, 212, 191, 0.30); --text: #edf9f7; --muted: #8eb5b8; --accent: #2dd4bf; --cyan: #fbbf24; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 30% 24%, #0c3542 0%, #051620 52%, #02080d 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(45, 212, 191, 0.16); color: var(--text); border-color: rgba(45, 212, 191, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(45, 212, 191, 0.16); border-color: rgba(45, 212, 191, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(45, 212, 191, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #2dd4bf 0%, #fbbf24 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">OSLO O1</span>
+      <span class="brand-tag" data-i18n="brandTag">NORDIC HOSPITALITY · -5.5M SUBMERGED DINING</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Fjord Cutaway</button><button class="cam-btn" data-cam="hall" data-i18n="cam2">Dining Window</button><button class="cam-btn" data-cam="shore" data-i18n="cam3">Entry Bridge</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">HOSPITALITY ARCHITECTURE 3D LAB</div>
+    <h1 data-i18n-html="headline">Submerged Fjord <em>Underwater</em> Dining</h1>
+    <p class="lede" data-i18n="lede">Monolithic angled marine-concrete Michelin restaurant plunging five meters beneath North Sea waters with warm oak interior ribs and panoramic acrylic ocean wall.</p>
+    <div class="section-head"><span data-i18n="secOps">MARINE AMBIENCE</span><span>-5.5M DEPTH · 40 SEATS</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Bioluminescent Tide: ON</button>
+      <button class="op-btn active" id="btnMode2">Oak Dining Glow: WARM</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">MONOLITH FINISH</span><span id="edName">NORDIC BASALT</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="basalt"><span class="swatch-dot" style="background:#505d6b"></span><span data-i18n="ed1">Nordic Basalt</span></button><button class="swatch" data-ed="limestone"><span class="swatch-dot" style="background:#9aa5a8"></span><span data-i18n="ed2">Fjord Stone</span></button><button class="swatch" data-ed="timber"><span class="swatch-dot" style="background:#7c583c"></span><span data-i18n="ed3">Smoked Oak</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">DEPTH</div><div class="m-v">-5.5 Meters</div></div><div><div class="m-k" data-i18n="m2">ACRYLIC</div><div class="m-v">36 cm Thick</div></div><div><div class="m-k" data-i18n="m3">SEATING</div><div class="m-v">40 Guests</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Hospitality 3D Experience →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit underwater dining monolith · Scroll to zoom</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"brandTag":"NORDIC HOSPITALITY · -5.5M SUBMERGED DINING","cam1":"Fjord Cutaway","cam2":"Dining Window","cam3":"Entry Bridge","eyebrow":"HOSPITALITY ARCHITECTURE 3D LAB","headline":"Submerged Fjord <em>Underwater</em> Dining","lede":"Monolithic angled marine-concrete Michelin restaurant plunging five meters beneath North Sea waters with warm oak interior ribs and panoramic acrylic ocean wall.","secOps":"MARINE AMBIENCE","b1On":"Bioluminescent Tide: ON","b1Off":"Bioluminescent Tide: CALM","b2On":"Oak Dining Glow: WARM","b2Off":"Oak Dining Glow: DIM","secEd":"MONOLITH FINISH","ed1":"Nordic Basalt","ed2":"Fjord Stone","ed3":"Smoked Oak","m1":"DEPTH","m2":"ACRYLIC","m3":"SEATING","cta":"Commission Hospitality 3D Experience →","hint":"Drag to orbit underwater dining monolith · Scroll to zoom"},"fa":{"brandTag":"ضیافت نوردیک · رستوران زیرآبی عمق ۵.۵ متر","cam1":"مقطع فیورد","cam2":"پنجره اقیانوس","cam3":"پل ورودی","eyebrow":"لابراتوار سه‌بعدی معماری ضیافت","headline":"رستوران زیرآبی <em>فیورد</em> اسلو","lede":"مونولیت بتنی مایل با فضای داخلی چوب بلوط گرم و دیوار آکریلیک ۳۶ سانتی‌متری که ۵.۵ متر زیر آب‌های دریای شمال فرو رفته است.","secOps":"فضاسازی دریایی","b1On":"نور بیولومینسانس: فعال","b1Off":"نور بیولومینسانس: آرام","b2On":"نور گرم سالن: روشن","b2Off":"نور گرم سالن: ملایم","secEd":"متریال پوسته","ed1":"بازالت نوردیک","ed2":"سنگ فیورد","ed3":"بلوط دودی","m1":"عمق","m2":"آکریلیک","m3":"ظرفیت","cta":"سفارش تجربه سه‌بعدی ضیافت ←","hint":"برای چرخش پیرامون رستوران بکشید · اسکرول برای بزرگ‌نمایی"},"ar":{"brandTag":"ضيافة نوردية · مطعم مغمور بعمق ٥.٥ متر","cam1":"مقطع الفيورد","cam2":"نافذة البحر","cam3":"جسر المدخل","eyebrow":"مختبر عمارة الضيافة ثلاثي الأبعاد","headline":"مطعم <em>الفيورد المغمور</em> أوسلو","lede":"كتلة خرسانية بحرية مائلة تنغمس خمسة أمتار تحت مياه بحر الشمال مع أضلاع بلوط دافئة وجدار أكريليك بانورامي.","secOps":"أجواء البحر","b1On":"التوهج البحري: نشط","b1Off":"التوهج البحري: هادئ","b2On":"إضاءة الصالة: دافئ","b2Off":"إضاءة الصالة: خافت","secEd":"تشطيب الكتلة","ed1":"بازلت نوردي","ed2":"حجر الفيورد","ed3":"بلوط مدخن","m1":"العمق","m2":"الأكريليك","m3":"المقاعد","cta":"اطلب تجربة ضيافة ثلاثية الأبعاد ←","hint":"اسحب للدوران حول المطعم · مرر للتكبير"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x04121a, 0.025);
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(10.4, 4.6, 12.6);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    document.getElementById('stage').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(1.0, 0.8, 0);
+    controls.minDistance = 6.5;
+    controls.maxDistance = 24;
+
+    scene.add(new THREE.AmbientLight(0x5299a8, 0.88));
+    const seaKey = new THREE.DirectionalLight(0x99f6e4, 2.0);
+    seaKey.position.set(8, 14, 10);
+    scene.add(seaKey);
+    const warmDining = new THREE.PointLight(0xffb454, 6.2, 14);
+    warmDining.position.set(0.4, -0.3, 0.5);
+    scene.add(warmDining);
+
+    const root = new THREE.Group();
+    root.position.set(-1.35, 0.25, 0);
+    scene.add(root);
+
+    // Cutaway ocean volume block + glowing surface meniscus
+    const waterBlock = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.2, 7.6, 3.2, 48),
+      new THREE.MeshPhysicalMaterial({ color: 0x0b5563, roughness: 0.14, metalness: 0.12, transparent: true, opacity: 0.42, clearcoat: 1 })
+    );
+    waterBlock.position.y = -1.6;
+    root.add(waterBlock);
+    const meniscus = new THREE.Mesh(
+      new THREE.TorusGeometry(7.2, 0.055, 12, 64),
+      new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x2dd4bf, emissiveIntensity: 1.4 })
+    );
+    meniscus.rotation.x = Math.PI / 2;
+    meniscus.position.y = 0.0;
+    root.add(meniscus);
+
+    // Seabed floor disc
+    const seabed = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.6, 7.8, 0.35, 48),
+      new THREE.MeshStandardMaterial({ color: 0x0b1a22, roughness: 0.9 })
+    );
+    seabed.position.y = -3.35;
+    root.add(seabed);
+
+    // Shoreline granite outcrop on left
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x273642, roughness: 0.82, metalness: 0.12 });
+    const shore = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3.8, 4.4, 7), rockMat);
+    shore.position.set(-4.2, -0.9, -0.4);
+    root.add(shore);
+
+    // Angled monolithic architectural restaurant plunging into water
+    const shellMat = new THREE.MeshStandardMaterial({ color: 0x556473, roughness: 0.55, metalness: 0.22 });
+    const oakGlowMat = new THREE.MeshStandardMaterial({ color: 0xffd394, emissive: 0xff9b38, emissiveIntensity: 2.2, roughness: 0.3 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x18232d, metalness: 0.8, roughness: 0.28 });
+
+    const monolith = new THREE.Group();
+    monolith.position.set(-0.3, 0.1, 0);
+    monolith.rotation.z = -0.38;
+    root.add(monolith);
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(8.2, 2.35, 3.4), shellMat);
+    monolith.add(body);
+
+    // Recessed glowing oak dining hall + acrylic panoramic underwater viewing wall at deep end
+    const warmWindow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.65, 2.75), oakGlowMat);
+    warmWindow.position.set(4.12, -0.05, 0);
+    monolith.add(warmWindow);
+    const windowFrame = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.85, 2.95), trimMat);
+    windowFrame.position.set(4.08, -0.05, 0);
+    monolith.add(windowFrame);
+
+    // Side clerestory illuminated oak strips along submerged hall
+    for (const sz of [-1.72, 1.72]) {
+      const sideGlow = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.72, 0.06), oakGlowMat);
+      sideGlow.position.set(1.4, -0.1, sz);
+      monolith.add(sideGlow);
+      for (let rx = -0.6; rx <= 3.4; rx += 0.8) {
+        const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.84, 0.11), trimMat);
+        mullion.position.set(rx, -0.1, sz);
+        monolith.add(mullion);
+      }
+    }
+
+    // Above-water timber entrance portal + timber walkway bridge from granite shore
+    const entryGlow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.45, 2.2), oakGlowMat);
+    entryGlow.position.set(-4.12, 0.1, 0);
+    monolith.add(entryGlow);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 1.45), new THREE.MeshStandardMaterial({ color: 0x8b6240, roughness: 0.65 }));
+    bridge.position.set(-4.35, 1.52, -0.2);
+    root.add(bridge);
+
+    // Floating bioluminescent marine plankton particles inside cutaway water
+    const moteGeo = new THREE.BufferGeometry();
+    const motePos = [];
+    for (let i = 0; i < 160; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 1.6 + Math.random() * 5.2;
+      motePos.push(Math.cos(a) * r, -0.3 - Math.random() * 2.6, Math.sin(a) * r);
+    }
+    moteGeo.setAttribute('position', new THREE.Float32BufferAttribute(motePos, 3));
+    const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: 0x5eead4, size: 0.14, transparent: true, opacity: 0.85 }));
+    root.add(motes);
+
+    function applyEditionMaterials(e) {
+      shellMat.color.setHex(e.shell);
+      shellMat.roughness = e.rough;
+    }
+
+    
+    const CAMS = { hero: { pos: [10.4, 4.6, 12.6], look: [0.3, 0.3, 0] }, hall: { pos: [6.8, -0.8, 5.2], look: [1.5, -1.1, 0] }, shore: { pos: [-7.5, 4.2, 8.2], look: [-2.4, 1.2, 0] } };
+    const EDS = { basalt: { name: 'NORDIC BASALT', shell: 0x556473, rough: 0.55 }, limestone: { name: 'FJORD STONE', shell: 0xa2adb0, rough: 0.62 }, timber: { name: 'SMOKED OAK', shell: 0x7c583c, rough: 0.58 } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTargetPos = null, camTargetLook = null;
+
+    function applyEd(id) {
+      currentEd = id;
+      const e = EDS[id];
+      if (!e) return;
+      applyEditionMaterials(e);
+      document.getElementById('edName').textContent = e.name;
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.ed === id));
+    }
+
+    function applyLang(l) {
+      lang = l;
+      const d = I18N[l] || I18N.en;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const k = el.dataset.i18nHtml;
+        if (d[k]) el.innerHTML = d[k];
+      });
+      document.getElementById('btnMode1').textContent = mode1 ? d.b1On : d.b1Off;
+      document.getElementById('btnMode2').textContent = mode2 ? d.b2On : d.b2Off;
+      document.getElementById('ctaLink').href = 'https://webaura.site/' + l + '/book?scope=3d-web';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CAMS[btn.dataset.cam];
+        if (!c) return;
+        camTargetPos = new THREE.Vector3(...c.pos);
+        camTargetLook = new THREE.Vector3(...c.look);
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyEd(btn.dataset.ed)));
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+    document.getElementById('btnMode1').addEventListener('click', () => {
+      mode1 = !mode1;
+      document.getElementById('btnMode1').classList.toggle('active', mode1);
+      applyLang(lang);
+    });
+    document.getElementById('btnMode2').addEventListener('click', () => {
+      mode2 = !mode2;
+      document.getElementById('btnMode2').classList.toggle('active', mode2);
+      applyLang(lang);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    applyEd(currentEd);
+    applyLang('en');
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.05) { camTargetPos = null; camTargetLook = null; }
+      }
+      
+      motes.rotation.y = t * (mode1 ? 0.18 : 0.03);
+      motes.material.opacity = mode1 ? 0.72 + Math.sin(t * 2.2) * 0.2 : 0.18;
+      meniscus.material.emissiveIntensity = mode1 ? 1.4 + Math.sin(t * 2.5) * 0.35 : 0.5;
+      warmDining.intensity = mode2 ? 6.2 + Math.sin(t * 1.8) * 0.4 : 1.8;
+      oakGlowMat.emissiveIntensity = mode2 ? 2.2 : 0.6;
+      
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+  
+  
+  </script>
+</body>
+</html>
