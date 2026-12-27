@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HALCYON V4 · Cantilevered Desert Infinity Dune Villa — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #140e0b; --panel: rgba(24, 17, 13, 0.84); --border: rgba(245, 158, 11, 0.28); --text: #fffbeb; --muted: #e7e5e4; --accent: #f59e0b; --cyan: #22d3ee; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 40% 24%, #36241a 0%, #19110d 56%, #0c0806 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(245, 158, 11, 0.16); color: var(--text); border-color: rgba(245, 158, 11, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(245, 158, 11, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #f59e0b 0%, #22d3ee 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">HALCYON V4</span>
+      <span class="brand-tag" data-i18n="brandTag">DESERT ARCHITECTURE · INFINITY DUNE VILLA</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Dune 3/4</button><button class="cam-btn" data-cam="pool" data-i18n="cam2">Infinity Pool</button><button class="cam-btn" data-cam="mashrabiya" data-i18n="cam3">Mashrabiya</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">ARABIAN SANCTUARY · CANTILEVERED LIVING</div>
+    <h1 data-i18n-html="headline">Cantilevered <em>Desert</em> Dune Villa</h1>
+    <p class="lede" data-i18n="lede">Sculpted desert-sandstone cantilevered pavilion floating over contoured golden dunes with a shimmering twilight infinity pool, bronze mashrabiya sun-screens, and glowing glass gallery.</p>
+    <div class="section-head"><span data-i18n="secOps">Villa Ambience</span><span>TWILIGHT MODE</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Twilight Lanterns: ON</button>
+      <button class="op-btn active" id="btnMode2">Pool Shimmer: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Stone Finish</span><span id="edName">Omani Sandstone</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="sandstone"><span class="swatch-dot" style="background:#d6b892"></span><span data-i18n="ed1">Omani Sandstone</span></button><button class="swatch" data-ed="travertine"><span class="swatch-dot" style="background:#f1ece1"></span><span data-i18n="ed2">Ivory Travertine</span></button><button class="swatch" data-ed="basalt"><span class="swatch-dot" style="background:#475569"></span><span data-i18n="ed3">Basalt Noir</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Cantilever</div><div class="m-v">14.5 m</div></div><div><div class="m-k" data-i18n="m2k">Living Area</div><div class="m-v">920 m²</div></div><div><div class="m-k" data-i18n="m3k">Pool Length</div><div class="m-v">26 m</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Luxury Real Estate 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle twilight villa lanterns & stone finish</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"DESERT ARCHITECTURE · INFINITY DUNE VILLA","cam1":"Dune 3/4","cam2":"Infinity Pool","cam3":"Mashrabiya","eyebrow":"ARABIAN SANCTUARY · CANTILEVERED LIVING","headline":"Cantilevered <em>Desert</em> Dune Villa","lede":"Sculpted desert-sandstone cantilevered pavilion floating over contoured golden dunes with a shimmering twilight infinity pool, bronze mashrabiya sun-screens, and glowing glass gallery.","secOps":"Villa Ambience","btn1On":"Twilight Lanterns: ON","btn1Off":"Twilight Lanterns: DUSK","btn2On":"Pool Shimmer: ON","btn2Off":"Pool Shimmer: STILL","secEd":"Stone Finish","ed1":"Omani Sandstone","ed2":"Ivory Travertine","ed3":"Basalt Noir","m1k":"Cantilever","m2k":"Living Area","m3k":"Pool Length","cta":"Commission Luxury Real Estate 3D Twin →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle twilight villa lanterns & stone finish"},"fa":{"dir":"rtl","brandTag":"معماری کویری لوکس · ویلای کنسولی تپه‌شنی","cam1":"نمای ویلا","cam2":"استخر بی‌نهایت","cam3":"مشربیه برنزی","eyebrow":"اقامتگاه کویری خلیج فارس · سازه کنسولی","headline":"ویلای کنسولی <em>کویری</em> هالسیون","lede":"پاویون کنسولی سنگ ماسه معلق بر فراز تپه‌های شنی طلایی با استخر بی‌نهایت فیروزه‌ای، شبکه‌های سایه‌بان مشربیه برنزی و گالری تمام‌شیشه نورپردازی‌شده.","secOps":"نورپردازی ویلا","btn1On":"نور شبانه ویلا: روشن","btn1Off":"نور شبانه ویلا: غروب","btn2On":"درخشش استخر: فعال","btn2Off":"درخشش استخر: آرام","secEd":"سنگ نما","ed1":"ماسه عمانی","ed2":"تراورتن عاجی","ed3":"بازالت مشکی","m1k":"دهانه کنسول","m2k":"زیربنا","m3k":"طول استخر","cta":"سفارش تور سه‌بعدی املاک لوکس ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · نورپردازی شب و سنگ نما را تغییر دهید"},"ar":{"dir":"rtl","brandTag":"عمارة صحراوية فاخرة · فيلا كابولية","cam1":"الفيلا","cam2":"مسبح إنفينيتي","cam3":"المشربية","eyebrow":"ملاذ صحراوي خليجي · تصميم كابولي","headline":"فيلا <em>الصحراء</em> الكابولية الفاخرة","lede":"جناح معماري من الحجر الرملي معلق فوق الكثبان الذهبية مع مسبح إنفينيتي فيروزي وشاشات مشربية برونزية وواجهات زجاجية مضيئة بدفء الغسق.","secOps":"أجواء الفيلا","btn1On":"إضاءة الغسق: نشطة","btn1Off":"إضاءة الغسق: هادئة","btn2On":"تموج المسبح: نشط","btn2Off":"تموج المسبح: ساكن","secEd":"كسوة الحجر","ed1":"رملي عماني","ed2":"ترافرتين عاجي","ed3":"بازلت داكن","m1k":"البروز الكابولي","m2k":"المساحة","m3k":"طول المسبح","cta":"اطلب جولة عقارية ثلاثية الأبعاد ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · اختبر إضاءة الغسق وتبديل الحجر الطبيعي"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x160f0c, 0.019);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 150);
+    camera.position.set(11.6, 5.6, 15.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.6, 1.9, 0);
+    controls.maxPolarAngle = Math.PI * 0.485;
+    controls.minDistance = 5.0;
+    controls.maxDistance = 26;
+
+    scene.add(new THREE.AmbientLight(0xfde68a, 0.72));
+    const dusk = new THREE.DirectionalLight(0xffedd5, 2.35);
+    dusk.position.set(12, 14, 10);
+    scene.add(dusk);
+    const villaWarm = new THREE.PointLight(0xf59e0b, 3.8, 18);
+    villaWarm.position.set(-2.2, 2.8, 2.2);
+    scene.add(villaWarm);
+    const skyRim = new THREE.DirectionalLight(0x38bdf8, 0.95);
+    skyRim.position.set(-12, 8, -10);
+    scene.add(skyRim);
+
+    // Sculpted Matte Golden Desert Dune Terrain (zero plastic glare!)
+    const duneGeo = new THREE.PlaneGeometry(46, 36, 48, 38);
+    duneGeo.rotateX(-Math.PI / 2);
+    const dPos = duneGeo.attributes.position;
+    for (let i = 0; i < dPos.count; i++) {
+      const dx = dPos.getX(i);
+      const dz = dPos.getZ(i);
+      const wave = Math.sin(dx * 0.24 + dz * 0.14) * 0.55 + Math.cos(dz * 0.28 - dx * 0.1) * 0.35;
+      const dist = Math.hypot(dx + 2.2, dz);
+      const flatten = Math.min(1, Math.max(0, (dist - 4.8) / 4.5));
+      dPos.setY(i, wave * flatten - 0.1);
+    }
+    duneGeo.computeVertexNormals();
+    scene.add(new THREE.Mesh(
+      duneGeo,
+      new THREE.MeshStandardMaterial({ color: 0x7c5334, roughness: 0.92, metalness: 0.02 })
+    ));
+
+    const villa = new THREE.Group();
+    villa.position.set(-3.15, 0, 0);
+    scene.add(villa);
+
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xd6b892, emissive: 0x451a03, emissiveIntensity: 0.1, roughness: 0.72, metalness: 0.08 });
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xb45309, emissive: 0x78350f, emissiveIntensity: 0.2, metalness: 0.65, roughness: 0.26 });
+    const glowGlassMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 1.75, roughness: 0.15 });
+    const poolMat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x0e7490, emissiveIntensity: 0.65, roughness: 0.28, metalness: 0.3 });
+
+    // Lower Anchored Stone Plinth + Cantilevered Terrace Deck
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.35, 5.2), stoneMat);
+    plinth.position.set(-1.1, 0.62, -0.35);
+    villa.add(plinth);
+
+    const terrace = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.34, 6.2), stoneMat);
+    terrace.position.set(0.2, 1.38, 0.2);
+    villa.add(terrace);
+
+    // Shimmering Cantilevered Turquoise Infinity Pool along Front Edge (+Z)
+    const poolBasin = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.24, 2.2), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 }));
+    poolBasin.position.set(1.5, 1.48, 2.15);
+    villa.add(poolBasin);
+    const poolWater = new THREE.Mesh(new THREE.BoxGeometry(6.15, 0.08, 1.98), poolMat);
+    poolWater.position.set(1.5, 1.60, 2.15);
+    villa.add(poolWater);
+
+    // Dramatic Upper Cantilevered Glass Pavilion Floating 4m Out Over Dune
+    const upperFloor = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.36, 4.4), stoneMat);
+    upperFloor.position.set(0.65, 1.72, -0.8);
+    villa.add(upperFloor);
+    const upperRoof = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.42, 5.2), stoneMat);
+    upperRoof.position.set(0.85, 4.18, -0.65);
+    villa.add(upperRoof);
+
+    // Warm Glowing Floor-to-Ceiling Panoramic Living Gallery
+    const glassCore = new THREE.Mesh(new THREE.BoxGeometry(7.6, 2.15, 3.6), glowGlassMat);
+    glassCore.position.set(0.55, 2.96, -0.8);
+    villa.add(glassCore);
+
+    // Architectural Bronze Mashrabiya Vertical Louver Sun-Screen Blades
+    for (let x = -3.0; x <= 4.1; x += 0.52) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.22, 0.22), bronzeMat);
+      fin.position.set(x, 2.96, 1.04);
+      villa.add(fin);
+    }
+    // Solid Sandstone Privacy Shear Wall on West (-X)
+    const westWall = new THREE.Mesh(new THREE.BoxGeometry(1.45, 2.25, 4.35), stoneMat);
+    westWall.position.set(-3.35, 2.96, -0.8);
+    villa.add(westWall);
+
+    // Rooftop Stargazing Bronze Pergola Frame + Twilight Promenade Lanterns
+    const pergola = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.14, 2.8), bronzeMat);
+    pergola.position.set(-1.2, 5.15, -0.8);
+    villa.add(pergola);
+    [[-3.2, -2.0], [0.8, -2.0], [-3.2, 0.4], [0.8, 0.4]].forEach(([px, pz]) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.88, 10), bronzeMat);
+      post.position.set(px, 4.72, pz);
+      villa.add(post);
+    });
+    [-4.2, -2.4, 4.6].forEach((bx) => {
+      const bollard = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.14), bronzeMat);
+      bollard.position.set(bx, 1.74, 3.08);
+      villa.add(bollard);
+      const glow = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), glowGlassMat);
+      glow.position.set(bx, 1.98, 3.08);
+      villa.add(glow);
+    });
+
+    function applyEdition(ed) {
+      stoneMat.color.setHex(ed.stone);
+    }
+    
+    const CAMS = {
+      hero: { pos: [11.6, 5.6, 15.6], look: [-1.6, 1.9, 0] },
+      pool: { pos: [5.4, 2.8, 7.6], look: [-0.8, 1.7, 1.8] },
+      mashrabiya: { pos: [3.2, 3.3, 6.2], look: [-1.8, 2.9, -0.5] },
+    };
+    const EDS = {
+      sandstone: { stone: 0xd6b892 },
+      travertine: { stone: 0xf1ece1 },
+      basalt: { stone: 0x475569 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      const gTgt = mode1 ? 1.75 : 0.38;
+      glowGlassMat.emissiveIntensity += (gTgt - glowGlassMat.emissiveIntensity) * 0.06;
+      villaWarm.intensity = mode1 ? 3.8 : 0.9;
+      poolMat.emissiveIntensity = mode2 ? 0.65 + Math.sin(t * 2.4) * 0.14 : 0.25;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
