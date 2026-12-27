@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Solaris C3 — Offshore Green-Ammonia Rig | WebAura 3D Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #030e11; --panel: rgba(6, 22, 26, 0.85); --border: rgba(16, 185, 129, 0.36); --text: #ecfdf5; --muted: #94a3b8; --accent: #10b981; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 33% 35%, #0c353d 0%, #051b21 56%, #020a0d 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(16, 185, 129, 0.24); color: var(--text); border-color: rgba(16, 185, 129, 0.65); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(16, 185, 129, 0.24); border-color: rgba(16, 185, 129, 0.65); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(16, 185, 129, 0.24); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #10b981 0%, #38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">SOLARIS C3</span>
+      <span class="brand-tag" data-i18n="brandTag">OFFSHORE NH3 · 250 MW ELECTROLYSIS</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="camHero">Platform 3/4</button><button class="cam-btn" data-cam="tanks" data-i18n="camTanks">Cryo Spheres</button><button class="cam-btn" data-cam="heli" data-i18n="camHeli">Helipad</button><button class="cam-btn" data-cam="top" data-i18n="camTop">Deck Plan</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">OFFSHORE POWER-TO-X · ZERO-CARBON BUNKER</div>
+    <h1 data-i18n-html="headline">Offshore Green <em>Ammonia</em> Rig</h1>
+    <p class="lede" data-i18n="lede">Semi-submersible marine synthesis hub converting 250 MW of offshore wind directly into liquid green ammonia for zero-carbon shipping.</p>
+    <div class="section-head"><span data-i18n="secOps">Synthesis & Flare</span><span>250 MW · 60 FPS</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">PEM Plant: LIVE</button>
+      <button class="op-btn" id="btnMode2">Wave Heave: CALM</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Tank Coating</span><span id="edName">Arctic White</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="arctic"><span class="swatch-dot" style="background:#e2e8f0"></span><span data-i18n="ed1">Arctic White</span></button><button class="swatch" data-ed="emerald"><span class="swatch-dot" style="background:#10b981"></span><span data-i18n="ed2">Marine Emerald</span></button><button class="swatch" data-ed="ochre"><span class="swatch-dot" style="background:#f59e0b"></span><span data-i18n="ed3">Safety Ochre</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Capacity</div><div class="m-v">250 MW</div></div><div><div class="m-k" data-i18n="m2k">NH3 Output</div><div class="m-v">620 t/day</div></div><div><div class="m-k" data-i18n="m3k">Cryo Temp</div><div class="m-v">-33 C</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Energy 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle 250 MW electrolysis flow & sea swell</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"OFFSHORE NH3 · 250 MW ELECTROLYSIS","camHero":"Platform 3/4","camTanks":"Cryo Spheres","camHeli":"Helipad","camTop":"Deck Plan","eyebrow":"OFFSHORE POWER-TO-X · ZERO-CARBON BUNKER","headline":"Offshore Green <em>Ammonia</em> Rig","lede":"Semi-submersible marine synthesis hub converting 250 MW of offshore wind directly into liquid green ammonia for zero-carbon shipping.","secOps":"Synthesis & Flare","btn1On":"PEM Plant: LIVE","btn1Off":"PEM Plant: STANDBY","btn2On":"Wave Heave: SWELL","btn2Off":"Wave Heave: CALM","secEd":"Tank Coating","ed1":"Arctic White","ed2":"Marine Emerald","ed3":"Safety Ochre","m1k":"Capacity","m2k":"NH3 Output","m3k":"Cryo Temp","cta":"Commission Energy 3D Twin →","hint":"Drag to orbit · Scroll to zoom · Toggle 250 MW electrolysis flow & sea swell","ctaHref":"https://webaura.site/en/book?scope=3d-web"},"fa":{"dir":"rtl","brandTag":"آمونیاک سبز فراساحلی · ۲۵۰ مگاوات","camHero":"نمای سکو","camTanks":"مخازن کروی","camHeli":"هلی‌پد","camTop":"پلان عرشه","eyebrow":"انرژی پاک دریایی · سوخت کشتی سبز","headline":"سکوی تولید <em>آمونیاک سبز</em> فراساحلی","lede":"سکوی نیمه‌شناور تبدیل مستقیم ۲۵۰ مگاوات برق بادی دریایی به آمونیاک سبز مایع در دمای منفی ۳۳ درجه.","secOps":"الکترولیز و موج","btn1On":"الکترولایزر: فعال","btn1Off":"الکترولایزر: آماده","btn2On":"دریا: متلاطم","btn2Off":"دریا: آرام","secEd":"پوشش مخازن","ed1":"سفید قطبی","ed2":"زمردی دریایی","ed3":"اخرایی ایمنی","m1k":"ظرفیت برق","m2k":"تولید روزانه","m3k":"دمای ذخیره","cta":"سفارش دوقلوی ۳D انرژی و دریایی ←","hint":"برای چرخش بکشید · اسکرول برای زوم · عملکرد الکترولایزر و حرکت موج را تست کنید","ctaHref":"https://webaura.site/fa/book?scope=3d-web"},"ar":{"dir":"rtl","brandTag":"أمونيا خضراء بحرية · 250 ميجاواط","camHero":"منظور المنصة","camTanks":"الخزانات الكروية","camHeli":"مهبط الهليكوبتر","camTop":"مخطط السطح","eyebrow":"طاقة بحرية نظيفة · وقود سفن أخضر","headline":"منصة <em>الأمونيا الخضراء</em> البحرية","lede":"منصة شبه غاطسة تحول 250 ميجاواط من رياح البحر مباشرة إلى أمونيا خضراء سائلة للشحن النظيف.","secOps":"التحليل والموج","btn1On":"التحليل PEM: نشط","btn1Off":"التحليل: استعداد","btn2On":"الأمواج: عالية","btn2Off":"الأمواج: هادئة","secEd":"طلاء الخزانات","ed1":"أبيض قطبي","ed2":"زمردي بحري","ed3":"أصفر صناعي","m1k":"السعة","m2k":"الإنتاج اليومي","m3k":"درجة التخزين","cta":"اطلب توأم 3D للطاقة البحرية ←","hint":"اسحب للدوران · مرر للتكبير · اختبر تشغيل المحلل وحركة الأمواج البحرية","ctaHref":"https://webaura.site/ar/book?scope=3d-web"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = false;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(10.2, 5.4, 10.6);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
+    stage.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.055; controls.minDistance = 5; controls.maxDistance = 26;
+    controls.target.set(1.6, 0.6, 0);
+
+    scene.add(new THREE.AmbientLight(0xd1fae5, 0.56));
+    const key = new THREE.DirectionalLight(0xffffff, 2.5); key.position.set(12, 16, 10); scene.add(key);
+    const plantGlow = new THREE.PointLight(0x10b981, 6.2, 20); plantGlow.position.set(-1.1, 2.2, 0.4); scene.add(plantGlow);
+
+    const grid = new THREE.GridHelper(34, 34, 0x10b981, 0x092a30);
+    grid.position.y = -1.65; grid.material.opacity = 0.36; grid.material.transparent = true;
+    scene.add(grid);
+
+    const rig = new THREE.Group();
+    rig.position.set(-1.05, 0, 0);
+    scene.add(rig);
+
+    const tankMat = new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, metalness: 0.32, roughness: 0.2, clearcoat: 0.88 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.28 });
+    const deckMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.34 });
+    const pemMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 1.35 });
+    const heliMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.2 });
+
+    // 3 Semi-Submersible Tri-Column Buoyancy Legs + Submerged Ring Pontoon
+    const baseRing = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.32, 16, 48), steelMat);
+    baseRing.rotation.x = Math.PI / 2; baseRing.position.y = -1.45;
+    rig.add(baseRing);
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.62, 2.4, 24), steelMat);
+      col.position.set(Math.cos(a) * 2.55, -0.35, Math.sin(a) * 2.55);
+      rig.add(col);
+    }
+
+    // Hexagonal Main Production Deck + Twin Cryogenic NH3 Spheres
+    const deck = new THREE.Mesh(new THREE.CylinderGeometry(3.25, 3.15, 0.42, 6), deckMat);
+    deck.position.y = 0.95;
+    rig.add(deck);
+
+    [-1.15, 1.15].forEach((x) => {
+      const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.96, 32, 24), tankMat);
+      sphere.position.set(x, 2.05, -0.55);
+      const belt = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.055, 12, 36), steelMat);
+      belt.rotation.x = Math.PI / 2; belt.position.set(x, 2.05, -0.55);
+      rig.add(sphere, belt);
+    });
+
+    // Illuminated PEM Electrolyzer Stack + Process Tower + Cantilevered Helipad
+    const pemBox = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.88, 1.05), steelMat);
+    pemBox.position.set(-0.2, 1.58, 1.35);
+    const pemStrip = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.14, 1.08), pemMat);
+    pemStrip.position.set(-0.2, 1.65, 1.35);
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 3.4, 18), steelMat);
+    tower.position.set(-2.1, 2.75, 0.8);
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), pemMat);
+    beacon.position.set(-2.1, 4.55, 0.8);
+    const heliPad = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.85, 0.12, 8), deckMat);
+    heliPad.position.set(2.45, 1.35, 1.55);
+    const heliRing = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.04, 10, 32), heliMat);
+    heliRing.rotation.x = Math.PI / 2; heliRing.position.set(2.45, 1.43, 1.55);
+    rig.add(pemBox, pemStrip, tower, beacon, heliPad, heliRing);
+
+    function applyEdition(ed) { tankMat.color.setHex(ed.col); }
+
+    const CAMS = {"hero":{"pos":[10.2,5.4,10.6],"look":[1.6,0.6,0]},"tanks":{"pos":[4.8,3.4,5.2],"look":[-1,2,-0.4]},"heli":{"pos":[6.4,3.2,6.2],"look":[1.4,1.2,1.4]},"top":{"pos":[0.6,12.8,2.6],"look":[1,0.6,0]}};
+    const EDS = {"arctic":{"col":14870768},"emerald":{"col":1096065},"ochre":{"col":16096779}};
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      const amp = mode2 ? 0.18 : 0.05;
+      rig.position.y = Math.sin(t * 1.4) * amp;
+      rig.rotation.z = Math.cos(t * 1.1) * (mode2 ? 0.035 : 0.01);
+      pemMat.emissiveIntensity = mode1 ? 1.25 + Math.sin(t * 3.8) * 0.35 : 0.15;
+      plantGlow.intensity = mode1 ? 6.2 : 1.2;
+  
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
