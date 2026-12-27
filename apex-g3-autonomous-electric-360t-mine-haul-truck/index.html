@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>APEX G3 · 360-Ton Autonomous Electric Mine Haul Truck — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #0c0a09; --panel: rgba(21, 17, 14, 0.84); --border: rgba(249, 115, 22, 0.28); --text: #fff7ed; --muted: #d6d3d1; --accent: #f97316; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 26%, #2b1f16 0%, #15110e 56%, #0a0807 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(249, 115, 22, 0.16); color: var(--text); border-color: rgba(249, 115, 22, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(249, 115, 22, 0.16); border-color: rgba(249, 115, 22, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(249, 115, 22, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #f97316 0%, #facc15 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">APEX G3</span>
+      <span class="brand-tag" data-i18n="brandTag">360 TON · AUTONOMOUS EV</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">3/4 Quarry</button><button class="cam-btn" data-cam="bed" data-i18n="cam2">Dump Hoist</button><button class="cam-btn" data-cam="lidar" data-i18n="cam3">LiDAR Brow</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">ZERO-EMISSION MINING · 4.8 MWh BATTERY</div>
+    <h1 data-i18n-html="headline">Autonomous <em>360-Ton</em> Haul Truck</h1>
+    <p class="lede" data-i18n="lede">Driverless zero-emission ultra-class mining dump truck with hydraulically tipping steel ore body, 4m tall tires with copper hub motors, and 360° cyan LiDAR array.</p>
+    <div class="section-head"><span data-i18n="secOps">Haul Telemetry</span><span>360T PAYLOAD</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Dump Bed Hoist: TIP</button>
+      <button class="op-btn active" id="btnMode2">LiDAR Perception: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Fleet Spec</span><span id="edName">Quarry Amber</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="amber"><span class="swatch-dot" style="background:#f59e0b"></span><span data-i18n="ed1">Quarry Amber</span></button><button class="swatch" data-ed="orange"><span class="swatch-dot" style="background:#f97316"></span><span data-i18n="ed2">Ore Orange</span></button><button class="swatch" data-ed="white"><span class="swatch-dot" style="background:#e2e8f0"></span><span data-i18n="ed3">Arctic White</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Payload</div><div class="m-v">360 Ton</div></div><div><div class="m-k" data-i18n="m2k">Battery</div><div class="m-v">4.8 MWh</div></div><div><div class="m-k" data-i18n="m3k">Tire Dia</div><div class="m-v">4.02 m</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Mining 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle hydraulic dump hoist & LiDAR</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"360 TON · AUTONOMOUS EV","cam1":"3/4 Quarry","cam2":"Dump Hoist","cam3":"LiDAR Brow","eyebrow":"ZERO-EMISSION MINING · 4.8 MWh BATTERY","headline":"Autonomous <em>360-Ton</em> Haul Truck","lede":"Driverless zero-emission ultra-class mining dump truck with hydraulically tipping steel ore body, 4m tall tires with copper hub motors, and 360° cyan LiDAR array.","secOps":"Haul Telemetry","btn1On":"Dump Bed Hoist: TIP","btn1Off":"Dump Bed Hoist: LOAD","btn2On":"LiDAR Perception: ON","btn2Off":"LiDAR Perception: OFF","secEd":"Fleet Spec","ed1":"Quarry Amber","ed2":"Ore Orange","ed3":"Arctic White","m1k":"Payload","m2k":"Battery","m3k":"Tire Dia","cta":"Commission Mining 3D Twin →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle hydraulic dump hoist & LiDAR"},"fa":{"dir":"rtl","brandTag":"دامپتراک خودران تمام‌برقی ۳۶۰ تنی معدن","cam1":"نمای معدن","cam2":"جک تخلیه","cam3":"لیدار خودران","eyebrow":"معدن‌کاری بدون آلایندگی · ۴.۸ مگاوات‌ساعت","headline":"دامپتراک خودران <em>۳۶۰ تنی</em> معدن","lede":"دامپتراک غول‌پیکر بدون راننده برقی با اتاق بار هیدرولیک متحرک، تایرهای ۴ متری با موتور مسی درون‌چرخ و آرایه لیدار ۳۶۰ درجه آبی.","secOps":"کنترل ناوگان","btn1On":"جک اتاق بار: تخلیه","btn1Off":"جک اتاق بار: بارگیری","btn2On":"اسکن لیدار ۳۶۰°: روشن","btn2Off":"اسکن لیدار ۳۶۰°: خاموش","secEd":"رنگ بدنه","ed1":"زرد معدنی","ed2":"نارنجی معدن","ed3":"سفید قطبی","m1k":"ظرفیت بار","m2k":"ظرفیت باتری","m3k":"قطر تایر","cta":"سفارش دوقلوی سه‌بعدی معدن ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · جک تخلیه و اسکن لیدار را تست کنید"},"ar":{"dir":"rtl","brandTag":"شاحنة تعدين كهربائية ذاتية 360 طناً","cam1":"المنجم","cam2":"القلاب","cam3":"رادار LiDAR","eyebrow":"التعدين صفري الانبعاثات · 4.8 MWh","headline":"شاحنة تعدين ذاتية <em>360 طناً</em>","lede":"شاحنة تعدين كهربائية عملاقة بدون سائق بصندوق تفريغ هيدروليكي متحرك وإطارات بارتفاع 4 أمتار ومحركات نحاسية ومنظومة ليدار 360°.","secOps":"تحكم الأسطول","btn1On":"رفع القلاب: تفريغ","btn1Off":"رفع القلاب: تحميل","btn2On":"رادار LiDAR: نشط","btn2Off":"رادار LiDAR: متوقف","secEd":"لون الأسطول","ed1":"أصفر التعدين","ed2":"برتقالي خام","ed3":"أبيض قطبي","m1k":"الحمولة","m2k":"البطارية","m3k":"قطر الإطار","cta":"اطلب توأماً للتعدين ثلاثي الأبعاد ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · اختبر رفع الصندوق الهيدروليكي ورادار ليدار"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x110d0a, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(41, window.innerWidth / window.innerHeight, 0.1, 130);
+    camera.position.set(9.2, 4.4, 10.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.15, 2.0, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 4.8;
+    controls.maxDistance = 24;
+
+    scene.add(new THREE.AmbientLight(0xffedd5, 0.76));
+    const sun = new THREE.DirectionalLight(0xfff7ed, 2.75);
+    sun.position.set(11, 15, 10);
+    scene.add(sun);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.4);
+    rim.position.set(-10, 7, -8);
+    scene.add(rim);
+
+    const ground = new THREE.Mesh(
+      new THREE.CylinderGeometry(15, 15.4, 0.3, 64),
+      new THREE.MeshStandardMaterial({ color: 0x261d17, roughness: 0.88, metalness: 0.08 })
+    );
+    ground.position.y = -0.15;
+    scene.add(ground);
+
+    const truck = new THREE.Group();
+    truck.position.set(-1.6, 0, 0);
+    scene.add(truck);
+
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x78350f, emissiveIntensity: 0.16, metalness: 0.42, roughness: 0.3 });
+    const chassisMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.56, roughness: 0.36 });
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.84, metalness: 0.12 });
+    const copperHubMat = new THREE.MeshStandardMaterial({ color: 0xea580c, emissive: 0x9a3412, emissiveIntensity: 0.25, metalness: 0.68, roughness: 0.22 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.68, roughness: 0.16 });
+    const lidarMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 1.9 });
+
+    // Massive Heavy Steel Box-Section Mining Chassis Frame
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.72, 2.7), chassisMat);
+    frame.position.set(0, 1.45, 0);
+    truck.add(frame);
+
+    // 4 Giant 4-Meter Mining Tires (Front Single + Rear Duals!) with Copper Electric Hub Motors
+    function addWheel(x, z, width) {
+      const wGroup = new THREE.Group();
+      wGroup.position.set(x, 1.25, z);
+      truck.add(wGroup);
+
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.22, width, 28), tireMat);
+      tire.rotation.x = Math.PI / 2;
+      wGroup.add(tire);
+
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, width + 0.06, 20), copperHubMat);
+      rim.rotation.x = Math.PI / 2;
+      wGroup.add(rim);
+
+      const hubCap = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, width + 0.14, 16), chassisMat);
+      hubCap.rotation.x = Math.PI / 2;
+      wGroup.add(hubCap);
+    }
+    addWheel(2.05, 1.72, 0.76);
+    addWheel(2.05, -1.72, 0.76);
+    addWheel(-1.85, 1.65, 1.22);
+    addWheel(-1.85, -1.65, 1.22);
+
+    // Front Mega-Battery Thermal Deck, Slatted Radiator Grille, Diagonal Bumper Staircase & Autonomous LiDAR Pod (+X)
+    const frontDeck = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.45, 3.65), chassisMat);
+    frontDeck.position.set(2.45, 2.38, 0);
+    truck.add(frontDeck);
+
+    // Front Steel Bumper Beam (cleanly offset ahead of frontDeck, zero z-fighting)
+    const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.36, 3.76), chassisMat);
+    frontBumper.position.set(3.42, 1.78, 0);
+    truck.add(frontBumper);
+
+    // Recessed Heavy Radiator Surround + Horizontal Louver Slats
+    const grilleFrame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.96, 2.24), bodyMat);
+    grilleFrame.position.set(3.38, 2.48, 0);
+    truck.add(grilleFrame);
+    for (let gy = -0.32; gy <= 0.33; gy += 0.16) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 1.96), chassisMat);
+      slat.position.set(3.46, 2.48 + gy, 0);
+      truck.add(slat);
+    }
+
+    // Iconic Ultra-Class Diagonal Front Access Staircase & Safety Handrails
+    const stairBeam = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 2.55), bodyMat);
+    stairBeam.position.set(3.56, 2.42, 0.05);
+    stairBeam.rotation.x = 0.46;
+    truck.add(stairBeam);
+    // Top Deck Safety Yellow Guardrails
+    [-1.78, 1.78].forEach((rz) => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.06, 0.06), bodyMat);
+      rail.position.set(2.45, 3.48, rz);
+      truck.add(rail);
+      [1.72, 3.22].forEach((rx) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.42, 8), bodyMat);
+        post.position.set(rx, 3.28, rz);
+        truck.add(post);
+      });
+    });
+
+    // Autonomous Sensor Brow + Glowing Cyan 360° LiDAR Dome (No human cab needed!)
+    const sensorPod = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.82, 2.1), bodyMat);
+    sensorPod.position.set(2.35, 3.45, 0);
+    truck.add(sensorPod);
+
+    const lidarDome = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.38, 24), lidarMat);
+    lidarDome.position.set(2.45, 4.02, 0);
+    truck.add(lidarDome);
+
+    // Twin Separated High-Output LED Headlight Clusters on Bumper Corners (zero z-fight!)
+    const ledWhiteMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7 });
+    [-1.38, 1.38].forEach((hz) => {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.62), ledWhiteMat);
+      hl.position.set(3.60, 1.80, hz);
+      truck.add(hl);
+    });
+
+    // Pivoting Heavy Ribbed Steel Ore Dump Bed with Canopy Overhang + Animated Hydraulic Cylinders
+    const bedPivot = new THREE.Group();
+    bedPivot.position.set(-2.65, 1.95, 0);
+    bedPivot.rotation.z = 0.24;
+    truck.add(bedPivot);
+
+    const bedFloor = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.28, 3.85), bodyMat);
+    bedFloor.position.set(2.35, 0.14, 0);
+    bedPivot.add(bedFloor);
+
+    // Side Ribbed Walls + Forward Canopy Shield
+    [-1.84, 1.84].forEach((sz) => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(5.5, 1.65, 0.22), bodyMat);
+      wall.position.set(2.35, 0.95, sz);
+      bedPivot.add(wall);
+      for (let rx = 0.2; rx <= 4.6; rx += 1.1) {
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.55, 0.34), chassisMat);
+        rib.position.set(rx, 0.95, sz);
+        bedPivot.add(rib);
+      }
+    });
+    const frontWall = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.85, 3.85), bodyMat);
+    frontWall.position.set(5.05, 1.05, 0);
+    bedPivot.add(frontWall);
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.22, 3.85), bodyMat);
+    canopy.position.set(5.78, 1.98, 0);
+    bedPivot.add(canopy);
+
+    // Twin Multi-Stage Chrome Hydraulic Hoist Cylinders
+    const hoists = [];
+    [-1.15, 1.15].forEach((hz) => {
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 2.1, 14), chromeMat);
+      cyl.position.set(0.55, 2.35, hz);
+      truck.add(cyl);
+      hoists.push(cyl);
+    });
+
+    // Expanding Cyan LiDAR 360° Autonomous Perception Ring
+    const scanRingMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+    const scanRing = new THREE.Mesh(new THREE.RingGeometry(4.4, 4.65, 64), scanRingMat);
+    scanRing.rotation.x = -Math.PI / 2;
+    scanRing.position.set(0.4, 0.05, 0);
+    truck.add(scanRing);
+
+    function applyEdition(ed) {
+      bodyMat.color.setHex(ed.body);
+      bodyMat.emissive.setHex(ed.glow);
+    }
+    
+    const CAMS = {
+      hero: { pos: [9.2, 4.4, 10.2], look: [-1.15, 2.0, 0] },
+      bed: { pos: [-7.2, 5.2, 7.6], look: [-1.6, 2.6, 0] },
+      lidar: { pos: [5.4, 4.6, 4.4], look: [0.8, 3.5, 0] },
+    };
+    const EDS = {
+      amber: { body: 0xf59e0b, glow: 0x78350f },
+      orange: { body: 0xf97316, glow: 0x9a3412 },
+      white: { body: 0xe2e8f0, glow: 0x334155 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      const tipTarget = mode1 ? 0.42 : 0.03;
+      bedPivot.rotation.z += (tipTarget - bedPivot.rotation.z) * 0.05;
+      hoists.forEach((h) => {
+        h.scale.y = 0.72 + bedPivot.rotation.z * 1.4;
+        h.position.y = 1.75 + bedPivot.rotation.z * 1.35;
+      });
+      scanRing.visible = mode2;
+      if (mode2) {
+        const p = (t * 0.65) % 1;
+        const sc = 0.7 + p * 0.85;
+        scanRing.scale.set(sc, sc, 1);
+        scanRingMat.opacity = (1 - p) * 0.55;
+      }
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
