@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Heliodon P1 — Adaptive-Optics Laser Guide Star Observatory 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050914; --panel: rgba(9,14,27,0.8); --border: rgba(251,191,36,0.22); --text: #f1f5f9; --muted: #94a3b8; --accent: #fbbf24; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 36%, #131f3a 0%, #060b16 62%, #02050b 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(251,191,36,0.16); color: var(--text); border-color: rgba(251,191,36,0.52); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(251,191,36,0.16); border-color: rgba(251,191,36,0.52); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(251,191,36,0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg,#fde68a 0%,#f59e0b 55%,#38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">HELIODON P1</span>
+      <span class="brand-tag" data-i18n="brandTag">589nm LGS · 4.2m</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="c1">Ridge Hero</button><button class="cam-btn" data-cam="mirror" data-i18n="c2">Hex Mirror</button><button class="cam-btn" data-cam="beam" data-i18n="c3">Laser Zenith</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">Adaptive-Optics Observatory · Lab #161</div>
+    <h1 data-i18n-html="headline">Alpine Ridge <em>Laser Star</em></h1>
+    <p class="lede" data-i18n="lede">High-altitude 4.2-meter segmented hex-mirror telescope housed in a louvered geodesic dome firing a 589nm sodium guide star.</p>
+    <div class="section-head"><span data-i18n="secOps">Observatory Control</span><span>ALT 4,180m</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Azimuth Track: ON</button>
+      <button class="op-btn active" id="btnMode2">589nm Laser: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Cladding Finish</span><span id="edName">Obsidian Titanium</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="obs"><span class="swatch-dot" style="background:#334155"></span><span data-i18n="ed1">Obsidian</span></button><button class="swatch" data-ed="ice"><span class="swatch-dot" style="background:#cbd5e1"></span><span data-i18n="ed2">Glacier</span></button><button class="swatch" data-ed="cop"><span class="swatch-dot" style="background:#b45309"></span><span data-i18n="ed3">Copper</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">Aperture</div><div class="m-v">4.2 m</div></div><div><div class="m-k" data-i18n="m2">AO Loop</div><div class="m-v">2.4 kHz</div></div><div><div class="m-k" data-i18n="m3">Laser</div><div class="m-v">589 nm</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Scientific 3D Twin -></a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit observatory · Scroll to inspect 18-segment hex mirror</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"589nm LGS · 4.2m","c1":"Ridge Hero","c2":"Hex Mirror","c3":"Laser Zenith","eyebrow":"Adaptive-Optics Observatory · Lab #161","headline":"Alpine Ridge <em>Laser Star</em>","lede":"High-altitude 4.2-meter segmented hex-mirror telescope housed in a louvered geodesic dome firing a 589nm sodium guide star.","secOps":"Observatory Control","btn1On":"Azimuth Track: ON","btn1Off":"Azimuth Track: HOLD","btn2On":"589nm Laser: ON","btn2Off":"589nm Laser: OFF","secEd":"Cladding Finish","ed1":"Obsidian Titanium","ed2":"Glacier Silver","ed3":"Copper Alpine","m1":"Aperture","m2":"AO Loop","m3":"Laser","cta":"Commission Scientific 3D Twin ->","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit observatory · Scroll to inspect 18-segment hex mirror"},"fa":{"dir":"rtl","brandTag":"لیزر ۵۸۹nm · ۴.۲متر","c1":"نمای قله","c2":"آینه شش‌ضلعی","c3":"پرتو لیزر","eyebrow":"رصدخانه اپتیک تطبیقی · دمو ۱۶۱","headline":"ستاره لیزری <em>رصدخانه آلپ</em>","lede":"تلسکوپ آینه شش‌ضلعی ۴.۲ متری درون گنبد ژئودزیک با دریچه خودکار و پرتو لیزر سدیم ۵۸۹ نانومتری.","secOps":"کنترل رصدخانه","btn1On":"ردیابی گنبد: فعال","btn1Off":"ردیابی گنبد: توقف","btn2On":"لیزر ۵۸۹nm: روشن","btn2Off":"لیزر ۵۸۹nm: خاموش","secEd":"پوشش گنبد","ed1":"تیتانیوم ابسیدین","ed2":"نقره یخچالی","ed3":"مس آلپ","m1":"دهانه آینه","m2":"تصحیح AO","m3":"طول موج","cta":"سفارش دوقلوی ۳D علمی ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"برای چرخش رصدخانه بکشید · اسکرول برای بررسی آینه ۱۸ قطعه‌ای"},"ar":{"dir":"rtl","brandTag":"ليزر 589nm · 4.2م","c1":"منظور القمة","c2":"المرآة السداسية","c3":"شعاع الليزر","eyebrow":"مرصد البصريات التكيفية · مختبر 161","headline":"النجم الليزري <em>لمرصد الألب</em>","lede":"تلسكوب بمرآة سداسية مقسمة 4.2 متر داخل قبة جيوديسية آلية تطلق شعاع ليزر صوديوم 589 نانومتر.","secOps":"تحكم المرصد","btn1On":"تتبع القبة: نشط","btn1Off":"تتبع القبة: متوقف","btn2On":"ليزر 589nm: نشط","btn2Off":"ليزر 589nm: مغلق","secEd":"كسوة القبة","ed1":"تيتانيوم أوبسيديان","ed2":"فضي جليدي","ed3":"نحاس جبلي","m1":"الفتحة","m2":"حلقة AO","m3":"الليزر","cta":"اطلب توأماً ثلاثي الأبعاد ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للدوران حول المرصد · مرر لفحص المرآة السداسية"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const container = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050914, 0.022);
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(7.4, 5.2, 10.6);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.45;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0.85, 1.85, 0);
+    controls.minDistance = 4.5;
+    controls.maxDistance = 21;
+
+    scene.add(new THREE.HemisphereLight(0xc7e2ff, 0x1e293b, 1.45));
+    const moonLight = new THREE.DirectionalLight(0xf0f9ff, 2.8);
+    moonLight.position.set(8, 14, 10);
+    scene.add(moonLight);
+    const sideFill = new THREE.DirectionalLight(0x93c5fd, 1.4);
+    sideFill.position.set(-10, 6, 8);
+    scene.add(sideFill);
+    const warmRim = new THREE.PointLight(0xfbbf24, 28, 26);
+    warmRim.position.set(2.5, 4.8, 5.5);
+    scene.add(warmRim);
+    const cyanFill = new THREE.PointLight(0x38bdf8, 18, 22);
+    cyanFill.position.set(-6, 3.5, -5);
+    scene.add(cyanFill);
+
+    // Alpine deep sky starfield
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(750 * 3);
+    for (let i = 0; i < 750; i++) {
+      const r = 34 + Math.random() * 28;
+      const th = Math.random() * Math.PI * 2;
+      const ph = Math.random() * Math.PI * 0.48;
+      starPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+      starPos[i * 3 + 1] = Math.abs(r * Math.cos(ph)) + 2;
+      starPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.14, transparent: true, opacity: 0.88 })));
+
+    const root = new THREE.Group();
+    root.position.set(-0.6, -0.4, 0);
+    scene.add(root);
+
+    // Faceted alpine basalt peak & circular concrete pier
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.92, metalness: 0.08, flatShading: true });
+    const peak = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 7.6, 2.4, 14, 3), rockMat);
+    peak.position.y = -1.2;
+    root.add(peak);
+    const snowRing = new THREE.Mesh(new THREE.TorusGeometry(3.55, 0.24, 8, 24), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.72, flatShading: true }));
+    snowRing.rotation.x = Math.PI / 2;
+    snowRing.position.y = -0.1;
+    root.add(snowRing);
+
+    const concreteMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.15 });
+    const pier = new THREE.Mesh(new THREE.CylinderGeometry(2.85, 3.1, 1.45, 32), concreteMat);
+    pier.position.y = 0.72;
+    root.add(pier);
+
+    // Architectural service walkway & warm perimeter lights
+    const walkway = new THREE.Mesh(new THREE.CylinderGeometry(3.25, 3.25, 0.12, 32), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.35 }));
+    walkway.position.y = 1.45;
+    root.add(walkway);
+    const amberGlowMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 2.2 });
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.42, 8), concreteMat);
+      post.position.set(Math.cos(a) * 3.16, 1.66, Math.sin(a) * 3.16);
+      root.add(post);
+      if (i % 2 === 0) {
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), amberGlowMat);
+        lamp.position.set(Math.cos(a) * 3.16, 1.88, Math.sin(a) * 3.16);
+        root.add(lamp);
+      }
+    }
+
+    // Azimuth rotating dome assembly
+    const domeGroup = new THREE.Group();
+    domeGroup.position.y = 1.5;
+    root.add(domeGroup);
+
+    const domeMat = new THREE.MeshPhysicalMaterial({ color: 0x526582, emissive: 0x0d1526, emissiveIntensity: 0.45, metalness: 0.58, roughness: 0.28, clearcoat: 0.7 });
+    const ribMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.82, roughness: 0.22 });
+    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.72, roughness: 0.34 });
+    const goldMirrorMat = new THREE.MeshPhysicalMaterial({ color: 0xfde047, emissive: 0xb45309, emissiveIntensity: 0.42, metalness: 0.88, roughness: 0.12, clearcoat: 1.0 });
+
+    // Lower azimuth ring drum with architectural ventilation louvers
+    domeGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(2.74, 2.78, 0.44, 48), darkMetal));
+    const accentBand = new THREE.Mesh(new THREE.TorusGeometry(2.77, 0.045, 10, 48), amberGlowMat);
+    accentBand.rotation.x = Math.PI / 2;
+    accentBand.position.y = 0.22;
+    domeGroup.add(accentBand);
+
+    // Wide open observation slit facing +Z so the 18-segment gold hex mirror is heroically visible
+    const mainShell = new THREE.Mesh(new THREE.SphereGeometry(2.68, 40, 24, Math.PI * 0.82, Math.PI * 1.36, 0, Math.PI * 0.52), domeMat);
+    mainShell.position.y = 0.16;
+    domeGroup.add(mainShell);
+
+    // Structural meridian ribs framing the wide front observation slit
+    [-0.95, 0.95].forEach((xOff) => {
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(2.71, 0.085, 10, 40, Math.PI), ribMat);
+      arch.rotation.y = Math.PI / 2;
+      arch.position.set(xOff, 0.16, 0);
+      domeGroup.add(arch);
+    });
+
+    // Motorized bi-parting slit shutters parked neatly on each side of the wide aperture
+    const shutterL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.85, 1.55), ribMat);
+    shutterL.position.set(-1.12, 1.35, 1.55);
+    shutterL.rotation.x = -0.52;
+    domeGroup.add(shutterL);
+    const shutterR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.85, 1.55), ribMat);
+    shutterR.position.set(1.12, 1.35, 1.55);
+    shutterR.rotation.x = -0.52;
+    domeGroup.add(shutterR);
+
+    // Alt-Azimuth Telescope inside dome tilted forward out the slit (+Z)
+    const yokeBase = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.32, 0.55, 24), darkMetal);
+    yokeBase.position.y = 0.35;
+    domeGroup.add(yokeBase);
+    [-1.12, 1.12].forEach((x) => {
+      const fork = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.65, 0.52), darkMetal);
+      fork.position.set(x, 1.25, 0);
+      domeGroup.add(fork);
+    });
+
+    const tubeGroup = new THREE.Group();
+    tubeGroup.position.set(0, 1.65, 0.15);
+    tubeGroup.rotation.x = 0.62; // tilted dramatically OUT the +Z slit toward the viewer & alpine sky!
+    domeGroup.add(tubeGroup);
+
+    // Primary mirror cell + 18-segment hexagonal beryllium-gold mirror array
+    const mirrorCell = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.12, 0.28, 24), darkMetal);
+    mirrorCell.position.y = -0.35;
+    tubeGroup.add(mirrorCell);
+    const hexGeo = new THREE.CylinderGeometry(0.21, 0.21, 0.08, 6);
+    for (let ring = 0; ring <= 2; ring++) {
+      if (ring === 0) continue;
+      const count = ring * 6;
+      const rad = ring * 0.39;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        const hex = new THREE.Mesh(hexGeo, goldMirrorMat);
+        hex.position.set(Math.cos(a) * rad, -0.18 + ring * 0.025, Math.sin(a) * rad);
+        hex.lookAt(0, 3.2, 0);
+        hex.rotateX(Math.PI / 2);
+        tubeGroup.add(hex);
+      }
+    }
+    // Serrurier truss struts & secondary mirror ring
+    const topRing = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.065, 12, 32), ribMat);
+    topRing.rotation.x = Math.PI / 2;
+    topRing.position.y = 1.95;
+    tubeGroup.add(topRing);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 2.25, 8), ribMat);
+      strut.position.set(Math.cos(a) * 1.08, 0.82, Math.sin(a) * 1.08);
+      tubeGroup.add(strut);
+    }
+    const secMirror = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.22, 16), darkMetal);
+    secMirror.position.y = 1.95;
+    tubeGroup.add(secMirror);
+    for (let i = 0; i < 4; i++) {
+      const vane = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.08, 0.025), ribMat);
+      vane.rotation.y = (i * Math.PI) / 4;
+      vane.position.y = 1.95;
+      tubeGroup.add(vane);
+    }
+
+    // Side-mounted 589nm Sodium Laser Guide Star Projector + Volumetric Beam
+    const laserPod = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.72, 16), darkMetal);
+    laserPod.position.set(1.26, 0.85, 0);
+    tubeGroup.add(laserPod);
+    const laserLens = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 16), amberGlowMat);
+    laserLens.position.set(1.26, 1.24, 0);
+    tubeGroup.add(laserLens);
+
+    const laserCore = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.055, 22, 14, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    laserCore.position.set(1.26, 12.2, 0);
+    tubeGroup.add(laserCore);
+    const laserHalo = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.12, 22, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+    );
+    laserHalo.position.set(1.26, 12.2, 0);
+    tubeGroup.add(laserHalo);
+
+    // Subtle interior telemetry cyan uplight
+    const domeInteriorLight = new THREE.PointLight(0x38bdf8, 8, 7);
+    domeInteriorLight.position.set(0, 1.2, 0.4);
+    domeGroup.add(domeInteriorLight);
+
+    function applyEdition(e) {
+      domeMat.color.setHex(e.dome);
+      ribMat.color.setHex(e.rib);
+      warmRim.color.setHex(e.glow);
+    }
+    
+    const CAMS = { hero: { pos: [7.4, 5.2, 10.6], look: [0.85, 1.85, 0] }, mirror: { pos: [2.2, 4.4, 5.4], look: [-0.4, 2.1, 0.4] }, beam: { pos: [9.2, 2.8, 7.6], look: [0.6, 3.8, 0.8] } };
+    const EDS = { obs: { dome: 0x526582, rib: 0xcbd5e1, glow: 0xfbbf24 }, ice: { dome: 0xe2e8f0, rib: 0x64748b, glow: 0x38bdf8 }, cop: { dome: 0xb45309, rib: 0xfde68a, glow: 0xf59e0b } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+      if (mode1) {
+        domeGroup.rotation.y = Math.sin(t * 0.22) * 0.28 + 0.18;
+        tubeGroup.rotation.x = 0.62 + Math.sin(t * 0.35) * 0.08;
+      }
+      const targetShutter = mode2 ? 1.18 : 0.68;
+      shutterL.position.x += (-targetShutter - shutterL.position.x) * 0.07;
+      shutterR.position.x += (targetShutter - shutterR.position.x) * 0.07;
+      laserCore.visible = mode2;
+      laserHalo.visible = mode2;
+      if (mode2) {
+        const pulse = 0.85 + Math.sin(t * 9) * 0.12;
+        laserHalo.material.opacity = 0.28 * pulse;
+        warmRim.intensity = 28 + Math.sin(t * 6) * 4;
+      } else {
+        warmRim.intensity = 12;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+      
+  </script>
+</body>
+</html>
