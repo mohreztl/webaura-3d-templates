@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KYOTO F3 · Artisan Forged Damascus Blade Atelier — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #0c0707; --panel: rgba(22, 12, 12, 0.86); --border: rgba(249, 115, 22, 0.34); --text: #fff7ed; --muted: #bfa596; --accent: #fb923c; --cyan: #f59e0b; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 22%, #3a1a12 0%, #1c0c0a 54%, #0b0505 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(249, 115, 22, 0.16); color: var(--text); border-color: rgba(251, 146, 60, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(249, 115, 22, 0.16); border-color: rgba(251, 146, 60, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(249, 115, 22, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #fb923c 0%, #f59e0b 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">KYOTO F3</span>
+      <span class="brand-tag" data-i18n="brandTag">JAPANESE BESPOKE CRAFT · DAMASCUS BLADE ATELIER</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Atelier 3/4</button><button class="cam-btn" data-cam="blade" data-i18n="cam2">Forged Blade</button><button class="cam-btn" data-cam="hearth" data-i18n="cam3">Charcoal Hearth</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">HAUTE ARTISAN COLLECTIBLES · TAMAHAGANE FORGE</div>
+    <h1 data-i18n-html="headline">Damascus <em>Master Blade</em> Atelier</h1>
+    <p class="lede" data-i18n="lede">Charred-cedar Japanese collector forge showcasing a curved hand-forged Damascus steel blade on a lacquered stand, glowing charcoal hearth, brass quench basin, and backlit washi shoji.</p>
+    <div class="section-head"><span data-i18n="secOps">Forge Craft</span><span>1,024-LAYER STEEL</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Blade Showcase Orbit: ON</button>
+      <button class="op-btn active" id="btnMode2">Charcoal Hearth & Shoji: BLAZE</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Tsuba & Silk</span><span id="edName">Crimson Urushi</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="urushi"><span class="swatch-dot" style="background:#b91c1c"></span><span data-i18n="ed1">Crimson Urushi</span></button><button class="swatch" data-ed="gold"><span class="swatch-dot" style="background:#d97706"></span><span data-i18n="ed2">Imperial Gold</span></button><button class="swatch" data-ed="indigo"><span class="swatch-dot" style="background:#1e3a8a"></span><span data-i18n="ed3">Obsidian Indigo</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Fold Layers</div><div class="m-v">1,024 Folds</div></div><div><div class="m-k" data-i18n="m2k">Edge HRC</div><div class="m-v">63.5 HRC</div></div><div><div class="m-k" data-i18n="m3k">Quench</div><div class="m-v">Clay Hamon</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Bespoke Luxury 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle glowing charcoal forge & lacquered scabbard editions</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"JAPANESE BESPOKE CRAFT · DAMASCUS BLADE ATELIER","cam1":"Atelier 3/4","cam2":"Forged Blade","cam3":"Charcoal Hearth","eyebrow":"HAUTE ARTISAN COLLECTIBLES · TAMAHAGANE FORGE","headline":"Damascus <em>Master Blade</em> Atelier","lede":"Charred-cedar Japanese collector forge showcasing a curved hand-forged Damascus steel blade on a lacquered stand, glowing charcoal hearth, brass quench basin, and backlit washi shoji.","secOps":"Forge Craft","btn1On":"Blade Showcase Orbit: ON","btn1Off":"Blade Showcase Orbit: HOLD","btn2On":"Charcoal Hearth & Shoji: BLAZE","btn2Off":"Charcoal Hearth & Shoji: EMBER","secEd":"Tsuba & Silk","ed1":"Crimson Urushi","ed2":"Imperial Gold","ed3":"Obsidian Indigo","m1k":"Fold Layers","m2k":"Edge HRC","m3k":"Quench","cta":"Commission Bespoke Luxury 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle glowing charcoal forge & lacquered scabbard editions"},"fa":{"dir":"rtl","brandTag":"صنعتگری لوکس ژاپنی · آتلیه تیغه فولاد دمشقی","cam1":"نمای آتلیه","cam2":"تیغه دمشقی","cam3":"کوره زغالی","eyebrow":"کلکسیون لوکس دست‌ساز · کوره سنتی تاماهاگانه","headline":"آتلیه استادکار <em>فولاد دمشقی</em>","lede":"آتلیه مدرن چوب سدر سوخته ژاپنی شامل شمشیر منحنی فولاد دمشقی روی پایه لاکی، کوره زغالی درخشان، آب‌دیده برنجی و پارتیشن شوجی نورانی.","secOps":"حالت آتلیه","btn1On":"چرخش نمایش تیغه: فعال","btn1Off":"چرخش نمایش تیغه: توقف","btn2On":"آتش کوره و شوجی: شعله‌ور","btn2Off":"آتش کوره و شوجی: ملایم","secEd":"غلاف و دسته","ed1":"لاک قرمز اوروشی","ed2":"طلای امپراتوری","ed3":"نیلی ابسیدین","m1k":"لایه‌های فولاد","m2k":"سختی لبه","m3k":"عملیات آب‌دهی","cta":"سفارش نمایشگاه ۳D برند لوکس ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · درخشش کوره زغالی و رنگ لاک سنتی دسته را تغییر دهید"},"ar":{"dir":"rtl","brandTag":"حرفية يابانية فاخرة · أتيليه الفولاذ الدمشقي","cam1":"منظور الأتيليه","cam2":"النصل الدمشقي","cam3":"موقد الفحم","eyebrow":"مقتنيات حرفية فاخرة · حدادة تاماهاغاني","headline":"أتيليه نصل <em>الفولاذ الدمشقي</em>","lede":"أتيليه من خشب الأرز المتفحم يعرض نصلاً منحنياً مطروقاً من الفولاذ الدمشقي فوق منصة مطلية بالورنيش، مع موقد فحم متوهج وحوض تبريد نحاسي وشاشة شوجي.","secOps":"أجواء الورشة","btn1On":"حركة العرض: نشطة","btn1Off":"حركة العرض: ثابتة","btn2On":"موقد الفحم والشوجي: متوهج","btn2Off":"موقد الفحم والشوجي: هادئ","secEd":"الورنيش والحرير","ed1":"أحمر أوروشي","ed2":"ذهب إمبراطوري","ed3":"نيلي أوبسيديان","m1k":"طبقات الطي","m2k":"صلادة الحافة","m3k":"التبريد","cta":"اطلب عرضاً 3D لعلامتك الفاخرة ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل وهج موقد الفحم وتشطيبات الورنيش الياباني"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(10.4, 4.9, 11.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-2.0, 2.0, 0);
+    controls.minDistance = 5.5;
+    controls.maxDistance = 22;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    scene.add(new THREE.HemisphereLight(0xfef3c7, 0x110b0c, 1.35));
+    const key = new THREE.DirectionalLight(0xfff7ed, 2.35);
+    key.position.set(9, 14, 10);
+    scene.add(key);
+    const hearthPt = new THREE.PointLight(0xf97316, 4.8, 15);
+    hearthPt.position.set(-4.6, 1.8, -0.6);
+    scene.add(hearthPt);
+
+    const atelier = new THREE.Group();
+    atelier.position.set(-3.1, 0, 0);
+    scene.add(atelier);
+
+    const cedarMat = new THREE.MeshStandardMaterial({ color: 0x1c1716, roughness: 0.72, metalness: 0.14 });
+    const slateMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.64, metalness: 0.22 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.10, metalness: 0.96 });
+    const hamonGlow = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x94a3b8, emissiveIntensity: 0.85, roughness: 0.08, metalness: 0.95 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xe2b35d, roughness: 0.20, metalness: 0.90 });
+    const urushiMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.18, metalness: 0.35 });
+    const emberGlow = new THREE.MeshStandardMaterial({ color: 0xfdba74, emissive: 0xf97316, emissiveIntensity: 2.8 });
+    const shojiGlow = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xd97706, emissiveIntensity: 0.88 });
+
+    // Charred Shou-Sugi-Ban Timber Stage Platform
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.42, 6.8), cedarMat);
+    floor.position.y = 0.21;
+    atelier.add(floor);
+
+    // Backlit Geometric Japanese Washi Shoji Lattice Screen Wall Behind Display
+    const shojiPane = new THREE.Mesh(new THREE.BoxGeometry(7.8, 3.6, 0.10), shojiGlow);
+    shojiPane.position.set(0.1, 2.22, -2.55);
+    atelier.add(shojiPane);
+    for (let sx = -3.8; sx <= 4.0; sx += 1.3) {
+      const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.10, 3.7, 0.16), cedarMat);
+      vBar.position.set(sx, 2.22, -2.52);
+      atelier.add(vBar);
+    }
+    for (let sy = 0.5; sy <= 4.0; sy += 0.88) {
+      const hBar = new THREE.Mesh(new THREE.BoxGeometry(7.9, 0.09, 0.16), cedarMat);
+      hBar.position.set(0.1, sy, -2.52);
+      atelier.add(hBar);
+    }
+
+    // Left-Side Blazing Charcoal Tamahagane Forge Hearth + Cast-Iron Anvil
+    const hearth = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.05, 2.1), slateMat);
+    hearth.position.set(-2.95, 0.94, -0.55);
+    atelier.add(hearth);
+    const coals = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.28, 1.45), emberGlow);
+    coals.position.set(-2.95, 1.48, -0.55);
+    atelier.add(coals);
+    const hood = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 1.25, 1.45, 4), slateMat);
+    hood.rotation.y = Math.PI / 4;
+    hood.position.set(-2.95, 3.35, -0.55);
+    atelier.add(hood);
+
+    // Centerpiece Lacquered Katanakake Stand + Hand-Forged Curved Damascus Blade + Matching Scabbard!
+    const standBase = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.24, 1.25), cedarMat);
+    standBase.position.set(1.15, 0.54, 0.65);
+    atelier.add(standBase);
+    [-1.1, 1.1].forEach((px) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.65, 0.26), urushiMat);
+      post.position.set(1.15 + px, 1.42, 0.65);
+      atelier.add(post);
+      const collar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.10, 0.30), brassMat);
+      collar.position.set(1.15 + px, 2.22, 0.65);
+      atelier.add(collar);
+    });
+
+    const bladeGrp = new THREE.Group();
+    bladeGrp.position.set(1.15, 2.38, 0.65);
+    // Sweeping Curved Damascus Steel Katana Blade
+    const bladeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.05, 0.02, 0),
+      new THREE.Vector3(0.45, 0.12, 0),
+      new THREE.Vector3(2.15, 0.38, 0),
+    ]);
+    const bladeBody = new THREE.Mesh(new THREE.TubeGeometry(bladeCurve, 32, 0.075, 8, false), steelMat);
+    bladeBody.scale.set(1, 1.45, 0.28);
+    bladeGrp.add(bladeBody);
+    const hamonLine = new THREE.Mesh(new THREE.TubeGeometry(bladeCurve, 32, 0.028, 8, false), hamonGlow);
+    hamonLine.position.y = -0.048;
+    hamonLine.scale.set(1, 1.45, 0.34);
+    bladeGrp.add(hamonLine);
+    // Circular Brass Tsuba Handguard + Silk-Wrapped Tsuka Handle
+    const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 24), brassMat);
+    tsuba.rotation.z = Math.PI / 2;
+    tsuba.position.set(-1.08, 0.02, 0);
+    bladeGrp.add(tsuba);
+    const tsuka = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 1.15, 14), urushiMat);
+    tsuka.rotation.z = Math.PI / 2 - 0.06;
+    tsuka.position.set(-1.68, -0.02, 0);
+    bladeGrp.add(tsuka);
+    for (let w = 0; w < 6; w++) {
+      const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.018, 6, 12), brassMat);
+      wrap.rotation.y = Math.PI / 2;
+      wrap.position.set(-1.26 - w * 0.16, -0.01 - w * 0.008, 0);
+      bladeGrp.add(wrap);
+    }
+    atelier.add(bladeGrp);
+
+    // Matching Urushi Lacquered Saya Scabbard Resting Below the Forged Blade
+    const saya = new THREE.Mesh(new THREE.TubeGeometry(bladeCurve, 28, 0.11, 12, false), urushiMat);
+    saya.scale.set(1, 1.2, 0.65);
+    saya.position.set(1.15, 1.56, 0.65);
+    atelier.add(saya);
+
+    // Brass Quench Water Trough on Right Forecourt
+    const trough = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.45, 0.72), brassMat);
+    trough.position.set(-2.55, 0.64, 1.95);
+    atelier.add(trough);
+
+    function applyEdition(ed) {
+      urushiMat.color.setHex(ed.urushi);
+      brassMat.color.setHex(ed.brass);
+    }
+    
+    const CAMS = {
+      hero: { pos: [10.4, 4.9, 11.2], look: [-2.0, 2.0, 0] },
+      blade: { pos: [3.2, 3.2, 5.4], look: [-1.8, 2.2, 0.65] },
+      hearth: { pos: [-0.2, 3.6, 5.8], look: [-5.8, 1.8, -0.5] },
+    };
+    const EDS = {
+      urushi: { urushi: 0xb91c1c, brass: 0xe2b35d },
+      gold: { urushi: 0xd97706, brass: 0xfef08a },
+      indigo: { urushi: 0x1e3a8a, brass: 0xcbd5e1 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) {
+        bladeGrp.position.y = 2.42 + Math.sin(t * 1.6) * 0.08;
+        bladeGrp.rotation.y = Math.sin(t * 0.7) * 0.12;
+      }
+      emberGlow.emissiveIntensity = mode2 ? (2.6 + Math.sin(t * 5.0) * 0.45) : 0.7;
+      shojiGlow.emissiveIntensity = mode2 ? 0.92 : 0.3;
+      hearthPt.intensity = mode2 ? 4.8 : 1.4;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
