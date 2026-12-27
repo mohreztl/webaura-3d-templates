@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Istanbul S3 — Twin-Pylon Cable-Stayed Maritime Bridge | WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050b18; --panel: rgba(8, 16, 32, 0.82); --border: rgba(92, 198, 255, 0.28); --text: #eef6ff; --muted: #93adc9; --accent: #5cc6ff; --cyan: #f5c45e; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 32% 24%, #152b4f 0%, #09152b 52%, #030710 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(92, 198, 255, 0.16); color: var(--text); border-color: rgba(92, 198, 255, 0.65); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(92, 198, 255, 0.16); border-color: rgba(92, 198, 255, 0.65); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(92, 198, 255, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #5cc6ff, #f5c45e); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">ISTANBUL S3</span>
+      <span class="brand-tag" data-i18n="brandTag">INTERCONTINENTAL SPAN · 1,408 M</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cHero">Strait</button><button class="cam-btn" data-cam="pylon" data-i18n="cPylon">A-Pylon</button><button class="cam-btn" data-cam="deck" data-i18n="cDeck">Deck & Cables</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">STRUCTURAL HEALTH TWIN · FIBER-BRAGG SHM</div>
+    <h1 data-i18n-html="headline">Cable-Stayed <em>Maritime</em> Span</h1>
+    <p class="lede" data-i18n="lede">Iconic twin A-frame suspension pylons spanning midnight strait waters with 24 fanned stay cables, illuminated traffic deck, and real-time wind-load SHM telemetry.</p>
+    <div class="section-head"><span data-i18n="secOps">BRIDGE SHM TWIN</span><span>0.08G DAMPED</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Strait Ferry: Cruising</button>
+      <button class="op-btn active" id="btnMode2">Pylon Illumination: Gala</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">PYLON CLADDING</span><span id="edName">BOSPHORUS PEARL</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="pearl"><span class="swatch-dot" style="background:#e4edf5"></span><span data-i18n="e1">Pearl White</span></button><button class="swatch" data-ed="gold"><span class="swatch-dot" style="background:#ecc266"></span><span data-i18n="e2">Golden Horn</span></button><button class="swatch" data-ed="steel"><span class="swatch-dot" style="background:#8aa4be"></span><span data-i18n="e3">Marine Steel</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">MAIN SPAN</div><div class="m-v">1,408 m</div></div><div><div class="m-k" data-i18n="m2">PYLON</div><div class="m-v">322 m</div></div><div><div class="m-k" data-i18n="m3">SENSORS</div><div class="m-v">1,240 FBG</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Build Infrastructure 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit intercontinental bridge · Scroll to inspect stay cables</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"brandTag":"INTERCONTINENTAL SPAN · 1,408 M","cHero":"Strait","cPylon":"A-Pylon","cDeck":"Deck & Cables","eyebrow":"STRUCTURAL HEALTH TWIN · FIBER-BRAGG SHM","headline":"Cable-Stayed <em>Maritime</em> Span","lede":"Iconic twin A-frame suspension pylons spanning midnight strait waters with 24 fanned stay cables, illuminated traffic deck, and real-time wind-load SHM telemetry.","secOps":"BRIDGE SHM TWIN","b1On":"Strait Ferry: Cruising","b1Off":"Strait Ferry: Docked","b2On":"Pylon Illumination: Gala","b2Off":"Pylon Illumination: Eco","secEd":"PYLON CLADDING","e1":"Pearl White","e2":"Golden Horn","e3":"Marine Steel","m1":"MAIN SPAN","m2":"PYLON","m3":"SENSORS","cta":"Build Infrastructure 3D Twin →","hint":"Drag to orbit intercontinental bridge · Scroll to inspect stay cables"},"fa":{"brandTag":"پل معلق بین‌قاره‌ای · دهانه ۱۴۰۸ متر","cHero":"تنگه","cPylon":"برج Aشکل","cDeck":"عرشه و کابل","eyebrow":"پایش سلامت سازه SHM · حسگر فیبر نوری","headline":"پل کابلی معلق <em>تنگه دریایی</em>","lede":"دو برج Aشکل شاخص بر فراز آب‌های تنگه با ۲۴ کابل کششی بادبزنی، عرشه نورپردازی‌شده و پایش زنده لرزش باد و بار ترافیک.","secOps":"دوقلوی SHM پل","b1On":"شناور تنگه: در حرکت","b1Off":"شناور تنگه: توقف","b2On":"نورپردازی: جشن","b2Off":"نورپردازی: اقتصادی","secEd":"پوشش برج‌ها","e1":"سفید مروارید","e2":"طلای شاخ","e3":"فولاد دریایی","m1":"دهانه اصلی","m2":"ارتفاع برج","m3":"سنسورها","cta":"ساخت دوقلوی زیرساختی ←","hint":"برای چرخش بکشید · اسکرول برای بررسی کابل‌ها"},"ar":{"brandTag":"جسر بحري بين القارات · ١٤٠٨م","cHero":"المضيق","cPylon":"الأبراج","cDeck":"الكابلات","eyebrow":"توأم صحة المنشآت SHM · ألياف بصرية","headline":"الجسر <em>المعلق</em> البحري المزدوج","lede":"برجان مزدوجان يمتدان فوق مياه المضيق مع ٢٤ كابل شد مروحية وسطح مضيء وقياس حي لأحمال الرياح.","secOps":"توأم SHM","b1On":"العبارة: مبحرة","b1Off":"العبارة: متوقفة","b2On":"الإضاءة: احتفالية","b2Off":"الإضاءة: موفرة","secEd":"كسوة الأبراج","e1":"أبيض لؤلؤي","e2":"ذهبي","e3":"فولاذ بحري","m1":"البحر الرئيسي","m2":"الارتفاع","m3":"الحساسات","cta":"بناء توأم بنية تحتية ←","hint":"اسحب للدوران · مرّر لفحص كابلات الشد"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(11.6, 5.2, 14.4);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    document.getElementById('stage').appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0.5, 2.5, 0);
+    controls.enableDamping = true;
+    scene.add(new THREE.HemisphereLight(0xcde8ff, 0x0b1628, 1.35));
+    const key = new THREE.DirectionalLight(0xfff4de, 2.6); key.position.set(14, 18, 12); scene.add(key);
+    const rim = new THREE.DirectionalLight(0x5cc6ff, 1.7); rim.position.set(-12, 8, -8); scene.add(rim);
+
+    const root = new THREE.Group(); root.position.set(-1.3, 0, 0); scene.add(root);
+    const waterMat = new THREE.MeshPhysicalMaterial({ color: 0x0a213d, roughness: 0.08, metalness: 0.35, clearcoat: 1.0 });
+    const pylonMat = new THREE.MeshStandardMaterial({ color: 0xe4edf5, metalness: 0.55, roughness: 0.28 });
+    const deckMat = new THREE.MeshStandardMaterial({ color: 0x223044, metalness: 0.72, roughness: 0.32 });
+    const cableGlow = new THREE.MeshStandardMaterial({ color: 0x7ad6ff, emissive: 0x42bcff, emissiveIntensity: 1.9 });
+    const laneGlow = new THREE.MeshStandardMaterial({ color: 0xffd272, emissive: 0xffb840, emissiveIntensity: 2.2 });
+
+    const water = new THREE.Mesh(new THREE.BoxGeometry(14.8, 0.36, 7.2), waterMat); water.position.y = 0.18; root.add(water);
+    // Illuminated double-lane suspension bridge deck
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(13.6, 0.32, 1.75), deckMat); deck.position.y = 2.05; root.add(deck);
+    for (const lz of [-0.65, 0.65]) {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.06, 0.08), laneGlow); strip.position.set(0, 2.24, lz); root.add(strip);
+    }
+
+    // Twin A-frame Suspension Pylons + 24 fanned steel stay cables
+    for (const px of [-3.4, 3.4]) {
+      for (const sz of [-0.95, 0.95]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.38, 6.2, 0.34), pylonMat);
+        leg.position.set(px, 3.25, sz * 0.65);
+        leg.rotation.x = sz < 0 ? 0.11 : -0.11;
+        root.add(leg);
+      }
+      const cross1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 1.6), pylonMat); cross1.position.set(px, 4.4, 0); root.add(cross1);
+      const cross2 = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.36, 0.85), pylonMat); cross2.position.set(px, 6.1, 0); root.add(cross2);
+
+      // Fanned stay cables connecting pylon crown to bridge deck
+      for (const side of [-1, 1]) {
+        for (let k = 1; k <= 3; k++) {
+          const deckX = px + side * (k * 0.95);
+          const topY = 5.95 - (k - 1) * 0.42;
+          for (const cz of [-0.72, 0.72]) {
+            const p1 = new THREE.Vector3(px, topY, cz * 0.35);
+            const p2 = new THREE.Vector3(deckX, 2.15, cz);
+            const len = p1.distanceTo(p2);
+            const cab = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, len, 6), cableGlow);
+            cab.position.copy(p1).add(p2).multiplyScalar(0.5);
+            cab.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+            root.add(cab);
+          }
+        }
+      }
+    }
+
+    // Nocturnal Strait Ferry gliding under central span
+    const ferry = new THREE.Group(); ferry.position.set(0, 0.56, 0);
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.28, 2.0), pylonMat); ferry.add(hull);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.24, 1.25), laneGlow); cabin.position.y = 0.24; ferry.add(cabin);
+    root.add(ferry);
+
+    function applyEditionMaterials(e) { pylonMat.color.setHex(e.pylon); }
+    
+    const CAMS = { hero: { pos: [11.6, 5.2, 14.4], look: [0.5, 2.5, 0] }, pylon: { pos: [-1.0, 5.6, 6.4], look: [-4.7, 4.2, 0] }, deck: { pos: [6.8, 3.2, 5.2], look: [-1.3, 2.2, 0] } };
+    const EDS = { pearl: { name: 'BOSPHORUS PEARL', pylon: 0xe4edf5 }, gold: { name: 'GOLDEN HORN', pylon: 0xecc266 }, steel: { name: 'MARINE STEEL', pylon: 0x8aa4be } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTargetPos = null, camTargetLook = null;
+
+    function applyEd(id) {
+      currentEd = id;
+      const e = EDS[id];
+      if (!e) return;
+      applyEditionMaterials(e);
+      document.getElementById('edName').textContent = e.name;
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.ed === id));
+    }
+
+    function applyLang(l) {
+      lang = l;
+      const d = I18N[l] || I18N.en;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      document.getElementById('btnMode1').textContent = mode1 ? d.b1On : d.b1Off;
+      document.getElementById('btnMode2').textContent = mode2 ? d.b2On : d.b2Off;
+      document.getElementById('ctaLink').href = 'https://webaura.site/' + l + '/book?scope=3d-web';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CAMS[btn.dataset.cam];
+        if (!c) return;
+        camTargetPos = new THREE.Vector3(...c.pos);
+        camTargetLook = new THREE.Vector3(...c.look);
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyEd(btn.dataset.ed)));
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+    document.getElementById('btnMode1').addEventListener('click', () => { mode1 = !mode1; document.getElementById('btnMode1').classList.toggle('active', mode1); applyLang(lang); });
+    document.getElementById('btnMode2').addEventListener('click', () => { mode2 = !mode2; document.getElementById('btnMode2').classList.toggle('active', mode2); applyLang(lang); });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    applyEd(currentEd);
+    applyLang('en');
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.05) { camTargetPos = null; camTargetLook = null; }
+      }
+      
+      if (mode1) ferry.position.z = Math.sin(t * 0.55) * 2.2;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
+      cableGlow.emissiveIntensity = mode2 ? 1.6 + pulse * 0.9 : 0.35;
+      laneGlow.emissiveIntensity = mode2 ? 2.1 : 0.6;
+      
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+  
+  
+  </script>
+</body>
+</html>
