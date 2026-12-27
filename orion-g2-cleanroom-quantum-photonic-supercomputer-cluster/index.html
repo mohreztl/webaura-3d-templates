@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ORION G2 · Photonic Quantum Supercomputer Cluster — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050914; --panel: rgba(9, 15, 30, 0.84); --border: rgba(34, 211, 238, 0.28); --text: #f8fafc; --muted: #cbd5e1; --accent: #22d3ee; --cyan: #a855f7; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 40% 24%, #162646 0%, #091124 56%, #040710 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(34, 211, 238, 0.16); color: var(--text); border-color: rgba(34, 211, 238, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(34, 211, 238, 0.16); border-color: rgba(34, 211, 238, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(34, 211, 238, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #22d3ee 0%, #a855f7 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">ORION G2</span>
+      <span class="brand-tag" data-i18n="brandTag">PHOTONIC QUANTUM · 10,000 QUBITS</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Cluster 3/4</button><button class="cam-btn" data-cam="bus" data-i18n="cam2">Fiber Bus</button><button class="cam-btn" data-cam="core" data-i18n="cam3">Cryo Core</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">NEXT-GEN COMPUTE · ROOM-TEMP PHOTONICS</div>
+    <h1 data-i18n-html="headline">Photonic <em>Quantum</em> Supercomputer</h1>
+    <p class="lede" data-i18n="lede">Three modular obsidian silicon-photonic quantum compute towers bridged by glowing optical fiber highways above an illuminated cleanroom grid floor with live qubit pulses.</p>
+    <div class="section-head"><span data-i18n="secOps">Quantum Fabric</span><span>10,000 QUBITS</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Optical Bus Pulses: ON</button>
+      <button class="op-btn active" id="btnMode2">Core Status LEDs: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Chassis Finish</span><span id="edName">Obsidian Carbon</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="obsidian"><span class="swatch-dot" style="background:#334155"></span><span data-i18n="ed1">Obsidian Carbon</span></button><button class="swatch" data-ed="silver"><span class="swatch-dot" style="background:#94a3b8"></span><span data-i18n="ed2">Cryo Silver</span></button><button class="swatch" data-ed="gold"><span class="swatch-dot" style="background:#b48a3c"></span><span data-i18n="ed3">Brushed Gold</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Qubits</div><div class="m-v">10,000</div></div><div><div class="m-k" data-i18n="m2k">Interconnect</div><div class="m-v">800 Gbps</div></div><div><div class="m-k" data-i18n="m3k">PUE Ratio</div><div class="m-v">1.06</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission AI & Compute 3D Twin →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle photonic bus pulses & chassis finish</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"PHOTONIC QUANTUM · 10,000 QUBITS","cam1":"Cluster 3/4","cam2":"Fiber Bus","cam3":"Cryo Core","eyebrow":"NEXT-GEN COMPUTE · ROOM-TEMP PHOTONICS","headline":"Photonic <em>Quantum</em> Supercomputer","lede":"Three modular obsidian silicon-photonic quantum compute towers bridged by glowing optical fiber highways above an illuminated cleanroom grid floor with live qubit pulses.","secOps":"Quantum Fabric","btn1On":"Optical Bus Pulses: ON","btn1Off":"Optical Bus Pulses: PAUSE","btn2On":"Core Status LEDs: ON","btn2Off":"Core Status LEDs: DIM","secEd":"Chassis Finish","ed1":"Obsidian Carbon","ed2":"Cryo Silver","ed3":"Brushed Gold","m1k":"Qubits","m2k":"Interconnect","m3k":"PUE Ratio","cta":"Commission AI & Compute 3D Twin →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle photonic bus pulses & chassis finish"},"fa":{"dir":"rtl","brandTag":"ابررایانه کوانتومی فوتونیک · ۱۰٬۰۰۰ کیوبیت","cam1":"نمای کلاستر","cam2":"باس نوری","cam3":"هسته پردازش","eyebrow":"پردازش نسل آینده · فوتونیک سیلیکونی","headline":"ابررایانه <em>کوانتومی</em> فوتونیک","lede":"سه برج ماژولار پردازش کوانتومی فوتونیک متصل با بزرگراه‌های فیبر نوری درخشان روی کف شیشه‌ای اتاق تمیز همراه با پالس‌های زنده کیوبیت.","secOps":"فابریک کوانتومی","btn1On":"پالس باس نوری: فعال","btn1Off":"پالس باس نوری: مکث","btn2On":"چراغ‌های وضعیت: روشن","btn2Off":"چراغ‌های وضعیت: ملایم","secEd":"بدنه رک","ed1":"کربن مشکی","ed2":"نقره‌ای کرایو","ed3":"طلای برس‌خورده","m1k":"کیوبیت","m2k":"اتصال نوری","m3k":"بهره‌وری PUE","cta":"سفارش دوقلوی سه‌بعدی دیتاسنتر و AI ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · پالس‌های فوتونیک را تست کنید"},"ar":{"dir":"rtl","brandTag":"حاسوب فائق كمي فوتوني · 10,000 كيوبت","cam1":"العنقود","cam2":"ناقل الألياف","cam3":"النواة","eyebrow":"حوسبة الجيل القادم · الفوتونيات السيليكونية","headline":"الحاسوب <em>الكمي</em> الفوتوني الفائق","lede":"ثلاثة أبراج حوسبة كمية فوتونية مترابطة بجسور ألياف ضوئية متوهجة فوق أرضية غرفة نظيفة مضاءة مع نبضات كيوبت حية.","secOps":"الشبكة الكمية","btn1On":"نبض الناقل الضوئي: نشط","btn1Off":"نبض الناقل الضوئي: متوقف","btn2On":"مؤشرات النواة: نشطة","btn2Off":"مؤشرات النواة: خافتة","secEd":"هيكل الخوادم","ed1":"كربون داكن","ed2":"فضي بارد","ed3":"ذهب مصقول","m1k":"الكيوبت","m2k":"الربط الضوئي","m3k":"كفاءة PUE","cta":"اطلب نموذجاً لمركز البيانات والذكاء ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · اختبر نبضات الناقل الفوتوني وتبديل الهيكل"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050914, 0.02);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(9.4, 5.2, 11.4);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.26;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.3, 2.7, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 4.6;
+    controls.maxDistance = 24;
+
+    scene.add(new THREE.AmbientLight(0xbae6fd, 0.92));
+    const key = new THREE.DirectionalLight(0xf0f9ff, 2.8);
+    key.position.set(10, 14, 12);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xa855f7, 1.35);
+    fill.position.set(-10, 8, 8);
+    scene.add(fill);
+    const cyanGlow = new THREE.PointLight(0x22d3ee, 4.2, 18);
+    cyanGlow.position.set(-2.1, 3.4, 3.2);
+    scene.add(cyanGlow);
+
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(12, 12.4, 0.28, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0d1526, roughness: 0.62, metalness: 0.24 })
+    );
+    floor.position.y = -0.14;
+    scene.add(floor);
+    const grid = new THREE.GridHelper(22, 22, 0x0e7490, 0x0f1d33);
+    grid.position.y = 0.02;
+    scene.add(grid);
+
+    const cluster = new THREE.Group();
+    cluster.position.set(-2.15, 0, 0);
+    scene.add(cluster);
+
+    const rackMat = new THREE.MeshStandardMaterial({ color: 0x3b4d68, emissive: 0x172554, emissiveIntensity: 0.28, metalness: 0.58, roughness: 0.24 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.72, roughness: 0.22 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.38, metalness: 0.72, roughness: 0.18 });
+    const cyanMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 1.9 });
+    const violetMat = new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x9333ea, emissiveIntensity: 1.7 });
+
+    // Raised Illuminated Cleanroom Platform With Perimeter Cyan Rim
+    const stagePad = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.36, 4.5), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.38 }));
+    stagePad.position.y = 0.18;
+    cluster.add(stagePad);
+    const padTrim = new THREE.Mesh(new THREE.BoxGeometry(8.48, 0.06, 4.58), cyanMat);
+    padTrim.position.y = 0.36;
+    cluster.add(padTrim);
+
+    // 3 Modular Photonic Quantum Compute Towers With Luminous Edge Rails & Cryo Core Rings!
+    const towerXs = [-2.65, 0, 2.65];
+    const leds = [];
+    towerXs.forEach((tx, tIdx) => {
+      const h = tIdx === 1 ? 5.25 : 4.5;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.78, h, 1.98), rackMat);
+      body.position.set(tx, 0.36 + h / 2, 0);
+      cluster.add(body);
+      // Brushed Metallic Top & Base Bezel Collars
+      const topBezel = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.14, 2.06), trimMat);
+      topBezel.position.set(tx, 0.36 + h, 0);
+      cluster.add(topBezel);
+      // Luminous Vertical Corner Accent Light Strips Framing Front Facade
+      [-0.86, 0.86].forEach((ex) => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.055, h - 0.22, 0.055), tIdx === 1 ? violetMat : cyanMat);
+        rail.position.set(tx + ex, 0.36 + h / 2, 0.99);
+        cluster.add(rail);
+      });
+
+      // Recessed Cryo Glass Bay With Stacked Golden Quantum Chandelier Plates
+      const slot = new THREE.Mesh(new THREE.BoxGeometry(0.86, h - 0.72, 0.14), new THREE.MeshStandardMaterial({ color: 0x091324, roughness: 0.18, metalness: 0.5 }));
+      slot.position.set(tx, 0.36 + h / 2, 0.96);
+      cluster.add(slot);
+      if (tIdx === 1) {
+        // Center Flagship Tower: Vertical Photonic Laser Spine + 5 Stacked Gold Quantum Chandelier Discs
+        const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, h - 1.0, 12), cyanMat);
+        spine.position.set(tx, 0.36 + h / 2, 1.04);
+        cluster.add(spine);
+        for (let b = 0; b < 5; b++) {
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.32 - b * 0.02, 0.32 - b * 0.02, 0.09, 20), goldMat);
+          disc.position.set(tx, 1.35 + b * 0.74, 1.04);
+          cluster.add(disc);
+        }
+      } else {
+        for (let b = 0; b < 7; b++) {
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.11, 0.16), b % 2 === 0 ? cyanMat : goldMat);
+          blade.position.set(tx, 1.05 + b * 0.52, 1.01);
+          cluster.add(blade);
+          if (b % 2 === 0) leds.push(blade);
+        }
+      }
+
+      // Top Cooling Manifold & Status Halo Ring
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.06, 10, 28), tIdx === 1 ? violetMat : cyanMat);
+      halo.rotation.x = Math.PI / 2;
+      halo.position.set(tx, 0.56 + h, 0);
+      cluster.add(halo);
+    });
+
+    // Overhead Glowing Silicon-Photonic Interconnect Bridges + Socket Couplers + Live Qubit Data Pulses!
+    [-2.65, 2.65].forEach((sx) => {
+      const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.24, 14), trimMat);
+      sock.rotation.x = Math.PI / 2;
+      sock.position.set(sx, 2.65, 1.06);
+      cluster.add(sock);
+    });
+    const curves = [
+      new THREE.CatmullRomCurve3([new THREE.Vector3(-2.65, 5.05, 0), new THREE.Vector3(-1.35, 5.85, 0), new THREE.Vector3(0, 5.75, 0)]),
+      new THREE.CatmullRomCurve3([new THREE.Vector3(0, 5.75, 0), new THREE.Vector3(1.35, 5.85, 0), new THREE.Vector3(2.65, 5.05, 0)]),
+      new THREE.CatmullRomCurve3([new THREE.Vector3(-2.65, 2.65, 1.15), new THREE.Vector3(-1.3, 2.25, 1.62), new THREE.Vector3(1.3, 2.25, 1.62), new THREE.Vector3(2.65, 2.65, 1.15)]),
+    ];
+    const pulses = [];
+    curves.forEach((cv, cIdx) => {
+      cluster.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 28, 0.065, 10, false), cIdx === 2 ? violetMat : cyanMat));
+      for (let p = 0; p < 3; p++) {
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        cluster.add(orb);
+        pulses.push({ mesh: orb, curve: cv, phase: p / 3 + cIdx * 0.17 });
+      }
+    });
+
+    function applyEdition(ed) {
+      rackMat.color.setHex(ed.rack);
+    }
+    
+    const CAMS = {
+      hero: { pos: [9.4, 5.2, 11.4], look: [-1.3, 2.7, 0] },
+      bus: { pos: [2.8, 5.6, 6.2], look: [-2.15, 4.8, 0] },
+      core: { pos: [2.2, 3.2, 5.6], look: [-2.15, 2.8, 0.6] },
+    };
+    const EDS = {
+      obsidian: { rack: 0x334155 },
+      silver: { rack: 0x94a3b8 },
+      gold: { rack: 0xb48a3c },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      pulses.forEach((pp) => {
+        pp.mesh.visible = mode1;
+        if (mode1) pp.mesh.position.copy(pp.curve.getPoint((t * 0.55 + pp.phase) % 1));
+      });
+      cyanMat.emissiveIntensity = mode2 ? 1.8 + Math.sin(t * 4) * 0.35 : 0.25;
+      violetMat.emissiveIntensity = mode2 ? 1.6 + Math.cos(t * 3.5) * 0.35 : 0.25;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
