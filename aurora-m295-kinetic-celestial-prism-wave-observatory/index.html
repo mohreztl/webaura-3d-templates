@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurora M295 — Kinetic Celestial Prism Wave Observatory | WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050713; --panel: rgba(9, 14, 30, 0.82); --border: rgba(96, 232, 200, 0.30); --text: #f2f8ff; --muted: #96acc8; --accent: #60e8c8; --cyan: #f5cc66; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 32% 24%, #182a4c 0%, #091024 52%, #03040b 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(96, 232, 200, 0.16); color: var(--text); border-color: rgba(96, 232, 200, 0.68); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(96, 232, 200, 0.16); border-color: rgba(96, 232, 200, 0.68); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(96, 232, 200, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #60e8c8, #f5cc66); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">AURORA M295</span>
+      <span class="brand-tag" data-i18n="brandTag">MILESTONE 295 · PRISM WAVE</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cHero">Observatory</button><button class="cam-btn" data-cam="rings" data-i18n="cRings">Prism Rings</button><button class="cam-btn" data-cam="zenith" data-i18n="cZen">Zenith Beam</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MILESTONE #295 CROWN · ROAD TO 300</div>
+    <h1 data-i18n-html="headline">Kinetic <em>Prism Wave</em> Spire</h1>
+    <p class="lede" data-i18n="lede">WebAura's 295th bespoke Three.js WebGL crown sculpture: five counter-tilted gilded Fresnel prism rings undulating in phase around an emerald-gold zenith beam.</p>
+    <div class="section-head"><span data-i18n="secOps">HARMONIC PHASE</span><span>5 COUPLED RINGS</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Wave Phase: Harmonic</button>
+      <button class="op-btn active" id="btnMode2">Zenith Beam: Active</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">PRISM ALLOY</span><span id="edName">AURORA GOLD</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="gold"><span class="swatch-dot" style="background:#f0c65c"></span><span data-i18n="e1">Aurora Gold</span></button><button class="swatch" data-ed="silver"><span class="swatch-dot" style="background:#d4e6f6"></span><span data-i18n="e2">Prism Silver</span></button><button class="swatch" data-ed="rose"><span class="swatch-dot" style="background:#e59a7a"></span><span data-i18n="e3">Solar Rose</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">RINGS</div><div class="m-v">5 Coupled</div></div><div><div class="m-k" data-i18n="m2">FRAME</div><div class="m-v">60 FPS</div></div><div><div class="m-k" data-i18n="m3">MILESTONE</div><div class="m-v">#295 Live</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Iconic 3D Landmark →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit prism wave monument · Scroll to inspect Fresnel core</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"brandTag":"MILESTONE 295 · PRISM WAVE","cHero":"Observatory","cRings":"Prism Rings","cZen":"Zenith Beam","eyebrow":"MILESTONE #295 CROWN · ROAD TO 300","headline":"Kinetic <em>Prism Wave</em> Spire","lede":"WebAura's 295th bespoke Three.js WebGL crown sculpture: five counter-tilted gilded Fresnel prism rings undulating in phase around an emerald-gold zenith beam.","secOps":"HARMONIC PHASE","b1On":"Wave Phase: Harmonic","b1Off":"Wave Phase: Locked","b2On":"Zenith Beam: Active","b2Off":"Zenith Beam: Twilight","secEd":"PRISM ALLOY","e1":"Aurora Gold","e2":"Prism Silver","e3":"Solar Rose","m1":"RINGS","m2":"FRAME","m3":"MILESTONE","cta":"Commission Iconic 3D Landmark →","hint":"Drag to orbit prism wave monument · Scroll to inspect Fresnel core"},"fa":{"brandTag":"نقطه‌عطف ۲۹۵ · موج منشوری آئورا","cHero":"رصدخانه","cRings":"حلقه‌های منشور","cZen":"پرتو اوج","eyebrow":"شاهکار نقطه‌عطف ۲۹۵ · در آستانه ۳۰۰","headline":"مناره <em>موج منشوری</em> آئورا","lede":"دویست‌ونودوپنجمین اثر سه‌بعدی وب‌اورا: پنج حلقه طلایی فرنل با نوسان فاز هارمونیک پیرامون پرتو اوج زمردی-طلایی.","secOps":"فاز هارمونیک","b1On":"موج فاز: هارمونیک","b1Off":"موج فاز: ثابت","b2On":"پرتو اوج: تابان","b2Off":"پرتو اوج: شفق","secEd":"آلیاژ منشور","e1":"طلای آئورا","e2":"نقره منشور","e3":"رز خورشیدی","m1":"حلقه‌ها","m2":"نرخ فریم","m3":"نقطه‌عطف","cta":"سفارش اثر سه‌بعدی شاخص ←","hint":"برای چرخش بکشید · اسکرول برای بررسی هسته فرنل"},"ar":{"brandTag":"محطة ٢٩٥ · موجة المنشور الشفقية","cHero":"المرصد","cRings":"الحلقات","cZen":"الشعاع","eyebrow":"تحفة المحطة ٢٩٥ · نحو ٣٠٠ مختبر","headline":"برج <em>موجة المنشور</em> الحركي","lede":"المعلم ثلاثي الأبعاد رقم ٢٩٥ من ويب أورا: خمس حلقات فرينل ذهبية متموجة بتناغم حول شعاع سمتي زمردي ذهبي.","secOps":"التناغم الموجي","b1On":"الموجة: متناغمة","b1Off":"الموجة: ثابتة","b2On":"الشعاع: ساطع","b2Off":"الشعاع: غسق","secEd":"معدن المنشور","e1":"ذهب الشفق","e2":"فضة المنشور","e3":"وردي شمسي","m1":"الحلقات","m2":"الإطارات","m3":"المحطة","cta":"اطلب معلماً ثلاثي الأبعاد أيقونياً ←","hint":"اسحب للدوران · مرّر لفحص نواة فرينل"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(11.0, 5.4, 14.0);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.26;
+    document.getElementById('stage').appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0.4, 3.1, 0);
+    controls.enableDamping = true;
+    scene.add(new THREE.HemisphereLight(0xd8f8ff, 0x121b30, 1.4));
+    const key = new THREE.DirectionalLight(0xfff4d4, 2.8); key.position.set(12, 18, 12); scene.add(key);
+    const rim = new THREE.DirectionalLight(0x60e8c8, 1.9); rim.position.set(-12, 8, -8); scene.add(rim);
+    const beamPt = new THREE.PointLight(0x60e8c8, 7.2, 24); beamPt.position.set(-1.3, 3.6, 0.6); scene.add(beamPt);
+
+    const root = new THREE.Group(); root.position.set(-1.3, 0, 0); scene.add(root);
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf0c65c, metalness: 0.94, roughness: 0.18 });
+    const deckMat = new THREE.MeshPhysicalMaterial({ color: 0x0d1b30, roughness: 0.12, metalness: 0.45, clearcoat: 1.0 });
+    const auroraGlow = new THREE.MeshStandardMaterial({ color: 0x60e8c8, emissive: 0x3adcb6, emissiveIntensity: 2.6 });
+
+    for (let s = 0; s < 3; s++) {
+      const r = 5.0 - s * 0.72;
+      const tier = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.18, 0.28, 56), deckMat);
+      tier.position.y = 0.14 + s * 0.28; root.add(tier);
+      const lip = new THREE.Mesh(new THREE.TorusGeometry(r, 0.04, 10, 64), goldMat);
+      lip.rotation.x = Math.PI / 2; lip.position.y = 0.28 + s * 0.28; root.add(lip);
+    }
+
+    // 5 Graduated undulating Fresnel gold & emerald crystal prism rings
+    const rings = [];
+    for (let i = 0; i < 5; i++) {
+      const r = 3.2 - i * 0.36;
+      const g = new THREE.Group();
+      g.position.y = 1.65 + i * 0.88;
+      const torus = new THREE.Mesh(new THREE.TorusGeometry(r, 0.11, 16, 64), goldMat);
+      torus.rotation.x = Math.PI / 2;
+      g.add(torus);
+      const inner = new THREE.Mesh(new THREE.TorusGeometry(r - 0.18, 0.04, 12, 56), auroraGlow);
+      inner.rotation.x = Math.PI / 2;
+      g.add(inner);
+      root.add(g);
+      rings.push({ group: g, idx: i });
+    }
+
+    // Vertical translucent emerald-gold zenith light core
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.48, 5.8, 24), new THREE.MeshBasicMaterial({ color: 0x60e8c8, transparent: true, opacity: 0.45 }));
+    beam.position.y = 3.6;
+    root.add(beam);
+    const crownCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.68, 0), auroraGlow);
+    crownCrystal.position.y = 6.15;
+    root.add(crownCrystal);
+
+    function applyEditionMaterials(e) { goldMat.color.setHex(e.gold); }
+    
+    const CAMS = { hero: { pos: [11.0, 5.4, 14.0], look: [0.4, 3.1, 0] }, rings: { pos: [4.8, 4.4, 6.2], look: [-1.3, 3.4, 0] }, zenith: { pos: [4.2, 6.8, 5.4], look: [-1.3, 5.6, 0] } };
+    const EDS = { gold: { name: 'AURORA GOLD', gold: 0xf0c65c }, silver: { name: 'PRISM SILVER', gold: 0xd4e6f6 }, rose: { name: 'SOLAR ROSE', gold: 0xe59a7a } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTargetPos = null, camTargetLook = null;
+
+    function applyEd(id) {
+      currentEd = id;
+      const e = EDS[id];
+      if (!e) return;
+      applyEditionMaterials(e);
+      document.getElementById('edName').textContent = e.name;
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.ed === id));
+    }
+
+    function applyLang(l) {
+      lang = l;
+      const d = I18N[l] || I18N.en;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      document.getElementById('btnMode1').textContent = mode1 ? d.b1On : d.b1Off;
+      document.getElementById('btnMode2').textContent = mode2 ? d.b2On : d.b2Off;
+      document.getElementById('ctaLink').href = 'https://webaura.site/' + l + '/book?scope=3d-web';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CAMS[btn.dataset.cam];
+        if (!c) return;
+        camTargetPos = new THREE.Vector3(...c.pos);
+        camTargetLook = new THREE.Vector3(...c.look);
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyEd(btn.dataset.ed)));
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+    document.getElementById('btnMode1').addEventListener('click', () => { mode1 = !mode1; document.getElementById('btnMode1').classList.toggle('active', mode1); applyLang(lang); });
+    document.getElementById('btnMode2').addEventListener('click', () => { mode2 = !mode2; document.getElementById('btnMode2').classList.toggle('active', mode2); applyLang(lang); });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    applyEd(currentEd);
+    applyLang('en');
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.05) { camTargetPos = null; camTargetLook = null; }
+      }
+      
+      if (mode1) {
+        for (const r of rings) {
+          r.group.rotation.x = Math.sin(t * 1.1 + r.idx * 0.7) * 0.28;
+          r.group.rotation.z = Math.cos(t * 0.9 + r.idx * 0.6) * 0.26;
+        }
+        crownCrystal.rotation.y = t * 0.9;
+      }
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.8);
+      beam.visible = mode2;
+      auroraGlow.emissiveIntensity = mode2 ? 2.2 + pulse * 1.2 : 0.45;
+      beamPt.intensity = mode2 ? 6.8 + pulse * 1.8 : 1.8;
+      
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+  
+  
+  </script>
+</body>
+</html>
