@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LUMINARY M215 · Sculptural Ribbon Symphony Hall — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #070d1c; --panel: rgba(10, 17, 34, 0.84); --border: rgba(251, 191, 36, 0.30); --text: #fffbeb; --muted: #cbd5e1; --accent: #fbbf24; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 20%, #1d2d52 0%, #0b1428 54%, #050914 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(251, 191, 36, 0.16); color: var(--text); border-color: rgba(251, 191, 36, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(251, 191, 36, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #fbbf24 0%, #38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">LUMINARY M215</span>
+      <span class="brand-tag" data-i18n="brandTag">MILESTONE #215 · SCULPTURAL SYMPHONY HALL</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Hall 3/4</button><button class="cam-btn" data-cam="foyer" data-i18n="cam2">Grand Foyer</button><button class="cam-btn" data-cam="crown" data-i18n="cam3">Ribbon Crown</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MILESTONE 215 · PARAMETRIC ACOUSTIC ARCHITECTURE</div>
+    <h1 data-i18n-html="headline">Sculptural <em>Ribbon</em> Symphony Hall</h1>
+    <p class="lede" data-i18n="lede">Parametric waterfront symphony auditorium wrapped in sweeping layered satin-pearl and brushed-copper acoustic ribbons encircling a glowing warm-amber glass concert foyer and promenade.</p>
+    <div class="section-head"><span data-i18n="secOps">Concert Mode</span><span>2,200 SEATS</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Acoustic Crown Halo: GALA</button>
+      <button class="op-btn active" id="btnMode2">Promenade Uplights: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Shell Alloy</span><span id="edName">Pearl & Copper</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="pearl"><span class="swatch-dot" style="background:#d97706"></span><span data-i18n="ed1">Pearl & Copper</span></button><button class="swatch" data-ed="gold"><span class="swatch-dot" style="background:#fbbf24"></span><span data-i18n="ed2">Champagne Gold</span></button><button class="swatch" data-ed="titanium"><span class="swatch-dot" style="background:#cbd5e1"></span><span data-i18n="ed3">Titanium Silver</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Seats</div><div class="m-v">2,200</div></div><div><div class="m-k" data-i18n="m2k">Reverb</div><div class="m-v">2.1 sec</div></div><div><div class="m-k" data-i18n="m3k">Milestone</div><div class="m-v">#215 Live</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Landmark Architecture 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Explore Milestone #215 Sculptural Symphony Hall</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"MILESTONE #215 · SCULPTURAL SYMPHONY HALL","cam1":"Hall 3/4","cam2":"Grand Foyer","cam3":"Ribbon Crown","eyebrow":"MILESTONE 215 · PARAMETRIC ACOUSTIC ARCHITECTURE","headline":"Sculptural <em>Ribbon</em> Symphony Hall","lede":"Parametric waterfront symphony auditorium wrapped in sweeping layered satin-pearl and brushed-copper acoustic ribbons encircling a glowing warm-amber glass concert foyer and promenade.","secOps":"Concert Mode","btn1On":"Acoustic Crown Halo: GALA","btn1Off":"Acoustic Crown Halo: DIM","btn2On":"Promenade Uplights: ON","btn2Off":"Promenade Uplights: DUSK","secEd":"Shell Alloy","ed1":"Pearl & Copper","ed2":"Champagne Gold","ed3":"Titanium Silver","m1k":"Seats","m2k":"Reverb","m3k":"Milestone","cta":"Commission Landmark Architecture 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Explore Milestone #215 Sculptural Symphony Hall"},"fa":{"dir":"rtl","brandTag":"رکورد ۲۱۵ · تالار سمفونی روبانی پارامتریک","cam1":"نمای تالار","cam2":"لابی شیشه‌ای","cam3":"تاج روبانی","eyebrow":"رکورد ۲۱۵ · معماری آکوستیک پارامتریک","headline":"تالار سمفونی <em>روبانی</em> لومیناری","lede":"تالار کنسرت و سمفونی ساحلی پیچیده‌شده در لایه‌های روبانی مرواریدی و مس برس‌خورده دربرگیرنده لابی شیشه‌ای گرم و پیاده‌راه ساحلی نورپردازی‌شده.","secOps":"حالت کنسرت","btn1On":"هاله نوری گالا: روشن","btn1Off":"هاله نوری گالا: ملایم","btn2On":"نور پیاده‌راه ساحلی: فعال","btn2Off":"نور پیاده‌راه ساحلی: غروب","secEd":"آلیاژ پوسته","ed1":"مروارید و مس","ed2":"طلای شامپاین","ed3":"نقره‌ای تیتانیوم","m1k":"ظرفیت سالن","m2k":"آکوستیک","m3k":"شماره رکورد","cta":"سفارش دوقلوی سه‌بعدی معماری شاخص ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · رکورد ۲۱۵ تالار سمفونی لومیناری!"},"ar":{"dir":"rtl","brandTag":"المعلم 215 · قاعة السيمفونية الشريطية المنحوتة","cam1":"القاعة","cam2":"البهو الزجاجي","cam3":"التاج الصوتي","eyebrow":"المعلم 215 · العمارة الصوتية البارامترية","headline":"قاعة <em>السيمفونية</em> الشريطية المنحوتة","lede":"قاعة سيمفونية ساحلية ملتفة بأشرطة معمارية منحوتة من اللؤلؤ والنحاس المصقول تحتضن بهواً زجاجياً كهرمانياً دافئاً وممشى مائياً مضيئاً.","secOps":"وضع الحفل","btn1On":"هالة الحفل الكبرى: نشطة","btn1Off":"هالة الحفل الكبرى: هادئة","btn2On":"إضاءة الممشى: نشطة","btn2Off":"إضاءة الممشى: غسق","secEd":"معدن الغلاف","ed1":"لؤلؤ ونحاس","ed2":"ذهب شامبانيا","ed3":"فضة تيتانيوم","m1k":"المقاعد","m2k":"الصدى","m3k":"المعلم","cta":"اطلب معلماً ثقافياً فاخراً 3D ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · استكشف المعلم 215 لقاعة السيمفونية المنحوتة!"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x070d1c, 0.017);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(11.0, 5.6, 13.4);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.45, 2.75, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 5.0;
+    controls.maxDistance = 26;
+
+    scene.add(new THREE.AmbientLight(0xfde68a, 0.72));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 2.45);
+    sun.position.set(12, 16, 12);
+    scene.add(sun);
+    const foyerLight = new THREE.PointLight(0xf59e0b, 4.6, 20);
+    foyerLight.position.set(-2.2, 2.8, 2.4);
+    scene.add(foyerLight);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.4);
+    rim.position.set(-12, 8, -10);
+    scene.add(rim);
+
+    const water = new THREE.Mesh(
+      new THREE.CylinderGeometry(18, 18.4, 0.28, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0a2138, roughness: 0.44, metalness: 0.36 })
+    );
+    water.position.y = -0.14;
+    scene.add(water);
+
+    const hall = new THREE.Group();
+    hall.position.set(-2.25, 0, 0);
+    scene.add(hall);
+
+    const shellMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x334155, emissiveIntensity: 0.14, metalness: 0.42, roughness: 0.22 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0x7c2d12, emissiveIntensity: 0.28, metalness: 0.76, roughness: 0.2 });
+    const glassFoyerMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 1.55, roughness: 0.18, metalness: 0.2 });
+    const cyanRingMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.5 });
+
+    // Tiered Waterfront Stone Promenade Plinth + Glowing Aqua Edge Strip
+    const p1 = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 5.1, 0.42, 48), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 }));
+    p1.position.y = 0.21;
+    hall.add(p1);
+    const p2 = new THREE.Mesh(new THREE.CylinderGeometry(4.35, 4.5, 0.36, 48), shellMat);
+    p2.position.y = 0.6;
+    hall.add(p2);
+    const edgeGlow = new THREE.Mesh(new THREE.TorusGeometry(4.62, 0.055, 8, 64), cyanRingMat);
+    edgeGlow.rotation.x = Math.PI / 2;
+    edgeGlow.position.y = 0.45;
+    hall.add(edgeGlow);
+
+    // Warm Illuminated Inner Acoustic Concert Core + Translucent Curtain Glass + Proud Sloped Bronze Mullions (Zero Z-Fighting!)
+    const foyerCore = new THREE.Mesh(new THREE.CylinderGeometry(2.42, 2.86, 3.08, 40), glassFoyerMat);
+    foyerCore.position.y = 2.3;
+    hall.add(foyerCore);
+    const glassCurtainMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, transparent: true, opacity: 0.34, metalness: 0.72, roughness: 0.12 });
+    const curtainGlass = new THREE.Mesh(new THREE.CylinderGeometry(2.68, 3.12, 3.12, 40, 1, true), glassCurtainMat);
+    curtainGlass.position.y = 2.3;
+    hall.add(curtainGlass);
+    // Clean Proud Sloped Bronze Mullions Lying Flush Outside the Tapered Curtain Glass
+    for (let m = 0; m < 18; m++) {
+      const a = (m / 18) * Math.PI * 2;
+      const gMul = new THREE.Group();
+      gMul.rotation.y = -a;
+      const mul = new THREE.Mesh(new THREE.BoxGeometry(0.11, 3.18, 0.09), copperMat);
+      mul.position.set(2.96, 2.3, 0);
+      mul.rotation.z = 0.14;
+      gMul.add(mul);
+      hall.add(gMul);
+    }
+    // Warm Waterfront Promenade Bollard Uplights Encircling the Stone Deck
+    for (let b = 0; b < 12; b++) {
+      const a = (b / 12) * Math.PI * 2;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.36, 10), copperMat);
+      post.position.set(Math.cos(a) * 4.18, 0.96, Math.sin(a) * 4.18);
+      hall.add(post);
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), glassFoyerMat);
+      lamp.position.set(Math.cos(a) * 4.18, 1.16, Math.sin(a) * 4.18);
+      hall.add(lamp);
+    }
+
+    // 4 Sweeping Layered Parametric Tilted Acoustic Ribbon Rings Rising Around the Hall!
+    const ribbons = [];
+    const rSpecs = [
+      { y: 1.55, r: 3.65, tube: 0.34, tiltX: 0.16, tiltZ: 0.12, mat: shellMat },
+      { y: 2.55, r: 3.45, tube: 0.30, tiltX: -0.22, tiltZ: 0.14, mat: copperMat },
+      { y: 3.55, r: 3.10, tube: 0.28, tiltX: 0.24, tiltZ: -0.18, mat: shellMat },
+      { y: 4.46, r: 2.38, tube: 0.26, tiltX: -0.16, tiltZ: -0.12, mat: copperMat },
+    ];
+    rSpecs.forEach((rs) => {
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(rs.r, rs.tube, 16, 64), rs.mat);
+      rib.rotation.x = Math.PI / 2 + rs.tiltX;
+      rib.rotation.y = rs.tiltZ;
+      rib.position.y = rs.y;
+      hall.add(rib);
+      ribbons.push(rib);
+    });
+    // Integrated Sculptural Glass Acoustic Skylight Dome + Glowing Concentric Crown Halo Ring!
+    const skylightDome = new THREE.Mesh(new THREE.SphereGeometry(2.15, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.38), glassFoyerMat);
+    skylightDome.position.y = 3.65;
+    hall.add(skylightDome);
+    const crownHalo = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.085, 12, 48), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfbbf24, emissiveIntensity: 2.1 }));
+    crownHalo.rotation.x = Math.PI / 2;
+    crownHalo.position.y = 4.92;
+    hall.add(crownHalo);
+
+    function applyEdition(ed) {
+      shellMat.color.setHex(ed.shell);
+      copperMat.color.setHex(ed.copper);
+    }
+    
+    const CAMS = {
+      hero: { pos: [11.0, 5.6, 13.4], look: [-1.45, 2.75, 0] },
+      foyer: { pos: [4.6, 3.2, 6.4], look: [-2.25, 2.4, 0.8] },
+      crown: { pos: [4.8, 8.8, 7.6], look: [-2.25, 3.8, 0] },
+    };
+    const EDS = {
+      pearl: { shell: 0xf8fafc, copper: 0xd97706 },
+      gold: { shell: 0xfef3c7, copper: 0xfbbf24 },
+      titanium: { shell: 0xcbd5e1, copper: 0x38bdf8 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      crownHalo.visible = mode1;
+      crownHalo.position.y = 4.92 + Math.sin(t * 1.8) * 0.06;
+      edgeGlow.visible = mode2;
+      foyerLight.intensity = mode1 ? 4.6 + Math.sin(t * 2.5) * 0.45 : 1.5;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
