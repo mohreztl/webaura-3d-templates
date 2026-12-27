@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hyperion M270 — Celestial Prism Observatory Lighthouse | WebAura 3D Lab #270</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050712; --panel: rgba(9, 13, 28, 0.82); --border: rgba(245, 208, 102, 0.34); --text: #f9f6ee; --muted: #a4b1cb; --accent: #f5d066; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 32% 20%, #16224a 0%, #080d22 52%, #03050d 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(245, 208, 102, 0.18); color: var(--text); border-color: rgba(245, 208, 102, 0.58); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(245, 208, 102, 0.18); border-color: rgba(245, 208, 102, 0.58); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(245, 208, 102, 0.18); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #fde047 0%, #38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">HYPERION M270</span>
+      <span class="brand-tag" data-i18n="brandTag">MILESTONE #270 · CELESTIAL PRISM LIGHTHOUSE</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Beacon Hero</button><button class="cam-btn" data-cam="fresnel" data-i18n="cam2">Fresnel Crown</button><button class="cam-btn" data-cam="skywalk" data-i18n="cam3">Tide Plaza</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MILESTONE #270 CROWN MONUMENT</div>
+    <h1 data-i18n-html="headline">Celestial <em>Prism</em> Lighthouse</h1>
+    <p class="lede" data-i18n="lede">Milestone 270 coastal landmark: twelve twisted fluted-brass hyperboloid ribs supporting a counter-rotating Fresnel crystal prism casting sweeping cyan-gold beams.</p>
+    <div class="section-head"><span data-i18n="secOps">BEACON OPTICS</span><span>270TH LIVE LAB · 24 NM</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Fresnel Sweep: ACTIVE</button>
+      <button class="op-btn active" id="btnMode2">Volumetric Beams: FULL</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">MONUMENT METAL</span><span id="edName">SOVEREIGN GOLD</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="gold"><span class="swatch-dot" style="background:#ecc266"></span><span data-i18n="ed1">Sovereign Gold</span></button><button class="swatch" data-ed="platinum"><span class="swatch-dot" style="background:#c7d8e8"></span><span data-i18n="ed2">Starlight Steel</span></button><button class="swatch" data-ed="bronze"><span class="swatch-dot" style="background:#b8764b"></span><span data-i18n="ed3">Coastal Bronze</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1">BEAM RANGE</div><div class="m-v">24 Nautical Mi</div></div><div><div class="m-k" data-i18n="m2">OPTICS</div><div class="m-v">Dual Fresnel</div></div><div><div class="m-k" data-i18n="m3">MILESTONE</div><div class="m-v">#270 Live</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Iconic 3D Landmark →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit lighthouse beacon · Scroll to zoom</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"brandTag":"MILESTONE #270 · CELESTIAL PRISM LIGHTHOUSE","cam1":"Beacon Hero","cam2":"Fresnel Crown","cam3":"Tide Plaza","eyebrow":"MILESTONE #270 CROWN MONUMENT","headline":"Celestial <em>Prism</em> Lighthouse","lede":"Milestone 270 coastal landmark: twelve twisted fluted-brass hyperboloid ribs supporting a counter-rotating Fresnel crystal prism casting sweeping cyan-gold beams.","secOps":"BEACON OPTICS","b1On":"Fresnel Sweep: ACTIVE","b1Off":"Fresnel Sweep: LOCKED","b2On":"Volumetric Beams: FULL","b2Off":"Volumetric Beams: LOW","secEd":"MONUMENT METAL","ed1":"Sovereign Gold","ed2":"Starlight Steel","ed3":"Coastal Bronze","m1":"BEAM RANGE","m2":"OPTICS","m3":"MILESTONE","cta":"Commission Iconic 3D Landmark →","hint":"Drag to orbit lighthouse beacon · Scroll to zoom"},"fa":{"brandTag":"نقطه‌عطف ۲۷۰ · فانوس دریایی منشور کیهانی","cam1":"نمای فانوس","cam2":"تاج فرنل","cam3":"پلازای ساحلی","eyebrow":"شاهکار نقطه‌عطف ۲۷۰","headline":"فانوس <em>منشور کیهانی</em> هایپریون","lede":"اثر شاخص ساحلی ۲۷۰ با دوازده دنده برنجی مارپیچ هذلولی و قفسه کریستال فرنل دوار با پرتوهای نور طلایی-فیروزه‌ای.","secOps":"اپتیک فانوس","b1On":"چرخش فرنل: فعال","b1Off":"چرخش فرنل: ثابت","b2On":"پرتوهای نور: کامل","b2Off":"پرتوهای نور: ملایم","secEd":"آلیاژ سازه","ed1":"طلای سلطنتی","ed2":"فولاد ستاره‌ای","ed3":"برنز ساحلی","m1":"برد نور","m2":"اپتیک","m3":"نقطه‌عطف","cta":"سفارش اثر سه‌بعدی شاخص ←","hint":"برای چرخش پیرامون فانوس بکشید · اسکرول برای بزرگ‌نمایی"},"ar":{"brandTag":"محطة ٢٧٠ · منارة المنشور السماوي","cam1":"واجهة المنارة","cam2":"عدسة فرينل","cam3":"ساحة المد","eyebrow":"تحفة المحطة ٢٧٠ التاجية","headline":"منارة <em>المنشور السماوي</em> هايبريون","lede":"معلم ساحلي للمحطة ٢٧٠ يضم اثني عشر ضلعاً نحاسياً ملتوياً يحمل قفصاً بلورياً دواراً لعدسة فرينل تطلق حزماً ضوئية ذهبية وسماوية.","secOps":"بصريات المنارة","b1On":"دوران فرينل: نشط","b1Off":"دوران فرينل: ثابت","b2On":"الحزم الضوئية: كاملة","b2Off":"الحزم الضوئية: خافتة","secEd":"معدن المعلم","ed1":"ذهب ملكي","ed2":"فولاذ نجمي","ed3":"برونز ساحلي","m1":"مدى الشعاع","m2":"البصريات","m3":"المحطة","cta":"اطلب معلماً ثلاثي الأبعاد أيقونياً ←","hint":"اسحب للدوران حول المنارة · مرر للتكبير"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050816, 0.024);
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(10.6, 5.8, 12.6);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.22;
+    document.getElementById('stage').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(1.15, 2.8, 0);
+    controls.minDistance = 6.5;
+    controls.maxDistance = 24;
+    controls.maxPolarAngle = Math.PI * 0.485;
+
+    // Starfield
+    const starGeo = new THREE.BufferGeometry();
+    const sPos = [];
+    for (let i = 0; i < 450; i++) {
+      const r = 46 + Math.random() * 24;
+      const th = Math.random() * Math.PI * 2;
+      const ph = Math.random() * Math.PI * 0.44;
+      sPos.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) + 3, r * Math.sin(ph) * Math.sin(th));
+    }
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sPos, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe2eeff, size: 0.18, transparent: true, opacity: 0.78 })));
+
+    scene.add(new THREE.AmbientLight(0x5a78b0, 0.85));
+    const moon = new THREE.DirectionalLight(0xb8dcff, 1.8);
+    moon.position.set(10, 14, 9);
+    scene.add(moon);
+    const warmKey = new THREE.DirectionalLight(0xffd784, 1.5);
+    warmKey.position.set(-9, 8, 8);
+    scene.add(warmKey);
+    const beaconLight = new THREE.PointLight(0xffe17d, 8.0, 22);
+    beaconLight.position.set(-1.25, 5.45, 0);
+    scene.add(beaconLight);
+
+    const root = new THREE.Group();
+    root.position.set(-1.25, 0, 0);
+    scene.add(root);
+
+    // Moonlit ocean surface + tiered obsidian-basalt tide-pool foundation
+    const sea = new THREE.Mesh(
+      new THREE.CircleGeometry(36, 72),
+      new THREE.MeshStandardMaterial({ color: 0x051126, metalness: 0.9, roughness: 0.15 })
+    );
+    sea.rotation.x = -Math.PI / 2;
+    sea.position.y = -0.35;
+    root.add(sea);
+
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xecc266, metalness: 0.92, roughness: 0.18 });
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x161f33, roughness: 0.58, metalness: 0.25 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, metalness: 0.08, roughness: 0.04, transmission: 0.78, transparent: true, opacity: 0.8, clearcoat: 1 });
+    const crystalMat = new THREE.MeshStandardMaterial({ color: 0xfff8d6, emissive: 0xffc83d, emissiveIntensity: 3.2, roughness: 0.15 });
+
+    for (let tier = 0; tier < 3; tier++) {
+      const r = 3.8 - tier * 0.78;
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.22, 0.34, 12), stoneMat);
+      base.position.y = -0.18 + tier * 0.32;
+      root.add(base);
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(r + 0.02, 0.04, 10, 48), metalMat);
+      trim.rotation.x = Math.PI / 2;
+      trim.position.y = -0.01 + tier * 0.32;
+      root.add(trim);
+    }
+
+    // Inner illuminated glass elevator core shaft
+    const coreShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.88, 4.4, 24), glassMat);
+    coreShaft.position.y = 2.75;
+    root.add(coreShaft);
+    const innerSpine = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.24, 4.35, 16),
+      new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 1.5 })
+    );
+    innerSpine.position.y = 2.75;
+    root.add(innerSpine);
+
+    // 12 counter-twisted fluted-brass hyperboloid ribs (6 CW + 6 CCW)
+    for (let dir of [-1, 1]) {
+      for (let i = 0; i < 6; i++) {
+        const a0 = (i / 6) * Math.PI * 2;
+        const pts = [];
+        for (let s = 0; s <= 18; s++) {
+          const u = s / 18;
+          const y = 0.65 + u * 4.3;
+          const rad = 1.65 - Math.sin(u * Math.PI) * 0.58 - u * 0.42;
+          const ang = a0 + dir * u * 1.12;
+          pts.push(new THREE.Vector3(Math.cos(ang) * rad, y, Math.sin(ang) * rad));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const rib = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.055, 10, false), metalMat);
+        root.add(rib);
+      }
+    }
+
+    // Cantilevered sky-walk observation deck ring at y = 4.65
+    const deckFloor = new THREE.Mesh(new THREE.CylinderGeometry(1.78, 1.48, 0.24, 36), stoneMat);
+    deckFloor.position.y = 4.72;
+    root.add(deckFloor);
+    const deckRail = new THREE.Mesh(new THREE.TorusGeometry(1.76, 0.045, 12, 48), metalMat);
+    deckRail.rotation.x = Math.PI / 2;
+    deckRail.position.y = 5.05;
+    root.add(deckRail);
+    const deckGlass = new THREE.Mesh(new THREE.CylinderGeometry(1.74, 1.74, 0.28, 36, 1, true), glassMat);
+    deckGlass.position.y = 4.92;
+    root.add(deckGlass);
+
+    // Counter-rotating Fresnel Crystal Prism Lantern Crown + Sweeping Volumetric Beams
+    const fresnelGroup = new THREE.Group();
+    fresnelGroup.position.y = 5.55;
+    root.add(fresnelGroup);
+
+    const crystalCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.68, 1), crystalMat);
+    fresnelGroup.add(crystalCore);
+
+    // Concentric Fresnel brass + dichroic glass lens rings
+    for (const dy of [-0.36, 0, 0.36]) {
+      const fRing = new THREE.Mesh(new THREE.TorusGeometry(0.92 - Math.abs(dy) * 0.3, 0.045, 12, 36), metalMat);
+      fRing.rotation.x = Math.PI / 2;
+      fRing.position.y = dy;
+      fresnelGroup.add(fRing);
+    }
+    const lensCage = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 1.05, 12, 1, true), glassMat);
+    fresnelGroup.add(lensCage);
+
+    // Twin sweeping volumetric lighthouse cones (Gold + Cyan)
+    const beamGoldMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const beamCyanMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.20, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+
+    const coneGold = new THREE.Mesh(new THREE.ConeGeometry(1.55, 9.2, 24, 1, true), beamGoldMat);
+    coneGold.rotation.z = Math.PI / 2;
+    coneGold.position.x = 5.1;
+    fresnelGroup.add(coneGold);
+
+    const coneCyan = new THREE.Mesh(new THREE.ConeGeometry(1.55, 9.2, 24, 1, true), beamCyanMat);
+    coneCyan.rotation.z = -Math.PI / 2;
+    coneCyan.position.x = -5.1;
+    fresnelGroup.add(coneCyan);
+
+    // Finial cupola dome & celestial armillary crown ring
+    const cupola = new THREE.Mesh(new THREE.ConeGeometry(1.08, 0.82, 12), stoneMat);
+    cupola.position.y = 6.52;
+    root.add(cupola);
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 0.95, 12), metalMat);
+    spire.position.y = 7.25;
+    root.add(spire);
+
+    const outerHalo = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.032, 12, 64), metalMat);
+    outerHalo.position.y = 5.55;
+    outerHalo.rotation.x = 1.18;
+    root.add(outerHalo);
+
+    function applyEditionMaterials(e) {
+      metalMat.color.setHex(e.metal);
+      stoneMat.color.setHex(e.stone);
+    }
+
+    
+    const CAMS = { hero: { pos: [10.6, 5.8, 12.6], look: [0.3, 2.8, 0] }, fresnel: { pos: [4.2, 6.2, 5.4], look: [-1.1, 5.5, 0] }, skywalk: { pos: [8.5, 2.4, 9.2], look: [-0.9, 1.5, 0] } };
+    const EDS = { gold: { name: 'SOVEREIGN GOLD', metal: 0xecc266, stone: 0x161f33 }, platinum: { name: 'STARLIGHT STEEL', metal: 0xd0deec, stone: 0x121b2c }, bronze: { name: 'COASTAL BRONZE', metal: 0xc27e54, stone: 0x1d1924 } };
+    let currentEd = Object.keys(EDS)[0];
+    let camTargetPos = null, camTargetLook = null;
+
+    function applyEd(id) {
+      currentEd = id;
+      const e = EDS[id];
+      if (!e) return;
+      applyEditionMaterials(e);
+      document.getElementById('edName').textContent = e.name;
+      document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.dataset.ed === id));
+    }
+
+    function applyLang(l) {
+      lang = l;
+      const d = I18N[l] || I18N.en;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const k = el.dataset.i18nHtml;
+        if (d[k]) el.innerHTML = d[k];
+      });
+      document.getElementById('btnMode1').textContent = mode1 ? d.b1On : d.b1Off;
+      document.getElementById('btnMode2').textContent = mode2 ? d.b2On : d.b2Off;
+      document.getElementById('ctaLink').href = 'https://webaura.site/' + l + '/book?scope=3d-web';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = CAMS[btn.dataset.cam];
+        if (!c) return;
+        camTargetPos = new THREE.Vector3(...c.pos);
+        camTargetLook = new THREE.Vector3(...c.look);
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyEd(btn.dataset.ed)));
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+    document.getElementById('btnMode1').addEventListener('click', () => {
+      mode1 = !mode1;
+      document.getElementById('btnMode1').classList.toggle('active', mode1);
+      applyLang(lang);
+    });
+    document.getElementById('btnMode2').addEventListener('click', () => {
+      mode2 = !mode2;
+      document.getElementById('btnMode2').classList.toggle('active', mode2);
+      applyLang(lang);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    applyEd(currentEd);
+    applyLang('en');
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLook, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.05) { camTargetPos = null; camTargetLook = null; }
+      }
+      
+      if (mode1) {
+        fresnelGroup.rotation.y = t * 0.72;
+        outerHalo.rotation.z = -t * 0.45;
+      }
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
+      crystalCore.rotation.y = -t * 1.4;
+      crystalMat.emissiveIntensity = mode2 ? 3.1 + pulse * 0.8 : 1.3;
+      beaconLight.intensity = mode2 ? 7.8 + pulse * 2.0 : 2.8;
+      beamGoldMat.opacity = mode2 ? 0.22 + pulse * 0.05 : 0.06;
+      beamCyanMat.opacity = mode2 ? 0.18 + pulse * 0.05 : 0.05;
+      
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    animate();
+  
+  
+  </script>
+</body>
+</html>
