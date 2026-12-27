@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOLARIS M265 · Crystalline Lotus Kinetic Beacon Tower — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #050714; --panel: rgba(10, 13, 30, 0.86); --border: rgba(230, 190, 104, 0.38); --text: #f8fafc; --muted: #9ea9c6; --accent: #e6be68; --cyan: #60a5fa; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 22%, #1b1d47 0%, #0d102a 54%, #040611 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(230, 190, 104, 0.16); color: var(--text); border-color: rgba(230, 190, 104, 0.58); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(230, 190, 104, 0.16); border-color: rgba(230, 190, 104, 0.58); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(230, 190, 104, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #e6be68 0%, #60a5fa 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">SOLARIS M265</span>
+      <span class="brand-tag" data-i18n="brandTag">MILESTONE #265 · CRYSTALLINE LOTUS BEACON TOWER</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Tower 3/4</button><button class="cam-btn" data-cam="petals" data-i18n="cam2">Lotus Petals</button><button class="cam-btn" data-cam="spire" data-i18n="cam3">Light Spire</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MILESTONE 265 · KINETIC BIOMIMETIC MONUMENT</div>
+    <h1 data-i18n-html="headline">Crystalline <em>Lotus Beacon</em> Tower</h1>
+    <p class="lede" data-i18n="lede">Milestone 265 biomimetic architectural crown: twelve articulated gold-titanium and sapphire-glass lotus petals blooming around a glowing amber-gold crystal light pillar above an obsidian plaza.</p>
+    <div class="section-head"><span data-i18n="secOps">Lotus Kinetics</span><span>12 BLOOMING PETALS</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Kinetic Petal Bloom: BREATHE</button>
+      <button class="op-btn active" id="btnMode2">Amber Crystal Spire: IGNITE</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Petal Alloy</span><span id="edName">Solaris Gold</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="gold"><span class="swatch-dot" style="background:#e6be68"></span><span data-i18n="ed1">Solaris Gold</span></button><button class="swatch" data-ed="rose"><span class="swatch-dot" style="background:#f472b6"></span><span data-i18n="ed2">Rose Titanium</span></button><button class="swatch" data-ed="pearl"><span class="swatch-dot" style="background:#e2e8f0"></span><span data-i18n="ed3">Sapphire Pearl</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Tower Height</div><div class="m-v">78 m Spire</div></div><div><div class="m-k" data-i18n="m2k">Kinetic Petals</div><div class="m-v">12 Dual-Tier</div></div><div><div class="m-k" data-i18n="m3k">Milestone</div><div class="m-v">#265 Live</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Iconic 3D Landmark →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle blooming golden lotus petals & crystal spire</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"MILESTONE #265 · CRYSTALLINE LOTUS BEACON TOWER","cam1":"Tower 3/4","cam2":"Lotus Petals","cam3":"Light Spire","eyebrow":"MILESTONE 265 · KINETIC BIOMIMETIC MONUMENT","headline":"Crystalline <em>Lotus Beacon</em> Tower","lede":"Milestone 265 biomimetic architectural crown: twelve articulated gold-titanium and sapphire-glass lotus petals blooming around a glowing amber-gold crystal light pillar above an obsidian plaza.","secOps":"Lotus Kinetics","btn1On":"Kinetic Petal Bloom: BREATHE","btn1Off":"Kinetic Petal Bloom: LOCK","btn2On":"Amber Crystal Spire: IGNITE","btn2Off":"Amber Crystal Spire: SOFT","secEd":"Petal Alloy","ed1":"Solaris Gold","ed2":"Rose Titanium","ed3":"Sapphire Pearl","m1k":"Tower Height","m2k":"Kinetic Petals","m3k":"Milestone","cta":"Commission Iconic 3D Landmark →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle blooming golden lotus petals & crystal spire"},"fa":{"dir":"rtl","brandTag":"رکورد ۲۶۵ · برج کینتیک نیلوفر کریستالی سولاریس","cam1":"نمای برج","cam2":"گلبرگ کینتیک","cam3":"ستون نور","eyebrow":"رکورد ۲۶۵ لاب · یادمان معماری بیومیمتیک","headline":"برج <em>نیلوفر کریستالی</em> سولاریس","lede":"تاج رکورد ۲۶۵ وب‌اورا: دوازده گلبرگ متحرک طلا-تیتانیوم و شیشه یاقوتی که پیرامون ستون کریستالی کهربایی بر فراز حوض انیکس باز و بسته می‌شوند.","secOps":"حرکت گلبرگ‌ها","btn1On":"شکوفایی کینتیک: فعال","btn1Off":"شکوفایی کینتیک: قفل","btn2On":"ستون کریستال کهربا: روشن","btn2Off":"ستون کریستال کهربا: ملایم","secEd":"آلیاژ گلبرگ","ed1":"طلای سولاریس","ed2":"تیتانیوم رزگلد","ed3":"مروارید یاقوتی","m1k":"ارتفاع برج","m2k":"گلبرگ متحرک","m3k":"رکورد لاب","cta":"سفارش یادمان ۳D اختصاصی ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · شکوفایی گلبرگ‌های طلایی و درخشش ستون نور رکورد ۲۶۵ را تست کنید"},"ar":{"dir":"rtl","brandTag":"المعلم 265 · برج اللوتس البلوري الحركي سولاريس","cam1":"منظور البرج","cam2":"البتلات الحركية","cam3":"عمود النور","eyebrow":"المعلم 265 · صرح معماري بيوميمتيك حركي","headline":"برج <em>اللوتس البلوري</em> سولاريس","lede":"تاج المعلم 265: اثنتا عشرة بتلة حركية من التيتانيوم الذهبي والزجاج الياقوتي تتفتح حول عمود نور بلوري كهرماني فوق ساحة أونيكس عاكسة.","secOps":"حركة اللوتس","btn1On":"تفتح البتلات الحركي: نشط","btn1Off":"تفتح البتلات الحركي: ثابت","btn2On":"عمود الكريستال: متوهج","btn2Off":"عمود الكريستال: هادئ","secEd":"سبيكة البتلات","ed1":"ذهب سولاريس","ed2":"تيتانيوم وردي","ed3":"لؤلؤ ياقوتي","m1k":"ارتفاع البرج","m2k":"البتلات الحركية","m3k":"المعلم","cta":"اطلب صرحك المعماري 3D ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل تفتح بتلات اللوتس الذهبية وتوهج العمود البلوري"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 150);
+    camera.position.set(10.8, 5.6, 11.8);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-1.9, 2.6, 0);
+    controls.minDistance = 5.5;
+    controls.maxDistance = 26;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    scene.add(new THREE.HemisphereLight(0xfef3c7, 0x0b0e1e, 1.44));
+    const key = new THREE.DirectionalLight(0xfffbeb, 2.5);
+    key.position.set(10, 16, 9);
+    scene.add(key);
+    const spirePt = new THREE.PointLight(0xf59e0b, 5.2, 18);
+    spirePt.position.set(-2.9, 3.3, 0);
+    scene.add(spirePt);
+
+    const tower = new THREE.Group();
+    tower.position.set(-3.0, 0, 0);
+    scene.add(tower);
+
+    const onyxMat = new THREE.MeshStandardMaterial({ color: 0x111521, roughness: 0.22, metalness: 0.58 });
+    const poolMat = new THREE.MeshStandardMaterial({ color: 0x161b33, roughness: 0.05, metalness: 0.85, emissive: 0x1e1b4b, emissiveIntensity: 0.45 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xe6be68, roughness: 0.18, metalness: 0.92 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.34, roughness: 0.05, metalness: 0.22, depthWrite: false });
+    const amberGlow = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 2.4 });
+    const cyanGlow = new THREE.MeshStandardMaterial({ color: 0x93c5fd, emissive: 0x3b82f6, emissiveIntensity: 2.2 });
+
+    // Stepped Circular Obsidian Water Plaza + Dual Luminous Horizon Rings
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(4.9, 5.3, 0.36, 56), onyxMat);
+    plinth.position.y = 0.18;
+    tower.add(plinth);
+    const water = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 0.08, 56), poolMat);
+    water.position.y = 0.38;
+    tower.add(water);
+    const goldRim = new THREE.Mesh(new THREE.TorusGeometry(4.56, 0.06, 10, 64), goldMat);
+    goldRim.rotation.x = Math.PI / 2;
+    goldRim.position.y = 0.42;
+    tower.add(goldRim);
+
+    // Central Faceted Amber-Gold Crystal Beacon Spire + 6 Fluted Gold Structural Ribs
+    const spireCore = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.62, 5.1, 8), amberGlow);
+    spireCore.position.y = 2.95;
+    tower.add(spireCore);
+    const crownPrism = new THREE.Mesh(new THREE.OctahedronGeometry(0.56, 0), cyanGlow);
+    crownPrism.position.y = 5.82;
+    tower.add(crownPrism);
+
+    // Equatorial Rotating Golden Halo Ring Framing the Spire
+    const eqRing = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.065, 12, 56), goldMat);
+    eqRing.rotation.x = Math.PI / 2 - 0.18;
+    eqRing.position.y = 3.25;
+    tower.add(eqRing);
+
+    // 2 Tiers of 6 Articulated Blooming Gold-Titanium & Sapphire-Glass Lotus Petals (12 Total!)
+    const outerPetals = [];
+    const innerPetals = [];
+    function buildPetal(len, width) {
+      const p = new THREE.Group();
+      const frameCv = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-width, 0, 0),
+        new THREE.Vector3(-width * 0.72, len * 0.62, 0.25),
+        new THREE.Vector3(0, len, 0.08),
+        new THREE.Vector3(width * 0.72, len * 0.62, 0.25),
+        new THREE.Vector3(width, 0, 0),
+      ]);
+      p.add(new THREE.Mesh(new THREE.TubeGeometry(frameCv, 28, 0.075, 10, false), goldMat));
+      const glassBlade = new THREE.Mesh(new THREE.ConeGeometry(width * 0.85, len * 0.92, 4), glassMat);
+      glassBlade.scale.set(1, 1, 0.16);
+      glassBlade.position.set(0, len * 0.48, 0.14);
+      p.add(glassBlade);
+      return p;
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const pivot = new THREE.Group();
+      pivot.position.set(Math.cos(a) * 1.15, 0.44, Math.sin(a) * 1.15);
+      pivot.rotation.y = -a + Math.PI / 2;
+      const petal = buildPetal(3.25, 0.92);
+      petal.rotation.x = 0.52;
+      pivot.add(petal);
+      tower.add(pivot);
+      outerPetals.push(petal);
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+      const pivot = new THREE.Group();
+      pivot.position.set(Math.cos(a) * 0.78, 1.35, Math.sin(a) * 0.78);
+      pivot.rotation.y = -a + Math.PI / 2;
+      const petal = buildPetal(3.45, 0.72);
+      petal.rotation.x = 0.28;
+      pivot.add(petal);
+      tower.add(pivot);
+      innerPetals.push(petal);
+    }
+
+    function applyEdition(ed) {
+      goldMat.color.setHex(ed.gold);
+    }
+    
+    const CAMS = {
+      hero: { pos: [10.8, 5.6, 11.8], look: [-1.9, 2.6, 0] },
+      petals: { pos: [3.8, 4.4, 6.2], look: [-3.0, 2.8, 0] },
+      spire: { pos: [3.4, 5.8, 5.4], look: [-3.0, 4.2, 0] },
+    };
+    const EDS = {
+      gold: { gold: 0xe6be68 },
+      rose: { gold: 0xf472b6 },
+      pearl: { gold: 0xe2e8f0 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) {
+        const bloom = Math.sin(t * 0.95) * 0.14;
+        outerPetals.forEach((p) => { p.rotation.x = 0.56 + bloom; });
+        innerPetals.forEach((p) => { p.rotation.x = 0.26 + bloom * 0.65; });
+        eqRing.rotation.z += dt * 0.35;
+        crownPrism.rotation.y += dt * 0.9;
+      }
+      amberGlow.emissiveIntensity = mode2 ? 2.4 : 0.6;
+      cyanGlow.emissiveIntensity = mode2 ? 2.2 : 0.55;
+      spirePt.intensity = mode2 ? 5.2 : 1.5;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
