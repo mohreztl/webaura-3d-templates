@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ORION M230 · Floating Geodesic Ocean Observatory — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #040b17; --panel: rgba(7, 15, 28, 0.85); --border: rgba(56, 189, 248, 0.32); --text: #f0f9ff; --muted: #94a3b8; --accent: #fbbf24; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 22%, #102a49 0%, #07162a 55%, #030812 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(56, 189, 248, 0.16); color: var(--text); border-color: rgba(56, 189, 248, 0.58); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.58); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(56, 189, 248, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #38bdf8 0%, #fbbf24 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">ORION M230</span>
+      <span class="brand-tag" data-i18n="brandTag">MILESTONE #230 · FLOATING GEODESIC OBSERVATORY</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Sphere 3/4</button><button class="cam-btn" data-cam="core" data-i18n="cam2">Armillary Core</button><button class="cam-btn" data-cam="water" data-i18n="cam3">Water Ring</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MILESTONE 230 · SCULPTURAL CULTURAL LANDMARK</div>
+    <h1 data-i18n-html="headline">Floating <em>Geodesic</em> Observatory</h1>
+    <p class="lede" data-i18n="lede">Monumental floating double-shell geodesic marine and celestial observatory sphere cradled by three swept titanium piers over a glowing turquoise reflection basin with rotating brass meridian rings.</p>
+    <div class="section-head"><span data-i18n="secOps">Observatory Kinetics</span><span>54M GEODESIC</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Meridian Rings: ORBIT</button>
+      <button class="op-btn active" id="btnMode2">Core & Basin LEDs: SHOW</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Shell Alloy</span><span id="edName">Titanium & Gold</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="titanium"><span class="swatch-dot" style="background:#fbbf24"></span><span data-i18n="ed1">Titanium & Gold</span></button><button class="swatch" data-ed="champagne"><span class="swatch-dot" style="background:#d97706"></span><span data-i18n="ed2">Ivory Champagne</span></button><button class="swatch" data-ed="astral"><span class="swatch-dot" style="background:#38bdf8"></span><span data-i18n="ed3">Cobalt Astral</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Sphere Dia.</div><div class="m-v">54 m</div></div><div><div class="m-k" data-i18n="m2k">Structural Piers</div><div class="m-v">3 Titanium</div></div><div><div class="m-k" data-i18n="m3k">Milestone</div><div class="m-v">#230 Live</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Landmark Civic 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle rotating brass meridian rings & core illumination</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"MILESTONE #230 · FLOATING GEODESIC OBSERVATORY","cam1":"Sphere 3/4","cam2":"Armillary Core","cam3":"Water Ring","eyebrow":"MILESTONE 230 · SCULPTURAL CULTURAL LANDMARK","headline":"Floating <em>Geodesic</em> Observatory","lede":"Monumental floating double-shell geodesic marine and celestial observatory sphere cradled by three swept titanium piers over a glowing turquoise reflection basin with rotating brass meridian rings.","secOps":"Observatory Kinetics","btn1On":"Meridian Rings: ORBIT","btn1Off":"Meridian Rings: LOCK","btn2On":"Core & Basin LEDs: SHOW","btn2Off":"Core & Basin LEDs: AMBIENT","secEd":"Shell Alloy","ed1":"Titanium & Gold","ed2":"Ivory Champagne","ed3":"Cobalt Astral","m1k":"Sphere Dia.","m2k":"Structural Piers","m3k":"Milestone","cta":"Commission Landmark Civic 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle rotating brass meridian rings & core illumination"},"fa":{"dir":"rtl","brandTag":"رکورد ۲۳۰ · رصدخانه کروی ژئودزیک شناور","cam1":"نمای کره","cam2":"هسته نجومی","cam3":"حلقه آب","eyebrow":"رکورد ۲۳۰ · نماد معماری علمی و فرهنگی","headline":"رصدخانه <em>کروی ژئودزیک</em> شناور","lede":"رصدخانه و موزه دریایی کروی ژئودزیک دوجداره معلق بر فراز حوض آینه‌ای فیروزه‌ای روی سه پایه تیتانیومی قوسی با حلقه‌های چرخان برنجی و راهروی شیشه‌ای پانورامیک.","secOps":"کنترل رصدخانه","btn1On":"حلقه‌های مداری: چرخش","btn1Off":"حلقه‌های مداری: قفل","btn2On":"نور هسته و حوض: نمایش","btn2Off":"نور هسته و حوض: ملایم","secEd":"آلیاژ پوسته","ed1":"تیتانیوم و طلا","ed2":"عاج شامپاین","ed3":"کبالت نجومی","m1k":"قطر کره","m2k":"پایه سازه‌ای","m3k":"رکورد","cta":"سفارش نماد معماری ۳D ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · چرخش حلقه‌های مداری و نورپردازی هسته را تغییر دهید"},"ar":{"dir":"rtl","brandTag":"المعلم 230 · مرصد كروي جيوديسي عائم","cam1":"منظور الكرة","cam2":"القلب الفلكي","cam3":"الحلقة المائية","eyebrow":"المعلم 230 · أيقونة معمارية ثقافية","headline":"المرصد <em>الجيوديسي</em> الكروي العائم","lede":"مرصد بحري وفلكي كروي جيوديسي مزدوج القشرة محمول على ثلاث دعامات تيتانيوم مقوّسة فوق حوض انعكاس فيروزي مضيء بحلقات فلكية نحاسية دوارة وممشى بانورامي.","secOps":"حركة المرصد","btn1On":"الحلقات الفلكية: دوران","btn1Off":"الحلقات الفلكية: تثبيت","btn2On":"إضاءة القلب والحوض: عرض","btn2Off":"إضاءة القلب والحوض: هادئ","secEd":"سبيكة القشرة","ed1":"تيتانيوم وذهب","ed2":"عاج شامبانيا","ed3":"أزرق فلكي","m1k":"قطر الكرة","m2k":"الدعامات","m3k":"المعلم","cta":"اطلب معلمك المعماري 3D ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل دوران الحلقات الفلكية وإضاءة القلب المضيء"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(9.8, 5.4, 11.4);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-1.5, 2.75, 0);
+    controls.minDistance = 5.5;
+    controls.maxDistance = 24;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    scene.add(new THREE.HemisphereLight(0xcffafe, 0x091326, 1.35));
+    const key = new THREE.DirectionalLight(0xfffbeb, 2.35);
+    key.position.set(10, 15, 9);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.35);
+    rim.position.set(-10, 7, -8);
+    scene.add(rim);
+    const corePt = new THREE.PointLight(0x38bdf8, 4.6, 18);
+    corePt.position.set(-2.0, 3.3, 0);
+    scene.add(corePt);
+
+    const obs = new THREE.Group();
+    obs.position.set(-2.0, 0, 0);
+    scene.add(obs);
+
+    const shellMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.82 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.22, metalness: 0.90 });
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.58, metalness: 0.35 });
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: 0.08, metalness: 0.78, emissive: 0x082f49, emissiveIntensity: 0.45 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.24, roughness: 0.06, metalness: 0.15, depthWrite: false });
+    const cyanLed = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0ea5e9, emissiveIntensity: 2.3 });
+    const warmLed = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 2.0 });
+
+    // Circular Reflection Water Basin & Promenade Ring
+    const basinOuter = new THREE.Mesh(new THREE.CylinderGeometry(5.35, 5.65, 0.36, 48), stoneMat);
+    basinOuter.position.y = 0.18;
+    obs.add(basinOuter);
+    const water = new THREE.Mesh(new THREE.CylinderGeometry(4.92, 4.92, 0.08, 48), waterMat);
+    water.position.y = 0.37;
+    obs.add(water);
+    const basinHalo = new THREE.Mesh(new THREE.TorusGeometry(4.95, 0.055, 12, 64), cyanLed);
+    basinHalo.rotation.x = Math.PI / 2;
+    basinHalo.position.y = 0.41;
+    obs.add(basinHalo);
+    const innerRing = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.04, 10, 48), warmLed);
+    innerRing.rotation.x = Math.PI / 2;
+    innerRing.position.y = 0.42;
+    obs.add(innerRing);
+
+    // 3 Swept Sculptural Titanium Buttress Piers Cradling the Floating Sphere Cleanly!
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + 0.45;
+      const p0 = new THREE.Vector3(Math.cos(a) * 4.55, 0.34, Math.sin(a) * 4.55);
+      const p1 = new THREE.Vector3(Math.cos(a) * 3.25, 1.85, Math.sin(a) * 3.25);
+      const p2 = new THREE.Vector3(Math.cos(a) * 2.22, 3.25, Math.sin(a) * 2.22);
+      const p3 = new THREE.Vector3(Math.cos(a) * 1.45, 4.65, Math.sin(a) * 1.45);
+      const pierCv = new THREE.CatmullRomCurve3([p0, p1, p2, p3]);
+      obs.add(new THREE.Mesh(new THREE.TubeGeometry(pierCv, 32, 0.19, 12, false), shellMat));
+      // Gold accent rib hugging outer spine
+      const goldCv = new THREE.CatmullRomCurve3([
+        p0.clone().add(new THREE.Vector3(Math.cos(a) * 0.16, 0.06, Math.sin(a) * 0.16)),
+        p1.clone().add(new THREE.Vector3(Math.cos(a) * 0.16, 0.04, Math.sin(a) * 0.16)),
+        p2.clone().add(new THREE.Vector3(Math.cos(a) * 0.15, 0.02, Math.sin(a) * 0.15)),
+      ]);
+      obs.add(new THREE.Mesh(new THREE.TubeGeometry(goldCv, 24, 0.055, 8, false), goldMat));
+      // Pier granite footing pad
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.56, 0.32, 12), stoneMat);
+      foot.position.set(p0.x, 0.44, p0.z);
+      obs.add(foot);
+    }
+
+    // Elevated Panoramic Glass Ring Promenade Piercing the Equatorial Belt
+    const deckRing = new THREE.Mesh(new THREE.TorusGeometry(2.85, 0.18, 12, 48), shellMat);
+    deckRing.rotation.x = Math.PI / 2;
+    deckRing.scale.set(1, 1, 0.42);
+    deckRing.position.y = 2.02;
+    obs.add(deckRing);
+    const deckLed = new THREE.Mesh(new THREE.TorusGeometry(2.96, 0.035, 10, 48), warmLed);
+    deckLed.rotation.x = Math.PI / 2;
+    deckLed.position.y = 2.04;
+    obs.add(deckLed);
+
+    // Central Floating Double-Shell Geodesic Observatory Sphere (Y = 3.28)
+    const sphereGroup = new THREE.Group();
+    sphereGroup.position.y = 3.28;
+    const glassShell = new THREE.Mesh(new THREE.IcosahedronGeometry(2.12, 2), glassMat);
+    sphereGroup.add(glassShell);
+    const geodesicWire = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(2.16, 2),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, wireframe: true, roughness: 0.24, metalness: 0.85 })
+    );
+    sphereGroup.add(geodesicWire);
+
+    // Interior Illuminated Planetarium / Reef Core
+    const coreSphere = new THREE.Mesh(new THREE.IcosahedronGeometry(0.88, 3), cyanLed);
+    sphereGroup.add(coreSphere);
+    const innerCage = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.04, 10, 40), goldMat);
+    innerCage.rotation.x = 0.65;
+    sphereGroup.add(innerCage);
+
+    // 2 Rotating External Sculptural Brushed-Gold Meridian Armillary Rings!
+    const ringA = new THREE.Mesh(new THREE.TorusGeometry(2.58, 0.075, 14, 64), goldMat);
+    ringA.rotation.x = 0.48;
+    sphereGroup.add(ringA);
+    const ringB = new THREE.Mesh(new THREE.TorusGeometry(2.84, 0.055, 12, 64), shellMat);
+    ringB.rotation.y = 0.7;
+    ringB.rotation.x = -0.58;
+    sphereGroup.add(ringB);
+    // Orbital indicator satellite beacon riding ringA
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), warmLed);
+    beacon.position.set(2.58, 0, 0);
+    ringA.add(beacon);
+
+    obs.add(sphereGroup);
+
+    function applyEdition(ed) {
+      shellMat.color.setHex(ed.shell);
+      geodesicWire.material.color.setHex(ed.shell);
+      goldMat.color.setHex(ed.gold);
+    }
+    
+    const CAMS = {
+      hero: { pos: [9.8, 5.4, 11.4], look: [-1.5, 2.75, 0] },
+      core: { pos: [3.2, 4.4, 5.6], look: [-1.8, 3.28, 0] },
+      water: { pos: [6.4, 2.4, 7.6], look: [-1.8, 1.75, 0] },
+    };
+    const EDS = {
+      titanium: { shell: 0xe2e8f0, gold: 0xfbbf24 },
+      champagne: { shell: 0xfef3c7, gold: 0xd97706 },
+      astral: { shell: 0x93c5fd, gold: 0x38bdf8 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) {
+        ringA.rotation.z += dt * 0.42;
+        ringA.rotation.y += dt * 0.18;
+        ringB.rotation.z -= dt * 0.30;
+        ringB.rotation.x += dt * 0.14;
+        innerCage.rotation.y -= dt * 0.65;
+        geodesicWire.rotation.y += dt * 0.07;
+      }
+      coreSphere.scale.setScalar(1 + Math.sin(t * 2.2) * 0.04);
+      cyanLed.emissiveIntensity = mode2 ? 2.3 : 0.65;
+      warmLed.emissiveIntensity = mode2 ? 2.0 : 0.55;
+      corePt.intensity = mode2 ? 4.8 : 1.4;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
