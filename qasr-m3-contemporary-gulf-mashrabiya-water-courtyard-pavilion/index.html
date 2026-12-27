@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QASR M3 · Gulf Mashrabiya Water Courtyard Pavilion — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #100c08; --panel: rgba(22, 17, 13, 0.85); --border: rgba(212, 162, 78, 0.34); --text: #fefce8; --muted: #c4b5a2; --accent: #e5b55d; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 22%, #2e2318 0%, #17120d 55%, #0a0806 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(212, 162, 78, 0.16); color: var(--text); border-color: rgba(212, 162, 78, 0.58); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(212, 162, 78, 0.16); border-color: rgba(212, 162, 78, 0.58); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(212, 162, 78, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #e5b55d 0%, #f59e0b 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">QASR M3</span>
+      <span class="brand-tag" data-i18n="brandTag">GCC ARCHITECTURAL SANCTUARY · MASHRABIYA</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Pavilion 3/4</button><button class="cam-btn" data-cam="pool" data-i18n="cam2">Reflecting Pool</button><button class="cam-btn" data-cam="colonnade" data-i18n="cam3">Golden Colonnade</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">CONTEMPORARY GULF ARCHITECTURE · LUXURY HOSPITALITY</div>
+    <h1 data-i18n-html="headline">Mashrabiya <em>Water Courtyard</em></h1>
+    <p class="lede" data-i18n="lede">Contemporary GCC architectural pavilion pairing carved Riyadh limestone walls, parametric golden bronze mashrabiya arches, a cantilevered canopy, and a tranquil mirror courtyard pool.</p>
+    <div class="section-head"><span data-i18n="secOps">Courtyard Ambiance</span><span>RIYADH · DUBAI</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Fountain Ripples: LIVE</button>
+      <button class="op-btn active" id="btnMode2">Twilight Lanterns: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Stone & Bronze</span><span id="edName">Riyadh Limestone</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="riyadh"><span class="swatch-dot" style="background:#e7dcc6"></span><span data-i18n="ed1">Riyadh Limestone</span></button><button class="swatch" data-ed="alula"><span class="swatch-dot" style="background:#d9a882"></span><span data-i18n="ed2">AlUla Sandstone</span></button><button class="swatch" data-ed="alabaster"><span class="swatch-dot" style="background:#f1f5f9"></span><span data-i18n="ed3">Pearl Alabaster</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Footprint</div><div class="m-v">1,180 m²</div></div><div><div class="m-k" data-i18n="m2k">Shade Ratio</div><div class="m-v">78% Passive</div></div><div><div class="m-k" data-i18n="m3k">Canopy Span</div><div class="m-v">24 m</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission GCC Architecture 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle courtyard fountain ripples & twilight wash</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"GCC ARCHITECTURAL SANCTUARY · MASHRABIYA","cam1":"Pavilion 3/4","cam2":"Reflecting Pool","cam3":"Golden Colonnade","eyebrow":"CONTEMPORARY GULF ARCHITECTURE · LUXURY HOSPITALITY","headline":"Mashrabiya <em>Water Courtyard</em>","lede":"Contemporary GCC architectural pavilion pairing carved Riyadh limestone walls, parametric golden bronze mashrabiya arches, a cantilevered canopy, and a tranquil mirror courtyard pool.","secOps":"Courtyard Ambiance","btn1On":"Fountain Ripples: LIVE","btn1Off":"Fountain Ripples: STILL","btn2On":"Twilight Lanterns: ON","btn2Off":"Twilight Lanterns: SOFT","secEd":"Stone & Bronze","ed1":"Riyadh Limestone","ed2":"AlUla Sandstone","ed3":"Pearl Alabaster","m1k":"Footprint","m2k":"Shade Ratio","m3k":"Canopy Span","cta":"Commission GCC Architecture 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle courtyard fountain ripples & twilight wash"},"fa":{"dir":"rtl","brandTag":"معماری لوکس خلیج فارس · مشربیه طلایی","cam1":"نمای عمارت","cam2":"حوض آینه‌ای","cam3":"رواق طلایی","eyebrow":"معماری معاصر خلیج فارس · اقامتگاه لوکس","headline":"عمارت <em>حیاط آبی مشربیه</em>","lede":"پاویون معماری معاصر با دیوارهای سنگ آهک ریاض، رواق مشربیه برنزی طلایی، سقف کنسولی و حوض آینه‌ای مرکزی با سنگ‌فرش شناور و نورپردازی گرم غروب.","secOps":"فضاسازی حیاط","btn1On":"جریان فواره آب: زنده","btn1Off":"جریان فواره آب: آرام","btn2On":"فانوس‌های غروب: روشن","btn2Off":"فانوس‌های غروب: ملایم","secEd":"سنگ و برنز","ed1":"سنگ آهک ریاض","ed2":"ماسه سنگ العلا","ed3":"مرمر مروارید","m1k":"مساحت","m2k":"سایه‌بان","m3k":"دهانه سقف","cta":"سفارش معماری ۳D بازار خلیج ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · فواره حیاط و نورپردازی غروب را تغییر دهید"},"ar":{"dir":"rtl","brandTag":"عمارة خليجية معاصرة · مشربية ذهبية","cam1":"منظور الجناح","cam2":"بركة الانعكاس","cam3":"الرواق الذهبي","eyebrow":"العمارة الخليجية المعاصرة · ضيافة فاخرة","headline":"جناح <em>فناء المشربية</em> المائي","lede":"جناح معماري خليجي معاصر يجمع حجر الرياض المنحوت وأقواس المشربية البرونزية الذهبية ومظلة كابولية فوق بركة انعكاس هادئة وأحجار خطو عائمة وإضاءة مسائية دافئة.","secOps":"أجواء الفناء","btn1On":"تموجات النافورة: نشطة","btn1Off":"تموجات النافورة: ساكنة","btn2On":"فوانيس الغسق: مضاءة","btn2Off":"فوانيس الغسق: هادئة","secEd":"الحجر والبرونز","ed1":"حجر الرياض","ed2":"رملي العلا","ed3":"مرمر لؤلؤي","m1k":"المساحة","m2k":"التظليل","m3k":"امتداد المظلة","cta":"اطلب توأماً 3D لمشروعك المعماري ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل تموجات البركة وإضاءة الغسق المعمارية"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(12.2, 6.4, 13.0);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-1.2, 1.7, 0);
+    controls.minDistance = 6;
+    controls.maxDistance = 26;
+    controls.maxPolarAngle = Math.PI * 0.48;
+
+    scene.add(new THREE.HemisphereLight(0xfde68a, 0x1c1917, 1.38));
+    const sun = new THREE.DirectionalLight(0xffedd5, 2.35);
+    sun.position.set(10, 15, 9);
+    scene.add(sun);
+    const coolFill = new THREE.DirectionalLight(0x38bdf8, 0.9);
+    coolFill.position.set(-10, 6, -8);
+    scene.add(coolFill);
+    const warmCourtyard = new THREE.PointLight(0xf59e0b, 4.5, 20);
+    warmCourtyard.position.set(-2.2, 2.9, 0);
+    scene.add(warmCourtyard);
+
+    const pav = new THREE.Group();
+    pav.position.set(-2.5, 0, 0);
+    scene.add(pav);
+
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xe7dcc6, roughness: 0.72, metalness: 0.05 });
+    const darkStone = new THREE.MeshStandardMaterial({ color: 0x3b332b, roughness: 0.65, metalness: 0.12 });
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xd4a24e, roughness: 0.28, metalness: 0.86 });
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x0e7490, roughness: 0.08, metalness: 0.72, emissive: 0x083344, emissiveIntensity: 0.35 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x1e293b, transparent: true, opacity: 0.55, roughness: 0.08, metalness: 0.3 });
+    const glowMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 2.0 });
+    const palmLeaf = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65 });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x785032, roughness: 0.85 });
+
+    // Raised Limestone Terrace Deck
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.42, 9.6), stoneMat);
+    plinth.position.y = 0.21;
+    pav.add(plinth);
+    const step = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.16, 10.2), darkStone);
+    step.position.y = 0.08;
+    pav.add(step);
+
+    // Central Mirror Reflecting Pool + 5 Floating Limestone Stepping Pads
+    const poolBasin = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.12, 4.4), darkStone);
+    poolBasin.position.set(0.5, 0.43, 0.2);
+    pav.add(poolBasin);
+    const water = new THREE.Mesh(new THREE.BoxGeometry(5.55, 0.08, 4.15), waterMat);
+    water.position.set(0.5, 0.47, 0.2);
+    pav.add(water);
+
+    for (let s = 0; s < 5; s++) {
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.12, 1.15), stoneMat);
+      pad.position.set(-1.55 + s * 1.02, 0.50, 0.2);
+      pav.add(pad);
+    }
+
+    // Animated Expanding Fountain Water Rings
+    const ripples = [];
+    for (let r = 0; r < 3; r++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.024, 8, 28), glowMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(0.5, 0.53, 0.2);
+      pav.add(ring);
+      ripples.push({ mesh: ring, phase: r / 3 });
+    }
+    const fountainPed = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 0.48, 8), bronzeMat);
+    fountainPed.position.set(0.5, 0.68, -1.2);
+    pav.add(fountainPed);
+    const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, 0.9, 12), new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x38bdf8, emissiveIntensity: 0.9, transparent: true, opacity: 0.85 }));
+    jet.position.set(0.5, 1.32, -1.2);
+    pav.add(jet);
+
+    // L-Shaped Rear & Left Architectural Sanctuary Volumes with Curtain Glass
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(10.8, 3.35, 1.5), stoneMat);
+    backWall.position.set(0, 2.08, -3.5);
+    pav.add(backWall);
+    const leftWing = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.35, 7.6), stoneMat);
+    leftWing.position.set(-4.2, 2.08, -0.4);
+    pav.add(leftWing);
+    const majlisGlass = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.75, 5.4), glassMat);
+    majlisGlass.position.set(-2.96, 1.85, 0.1);
+    pav.add(majlisGlass);
+
+    // Sculpted Parametric Golden Bronze Mashrabiya Lattice Screens along Colonnade!
+    function buildMashrabiyaPanel(x, y, z, rotY) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.rotation.y = rotY;
+      // Outer bronze arch frame
+      const postL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.1, 0.14), bronzeMat);
+      postL.position.x = -0.82;
+      g.add(postL);
+      const postR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.1, 0.14), bronzeMat);
+      postR.position.x = 0.82;
+      g.add(postR);
+      // Geometric diagonal lattice diamonds
+      for (let i = -2; i <= 2; i++) {
+        const d1 = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.045, 0.055), bronzeMat);
+        d1.position.y = i * 0.56;
+        d1.rotation.z = 0.62;
+        g.add(d1);
+        const d2 = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.045, 0.055), bronzeMat);
+        d2.position.y = i * 0.56;
+        d2.rotation.z = -0.62;
+        g.add(d2);
+      }
+      // Glowing recessed brass lantern sconce
+      const sconce = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.42, 6), glowMat);
+      sconce.position.set(0, 0.72, 0.14);
+      g.add(sconce);
+      pav.add(g);
+    }
+    [-1.4, 0.5, 2.4, 4.2].forEach((px) => buildMashrabiyaPanel(px, 2.02, -2.55, 0));
+    [-1.4, 0.5, 2.4].forEach((pz) => buildMashrabiyaPanel(5.25, 2.02, pz, Math.PI / 2));
+
+    // Cantilevered Perforated Limestone & Coffered Bronze Skylight Canopy Roof
+    // Open courtyard skylight perimeter frame + sculptural bronze louver beams (no dull flat roof!)
+    const roofBack = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.34, 2.6), stoneMat);
+    roofBack.position.set(0.1, 3.92, -3.45);
+    pav.add(roofBack);
+    const roofFront = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.34, 1.8), stoneMat);
+    roofFront.position.set(0.1, 3.92, 3.15);
+    pav.add(roofFront);
+    const roofLeft = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.34, 4.4), stoneMat);
+    roofLeft.position.set(-4.0, 3.92, 0.05);
+    pav.add(roofLeft);
+    const roofRight = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.34, 4.4), stoneMat);
+    roofRight.position.set(5.1, 3.92, 0.05);
+    pav.add(roofRight);
+    // Coffered golden bronze architectural pergola louvers spanning the open courtyard sky-well!
+    for (let lx = -2.0; lx <= 4.1; lx += 0.68) {
+      const louver = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.24, 4.6), bronzeMat);
+      louver.position.set(lx, 3.92, 0.05);
+      pav.add(louver);
+    }
+    const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(11.56, 0.11, 8.95), bronzeMat);
+    roofTrim.position.set(0.1, 4.14, -0.35);
+    pav.add(roofTrim);
+    // Backlit recessed limestone niche wall + warm soffit perimeter halo
+    const nicheGlow = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.15, 0.08), glowMat);
+    nicheGlow.position.set(-2.92, 1.92, 0.1);
+    nicheGlow.rotation.y = Math.PI / 2;
+    pav.add(nicheGlow);
+    const soffitLed = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.06, 0.16), glowMat);
+    soffitLed.position.set(0.1, 3.72, 3.7);
+    pav.add(soffitLed);
+    // Front Right Support Twin Bronze Columns
+    [3.85, 5.15].forEach((cx) => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 3.35, 16), bronzeMat);
+      col.position.set(cx, 2.08, 3.72);
+      pav.add(col);
+    });
+
+    // Sculpted Architectural Desert Courtyard Planters with Curved Bronze Lanterns & Tapered Olive Cypresses
+    function addCourtyardFeature(px, pz) {
+      const pl = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.46, 1.18), darkStone);
+      pl.position.set(px, 0.65, pz);
+      pav.add(pl);
+      const plTrim = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.06, 1.24), bronzeMat);
+      plTrim.position.set(px, 0.90, pz);
+      pav.add(plTrim);
+      // Architectural bronze uplight pedestal + sculpted tapered Mediterranean cypress topiary
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.65, 10), trunkMat);
+      stem.position.set(px, 1.18, pz);
+      pav.add(stem);
+      const crown1 = new THREE.Mesh(new THREE.ConeGeometry(0.46, 1.55, 12), palmLeaf);
+      crown1.position.set(px, 2.05, pz);
+      pav.add(crown1);
+      const crown2 = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.15, 12), palmLeaf);
+      crown2.position.set(px, 2.68, pz);
+      pav.add(crown2);
+      const uplight = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.03, 8, 20), glowMat);
+      uplight.rotation.x = Math.PI / 2;
+      uplight.position.set(px, 0.95, pz);
+      pav.add(uplight);
+    }
+    addCourtyardFeature(-4.65, 3.55);
+    addCourtyardFeature(2.45, 3.55);
+
+    function applyEdition(ed) {
+      stoneMat.color.setHex(ed.stone);
+      bronzeMat.color.setHex(ed.bronze);
+    }
+    
+    const CAMS = {
+      hero: { pos: [10.8, 5.6, 11.4], look: [-1.3, 1.5, 0] },
+      pool: { pos: [3.2, 2.4, 6.2], look: [-1.2, 1.0, 0.2] },
+      colonnade: { pos: [3.8, 2.8, 3.6], look: [-0.8, 2.1, -2.5] },
+    };
+    const EDS = {
+      riyadh: { stone: 0xe7dcc6, bronze: 0xd4a24e },
+      alula: { stone: 0xd9a882, bronze: 0xb45309 },
+      alabaster: { stone: 0xf1f5f9, bronze: 0xcbd5e1 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      ripples.forEach((r) => {
+        r.mesh.visible = mode1;
+        if (mode1) {
+          const u = (t * 0.35 + r.phase) % 1;
+          const sc = 0.45 + u * 2.4;
+          r.mesh.scale.set(sc, sc, 1);
+          r.mesh.position.y = 0.52;
+        }
+      });
+      jet.scale.y = mode1 ? 0.88 + Math.sin(t * 7.0) * 0.14 : 0.15;
+      glowMat.emissiveIntensity = mode2 ? 2.15 : 0.55;
+      warmCourtyard.intensity = mode2 ? 4.4 : 1.5;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
