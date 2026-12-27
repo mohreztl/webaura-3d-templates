@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VENICE G2 · Electric Venetian Mahogany Water Limousine — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #070c16; --panel: rgba(10, 16, 28, 0.85); --border: rgba(217, 160, 78, 0.34); --text: #fffbeb; --muted: #b8b0a4; --accent: #e5b262; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 38% 22%, #1a2c44 0%, #0c1728 54%, #050a12 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(217, 160, 78, 0.16); color: var(--text); border-color: rgba(217, 160, 78, 0.58); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(217, 160, 78, 0.16); border-color: rgba(217, 160, 78, 0.58); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(217, 160, 78, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #e5b262 0%, #fbbf24 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">VENICE G2</span>
+      <span class="brand-tag" data-i18n="brandTag">BESPOKE MARITIME · ELECTRIC WATER LIMO</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Hull 3/4</button><button class="cam-btn" data-cam="salon" data-i18n="cam2">Glass Salon</button><button class="cam-btn" data-cam="bow" data-i18n="cam3">Chrome Bow</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">ITALIAN NAUTICAL CRAFT · ZERO-EMISSION RUNABOUT</div>
+    <h1 data-i18n-html="headline">Electric <em>Venetian</em> Water Limo</h1>
+    <p class="lede" data-i18n="lede">Hand-varnished mahogany and brushed-brass electric Venetian water taxi gliding over twilight lagoon ripples with a panoramic curved glass salon and silent twin-pod propulsion.</p>
+    <div class="section-head"><span data-i18n="secOps">Lagoon Systems</span><span>SILENT 320 KW</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Lagoon Glide: LIVE</button>
+      <button class="op-btn active" id="btnMode2">Salon & Nav Lights: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Hull Finish</span><span id="edName">Riva Mahogany</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="mahogany"><span class="swatch-dot" style="background:#8b3a22"></span><span data-i18n="ed1">Riva Mahogany</span></button><button class="swatch" data-ed="ivory"><span class="swatch-dot" style="background:#f1f5f9"></span><span data-i18n="ed2">Ivory Pearl</span></button><button class="swatch" data-ed="navy"><span class="swatch-dot" style="background:#1e3a5f"></span><span data-i18n="ed3">Midnight Navy</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Cruise Speed</div><div class="m-v">28 Knots</div></div><div><div class="m-k" data-i18n="m2k">Battery Range</div><div class="m-v">75 nm</div></div><div><div class="m-k" data-i18n="m3k">Cabins</div><div class="m-v">10 VIP</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Luxury Marine 3D →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle twilight lagoon glide & mahogany finishes</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"BESPOKE MARITIME · ELECTRIC WATER LIMO","cam1":"Hull 3/4","cam2":"Glass Salon","cam3":"Chrome Bow","eyebrow":"ITALIAN NAUTICAL CRAFT · ZERO-EMISSION RUNABOUT","headline":"Electric <em>Venetian</em> Water Limo","lede":"Hand-varnished mahogany and brushed-brass electric Venetian water taxi gliding over twilight lagoon ripples with a panoramic curved glass salon and silent twin-pod propulsion.","secOps":"Lagoon Systems","btn1On":"Lagoon Glide: LIVE","btn1Off":"Lagoon Glide: MOORED","btn2On":"Salon & Nav Lights: ON","btn2Off":"Salon & Nav Lights: DIM","secEd":"Hull Finish","ed1":"Riva Mahogany","ed2":"Ivory Pearl","ed3":"Midnight Navy","m1k":"Cruise Speed","m2k":"Battery Range","m3k":"Cabins","cta":"Commission Luxury Marine 3D →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle twilight lagoon glide & mahogany finishes"},"fa":{"dir":"rtl","brandTag":"صنایع دریایی لوکس · لیموزین آبی برقی","cam1":"نمای قایق","cam2":"سالن شیشه‌ای","cam3":"دماغه کروم","eyebrow":"مهندسی دریایی ایتالیا · قایق لوکس برقی","headline":"لیموزین آبی <em>چوب ماهون</em> برقی","lede":"قایق لیموزین لوکس ونیزی با بدنه چوب ماهون لاک‌خورده و برنج برس‌خورده، سالن پانورامیک شیشه‌ای و پیشرانه برقی بی‌صدا روی امواج تالاب غروب.","secOps":"سیستم ناوبری","btn1On":"حرکت روی آب: زنده","btn1Off":"حرکت روی آب: پهلو","btn2On":"نور سالن و ناوبری: روشن","btn2Off":"نور سالن و ناوبری: کم","secEd":"بدنه قایق","ed1":"ماهون ریوا","ed2":"عاج مروارید","ed3":"سرمه‌ای شب","m1k":"سرعت کروز","m2k":"برد باتری","m3k":"ظرفیت VIP","cta":"سفارش دوقلوی ۳D دریایی لوکس ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید و بچرخانید · حرکت قایق و رنگ بدنه چوب ماهون را تغییر دهید"},"ar":{"dir":"rtl","brandTag":"يخوت وقوارب فاخرة · ليموزين مائي كهربائي","cam1":"منظور القارب","cam2":"الصالون الزجاجي","cam3":"المقدمة الكرومية","eyebrow":"حرفية بحرية إيطالية · قارب كهربائي فاخر","headline":"ليموزين <em>فينيسيا</em> المائي الكهربائي","lede":"قارب ليموزين فينيسي فاخر من خشب الماهوغاني المصقول والنحاس، بصالون زجاجي بانورامي مقوّس ودفع كهربائي صامت فوق تموجات البحيرة المسائية.","secOps":"أنظمة الإبحار","btn1On":"انسياب البحيرة: حي","btn1Off":"انسياب البحيرة: راسٍ","btn2On":"إضاءة الصالون: مضاءة","btn2Off":"إضاءة الصالون: خافتة","secEd":"طلاء الهيكل","ed1":"ماهوغاني ريفا","ed2":"عاج لؤلؤي","ed3":"أزرق ليلي","m1k":"سرعة الإبحار","m2k":"مدى البطارية","m3k":"الركاب","cta":"اطلب توأماً 3D لليخوت والقوارب ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · بدّل حركة المياه وطلاء الماهوغاني الفاخر"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(9.8, 4.3, 11.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(-1.3, 0.9, 0);
+    controls.minDistance = 4.5;
+    controls.maxDistance = 22;
+    controls.maxPolarAngle = Math.PI * 0.48;
+
+    scene.add(new THREE.HemisphereLight(0xfef3c7, 0x0c1b2e, 1.42));
+    const key = new THREE.DirectionalLight(0xffedd5, 2.45);
+    key.position.set(9, 13, 8);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.25);
+    rim.position.set(-10, 6, -8);
+    scene.add(rim);
+    const cabinPt = new THREE.PointLight(0xfbbf24, 3.6, 11);
+    cabinPt.position.set(-3.1, 1.5, 0);
+    scene.add(cabinPt);
+
+    const root = new THREE.Group();
+    root.position.set(-3.1, 0, 0);
+    scene.add(root);
+
+    // Shimmering Twilight Lagoon Surface
+    const waterGeo = new THREE.PlaneGeometry(34, 26, 64, 48);
+    waterGeo.rotateX(-Math.PI / 2);
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x0a2540, roughness: 0.14, metalness: 0.72, transparent: true, opacity: 0.94 });
+    const water = new THREE.Mesh(waterGeo, waterMat);
+    water.position.y = -0.05;
+    root.add(water);
+
+    const boat = new THREE.Group();
+    root.add(boat);
+
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0x6b2c1a, roughness: 0.14, metalness: 0.25 });
+    const deckMat = new THREE.MeshStandardMaterial({ color: 0x9a4d26, roughness: 0.18, metalness: 0.18 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.12, metalness: 0.95 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd9a04e, roughness: 0.22, metalness: 0.88 });
+    const creamLeather = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.62, metalness: 0.05 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x1e293b, transparent: true, opacity: 0.56, roughness: 0.06, metalness: 0.25 });
+    const warmLed = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 2.2 });
+    const wakeMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 1.1, transparent: true, opacity: 0.45 });
+
+    // Sculpted Tapered Venetian Wooden Limousine Hull via ExtrudeGeometry!
+    const hullShape = new THREE.Shape();
+    hullShape.moveTo(-4.4, 0.0);
+    hullShape.lineTo(-4.2, 1.05);
+    hullShape.quadraticCurveTo(0.4, 1.32, 3.2, 0.78);
+    hullShape.quadraticCurveTo(4.35, 0.35, 4.75, 0.0);
+    hullShape.quadraticCurveTo(4.35, -0.35, 3.2, -0.78);
+    hullShape.quadraticCurveTo(0.4, -1.32, -4.2, -1.05);
+    hullShape.closePath();
+
+    const hullGeo = new THREE.ExtrudeGeometry(hullShape, { depth: 0.82, bevelEnabled: true, bevelThickness: 0.16, bevelSize: 0.12, bevelSegments: 4 });
+    hullGeo.rotateX(Math.PI / 2);
+    const hullMesh = new THREE.Mesh(hullGeo, hullMat);
+    hullMesh.position.y = 0.76;
+    boat.add(hullMesh);
+
+    // Glossy Striped Mahogany Foredeck & Chrome Rub-Rail Trim
+    const deckGeo = new THREE.ExtrudeGeometry(hullShape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
+    deckGeo.rotateX(Math.PI / 2);
+    const deckMesh = new THREE.Mesh(deckGeo, deckMat);
+    deckMesh.scale.set(0.95, 1, 0.92);
+    deckMesh.position.y = 0.86;
+    boat.add(deckMesh);
+
+    // Decorative Ivory Caulk Foredeck Planks + Chrome Cutwater Stem
+    [-0.36, 0, 0.36].forEach((pz) => {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.03, 0.035), creamLeather);
+      strip.position.set(2.35, 0.87, pz);
+      boat.add(strip);
+    });
+    const bowLamp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), warmLed);
+    bowLamp.position.set(4.68, 0.88, 0);
+    boat.add(bowLamp);
+    const chromeFin = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.18, 0.06), chromeMat);
+    chromeFin.position.set(4.15, 0.94, 0);
+    boat.add(chromeFin);
+
+    // Swept Panoramic Glass Luxury VIP Salon Cabin (Mid-Aft)
+    const cabinBase = new THREE.Mesh(new THREE.BoxGeometry(3.85, 0.35, 1.88), hullMat);
+    cabinBase.position.set(-0.65, 1.02, 0);
+    boat.add(cabinBase);
+    const cabinGlass = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.78, 1.72), glassMat);
+    cabinGlass.position.set(-0.72, 1.54, 0);
+    boat.add(cabinGlass);
+    const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.82, 1.72), glassMat);
+    windshield.position.set(1.18, 1.48, 0);
+    windshield.rotation.z = 0.42;
+    boat.add(windshield);
+    // Warm Mahogany & Brass Arched Salon Roof Canopy
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.65, 0.12, 1.78), deckMat);
+    roof.position.set(-0.82, 1.96, 0);
+    boat.add(roof);
+    const roofRail = new THREE.Mesh(new THREE.BoxGeometry(3.72, 0.05, 1.84), brassMat);
+    roofRail.position.set(-0.82, 2.04, 0);
+    boat.add(roofRail);
+    // Glowing Warm Interior Salon Sofa & Ceiling Ambient Strip
+    const sofaL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.36, 0.42), creamLeather);
+    sofaL.position.set(-0.85, 1.24, -0.52);
+    boat.add(sofaL);
+    const sofaR = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.36, 0.42), creamLeather);
+    sofaR.position.set(-0.85, 1.24, 0.52);
+    boat.add(sofaR);
+    const cabinLed = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.05, 0.32), warmLed);
+    cabinLed.position.set(-0.82, 1.88, 0);
+    boat.add(cabinLed);
+    // Rear Open Teak Cocktail Cockpit + Chrome Handrails + Stern Mast
+    const rearBench = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.42, 1.56), creamLeather);
+    rearBench.position.set(-3.45, 1.06, 0);
+    boat.add(rearBench);
+    [-0.92, 0.92].forEach((rz) => {
+      const zR = rz * 0.68;
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.05, 10), chromeMat);
+      rail.rotation.z = Math.PI / 2;
+      rail.position.set(2.45, 1.08, zR);
+      boat.add(rail);
+      // 3 Vertical chrome stanchions anchoring handrail solidly to foredeck!
+      [1.55, 2.45, 3.35].forEach((sx) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.24, 8), chromeMat);
+        post.position.set(sx, 0.96, zR);
+        boat.add(post);
+      });
+    });
+    const sternMast = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.95, 10), chromeMat);
+    sternMast.position.set(-2.55, 2.48, 0);
+    boat.add(sternMast);
+    const mastLamp = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), warmLed);
+    mastLamp.position.set(-2.55, 2.98, 0);
+    boat.add(mastLamp);
+
+    // Luminous V-Shaped Electric Stern Wake Ribbons
+    const wakeGroup = new THREE.Group();
+    [-0.65, 0.65].forEach((wz) => {
+      const ribbon = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.03, 0.22), wakeMat);
+      ribbon.position.set(-6.4, 0.02, wz * 1.4);
+      ribbon.rotation.y = wz > 0 ? -0.18 : 0.18;
+      wakeGroup.add(ribbon);
+    });
+    root.add(wakeGroup);
+
+    function applyEdition(ed) {
+      hullMat.color.setHex(ed.hull);
+      deckMat.color.setHex(ed.deck);
+    }
+    
+    const CAMS = {
+      hero: { pos: [8.6, 3.8, 9.6], look: [-1.3, 0.9, 0] },
+      salon: { pos: [2.6, 2.8, 5.4], look: [-2.4, 1.35, 0] },
+      bow: { pos: [6.8, 2.1, 4.2], look: [0.5, 0.85, 0] },
+    };
+    const EDS = {
+      mahogany: { hull: 0x6b2c1a, deck: 0x9a4d26 },
+      ivory: { hull: 0xf1f5f9, deck: 0xb45309 },
+      navy: { hull: 0x1e3a5f, deck: 0x9a4d26 },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      const amp = mode1 ? 0.09 : 0.02;
+      const posAttr = waterGeo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i);
+        const vz = posAttr.getZ(i);
+        posAttr.setY(i, Math.sin(vx * 0.7 - t * 2.2) * amp + Math.cos(vz * 0.6 + t * 1.3) * (amp * 0.5));
+      }
+      posAttr.needsUpdate = true;
+      waterGeo.computeVertexNormals();
+      boat.position.y = Math.sin(t * 1.8) * (mode1 ? 0.07 : 0.015);
+      boat.rotation.x = Math.sin(t * 1.3) * (mode1 ? 0.028 : 0.006);
+      boat.rotation.z = Math.cos(t * 1.5) * (mode1 ? 0.022 : 0.005);
+      wakeGroup.visible = mode1;
+      warmLed.emissiveIntensity = mode2 ? 2.25 : 0.45;
+      cabinPt.intensity = mode2 ? 3.3 : 1.0;
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
