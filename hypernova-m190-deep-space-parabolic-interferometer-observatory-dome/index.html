@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HYPERNOVA M190 · Deep-Space 12m Hex-Mirror Observatory — WebAura 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #060914; --panel: rgba(10, 15, 30, 0.84); --border: rgba(251, 191, 36, 0.28); --text: #f8fafc; --muted: #cbd5e1; --accent: #fbbf24; --cyan: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 40% 20%, #1c2c52 0%, #0a1226 54%, #050812 100%); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; z-index: 1; }
+    .hud-top { position: fixed; top: 20px; left: 24px; right: 24px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+    .brand, .controls-bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 16px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .brand-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; font-weight: 500; }
+    .brand-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.08em; }
+    .cam-btn, .lang-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .cam-btn.active, .lang-btn.active { background: rgba(251, 191, 36, 0.16); color: var(--text); border-color: rgba(251, 191, 36, 0.56); }
+    .cam-btn:hover, .lang-btn:hover { color: var(--text); }
+    .side-card { position: fixed; top: 50%; right: 24px; transform: translateY(-50%); z-index: 20; width: 372px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: 24px; backdrop-filter: blur(22px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; gap: 16px; }
+    html[dir="rtl"] .side-card { right: auto; left: 24px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 600; }
+    html[dir="rtl"] h1 { font-family: 'Vazirmatn', sans-serif; font-size: 25px; line-height: 1.3; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); color: var(--text); border-radius: 11px; padding: 10px 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    .op-btn.active { background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.56); }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; transition: 0.2s; font-family: inherit; }
+    .swatch.active { border-color: var(--accent); color: var(--text); background: rgba(251, 191, 36, 0.16); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+    .m-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .m-v { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .cta { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #fbbf24 0%, #38bdf8 100%); color: #04070d; font-weight: 700; font-size: 13px; text-decoration: none; }
+    .hint { position: fixed; bottom: 18px; left: 24px; z-index: 20; font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(12px); }
+    html[dir="rtl"] .hint { left: auto; right: 24px; }
+    @media (max-width: 900px) { .side-card { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; width: auto; padding: 16px; gap: 10px; } .hud-top { flex-wrap: wrap; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">HYPERNOVA M190</span>
+      <span class="brand-tag" data-i18n="brandTag">MILESTONE #190 · 12M OBSERVATORY DOME</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+      <div class="controls-bar">
+        <button class="cam-btn active" data-cam="hero" data-i18n="cam1">Summit 3/4</button><button class="cam-btn" data-cam="mirror" data-i18n="cam2">Hex Mirror</button><button class="cam-btn" data-cam="laser" data-i18n="cam3">Laser Beam</button>
+      </div>
+      <div class="controls-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fa">فا</button>
+        <button class="lang-btn" data-lang="ar">عر</button>
+      </div>
+    </div>
+  </header>
+  <aside class="side-card">
+    <div class="eyebrow" data-i18n="eyebrow">MILESTONE 190 · ADAPTIVE OPTICS ASTROPHYSICS</div>
+    <h1 data-i18n-html="headline">Deep-Space <em>Hex-Mirror</em> Observatory</h1>
+    <p class="lede" data-i18n="lede">Dual-shutter brushed-titanium astronomical observatory dome opening to reveal a gleaming 19-segment gold beryllium primary mirror slewing with a sodium laser guide-star beam.</p>
+    <div class="section-head"><span data-i18n="secOps">Observatory Control</span><span>LASER GUIDE LIVE</span></div>
+    <div class="ops-row">
+      <button class="op-btn active" id="btnMode1">Azimuth Dome Slew: ON</button>
+      <button class="op-btn active" id="btnMode2">Sodium Guide Laser: ON</button>
+    </div>
+    <div class="section-head"><span data-i18n="secEd">Dome Cladding</span><span id="edName">Alpine Titanium</span></div>
+    <div class="swatches">
+      <button class="swatch active" data-ed="titanium"><span class="swatch-dot" style="background:#dbeafe"></span><span data-i18n="ed1">Alpine Titanium</span></button><button class="swatch" data-ed="stealth"><span class="swatch-dot" style="background:#475569"></span><span data-i18n="ed2">Obsidian Stealth</span></button><button class="swatch" data-ed="ceramic"><span class="swatch-dot" style="background:#f8fafc"></span><span data-i18n="ed3">Solar Ceramic</span></button>
+    </div>
+    <div class="metrics">
+      <div><div class="m-k" data-i18n="m1k">Aperture</div><div class="m-v">12.0 m</div></div><div><div class="m-k" data-i18n="m2k">Segments</div><div class="m-v">19 Hex</div></div><div><div class="m-k" data-i18n="m3k">Elevation</div><div class="m-v">4,200 m</div></div>
+    </div>
+    <a class="cta" id="ctaLink" href="https://webaura.site/en/book?scope=3d-web" target="_blank" rel="noopener" data-i18n="cta">Commission Deep-Tech 3D Flagship →</a>
+  </aside>
+  <div class="hint" data-i18n="hint">Drag to orbit · Scroll to zoom · Toggle dome azimuth slew & sodium laser</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    const I18N = {"en":{"dir":"ltr","brandTag":"MILESTONE #190 · 12M OBSERVATORY DOME","cam1":"Summit 3/4","cam2":"Hex Mirror","cam3":"Laser Beam","eyebrow":"MILESTONE 190 · ADAPTIVE OPTICS ASTROPHYSICS","headline":"Deep-Space <em>Hex-Mirror</em> Observatory","lede":"Dual-shutter brushed-titanium astronomical observatory dome opening to reveal a gleaming 19-segment gold beryllium primary mirror slewing with a sodium laser guide-star beam.","secOps":"Observatory Control","btn1On":"Azimuth Dome Slew: ON","btn1Off":"Azimuth Dome Slew: LOCK","btn2On":"Sodium Guide Laser: ON","btn2Off":"Sodium Guide Laser: OFF","secEd":"Dome Cladding","ed1":"Alpine Titanium","ed2":"Obsidian Stealth","ed3":"Solar Ceramic","m1k":"Aperture","m2k":"Segments","m3k":"Elevation","cta":"Commission Deep-Tech 3D Flagship →","ctaHref":"https://webaura.site/en/book?scope=3d-web","hint":"Drag to orbit · Scroll to zoom · Toggle dome azimuth slew & sodium laser"},"fa":{"dir":"rtl","brandTag":"رکورد ۱۹۰ · رصدخانه نجومی ۱۲ متری","cam1":"نمای قله","cam2":"آینه شش‌ضلعی","cam3":"لیزر راهنما","eyebrow":"پروژه شاخص ۱۹۰ · اخترفیزیک و اپتیک تطبیقی","headline":"رصدخانه <em>آینه‌طلایی</em> هایپرنوا","lede":"گنبد تیتانیومی دودریچه رصدخانه کوهستانی با تلسکوپ ۱۲ متری شامل ۱۹ آینه شش‌ضلعی بریلیوم طلایی، خرپای کربنی و پرتو زنده لیزر سدیم اپتیک تطبیقی.","secOps":"کنترل رصدخانه","btn1On":"چرخش آزیموت گنبد: فعال","btn1Off":"چرخش آزیموت گنبد: قفل","btn2On":"لیزر راهنمای سدیم: روشن","btn2Off":"لیزر راهنمای سدیم: خاموش","secEd":"پوشش گنبد","ed1":"تیتانیوم آلپ","ed2":"تیتانیوم تیره","ed3":"سرامیک سفید","m1k":"دهانه آینه","m2k":"تعداد سگمنت","m3k":"ارتفاع قله","cta":"سفارش پروژه شاخص سه‌بعدی ←","ctaHref":"https://webaura.site/fa/book?scope=3d-web","hint":"بکشید برای چرخش · اسکرول برای بزرگنمایی · چرخش گنبد و پرتو لیزر را تست کنید"},"ar":{"dir":"rtl","brandTag":"معلم 190 · مرصد فلكي بقبة 12 متراً","cam1":"القمة","cam2":"المرآة السداسية","cam3":"شعاع الليزر","eyebrow":"المعلم 190 · الفيزياء الفلكية والبصريات التكيفية","headline":"مرصد <em>المرآة الذهبية</em> الفلكي","lede":"قبة مرصد فلكي من التيتانيوم المصقول مفتوحة المصراع لتكشف تلسكوباً بمرآة سداسية ذهبية من 19 قطعة وهيكل كربوني وشعاع ليزر الصوديوم النجمي.","secOps":"تحكم المرصد","btn1On":"دوران القبة: نشط","btn1Off":"دوران القبة: مقفل","btn2On":"ليزر النجم الدليلي: نشط","btn2Off":"ليزر النجم الدليلي: متوقف","secEd":"كسوة القبة","ed1":"تيتانيوم ألبين","ed2":"تيتانيوم داكن","ed3":"خزف أبيض","m1k":"قطر المرآة","m2k":"القطع","m3k":"الارتفاع","cta":"اطلب معلماً علمياً ثلاثي الأبعاد ←","ctaHref":"https://webaura.site/ar/book?scope=3d-web","hint":"اسحب للتدوير · مرر للتكبير · اختبر دوران القبة وشعاع ليزر الصوديوم"}};
+    let lang = 'en';
+    let mode1 = true;
+    let mode2 = true;
+
+    const stage = document.getElementById('stage');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x060a16, 0.017);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(10.6, 5.8, 12.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    stage.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(-1.3, 3.2, 0);
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 5.0;
+    controls.maxDistance = 26;
+
+    scene.add(new THREE.AmbientLight(0x93c5fd, 0.72));
+    const starKey = new THREE.DirectionalLight(0xe0f2fe, 2.45);
+    starKey.position.set(10, 16, 12);
+    scene.add(starKey);
+    const goldGlow = new THREE.PointLight(0xfbbf24, 3.2, 16);
+    goldGlow.position.set(-2.0, 4.4, 2.2);
+    scene.add(goldGlow);
+    const rim = new THREE.DirectionalLight(0x818cf8, 1.35);
+    rim.position.set(-12, 8, -10);
+    scene.add(rim);
+
+    // Subtle Alpine Summit Starfield Dust
+    const starPts = [];
+    for (let s = 0; s < 140; s++) {
+      starPts.push((Math.random() - 0.5) * 46, 5 + Math.random() * 20, -10 - Math.random() * 24);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe0f2fe, size: 0.14 })));
+
+    // Matte Dark Basalt Summit Pad
+    const summit = new THREE.Mesh(
+      new THREE.CylinderGeometry(11.5, 13.0, 0.45, 48),
+      new THREE.MeshStandardMaterial({ color: 0x161f33, roughness: 0.84, metalness: 0.1 })
+    );
+    summit.position.y = -0.22;
+    scene.add(summit);
+
+    const obs = new THREE.Group();
+    obs.position.set(-2.1, 0, 0);
+    scene.add(obs);
+
+    const domeMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, emissive: 0x1e293b, emissiveIntensity: 0.15, metalness: 0.5, roughness: 0.28, side: THREE.DoubleSide });
+    const concreteMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.68, metalness: 0.16 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xb45309, emissiveIntensity: 0.28, metalness: 0.72, roughness: 0.16 });
+    const trussMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.58, roughness: 0.34 });
+    const cyanWinMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.5 });
+    const laserMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.85 });
+
+    // Architectural Concrete Observatory Drum + Glowing Control Room Windows + Perimeter Ring
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(3.35, 3.55, 2.2, 48), concreteMat);
+    drum.position.y = 1.1;
+    obs.add(drum);
+    const catwalk = new THREE.Mesh(new THREE.TorusGeometry(3.52, 0.12, 10, 48), trussMat);
+    catwalk.rotation.x = Math.PI / 2;
+    catwalk.position.y = 2.18;
+    obs.add(catwalk);
+
+    for (let w = 0; w < 8; w++) {
+      const a = (w / 8) * Math.PI * 2 + 0.35;
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.42, 0.12), cyanWinMat);
+      win.position.set(Math.sin(a) * 3.45, 1.15, Math.cos(a) * 3.45);
+      win.rotation.y = a;
+      obs.add(win);
+    }
+
+    // Rotating Azimuth Dome + Internal 19-Segment Gold Hexagonal Mirror Telescope!
+    const rotator = new THREE.Group();
+    rotator.position.y = 2.22;
+    rotator.rotation.y = 0.42;
+    obs.add(rotator);
+
+    // Split Hemispherical Titanium Observatory Dome Leaving Wide +Z Viewing Slit Open!
+    const leftDome = new THREE.Mesh(
+      new THREE.SphereGeometry(3.38, 36, 24, Math.PI * 0.66, Math.PI * 0.84, 0, Math.PI * 0.5),
+      domeMat
+    );
+    rotator.add(leftDome);
+    const rightDome = new THREE.Mesh(
+      new THREE.SphereGeometry(3.38, 36, 24, -Math.PI * 0.5, Math.PI * 0.84, 0, Math.PI * 0.5),
+      domeMat
+    );
+    rotator.add(rightDome);
+
+    // Twin Structural Slit Arch Ribs Framing the Open Sky Aperture
+    [-0.95, 0.95].forEach((sx) => {
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(3.36, 0.10, 10, 36, Math.PI * 0.92), trussMat);
+      rib.rotation.y = Math.PI / 2;
+      rib.position.x = sx;
+      rotator.add(rib);
+    });
+
+    // Precision Equatorial Fork Mount & 19-Segment Gold Beryllium Hexagonal Mirror Tube
+    const tubePivot = new THREE.Group();
+    tubePivot.position.set(0, 1.35, 0);
+    tubePivot.rotation.x = 0.62; // Aims diagonally upward & forward (+Z/+Y) cleanly out the open slit!
+    rotator.add(tubePivot);
+
+    const mirrorCell = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.82, 0.24, 6), trussMat);
+    tubePivot.add(mirrorCell);
+
+    // 19 Gold-Coated Beryllium Hexagonal Mirror Tiles (Center + 6 Inner Ring + 12 Outer Ring)
+    const hexCoords = [[0, 0]];
+    const hr = 0.48;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      hexCoords.push([Math.cos(a) * hr * 1.05, Math.sin(a) * hr * 1.05]);
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const rad = i % 2 === 0 ? hr * 2.1 : hr * 1.86;
+      hexCoords.push([Math.cos(a) * rad, Math.sin(a) * rad]);
+    }
+    hexCoords.forEach(([hx, hz]) => {
+      const tile = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 6), goldMat);
+      tile.position.set(hx, 0.15, hz);
+      tubePivot.add(tile);
+    });
+
+    // Open Carbon-Fiber Serrurier Truss Struts + Top Secondary Mirror Ring
+    const topRing = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.08, 10, 32), trussMat);
+    topRing.rotation.x = Math.PI / 2;
+    topRing.position.y = 2.65;
+    tubePivot.add(topRing);
+    for (let s = 0; s < 6; s++) {
+      const a = (s / 6) * Math.PI * 2;
+      const p1 = new THREE.Vector3(Math.cos(a) * 1.65, 0.12, Math.sin(a) * 1.65);
+      const p2 = new THREE.Vector3(Math.cos(a + 0.3) * 1.42, 2.65, Math.sin(a + 0.3) * 1.42);
+      const len = p1.distanceTo(p2);
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, len, 8), trussMat);
+      strut.position.copy(p1).add(p2).multiplyScalar(0.5);
+      strut.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+      tubePivot.add(strut);
+    }
+    const secMirror = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.24, 16), goldMat);
+    secMirror.position.y = 2.65;
+    tubePivot.add(secMirror);
+
+    // Dramatic Sodium Adaptive-Optics Laser Guide Star Beam Shooting Out Open Slit into Space!
+    const laserBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.06, 9.5, 12), laserMat);
+    laserBeam.position.set(0.75, 5.2, 0);
+    tubePivot.add(laserBeam);
+    const laserHalo = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.2, 9.5, 12),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.22 })
+    );
+    laserHalo.position.set(0.75, 5.2, 0);
+    tubePivot.add(laserHalo);
+
+    function applyEdition(ed) {
+      domeMat.color.setHex(ed.dome);
+    }
+    
+    const CAMS = {
+      hero: { pos: [10.6, 5.8, 12.8], look: [-1.3, 3.2, 0] },
+      mirror: { pos: [2.2, 6.2, 6.4], look: [-2.1, 3.8, 0.8] },
+      laser: { pos: [8.8, 8.2, 10.6], look: [-1.5, 5.4, 1.4] },
+    };
+    const EDS = {
+      titanium: { dome: 0xdbeafe },
+      stealth: { dome: 0x475569 },
+      ceramic: { dome: 0xf8fafc },
+    };
+    let currentEd = Object.keys(EDS)[0];
+    let camTarget = null;
+    let lookTarget = null;
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        camTarget = new THREE.Vector3(...c.pos);
+        lookTarget = new THREE.Vector3(...c.look);
+      });
+    });
+
+    const btn1 = document.getElementById('btnMode1');
+    const btn2 = document.getElementById('btnMode2');
+    btn1.addEventListener('click', () => { mode1 = !mode1; btn1.classList.toggle('active', mode1); refreshLabels(); });
+    btn2.addEventListener('click', () => { mode2 = !mode2; btn2.classList.toggle('active', mode2); refreshLabels(); });
+
+    document.querySelectorAll('.swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        currentEd = sw.dataset.ed;
+        applyEdition(EDS[currentEd]);
+        refreshLabels();
+      });
+    });
+
+    function refreshLabels() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { const k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
+      btn1.textContent = mode1 ? d.btn1On : d.btn1Off;
+      btn2.textContent = mode2 ? d.btn2On : d.btn2Off;
+      const idx = Object.keys(EDS).indexOf(currentEd);
+      document.getElementById('edName').textContent = d['ed' + (idx + 1)] || currentEd;
+      document.getElementById('ctaLink').href = d.ctaHref;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        lang = b.dataset.lang;
+        refreshLabels();
+      });
+    });
+
+    const clock = new THREE.Clock();
+    let readySignaled = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.08);
+        controls.target.lerp(lookTarget, 0.08);
+        if (camera.position.distanceTo(camTarget) < 0.05) { camTarget = null; lookTarget = null; }
+      }
+
+      if (mode1) {
+        rotator.rotation.y = 0.42 + Math.sin(t * 0.35) * 0.22;
+      }
+      laserBeam.visible = mode2;
+      laserHalo.visible = mode2;
+      if (mode2) {
+        laserMat.opacity = 0.78 + Math.sin(t * 6) * 0.14;
+      }
+    
+      controls.update();
+      renderer.render(scene, camera);
+      if (!readySignaled) { readySignaled = true; window.__WEBAURA_3D_READY = true; }
+    }
+    tick();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+</body>
+</html>
