@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Saffron &amp; Ember — Fine-Dining Editorial Experience</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #18100d; color: #f6ede2; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    canvas#embers { position: fixed; inset: 0; pointer-events: none; z-index: 30; opacity: 0.48; }
+    header { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; padding: 22px 44px; background: linear-gradient(180deg, rgba(24,16,13,0.9), transparent); }
+    header a { color: #f6ede2; text-decoration: none; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; }
+    .hero { min-height: 100vh; position: relative; display: flex; align-items: center; padding: 0 56px; overflow: hidden; }
+    .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.68); }
+    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(24,16,13,0.92) 0%, rgba(24,16,13,0.35) 58%, rgba(24,16,13,0.18) 100%); }
+    .hero-content { position: relative; z-index: 10; max-width: 560px; }
+    .eyebrow { color: #e29e5e; font-size: 11px; letter-spacing: 0.26em; text-transform: uppercase; }
+    h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(54px, 7.6vw, 108px); line-height: 0.92; font-weight: 400; margin: 16px 0 22px; }
+    h1 em { font-style: italic; color: #e29e5e; }
+    .hero p { font-size: 14.5px; line-height: 1.75; color: #d6c5b5; max-width: 440px; }
+    .btn { display: inline-block; margin-top: 30px; background: #c8643a; color: #fff8f2; padding: 14px 28px; text-decoration: none; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; }
+    .menu-band { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; padding: 110px 64px; border-top: 1px solid rgba(246,237,226,0.1); }
+    .menu-band img { width: 100%; aspect-ratio: 16/10; object-fit: cover; }
+    .course { border-bottom: 1px solid rgba(246,237,226,0.14); padding: 18px 0; display: flex; justify-content: space-between; gap: 20px; }
+    .course h3 { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 400; }
+    .course span { color: #e29e5e; font-size: 13px; white-space: nowrap; }
+    @media (max-width: 860px) { .menu-band { grid-template-columns: 1fr; padding: 72px 22px; } .hero { padding: 0 24px; } }
+  </style>
+</head>
+<body>
+  <canvas id="embers"></canvas>
+  <header>
+    <a href="../">← Gallery</a>
+    <strong style="font-family:'Playfair Display',serif;font-size:22px;font-weight:400">Saffron &amp; Ember</strong>
+    <a href="https://webaura.site/en/book" target="_blank" rel="noopener">Reserve →</a>
+  </header>
+  <section class="hero">
+    <img src="../assets/images/saffron-hero.webp" alt="Charred heirloom saffron risotto" />
+    <div class="hero-content">
+      <p class="eyebrow">Wood-Fire Kitchen · Tehran &amp; Dubai</p>
+      <h1>Fire, spice &amp; <em>quiet</em> ritual.</h1>
+      <p>An intimate twelve-seat tasting table celebrating Persian saffron, aged copper hearths, and live charcoal aromas rendered with subtle floating embers.</p>
+      <a class="btn" href="#tasting">View Tasting Menu</a>
+    </div>
+  </section>
+  <section class="menu-band" id="tasting">
+    <img src="../assets/images/saffron-2.webp" alt="Chef plating saffron threads by copper hearth" />
+    <div>
+      <p class="eyebrow">Autumn Tasting · Seven Courses</p>
+      <h2 style="font-family:'Playfair Display',serif;font-size:48px;font-weight:400;margin:14px 0 28px">From the ember pass.</h2>
+      <div class="course"><h3>Smoked Heirloom Saffron Risotto</h3><span>€ 34</span></div>
+      <div class="course"><h3>Charred Fig &amp; Pomegranate Glaze</h3><span>€ 22</span></div>
+      <div class="course"><h3>Black Lime Glazed Sea Bass</h3><span>€ 46</span></div>
+      <div class="course"><h3>Pistachio Ash Mille-Feuille</h3><span>€ 18</span></div>
+    </div>
+  </section>
+  <script>
+    const cv = document.getElementById("embers"), ctx = cv.getContext("2d");
+    function rs(){ cv.width = innerWidth; cv.height = innerHeight; } rs(); addEventListener("resize", rs);
+    const pts = Array.from({length: 34}, () => ({ x: Math.random()*innerWidth, y: Math.random()*innerHeight, r: 1+Math.random()*2, vy: 0.25+Math.random()*0.6, vx: (Math.random()-0.5)*0.35, a: 0.2+Math.random()*0.6 }));
+    (function loop(){
+      ctx.clearRect(0,0,cv.width,cv.height);
+      for(const p of pts){
+        p.y -= p.vy; p.x += p.vx;
+        if(p.y < -10){ p.y = cv.height+10; p.x = Math.random()*cv.width; }
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle = "rgba(235,148,72,"+p.a+")"; ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    })();
+    window.__WEBAURA_3D_READY = true;
+  </script>
+</body>
+</html>

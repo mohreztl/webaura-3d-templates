@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Noor Enterprise CRM &amp; ERP — Interactive Trilingual Showcase</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #f5f3ee; color: #191c22; font-family: 'Vazirmatn', 'Inter', sans-serif; overflow-x: hidden; }
+    header { position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; padding: 18px 40px; background: rgba(245,243,238,0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(25,28,34,0.12); }
+    header a { color: inherit; text-decoration: none; font-size: 13px; font-weight: 500; }
+    .langs { display: flex; gap: 6px; }
+    .langs button { border: 1px solid rgba(25,28,34,0.18); background: transparent; padding: 6px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+    .langs button.active { background: #191c22; color: #f5f3ee; border-color: #191c22; }
+    .hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; padding: 68px 48px; max-width: 1360px; margin: 0 auto; }
+    .eyebrow { color: #1e5a47; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+    h1 { font-size: clamp(34px, 4.4vw, 58px); line-height: 1.15; font-weight: 800; margin: 14px 0 18px; }
+    .hero p { font-size: 16px; line-height: 1.8; color: #525864; max-width: 520px; }
+    .hero img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid rgba(25,28,34,0.14); }
+    .cta { display: inline-block; margin-top: 26px; background: #191c22; color: #f5f3ee; padding: 14px 28px; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .erp-demo { max-width: 1360px; margin: 0 auto 88px; padding: 0 48px; }
+    .shell { background: #fff; border: 1px solid rgba(25,28,34,0.14); display: grid; grid-template-columns: 260px 1fr; min-height: 360px; }
+    .tabs { border-inline-end: 1px solid rgba(25,28,34,0.12); padding: 20px; display: flex; flex-direction: column; gap: 8px; background: #faf9f6; }
+    .tab { text-align: start; padding: 13px 16px; border: 1px solid transparent; background: transparent; font: inherit; font-size: 14px; cursor: pointer; color: #474d59; }
+    .tab.active { background: #191c22; color: #fff; font-weight: 600; }
+    .panel { padding: 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+    .panel h3 { font-size: 24px; font-weight: 700; }
+    .panel p { color: #525864; line-height: 1.75; margin-top: 8px; max-width: 620px; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; border-top: 1px solid rgba(25,28,34,0.12); padding-top: 22px; }
+    .kpi span { display: block; font-size: 12px; color: #6c727e; }
+    .kpi strong { display: block; font-size: 26px; font-weight: 800; color: #1e5a47; margin-top: 4px; }
+    .seat-box { margin-top: 28px; background: #ebe8e0; padding: 26px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; }
+    .seat-box input { width: 220px; accent-color: #1e5a47; }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding: 40px 20px; } .erp-demo { padding: 0 20px; } .shell { grid-template-columns: 1fr; } .tabs { flex-direction: row; overflow-x: auto; } .kpis { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="../" id="back">← گالری</a>
+    <strong style="font-weight:800">Noor ERP</strong>
+    <div class="langs">
+      <button class="active" data-l="fa">فارسی</button>
+      <button data-l="ar">عربي</button>
+      <button data-l="en">EN</button>
+    </div>
+  </header>
+  <section class="hero">
+    <div>
+      <p class="eyebrow" id="eyebrow">پلتفرم اختصاصی CRM و ERP بدون هزینه کاربر</p>
+      <h1 id="headline">یک هسته یکپارچه برای فروش، انبار و مالی.</h1>
+      <p id="lede">به‌جای پرداخت اشتراک دلاری ماهانه برای تک‌تک کارمندان و برگشتن به اکسل، سیستم ERP اختصاصی خودتان را با مالکیت ۱۰۰٪ سورس‌کد و اتصال به سپیدار و ZATCA بسازید.</p>
+      <a class="cta" id="cta" href="https://webaura.site/fa/services/crm-erp" target="_blank" rel="noopener">مشاهده معماری کامل CRM/ERP ←</a>
+    </div>
+    <img src="../assets/images/noor-erp-hero.webp" alt="Minimalist executive ERP control suite" />
+  </section>
+  <section class="erp-demo">
+    <div class="shell">
+      <div class="tabs" id="tabs"></div>
+      <div class="panel">
+        <div>
+          <h3 id="ptitle"></h3>
+          <p id="pdesc"></p>
+        </div>
+        <div class="kpis" id="kpis"></div>
+      </div>
+    </div>
+    <div class="seat-box">
+      <div>
+        <strong id="seat-title">تعداد کاربران سازمان: 45 نفر</strong>
+        <input id="seat-rng" type="range" min="10" max="200" step="5" value="45" />
+      </div>
+      <div>
+        <div style="font-size:12px;color:#525864" id="save-lbl">صرفه‌جویی تقریبی ۳ ساله در برابر SaaS</div>
+        <strong style="font-size:32px;color:#1e5a47" id="save-val">€ 64,800</strong>
+      </div>
+    </div>
+  </section>
+  <script>
+    const D = {
+      fa: {
+        dir: "rtl", back: "← گالری", eyebrow: "پلتفرم اختصاصی CRM و ERP بدون هزینه کاربر",
+        headline: "یک هسته یکپارچه برای فروش، انبار و مالی.",
+        lede: "به‌جای پرداخت اشتراک دلاری ماهانه برای تک‌تک کارمندان و برگشتن به اکسل، سیستم ERP اختصاصی خودتان را با مالکیت ۱۰۰٪ سورس‌کد و اتصال به سپیدار و ZATCA بسازید.",
+        cta: "مشاهده معماری کامل CRM/ERP ←", ctaHref: "https://webaura.site/fa/services/crm-erp",
+        seatLbl: n => "تعداد کاربران سازمان: " + n + " نفر", saveLbl: "صرفه‌جویی تقریبی ۳ ساله در برابر SaaS",
+        mods: [
+          { t: "فروش و CRM B2B", d: "مدیریت قیف فروش، پیش‌فاکتور چندارزی، لیست قیمت پلکانی نمایندگان و کنترل سقف اعتبار مشتری.", k: [["نرخ تبدیل", "+34%"], ["صدور فاکتور", "18 ثانیه"], ["هزینه کاربر", "صفر"]] },
+          { t: "انبار و FIFO/FEFO", d: "رهگیری لحظه‌ای موجودی بین شعب، شماره بچ و تاریخ انقضا همراه با قفل تراکنشی ضد فروش اشتباهی.", k: [["دقت موجودی", "99.9%"], ["ردیابی بچ", "3 ثانیه"], ["شعب فعال", "نامحدود"]] },
+          { t: "اتصال سپیدار و مالی", d: "همگام‌سازی دوطرفه و بدون تکرار با سپیدار، راهکاران و فاکتور الکترونیکی ZATCA با صف ایمن Outbox.", k: [["سند تکراری", "0"], ["سرعت سینک", "60 ثانیه"], ["لاگ ممیزی", "100%"]] },
+          { t: "داشبورد BI و تلگرام", d: "گزارش سودآوری لحظه‌ای و خلاصه روزانه خودکار ساعت ۸ صبح مستقیم در تلگرام مدیریت.", k: [["زمان گزارش", "آنی"], ["هشدار خودکار", "تلگرام"], ["مالکیت کد", "100%"]] },
+        ]
+      },
+      ar: {
+        dir: "rtl", back: "← المعرض", eyebrow: "منصة CRM وERP مخصصة بلا رسوم مستخدمين",
+        headline: "نواة واحدة للمبيعات والمستودعات والمحاسبة.",
+        lede: "بدلاً من دفع اشتراكات SaaS متصاعدة لكل موظف والعودة إلى إكسل، امتلك نظام ERP الخاص بك بنسبة 100% مع ربط مباشر بـZATCA وأنظمة المحاسبة.",
+        cta: "استكشف معمارية CRM/ERP ←", ctaHref: "https://webaura.site/ar/services/crm-erp",
+        seatLbl: n => "عدد مستخدمي الشركة: " + n + " موظف", saveLbl: "توفير تقديري لـ3 سنوات مقارنة بـSaaS",
+        mods: [
+          { t: "المبيعات وCRM B2B", d: "مسار مبيعات متكامل، تسعير جملة متدرج، عروض أسعار متعددة العملات وسقف ائتمان العملاء.", k: [["التحويل", "+34%"], ["إصدار عرض", "18 ثانية"], ["رسوم المستخدم", "صفر"]] },
+          { t: "المستودعات وFEFO", d: "جرد لحظي بين الفروع مع تتبع الدفعات وتواريخ الصلاحية وأقفال ذرية لمنع البيع الزائد.", k: [["دقة المخزون", "99.9%"], ["تتبع الدفعة", "3 ثوانٍ"], ["الفروع", "غير محدود"]] },
+          { t: "الربط المحاسبي وZATCA", d: "مزامنة ثنائية بلا تكرار مع أنظمة المحاسبة والفوترة الإلكترونية ZATCA Phase 2 عبر طوابير Outbox.", k: [["قيود مكررة", "0"], ["المزامنة", "60 ثانية"], ["سجل التدقيق", "100%"]] },
+          { t: "لوحات BI وتيليجرام", d: "مؤشرات ربحية فورية وملخص تنفيذي يومي آلي الساعة 8 صباحاً عبر تيليجرام.", k: [["زمن التقرير", "فوري"], ["التنبيهات", "تيليجرام"], ["ملكية الكود", "100%"]] },
+        ]
+      },
+      en: {
+        dir: "ltr", back: "← Gallery", eyebrow: "Owned Custom CRM & ERP · Zero Per-Seat Fees",
+        headline: "One unified core for sales, stock & finance.",
+        lede: "Stop paying escalating per-seat SaaS renewals only to fall back to spreadsheets. Own 100% of your ERP source code with Sepidar & ZATCA Phase 2 sync.",
+        cta: "Explore CRM/ERP Architecture →", ctaHref: "https://webaura.site/en/services/crm-erp",
+        seatLbl: n => "Organization team size: " + n + " seats", saveLbl: "Estimated 3-year savings vs per-seat SaaS",
+        mods: [
+          { t: "B2B Sales & CRM", d: "Multi-stage pipelines, tiered wholesale pricing, multi-currency quotes, and automated credit caps.", k: [["Conversion", "+34%"], ["Quote Time", "18s"], ["Seat Fee", "$0"]] },
+          { t: "Warehouse & FEFO", d: "Real-time multi-branch inventory, batch/lot lineage, and atomic row locking against overselling.", k: [["Accuracy", "99.9%"], ["Recall", "3 sec"], ["Branches", "Unlimited"]] },
+          { t: "Sepidar & ZATCA Sync", d: "Idempotent bi-directional accounting sync using PostgreSQL transactional outbox queues.", k: [["Duplicates", "0"], ["Sync Interval", "60s"], ["Audit Log", "100%"]] },
+          { t: "Live BI & Alerts", d: "Executive margin KPIs plus automated 08:00 CFO cashflow digests delivered via Telegram.", k: [["Reporting", "Real-Time"], ["Digests", "Telegram"], ["IP Ownership", "100%"]] },
+        ]
+      }
+    };
+    let lang = "fa", modIdx = 0;
+    function render(){
+      const d = D[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = d.dir;
+      document.getElementById("back").textContent = d.back;
+      document.getElementById("eyebrow").textContent = d.eyebrow;
+      document.getElementById("headline").textContent = d.headline;
+      document.getElementById("lede").textContent = d.lede;
+      const cta = document.getElementById("cta"); cta.textContent = d.cta; cta.href = d.ctaHref;
+      const tabs = document.getElementById("tabs"); tabs.innerHTML = "";
+      d.mods.forEach((m, i) => {
+        const b = document.createElement("button");
+        b.className = "tab" + (i === modIdx ? " active" : "");
+        b.textContent = m.t;
+        b.onclick = () => { modIdx = i; render(); };
+        tabs.appendChild(b);
+      });
+      const m = d.mods[modIdx];
+      document.getElementById("ptitle").textContent = m.t;
+      document.getElementById("pdesc").textContent = m.d;
+      document.getElementById("kpis").innerHTML = m.k.map(([l,v]) => "<div class='kpi'><span>"+l+"</span><strong>"+v+"</strong></div>").join("");
+      const n = Number(document.getElementById("seat-rng").value);
+      document.getElementById("seat-title").textContent = d.seatLbl(n);
+      document.getElementById("save-lbl").textContent = d.saveLbl;
+      document.getElementById("save-val").textContent = "€ " + (n * 40 * 36).toLocaleString("en-US");
+    }
+    document.querySelectorAll(".langs button").forEach(b => b.onclick = () => {
+      document.querySelectorAll(".langs button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); lang = b.dataset.l; render();
+    });
+    document.getElementById("seat-rng").addEventListener("input", render);
+    render();
+    window.__WEBAURA_3D_READY = true;
+  </script>
+</body>
+</html>

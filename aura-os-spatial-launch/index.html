@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AuraOS Compute — Scroll-Scrubbed Hardware Launch</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #07080a; color: #f5f5f7; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 40; padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; background: rgba(7,8,10,0.68); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 12px; }
+    nav a { color: #f5f5f7; text-decoration: none; opacity: 0.85; }
+    .scroll-stage { height: 420vh; position: relative; }
+    .sticky { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 40px; }
+    .product-frame { width: min(980px, 90vw); aspect-ratio: 16 / 9; position: relative; will-change: transform; border-radius: 20px; overflow: hidden; box-shadow: 0 40px 140px rgba(80,180,255,0.14); }
+    .product-frame img { width: 100%; height: 100%; object-fit: cover; }
+    .sheen { position: absolute; inset: 0; background: linear-gradient(120deg, transparent 30%, rgba(160,235,255,0.18) 50%, transparent 70%); transform: translateX(-100%); pointer-events: none; }
+    .beat { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 72px; text-align: center; pointer-events: none; opacity: 0; transform: translateY(22px); transition: opacity 0.45s ease, transform 0.45s ease; z-index: 20; }
+    .beat.active { opacity: 1; transform: translateY(0); }
+    .beat h1, .beat h2 { font-size: clamp(36px, 5.4vw, 72px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.02; text-shadow: 0 8px 40px rgba(0,0,0,0.9); }
+    .beat p { margin-top: 12px; font-size: 16px; color: #b7c2d0; max-width: 520px; text-shadow: 0 4px 20px rgba(0,0,0,0.9); }
+    .outro { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 24px; padding: 60px 24px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .outro h2 { font-size: clamp(40px, 6vw, 76px); letter-spacing: -0.03em; }
+    .pill { background: #f5f5f7; color: #07080a; padding: 14px 30px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <nav><a href="../">← Curated Gallery</a><strong>AuraOS Neural Node</strong><a href="https://webaura.site/en/services/enterprise-ai" target="_blank" rel="noopener">Enterprise AI →</a></nav>
+  <section class="scroll-stage" id="stage">
+    <div class="sticky">
+      <div class="product-frame" id="pf">
+        <img src="../assets/images/aura-os-hero.webp" alt="Anodized titanium local AI compute module" />
+        <div class="sheen" id="sheen"></div>
+      </div>
+    </div>
+    <div class="beat active" id="b0"><h1>Private AI. On your desk.</h1><p>Scroll to inspect the machined titanium neural appliance built for zero-egress corporate RAG.</p></div>
+    <div class="beat" id="b1"><h2>Zero cloud token bills.</h2><p>Run vLLM quantized LLMs locally with predictable hardware ROI inside 5 months.</p></div>
+    <div class="beat" id="b2"><h2>Optical precision. Air-gapped core.</h2><p>Every legal contract, ERP ledger, and patient record stays strictly inside your perimeter.</p></div>
+  </section>
+  <section class="outro">
+    <h2>Own your intelligence.</h2>
+    <a class="pill" href="https://webaura.site/en/book?service=enterpriseAi#brief" target="_blank" rel="noopener">Scope Local AI Deployment →</a>
+  </section>
+  <script>
+    const stage = document.getElementById("stage"), pf = document.getElementById("pf"), sheen = document.getElementById("sheen");
+    const beats = [document.getElementById("b0"), document.getElementById("b1"), document.getElementById("b2")];
+    addEventListener("scroll", () => {
+      const r = stage.getBoundingClientRect();
+      const max = Math.max(1, stage.offsetHeight - innerHeight);
+      const p = Math.min(1, Math.max(0, -r.top / max));
+      const scale = 0.92 + Math.sin(p * Math.PI) * 0.22;
+      const rotX = (0.5 - p) * 14;
+      const rotY = Math.sin(p * Math.PI * 2) * 7;
+      pf.style.transform = `perspective(1200px) scale(${scale.toFixed(3)}) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      sheen.style.transform = `translateX(${(-100 + p * 220).toFixed(1)}%)`;
+      const idx = r.bottom < innerHeight * 0.5 ? -1 : p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+      beats.forEach((b, i) => b.classList.toggle("active", i === idx));
+    }, { passive: true });
+    window.__WEBAURA_3D_READY = true;
+  </script>
+</body>
+</html>

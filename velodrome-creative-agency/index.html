@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Velodrome Studio — Swiss Kinetic Agency Manifesto</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #f4f2ec; color: #121210; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 24px 36px; border-bottom: 2px solid #121210; }
+    header a { color: #121210; text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+    .hero { display: grid; grid-template-columns: 1.2fr 0.8fr; border-bottom: 2px solid #121210; }
+    .hero-l { padding: 56px 36px; border-right: 2px solid #121210; display: flex; flex-direction: column; justify-content: space-between; min-height: 76vh; }
+    h1 { font-family: 'Syne', sans-serif; font-size: clamp(56px, 8.5vw, 132px); line-height: 0.84; letter-spacing: -0.04em; text-transform: uppercase; }
+    h1 span { color: #e63922; }
+    .hero-r img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .marquee { overflow: hidden; border-bottom: 2px solid #121210; background: #e63922; color: #f4f2ec; padding: 14px 0; }
+    .m-track { display: flex; gap: 48px; width: max-content; animation: m 18s linear infinite; font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; text-transform: uppercase; }
+    @keyframes m { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .list { position: relative; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 34px 36px; border-bottom: 1px solid rgba(18,18,16,0.2); cursor: pointer; transition: background 0.2s, color 0.2s; text-decoration: none; color: inherit; }
+    .row:hover { background: #121210; color: #f4f2ec; }
+    .row h3 { font-family: 'Syne', sans-serif; font-size: clamp(28px, 4vw, 56px); letter-spacing: -0.03em; }
+    .row span { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+    #preview { position: fixed; width: 320px; aspect-ratio: 16/10; object-fit: cover; pointer-events: none; opacity: 0; transform: translate(-50%,-50%) scale(0.92); transition: opacity 0.25s, transform 0.25s; z-index: 50; border: 2px solid #121210; }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } .hero-l { border-right: none; border-bottom: 2px solid #121210; min-height: auto; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="../">← GALLERY</a>
+    <strong style="font-family:'Syne',sans-serif;letter-spacing:-0.02em">VELODROME®</strong>
+    <a href="https://webaura.site/en/book" target="_blank" rel="noopener">Book Sprint →</a>
+  </header>
+  <section class="hero">
+    <div class="hero-l">
+      <p style="font-size:12px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase">Brand Systems · Motion · WebGL</p>
+      <h1>Make it <span>unmissable</span>.</h1>
+      <p style="max-width:460px;font-size:15px;line-height:1.6">Sharp Swiss typography, kinetic grids, and unapologetically bold digital flagships that break out of dark SaaS template sameness.</p>
+    </div>
+    <div class="hero-r"><img src="../assets/images/velodrome-hero.webp" alt="Vermilion geometric paper ribbon sculpture" /></div>
+  </section>
+  <div class="marquee"><div class="m-track"><span>Identity</span><span>✦</span><span>3D WebGL</span><span>✦</span><span>Editorial Systems</span><span>✦</span><span>Identity</span><span>✦</span><span>3D WebGL</span><span>✦</span><span>Editorial Systems</span><span>✦</span><span>Identity</span><span>✦</span><span>3D WebGL</span><span>✦</span><span>Editorial Systems</span><span>✦</span><span>Identity</span><span>✦</span><span>3D WebGL</span><span>✦</span><span>Editorial Systems</span><span>✦</span><span>Identity</span><span>✦</span><span>3D WebGL</span><span>✦</span><span>Editorial Systems</span><span>✦</span><span>Identity</span><span>✦</span><span>3D WebGL</span><span>✦</span><span>Editorial Systems</span><span>✦</span></div></div>
+  <section class="list">
+    <a class="row" href="../monolith-architecture-scroll/" data-img="../assets/images/monolith-hero.webp"><h3>01 / Monolith Monograph</h3><span>Architecture · Scroll</span></a>
+    <a class="row" href="../nocturne-film-house/" data-img="../assets/images/nocturne-hero.webp"><h3>02 / Nocturne Cinema</h3><span>Film · 2.39:1</span></a>
+    <a class="row" href="../saffron-ember-dining/" data-img="../assets/images/saffron-hero.webp"><h3>03 / Saffron &amp; Ember</h3><span>Dining · Slow Craft</span></a>
+    <a class="row" href="../noor-enterprise-erp/" data-img="../assets/images/noor-erp-hero.webp"><h3>04 / Noor Enterprise ERP</h3><span>CRM / ERP · Trilingual</span></a>
+  </section>
+  <img id="preview" src="../assets/images/velodrome-2.webp" alt="" />
+  <script>
+    const pv = document.getElementById("preview");
+    document.querySelectorAll(".row").forEach(r => {
+      r.addEventListener("mouseenter", () => { pv.src = r.dataset.img; pv.style.opacity = "1"; pv.style.transform = "translate(-50%,-50%) scale(1)"; });
+      r.addEventListener("mouseleave", () => { pv.style.opacity = "0"; pv.style.transform = "translate(-50%,-50%) scale(0.92)"; });
+      r.addEventListener("mousemove", e => { pv.style.left = e.clientX + "px"; pv.style.top = (e.clientY - 120) + "px"; });
+    });
+    window.__WEBAURA_3D_READY = true;
+  </script>
+</body>
+</html>

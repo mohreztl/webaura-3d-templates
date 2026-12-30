@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nocturne Film House — Cinematic Showreel & Scroll Story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #090807; color: #f2ece3; font-family: 'IBM Plex Mono', monospace; overflow-x: hidden; }
+    canvas#grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.055; z-index: 80; }
+    .letterbox-t, .letterbox-b { position: fixed; left: 0; right: 0; height: 42px; background: #000; z-index: 40; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #a89f93; }
+    .letterbox-t { top: 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .letterbox-b { bottom: 0; border-top: 1px solid rgba(255,255,255,0.08); }
+    .letterbox-t a, .letterbox-b a { color: #f2ece3; text-decoration: none; }
+    .progress-bar { position: fixed; bottom: 42px; left: 0; height: 2px; background: #e8a45e; width: 0%; z-index: 50; }
+    .hero { position: relative; height: 100vh; display: flex; align-items: flex-end; justify-content: flex-start; padding: 0 56px 104px; overflow: hidden; }
+    .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: center; transition: transform 0.1s linear; filter: contrast(1.06) brightness(0.76); }
+    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,8,7,0.35) 0%, rgba(9,8,7,0.12) 45%, rgba(9,8,7,0.92) 100%); }
+    .hero-inner { position: relative; z-index: 10; max-width: 820px; }
+    .eyebrow { color: #e8a45e; font-size: 11px; letter-spacing: 0.26em; text-transform: uppercase; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: clamp(56px, 9.2vw, 134px); line-height: 0.88; margin: 16px 0 20px; letter-spacing: -0.02em; }
+    h1 em { font-style: italic; color: #e8a45e; }
+    .sub { max-width: 520px; font-size: 13px; line-height: 1.7; color: #cfc6ba; }
+    .act { position: relative; min-height: 100vh; display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; padding: 110px 64px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .act-frame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: #141210; }
+    .act-frame img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1.2s cubic-bezier(.16,1,.3,1); }
+    .act.in .act-frame img { transform: scale(1); }
+    .act-num { font-size: 11px; letter-spacing: 0.26em; color: #e8a45e; }
+    .act h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(40px, 5vw, 72px); font-weight: 400; line-height: 0.96; margin: 16px 0 20px; }
+    .act p { font-size: 13.5px; line-height: 1.75; color: #b5aba0; max-width: 460px; }
+    .reel-btn { margin-top: 28px; appearance: none; background: transparent; border: 1px solid #e8a45e; color: #e8a45e; padding: 13px 26px; font: inherit; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; transition: all 0.25s; }
+    .reel-btn:hover { background: #e8a45e; color: #090807; }
+    .credits { padding: 140px 64px; text-align: center; border-top: 1px solid rgba(255,255,255,0.08); }
+    .credits h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(48px, 7vw, 98px); font-weight: 400; margin-bottom: 24px; }
+    .credits a { display: inline-block; background: #e8a45e; color: #090807; padding: 16px 34px; text-decoration: none; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 500; }
+    @media (max-width: 860px) {
+      .hero { padding: 0 22px 84px; }
+      .act { grid-template-columns: 1fr; padding: 80px 22px; }
+      .letterbox-t, .letterbox-b { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="grain"></canvas>
+  <div class="letterbox-t">
+    <a href="../">← GALLERY</a>
+    <span>NOCTURNE FILM HOUSE · 2.39:1</span>
+    <a href="https://webaura.site/en/services/ai-film-and-social" target="_blank" rel="noopener">AI FILM LAB →</a>
+  </div>
+  <div class="progress-bar" id="pbar"></div>
+
+  <section class="hero">
+    <img id="hero-img" src="../assets/images/nocturne-hero.webp" alt="Nocturne soundstage cinema camera" />
+    <div class="hero-inner">
+      <p class="eyebrow">DIRECTOR'S CUT · 35MM / DIGITAL</p>
+      <h1>Cinema built to <em>linger</em>.</h1>
+      <p class="sub">Commercial direction, AI cinema pre-visualization, and anamorphic color grading engineered for luxury launches that refuse to scroll away.</p>
+    </div>
+  </section>
+
+  <section class="act" id="act1">
+    <div>
+      <span class="act-num">ACT 01 · TOKYO RAIN · 00:42</span>
+      <h2>Atmosphere before dialogue.</h2>
+      <p>Every frame opens with deliberate contrast—warm practical amber against cool twilight concrete. Scroll-synced framing lets visitors step inside your film rhythm without buffering a 90 MB video.</p>
+      <button class="reel-btn" onclick="window.open('https://webaura.site/en/services/ai-film-and-social','_blank')">Inspect Film Pipeline →</button>
+    </div>
+    <div class="act-frame"><img src="../assets/images/nocturne-2.webp" alt="Rain-slicked Tokyo night cinema still" /></div>
+  </section>
+
+  <section class="act" id="act2">
+    <div class="act-frame"><img src="../assets/images/nocturne-hero.webp" alt="Soundstage tungsten key light" style="filter:saturate(0.85) hue-rotate(-8deg)" /></div>
+    <div>
+      <span class="act-num">ACT 02 · SOUNDSTAGE · 01:18</span>
+      <h2>Shot like cinema. Delivered at web speed.</h2>
+      <p>Paired with -14 LUFS sound design, bespoke LUT grading, and 60fps scroll choreography tailored for flagship product launches across Europe and the GCC.</p>
+    </div>
+  </section>
+
+  <section class="credits">
+    <p class="eyebrow" style="margin-bottom:14px">COMMISSION A LAUNCH FILM</p>
+    <h2>Roll the next frame.</h2>
+    <a href="https://webaura.site/en/book?service=aiFilmSocial#brief" target="_blank" rel="noopener">Start Production Brief →</a>
+  </section>
+
+  <div class="letterbox-b">
+    <span>TC 00:01:24:08</span>
+    <span>KODAK VISION3 · 24 FPS</span>
+    <span>WEBAURA CINEMA</span>
+  </div>
+  <script>
+    // Subtle real-time 35mm film grain
+    const c = document.getElementById("grain"), ctx = c.getContext("2d");
+    function resize(){ c.width = Math.min(640, innerWidth); c.height = Math.min(360, innerHeight); }
+    resize(); addEventListener("resize", resize);
+    (function drawGrain(){
+      const img = ctx.createImageData(c.width, c.height);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = (Math.random() * 255) | 0;
+        img.data[i] = img.data[i+1] = img.data[i+2] = v; img.data[i+3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      setTimeout(() => requestAnimationFrame(drawGrain), 65);
+    })();
+    const pbar = document.getElementById("pbar"), hi = document.getElementById("hero-img");
+    addEventListener("scroll", () => {
+      const p = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      pbar.style.width = (p * 100) + "%";
+      hi.style.transform = "scale(" + (1 + p * 0.22) + ") translateY(" + (scrollY * 0.24) + "px)";
+    }, { passive: true });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); }), { threshold: 0.2 });
+    document.querySelectorAll(".act").forEach(el => io.observe(el));
+    window.__WEBAURA_3D_READY = true;
+  </script>
+</body>
+</html>
